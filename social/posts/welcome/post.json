@@ -1,9 +1,55 @@
 {
   "slides": [
-    {"layout": "title", "goat": true, "lines": ["welcome to", "*scorillion*."], "sub": "the daily sports trivia game for real ball knowers."},
-    {"layout": "fact", "kicker": "how it works", "lines": ["*7* prompts a day.", "*25* seconds each.", "same game for everyone.", "", "a new one drops every night at midnight ET."]},
-    {"layout": "climb", "kicker": "every prompt has hundreds of right answers", "steps": [["the obvious one", "15 pts"], ["the good one", "60 pts"], ["the deep cut", "100 pts"]]},
-    {"layout": "cta", "lines": ["the answer everybody says", "barely gets off the ground.", "", "the deep cut nobody thought of", "sends you into *orbit*."], "url": "scorillion.io"}
+    {
+      "layout": "title",
+      "goat": true,
+      "lines": [
+        "Welcome to",
+        "*Scorillion*."
+      ],
+      "sub": "The daily sports trivia game for real ball knowers."
+    },
+    {
+      "layout": "fact",
+      "kicker": "The scouting report",
+      "lines": [
+        "*7* prompts a day.",
+        "*25*-second shot clock.",
+        "Same game for everyone.",
+        "",
+        "New game every night",
+        "at midnight ET."
+      ]
+    },
+    {
+      "layout": "climb",
+      "kicker": "Higher = rarer",
+      "steps": [
+        [
+          "Warm-up",
+          "10 pts"
+        ],
+        [
+          "Buzzer-beater",
+          "60 pts"
+        ],
+        [
+          "One in a Scorillion",
+          "100 pts"
+        ]
+      ]
+    },
+    {
+      "layout": "cta",
+      "lines": [
+        "Said what everybody says?",
+        "*Your grandma had that one.*",
+        "",
+        "Found the deep cut?",
+        "*First-ballot hall of famer.*"
+      ],
+      "url": "scorillion.io"
+    }
   ],
-  "caption": "welcome to scorillion 🐐\n\nthe daily sports trivia game for real ball knowers. 7 prompts, 25 seconds each, same for everyone.\n\nevery prompt has hundreds of right answers. the one everybody says barely gets off the ground. the deep cut nobody thought of sends you into orbit.\n\nnew game every night at midnight ET. play at scorillion.io (link in bio)\n\n#scorillion #sportstrivia #ballknowers #dailygame"
+  "caption": "Welcome to Scorillion 🐐\n\nThe daily sports trivia game for real ball knowers. 7 prompts, 25-second shot clock, same game for everyone.\n\nEvery prompt has hundreds of right answers. The one everybody says barely gets off the ground. The deep cut nobody thought of sends you into orbit.\n\nNew game every night at midnight ET. Play ball at scorillion.io (link in bio)\n\n#scorillion #sportstrivia #ballknowers"
 }

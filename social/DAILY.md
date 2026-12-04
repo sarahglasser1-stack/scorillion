@@ -14,7 +14,11 @@ Look at today's date and the sports calendar first (web search). Priority:
    Olympics...). Check `/mnt/project-files/instagram/` for the last 14 days and do not repeat a sport two days
    running or reuse a fact/question.
 
-Voice: lowercase, short, punchy, fan-to-fan, like @youareoneinakrillion. The simpler the better.
+Voice: the Scorillion brand voice, the same as the game's own copy. Sentence case, short, punchy,
+fan-to-fan locker-room talk with a dry wink. Borrow the game's words: ball knowers, deep cut,
+shot clock, play ball, scouting report, box score, Warm-up / Layup / Glue Guy / Buzzer-beater /
+Sleeper / One in a Scorillion / Brick, "Your grandma had that one.", "Certified ball knower.",
+"First-ballot hall of famer.", "Seek help (respectfully)." The simpler the better: one idea per post.
 Never: gambling or betting language (odds, picks, locks, parlays, spreads), rumors, injuries
 or tragedies played for laughs, politics.
 
@@ -35,7 +39,7 @@ Wrap the word to highlight in `*stars*` (turns amber). Keep text short enough to
 question ≤ ~60 characters, stat lines ≤ ~26 characters each.
 
 Caption: 1–3 short lines, then `play today's scorillion at scorillion.io (link in bio)`, then
-3–5 hashtags starting with `#scorillion`. Questions end with "drop your deepest cut in the comments 👇".
+3–5 hashtags starting with `#scorillion`. Questions end with "Drop your deepest cut below 👇".
 
 ```
 pip install -q playwright   # if missing; render.py falls back to /opt/pw-browsers/chromium

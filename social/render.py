@@ -58,7 +58,7 @@ b{font-weight:400;color:var(--amber)}
 .goat{image-rendering:pixelated;display:block}
 .climb{display:flex;align-items:flex-end;justify-content:space-around;height:820px;padding-bottom:24px}
 .step{display:flex;flex-direction:column;align-items:center;gap:18px}
-.step .lab{font-size:40px;color:var(--chalk)}
+.step .lab{font-size:38px;color:var(--chalk);text-align:center;max-width:300px;line-height:1}
 .step .pts{font-family:PS;font-size:22px;color:var(--amber)}
 .ground{height:10px;background:var(--turf);margin:0 -64px}
 .url{font-family:PS;font-size:46px;color:var(--amber);text-shadow:4px 4px 0 var(--red);margin-top:70px}

@@ -37,22 +37,23 @@ FONTS = f"""
 GOAT = f"data:image/png;base64,{b64(HERE/'assets/goat32.png')}"
 
 CSS = FONTS + """
-:root{--navy:#0c1433;--deep:#060a16;--amber:#ffc83a;--red:#ff5a4e;--chalk:#f2eedf;--dim:#8d97b5;--turf:#4fd36a}
+:root{--navy:#0c1433;--deep:#060a16;--amber:#ffc83a;--red:#ff5a4e;--chalk:#f2eedf;--dim:#8d97b5;--turf:#4fd36a;--amber-deep:#6a4a07}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1350px;background:var(--navy)}
-.s{position:relative;width:1080px;height:1350px;background:var(--navy);color:var(--chalk);font-family:VT;overflow:hidden}
-.hdr{position:absolute;top:58px;left:64px;font-family:PS;font-size:26px;color:var(--amber);letter-spacing:.04em}
+.s{position:relative;width:1080px;height:1350px;background:radial-gradient(120% 45% at 50% 100%,rgba(255,200,58,.22),rgba(255,200,58,.05) 45%,transparent 70%),var(--navy);color:var(--chalk);font-family:VT;overflow:hidden}
+.hdr{position:absolute;top:58px;left:64px;font-family:PS;font-size:26px;color:var(--amber);letter-spacing:.04em;text-shadow:2px 2px 0 var(--red),4px 4px 0 var(--red),6px 6px 0 #3a0d12}
 .pg{position:absolute;top:58px;right:64px;font-family:VT;font-size:34px;color:var(--dim);letter-spacing:.06em}
 .ft{position:absolute;bottom:52px;left:64px;font-size:34px;color:var(--dim);letter-spacing:.04em}
 .fr{position:absolute;bottom:52px;right:64px;font-size:34px;color:var(--dim);letter-spacing:.04em}
 .body{position:absolute;left:64px;right:64px;top:150px;bottom:130px;display:flex;flex-direction:column;justify-content:center}
 .c{align-items:center;text-align:center}
 b{font-weight:400;color:var(--amber)}
+.big b,.mid b{text-shadow:3px 3px 0 var(--red),6px 6px 0 #3a0d12}
 .big{font-size:104px;line-height:1.02;letter-spacing:.01em}
 .mid{font-size:70px;line-height:1.12}
 .sm{font-size:44px;line-height:1.2;color:var(--chalk)}
 .note{font-size:32px;line-height:1.25;color:var(--dim);margin-top:40px}
-.kick{font-family:PS;font-size:24px;color:var(--amber);letter-spacing:.06em;text-transform:uppercase;margin-bottom:44px;line-height:1.5}
+.kick{font-family:PS;font-size:24px;color:var(--amber);text-shadow:2px 2px 0 var(--amber-deep);letter-spacing:.06em;text-transform:uppercase;margin-bottom:44px;line-height:1.5}
 .num{font-family:PS;font-size:118px;line-height:1;color:var(--amber);text-shadow:6px 6px 0 var(--red),12px 12px 0 var(--red),18px 18px 0 #3a0d12;margin-bottom:64px;white-space:nowrap}
 .goat{image-rendering:pixelated;display:block}
 .climb{display:flex;align-items:flex-end;justify-content:space-around;height:820px;padding-bottom:24px}

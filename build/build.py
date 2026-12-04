@@ -7,9 +7,11 @@ from hand2 import get as hand2
 D = os.environ.get('SCORILLION_DATA', os.path.join(ROOT, 'data')) + '/'  # raw data folder
 L = D + 'lahman/baseballdatabank-2021.2/core/'
 
+LETTERS = str.maketrans({'ø': 'o', 'æ': 'ae', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'œ': 'oe', 'ı': 'i'})
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower())
     s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').replace('ß', 'ss').replace('&', ' and ')
+    s = s.translate(LETTERS)  # letters NFD can't split: Ødegaard, Bjørgen, Dæhlie, Włodarczyk
     s = re.sub(r"['’`.]", '', s); s = re.sub(r'[^a-z0-9]+', ' ', s)
     s = re.sub(r'\b(the|jr|sr|iii|ii|iv)\b', ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
@@ -321,7 +323,7 @@ for t, s in ostar.items():
         n = n.strip()
         if n and 'dupe' not in n:
             osf[key(n)] = t; osf[fl_key(n)] = min(osf.get(fl_key(n), 9), t); ostar_name[fl_key(n)] = n
-def oclean(n):
+def _oclean(n):
     n = re.sub(r'\s*\(.*?\)', '', n); n = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', '', n).strip()
     m = re.search(r'"([^"]+)"', n)
     if m: return m.group(1).strip() + ' ' + n.split()[-1]
@@ -329,6 +331,10 @@ def oclean(n):
     t = n.split()
     if len(t) > 2 and not any(w.lower() in ('van','de','da','der','von','dos','del','la','le','di') for w in t[1:-1]): n = t[0] + ' ' + t[-1]
     return n
+# oly.csv lost every non-ASCII letter ('Ireen Wst'); put them back from Olympedia names (data/oly_names_fix.json)
+OFIX = json.load(open(D + 'oly_names_fix.json', encoding='utf-8'))
+def oclean(n):
+    n = _oclean(n); return OFIX.get(n, n)
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
@@ -382,16 +388,18 @@ for c in CATS:
         for k, e in c.e.items():
             fk = fl_key(e[0])
             if fk in osf: e[1] = min(e[1], osf[fk])
-# ---- 2020-2026 official individual medalists (olympics.com data service) ----
+# ---- 2018-2026 medalists, every event incl. team rosters (Wikipedia medal-winner lists; breakers from olympics.com) ----
 import os
 OCODE = {'ATH':'Athletics','SWM':'Swimming','DIV':'Diving','OWS':'Swimming','GAR':'Gymnastics','GRY':'Rhythmic Gymnastics','GTR':'Trampolining',
  'WRE':'Wrestling','FEN':'Fencing','BOX':'Boxing','JUD':'Judo','SHO':'Shooting','ROW':'Rowing','CSP':'Canoeing','CSL':'Canoeing','TTE':'Table Tennis',
  'BDM':'Badminton','WLF':'Weightlifting','TKW':'Taekwondo','ARC':'Archery','ARC-O':'Archery','CTR':'Cycling','CRD':'Cycling','MTB':'Cycling','BMX':'Cycling','BMF':'Cycling',
  'TRI':'Triathlon','GLF':'Golf','TEN':'Tennis','MPN':'Modern Pentathlon','SKB':'Skateboarding','SRF':'Surfing','CLB':'Sport Climbing','KTE':'Karate','BKG':'Breaking','EQU':'Equestrianism','SAL':'Sailing',
  'ALP':'Alpine Skiing','CCS':'Cross Country Skiing','BTH':'Biathlon','SSK':'Speed Skating','STK':'Short Track Speed Skating','FSK':'Figure Skating','SBD':'Snowboarding','FRS':'Freestyle Skiing',
- 'LUG':'Luge','BOB':'Bobsleigh','SKN':'Skeleton','SJP':'Ski Jumping','NCB':'Nordic Combined','CUR':'Curling','SMT':'Ski Mountaineering'}
+ 'LUG':'Luge','BOB':'Bobsleigh','SKN':'Skeleton','SJP':'Ski Jumping','NCB':'Nordic Combined','CUR':'Curling','SMT':'Ski Mountaineering',
+ 'IHO':'Ice Hockey','BKB':'Basketball','FBL':'Football','HOC':'Hockey','HBL':'Handball','VVO':'Volleyball','VBV':'Beach Volleyball','WPO':'Water Polo',
+ 'RU7':'Rugby Sevens','BSB':'Baseball','SBL':'Softball','SWA':'Synchronized Swimming'}
 WINTER = {'ALP','CCS','BTH','SSK','STK','FSK','SBD','FRS','LUG','BOB','SKN','SJP','NCB','CUR','SMT','IHO'}
-NOCX = {'ROC':'Russia','AIN':None,'EOR':None,'TPE':'Taiwan','HKG':'China'}
+NOCX = {'ROC':'Russia','OAR':'Russia','AIN':None,'EOR':None,'TPE':'Taiwan','HKG':'China'}
 RECENT = []
 if os.path.exists(D + 'oly_recent.json'):
     for games, rows in json.load(open(D + 'oly_recent.json')).items():
@@ -525,7 +533,7 @@ bygames2 = collections.defaultdict(set)
 for i, ms in med.items():
     n = oclean(ath[i]['Name'])
     for g in {m[0] for m in ms}: bygames2[f"{games_city.get(g, '')} {g.split()[0]} {g.split()[1]} Games"].add(n)
-RG = {'tokyo-2020':'Tokyo 2020 Summer Games','beijing-2022':'Beijing 2022 Winter Games','paris-2024':'Paris 2024 Summer Games','milano-cortina-2026':'Milano Cortina 2026 Winter Games'}
+RG = {'pyeongchang-2018':'PyeongChang 2018 Winter Games','tokyo-2020':'Tokyo 2020 Summer Games','beijing-2022':'Beijing 2022 Winter Games','paris-2024':'Paris 2024 Summer Games','milano-cortina-2026':'Milano Cortina 2026 Winter Games'}
 for r in RECENT:
     bygames2[RG[r['games']]].add(r['n'])
     reg = NOCX.get(r['noc'], noc.get(r['noc']))
@@ -1023,7 +1031,7 @@ def winfam(fam, q, hint, people, variants, mn=100):
     FAMS.append(dict(fam=fam, label='Recent rosters', q=q, hint=hint, people=people, variants=variants, min=mn, known=RECENT_KNOWN.get(fam, 5)))
 # fame tiers for NBA/NBA-era rosters lean on scoring averages, so they undercount well-known role players
 ALLTIME_KNOWN = {'nba_team': 3}
-RECENT_KNOWN = {'nba_team': 1}
+RECENT_KNOWN = {'nba_team': 1, 'epl_team': 4}  # epl 4: Southampton sits right at the line
 # Hornets: the NBA splits 1988-2002 (Charlotte) and 2002-13 (New Orleans) history, so a fan's "Hornets" answer is ambiguous
 ALLTIME_SKIP = {'nba_team': ('Hornets',)}
 if os.path.exists(D + 'nhl_teams_2016.json'):

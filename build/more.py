@@ -284,7 +284,12 @@ def add(g):
     cat('wc_3', 'World Cup', 'Name a player who went to 3 or more World Cups.', "Men's through 2026, women's through 2023. On the squad counts.",
         [(wname(wpl[p]), wtier(p)) for p, c in tc.items() if c >= 3], warm=['Lionel Messi', 'Cristiano Ronaldo', 'Marta', 'Christine Sinclair', 'Lothar Matthaus', 'Miroslav Klose', 'Megan Rapinoe'])
 
-    # (Olympic 5-medal / 3-gold prompts wait until 2018-2026 medal data is complete)
+    # Olympics: deeper medal hauls (same athlete records as oly_3med / oly_2gold)
+    for c in (g['multi_cat']('oly_5med', 'Olympic medal haul', 'Name an athlete with five or more career Olympic medals.', 'Any color, any sport, any Games. Team medals count.',
+                             lambda d: d['medals'] >= 5, lambda d: 1 if d['medals'] >= 8 else 2 if d['medals'] >= 6 else 3),
+              g['multi_cat']('oly_3gold', 'Repeat champions', 'Name an athlete who won gold at three or more Olympics.', 'Three different Games. Team golds count.',
+                             lambda d: len(d['golds']) >= 3, lambda d: 1 if len(d['golds']) >= 4 else 2)):
+        c.fam = {'oly_5med': 'oly_3med', 'oly_3gold': 'oly_2gold'}[c.id]; new.append(c)
 
     # F1: anyone who scored a championship point
     if os.path.exists(fpath):
@@ -349,4 +354,4 @@ def add(g):
 
 SPORT = {'basketball': 'h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 'wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts'}
+         'football': 'n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

@@ -22,6 +22,13 @@ https://scorillion.io (GitHub Pages, deployed from `site/` on every push to `mai
 Everything else in `data/` (Olympics, World Cup, F1, `reg/`) is historical
 and is not refreshed weekly.
 
+Olympics: `oly.csv` (1896-2016) plus `oly_recent.json` (2018-2026, every medal event
+including team rosters, parsed from Wikipedia's "List of 20XX Olympics medal winners"
+pages; breakers keep their stage names). `oly.csv` lost every non-ASCII letter, so
+`oly_names_fix.json` maps those names back (Ireen Wst -> Ireen Wüst) from Olympedia.
+Bjørn Dæhlie was missing from `oly.csv`; his 12 medals are appended at the end (ID 900001).
+After a new Games, add its medal list to `oly_recent.json` and its key to `RG` in build.py.
+
 ## Steps
 
 1. `pip install -r requirements.txt`. Keep a copy of `site/data/` as the baseline.

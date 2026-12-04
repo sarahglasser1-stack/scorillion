@@ -715,18 +715,32 @@ const BANDS=[[0,150,"🥱","Preseason form. Back tomorrow."],[151,250,"📈","So
  [251,350,"🧩","Certified ball knower."],[351,449,"🔥","The scouts want your notes."],[450,99999,"🐐","First-ballot hall of famer."]];
 const PRIOR={mu:230,sd:85};
 let CROWD=null; // {scores:[], picks:[Map key->count] , n}
-async function crowdDb(){try{const db=await claude.use("db");const u=await claude.use("user");if(!db||!u)return null;const id=await u.id();return id?{db,id}:null}catch(e){return null}}
+// Shared scores: the claude.ai artifact uses its built-in db; scorillion.io uses Supabase.
+// SUPA.url and SUPA.key are the project's public URL and publishable (anon) key, safe to ship.
+const SUPA={url:"",key:""};
+async function crowdDb(){
+  try{if(window.claude&&claude.use){const db=await claude.use("db");const u=await claude.use("user");
+    if(db&&u){const id=await u.id();if(id)return{
+      id,put:(doc)=>db.doc("plays/"+id).set(doc),
+      day:async(day)=>(await db.collection("plays").where("day","==",day).limit(1000).get()).docs.map(d=>({id:d.id,...d.data()}))}}}}catch(e){}
+  if(!SUPA.url||!SUPA.key)return null;
+  let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
+  const H={apikey:SUPA.key,Authorization:"Bearer "+SUPA.key,"Content-Type":"application/json"};
+  return{id,
+    put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
+    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};
+}
 async function saveAndFetchCrowd(g){
   const c=await crowdDb(); if(!c) return null;
   const day=g.date||etDate();
   try{
-    if(g.fresh) await c.db.doc("plays/"+c.id).set({day,num:g.num,score:total(g.results),picks:g.results.map(r=>r.key||""),ids:g.results.map(r=>r.id||"")});
+    if(g.fresh) await c.put({day,num:g.num,score:total(g.results),picks:g.results.map(r=>r.key||""),ids:g.results.map(r=>r.id||"")});
   }catch(e){}
   try{
-    const snap=await Promise.race([c.db.collection("plays").where("day","==",day).limit(1000).get(),new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
+    const rows=await Promise.race([c.day(day),new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
     const scores=[],picks=g.results.map(()=>new Map());
-    snap.docs.forEach(d=>{const x=d.data();if(!x||typeof x.score!=="number")return;
-      if(d.id!==c.id){scores.push(x.score);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});
+    rows.forEach(x=>{if(!x||typeof x.score!=="number")return;
+      if(x.id!==c.id){scores.push(x.score);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});
     return {scores,picks,n:scores.length+1};
   }catch(e){return null}
 }

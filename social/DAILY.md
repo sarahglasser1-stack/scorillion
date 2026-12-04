@@ -21,6 +21,9 @@ Krillion does, roughly in this order, and never the same format two days running
 - **Question of the day** (not one of the game's prompts), **timely fact** for a big event this
   week (Super Bowl, March Madness, a record just broken), or a **score joke** like Krillion's
   "you're worth 10 points".
+Never give two days in a row the same cover look (goat title, goat climb, big number, list, question): Sarah checks the grid.
+Slates reshuffle whenever new prompts are added, so re-check every prompt-linked post against
+`social/upcoming.js` on current main the morning it goes out.
 Never name an answer to a prompt before its game day is over. Never repeat a fact or a sport two
 days running; check `/mnt/project-files/instagram/` for what already ran.
 

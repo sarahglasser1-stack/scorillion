@@ -198,6 +198,7 @@ def main(refetch=False, minutes=None):
         save(cache); done += 1
         print(f'{pid}: {len(keys)} looked up, {sum(1 for k in keys if cache[k][0])} matched ({done}/{len(pids)} prompts)', flush=True)
     save(cache)
+    print(f'{done} of {len(pids)} prompts complete' + (' (all done)' if done == len(pids) else ''))
     if done == len(pids) and os.path.exists(PARTIAL_F): os.remove(PARTIAL_F)
     return 0
 

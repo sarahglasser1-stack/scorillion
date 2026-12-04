@@ -25,7 +25,8 @@ OUT = os.path.join(ROOT, 'data', 'fame.json')
 API = 'https://en.wikipedia.org/w/api.php'
 PACE = 0.5
 PARTIAL_F = os.path.join(ROOT, 'data', '.fame_partial.json')   # resumable lookups; deleted when a run finishes
-PARTIAL = json.load(open(PARTIAL_F)) if os.path.exists(PARTIAL_F) else {}  # seconds between requests; one request at a time, as Wikimedia asks of bots
+PARTIAL = json.load(open(PARTIAL_F)) if os.path.exists(PARTIAL_F) else {}
+PARTIAL = {t: p for t, p in PARTIAL.items() if p is None or p.get('v')}   # 0 views = never got its pageviews; look again  # seconds between requests; one request at a time, as Wikimedia asks of bots
 S = requests.Session()
 S.headers['User-Agent'] = 'scorillion-build/1.0 (daily sports trivia game; familiarity scores)'
 
@@ -123,6 +124,20 @@ def query(titles):
     else:
         raise RuntimeError('wikipedia api unreachable')
     q = d.get('query', {})
+    # Wikipedia hands out pageviews for only part of a batch per response; follow 'continue' until every page has them
+    cont = d.get('continue'); n = 0
+    while cont and 'pvipcontinue' in cont and n < 20:
+        n += 1; time.sleep(PACE)
+        r2 = S.get(API, params=dict(action='query', format='json', formatversion=2, prop='pageviews', pvipdays=60, redirects=1,
+                                    titles='|'.join(titles), maxlag=5, **cont), timeout=60)
+        if r2.status_code == 429:
+            print(f"    429, waiting {r2.headers.get('retry-after')}s", flush=True); time.sleep(float(r2.headers.get('retry-after') or 30)); n -= 1; continue
+        if r2.status_code != 200: time.sleep(5); continue
+        d2 = r2.json(); more = {p['title']: p for p in d2.get('query', {}).get('pages', [])}
+        for p in q.get('pages', []):
+            pv = (more.get(p['title']) or {}).get('pageviews')
+            if pv: p['pageviews'] = {**(p.get('pageviews') or {}), **pv}
+        cont = d2.get('continue')
     hop = {}
     for k in ('normalized', 'redirects'):
         for x in q.get(k, []): hop[x['from']] = x['to']
@@ -177,6 +192,7 @@ def save(cache):
 
 def main(refetch=False, minutes=None):
     cache = json.load(open(OUT)) if os.path.exists(OUT) and not refetch else {}
+    cache = {k: v for k, v in cache.items() if not (v[0] and not v[1])}   # matched but 0 views: pageviews never arrived, look again
     stop = time.time() + minutes * 60 if minutes else None
     P = prompt_names(); pids = order(set(P)); done = 0
     for pid in pids:

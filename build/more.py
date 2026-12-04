@@ -98,15 +98,15 @@ def add(g):
     bat, pit, P, mname, mtier, mpeople, REC = g['bat'], g['pit'], g['P'], g['mname'], g['mtier'], g['mpeople'], g.get('REC', {})
     car = collections.defaultdict(collections.Counter); tier = {}; nm = {}
     for (pid, y), st in bat.items():
-        if pid in P: k = key(mname(pid)); car[k].update({'H': st['H'], 'HR': st['HR'], 'RBI': st['RBI'], 'SB': st['SB']}); tier[k] = mtier(pid); nm[k] = mname(pid)
+        if pid in P: k = key(mname(pid)); car[k].update({'H': st['H'], 'HR': st['HR'], 'RBI': st['RBI'], 'SB': st['SB'], '2B': st['2B']}); tier[k] = mtier(pid); nm[k] = mname(pid)
     for (pid, y), st in pit.items():
-        if pid in P: k = key(mname(pid)); car[k].update({'W': st['W'], 'SO': st['SO']}); tier[k] = mtier(pid); nm[k] = mname(pid)
+        if pid in P: k = key(mname(pid)); car[k].update({'W': st['W'], 'SO': st['SO'], 'SV': st['SV']}); tier[k] = mtier(pid); nm[k] = mname(pid)
     for yk, rows_ in REC.items():
         if int(yk[-4:]) < 2021: continue  # Lahman stops at 2020
         for line in rows_:
             f = line.split('|'); k = key(f[0]); nm.setdefault(k, f[0]); tier.setdefault(k, mpeople.get(f[0], 3))
-            if yk.startswith('hitting'): car[k].update({'HR': int(f[1]), 'SB': int(f[2]), 'H': int(f[3]), 'RBI': int(f[4])})
-            else: car[k].update({'SO': int(f[1]), 'W': int(f[2])})
+            if yk.startswith('hitting'): car[k].update({'HR': int(f[1]), 'SB': int(f[2]), 'H': int(f[3]), 'RBI': int(f[4]), '2B': int(f[7])})
+            else: car[k].update({'SO': int(f[1]), 'W': int(f[2]), 'SV': int(f[3])})
     def career(stat, n): return [(nm[k], tier[k]) for k, c in car.items() if c[stat] >= n]
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 2,000 career hits.', 'Regular season, any era.', career('H', 2000),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
@@ -209,7 +209,6 @@ def add(g):
     # families: draft classes, MLB seasons, NBA draft decades, more Olympic sports
     cls = collections.defaultdict(set)
     for r in nfl:
-<<<<<<< HEAD
         # 1992 on: earlier classes have almost no one who played past 2000
         if r['draft_year'].isdigit() and int(r['draft_year']) >= 1992: cls[r['draft_year']].add(r['display_name'])
     FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5))
@@ -217,13 +216,6 @@ def add(g):
     for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
         # 1988 on: earlier seasons have almost no one who played past 2000
         if int(r['yearID']) >= 1988 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
-=======
-        if r['draft_year'].isdigit() and int(r['draft_year']) >= 1980: cls[r['draft_year']].add(r['display_name'])
-    FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5))
-    yrs = collections.defaultdict(set)
-    for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
-        if int(r['yearID']) >= 1970 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
->>>>>>> origin/main
     yr_recent = json.load(open(D + 'mlb_years_recent.json')) if os.path.exists(D + 'mlb_years_recent.json') else {}
     yp = dict(mpeople)  # own copy, so other MLB families' files don't change
     for y, names in yr_recent.items():
@@ -379,11 +371,58 @@ def add(g):
     # batch 4: every Olympics since 2014 (winter rosters are deep but have fewer household names)
     for f in FAMS:
         if f['fam'] == 'oly_games': f['known'] = 5
+    # ================= batch 5 (from Dec 25) =================
+    if NB:
+        cat('h_r2', 'NBA Draft', 'Name an NBA second-round draft pick.', 'Any year, whether or not they made it.',
+            [(n, htier(n)) for n, y, r, p in picks if r == 2], fam='h_r1',
+            warm=['Nikola Jokic', 'Manu Ginobili', 'Draymond Green', 'Dennis Rodman', 'Marc Gasol', 'Isaiah Thomas', 'Khris Middleton', 'Jalen Brunson'])
+    if NR:
+        for cid, pos, lab, q, warm in [
+                ('k_c', 'C', 'Centers', 'Name an NHL center.', ['Wayne Gretzky', 'Sidney Crosby', 'Connor McDavid', 'Mario Lemieux', 'Steve Yzerman', 'Auston Matthews', 'Nathan MacKinnon']),
+                ('k_lw', 'L', 'Left wingers', 'Name an NHL left winger.', ['Alex Ovechkin', 'Bobby Hull', 'Luc Robitaille', 'Brad Marchand', 'Artemi Panarin', 'Kirill Kaprizov', 'Matthew Tkachuk']),
+                ('k_rw', 'R', 'Right wingers', 'Name an NHL right winger.', ['Gordie Howe', 'Jaromir Jagr', 'Brett Hull', 'Mike Bossy', 'Patrick Kane', 'Nikita Kucherov', 'Mitch Marner'])]:
+            cat(cid, lab, q, 'Position as NHL.com lists it, any era.', [(f[1], nt(f)) for f in NR if f[2] == pos], fam='nhl_fwd', warm=warm)
+        cat('k_g200', 'Snipers', 'Name an NHL player with 200 career goals.', hk, [(f[1], nt(f)) for f in sk if int(f[4] or 0) >= 200], fam='k_g300',
+            warm=['Wayne Gretzky', 'Alex Ovechkin', 'Sidney Crosby', 'Connor McDavid', 'Auston Matthews', 'Brett Hull', 'Teemu Selanne'])
+        cat('k_d300', 'Blue line', 'Name an NHL defenseman with 300 career points.', hk, [(f[1], nt(f)) for f in sk if f[2] == 'D' and int(f[6] or 0) >= 300],
+            warm=['Bobby Orr', 'Ray Bourque', 'Paul Coffey', 'Nicklas Lidstrom', 'Erik Karlsson', 'Cale Makar', 'Victor Hedman', 'Chris Chelios'])
+        if os.path.exists(D + 'nhl_seasons.json'):
+            ns = {k: set(v) for k, v in json.load(open(D + 'nhl_seasons.json')).items()}
+            FAMS.append(dict(fam='nhl_season', label='NHL seasons', q='Name an NHL player who played in the {v} season.', hint='Regular season, any team. One game counts.',
+                             people=npeople, variants=ns, known=5))
+    # MLB by position: 100 games there through 2020 (Lahman), or MLB's listed position since 2021
+    POSN = {'C': 'catcher', '1B': 'first baseman', '2B': 'second baseman', '3B': 'third baseman', 'SS': 'shortstop',
+            'OF': 'outfielder', 'LF': 'outfielder', 'CF': 'outfielder', 'RF': 'outfielder'}
+    pg = collections.Counter()
+    for r in csv.DictReader(open(g['L'] + 'Fielding.csv')):
+        if r['POS'] in POSN and r['playerID'] in P: pg[(r['playerID'], POSN[r['POS']])] += int(r['G'] or 0)
+    mpos = collections.defaultdict(set); pp = dict(mpeople)
+    for (pid, ps), n in pg.items():
+        if n >= 100: mpos[ps].add(mname(pid)); pp.setdefault(mname(pid), mtier(pid))
+    if os.path.exists(D + 'mlb_pos_recent.json'):
+        for n, ps in json.load(open(D + 'mlb_pos_recent.json')).items():
+            for x in ps:
+                if x in POSN: mpos[POSN[x]].add(n); pp.setdefault(n, 3)
+    FAMS.append(dict(fam='mlb_pos', label='MLB positions', q='Name an MLB {v}.', hint='Played there regularly, any era.', people=pp, variants=mpos, known=5))
+    # NFL draft by round
+    rnd = collections.defaultdict(set); RN = {'2': 'second', '3': 'third', '4': 'fourth', '5': 'fifth'}
+    for r in nfl:
+        if r['draft_round'] in RN: rnd[RN[r['draft_round']]].add(r['display_name'])
+    FAMS.append(dict(fam='nfl_round', label='NFL Draft', q='Name an NFL player drafted in the {v} round.', hint='1974 draft to now.', people=g['people'], variants=rnd, known=5))
+    # MLB careers
+    cat('b_c400d', 'Career milestones', 'Name an MLB player with 400 career doubles.', 'Regular season, any era.', career('2B', 400),
+        warm=['Tris Speaker', 'Pete Rose', 'Stan Musial', 'Albert Pujols', 'Miguel Cabrera', 'David Ortiz', 'Freddie Freeman'])
+    cat('b_c300sb', 'Career milestones', 'Name an MLB player with 300 career stolen bases.', 'Regular season, any era.', career('SB', 300),
+        warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Tim Raines', 'Ichiro Suzuki', 'Jose Reyes', 'Barry Bonds'])
+    cat('b_c100sv', 'Career milestones', 'Name an MLB pitcher with 100 career saves.', 'Regular season, any era.', career('SV', 100),
+        warm=['Mariano Rivera', 'Trevor Hoffman', 'Lee Smith', 'Dennis Eckersley', 'Craig Kimbrel', 'Kenley Jansen', 'Billy Wagner'])
+    cat('b_c1500k', 'Career milestones', 'Name an MLB pitcher with 1,500 career strikeouts.', 'Regular season, any era.', career('SO', 1500), fam='b_c2000k',
+        warm=['Nolan Ryan', 'Randy Johnson', 'Clayton Kershaw', 'Justin Verlander', 'Max Scherzer', 'Gerrit Cole', 'Chris Sale'])
 
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 'wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}
+SPORT = {'basketball': 'h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+         'soccer': 'wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+         'football': 'nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

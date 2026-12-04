@@ -21,6 +21,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # never publish a data file the game can't read (it would break that prompt's day)
+      - name: Check data files
+        run: python3 -c "import glob, json; [json.load(open(f)) for f in glob.glob('site/data/*.json')]; print('data ok')"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

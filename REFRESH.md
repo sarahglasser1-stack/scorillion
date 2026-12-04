@@ -45,6 +45,9 @@ and is not refreshed weekly.
    people. Cover each sport's entire history: a refresh adds recent seasons
    and must never drop older eras. Remove a wrong answer rather than keep it,
    and list every removal in the report.
+   Guiding principle: the simpler, the more engaging, the better. Keep
+   answers to names a fan would actually type, keep the report short, and
+   don't add complexity to the game or the scripts.
 6. Spot-check that the game rules still hold: answers from the last ~25 years
    are present, no gambling language, a lone first or last name never
    autofills (do not touch the matching code). Leave `SLATE_SHIFT` at 0.

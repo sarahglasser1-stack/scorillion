@@ -37,11 +37,19 @@ and is not refreshed weekly.
    The prompt list must never change during a refresh: the daily slate
    replays every day since launch from that list, so a change reshuffles
    every game, past ones included.
-5. Spot-check that the game rules still hold: answers from the last ~25 years
+5. Fact-check like a sports fanatic who plays Krillion-style games every day
+   (krillion.io is the style reference for difficulty and feel; Scorillion
+   stays its own game). For every sport touched, check new and changed
+   answers against the official source or Wikipedia: no false answers, no
+   wrong team, year, award or stat threshold, no misspelled or duplicate
+   people. Cover each sport's entire history: a refresh adds recent seasons
+   and must never drop older eras. Remove a wrong answer rather than keep it,
+   and list every removal in the report.
+6. Spot-check that the game rules still hold: answers from the last ~25 years
    are present, no gambling language, a lone first or last name never
    autofills (do not touch the matching code). Leave `SLATE_SHIFT` at 0.
-6. Republish `site/index.html` with every `site/data/*.json` to the artifact
+7. Republish `site/index.html` with every `site/data/*.json` to the artifact
    URL above. Do not pass `capabilities`, so the db and user settings and
    the players' scores carry over.
-7. Commit and push to `main` (files under 100 MB each).
-8. Report what changed per source, what was skipped and why.
+8. Commit and push to `main` (files under 100 MB each).
+9. Report what changed per source, what was skipped and why.

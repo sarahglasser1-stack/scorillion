@@ -42,11 +42,12 @@ def prompts(path):
 def main(old_path, new_path):
     old, new = prompts(old_path), prompts(new_path)
     errs = []
-    for k in sorted(set(old) - set(new)):
-        errs.append(f'prompt removed: {k}')
     today = today_index()
     # Days 0-20 (Dec 4-24, 2026) are locked: outreach and Instagram posts are planned around them.
     lock = max(today, LOCKED_THROUGH)
+    for k in sorted(set(old) - set(new)):
+        if old[k]['d'] <= lock:  # a prompt that has never been shown (starts after the lock) may still be pulled
+            errs.append(f'prompt removed: {k}')
     added = sorted(set(new) - set(old))
     for k in added:
         if new[k]['d'] <= lock:

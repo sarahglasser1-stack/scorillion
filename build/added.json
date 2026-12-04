@@ -92,6 +92,8 @@
 "mlb_alltime:White Sox": 1,
 "mlb_alltime:Yankees": 1,
 "mlb_roy": 1,
+<<<<<<< HEAD
+=======
 "mlbyr_season:1970": 21,
 "mlbyr_season:1971": 21,
 "mlbyr_season:1972": 21,
@@ -110,6 +112,7 @@
 "mlbyr_season:1985": 21,
 "mlbyr_season:1986": 21,
 "mlbyr_season:1987": 21,
+>>>>>>> origin/main
 "mlbyr_season:1988": 21,
 "mlbyr_season:1989": 21,
 "mlbyr_season:1990": 21,
@@ -223,9 +226,12 @@
 "nba_team:Toronto Raptors": 1,
 "nba_team:Utah Jazz": 1,
 "nba_team:Washington Wizards": 1,
+<<<<<<< HEAD
+=======
 "nfl_class:1983": 21,
 "nfl_class:1988": 21,
 "nfl_class:1989": 21,
+>>>>>>> origin/main
 "nfl_class:1993": 21,
 "nfl_class:1996": 21,
 "nfl_class:1997": 21,
@@ -298,7 +304,6 @@
 "nfl_r1pos:defensive back": 1,
 "nfl_r1pos:defensive lineman": 1,
 "nfl_r1pos:linebacker": 1,
-"nfl_r1pos:quarterback": 1,
 "nfl_r1pos:running back": 1,
 "nfl_r1pos:wide receiver": 1,
 "nhl_alltime:Anaheim Ducks": 1,
@@ -355,14 +360,19 @@
 "oly_games:Vancouver 2010 Winter Games": 1,
 "oly_sport:alpine skiing": 1,
 "oly_sport:archery": 1,
+"oly_sport:badminton": 21,
 "oly_sport:biathlon": 1,
+"oly_sport:bobsleigh": 21,
 "oly_sport:boxing": 1,
+"oly_sport:canoeing": 21,
 "oly_sport:cross country skiing": 1,
 "oly_sport:cycling": 1,
 "oly_sport:diving": 1,
 "oly_sport:fencing": 1,
 "oly_sport:figure skating": 1,
 "oly_sport:judo": 1,
+"oly_sport:rowing": 21,
+"oly_sport:sailing": 21,
 "oly_sport:shooting": 1,
 "oly_sport:short track speed skating": 1,
 "oly_sport:wrestling": 1,

@@ -209,11 +209,13 @@ def add(g):
     # families: draft classes, MLB seasons, NBA draft decades, more Olympic sports
     cls = collections.defaultdict(set)
     for r in nfl:
-        if r['draft_year'].isdigit() and int(r['draft_year']) >= 1980: cls[r['draft_year']].add(r['display_name'])
+        # 1992 on: earlier classes have almost no one who played past 2000
+        if r['draft_year'].isdigit() and int(r['draft_year']) >= 1992: cls[r['draft_year']].add(r['display_name'])
     FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5))
     yrs = collections.defaultdict(set)
     for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
-        if int(r['yearID']) >= 1970 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
+        # 1988 on: earlier seasons have almost no one who played past 2000
+        if int(r['yearID']) >= 1988 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
     yr_recent = json.load(open(D + 'mlb_years_recent.json')) if os.path.exists(D + 'mlb_years_recent.json') else {}
     yp = dict(mpeople)  # own copy, so other MLB families' files don't change
     for y, names in yr_recent.items():
@@ -229,7 +231,8 @@ def add(g):
     for f in FAMS:
         if f['fam'] == 'oly_sport':
             for sp in ('Fencing', 'Judo', 'Weightlifting', 'Shooting', 'Archery', 'Taekwondo', 'Cross Country Skiing', 'Biathlon', 'Ski Jumping',
-                       'Short Track Speed Skating', 'Snowboarding', 'Freestyle Skiing', 'Luge'):
+                       'Short Track Speed Skating', 'Snowboarding', 'Freestyle Skiing', 'Luge',
+                       'Rowing', 'Canoeing', 'Sailing', 'Table Tennis', 'Badminton', 'Bobsleigh', 'Nordic Combined', 'Modern Pentathlon'):
                 if sp in bysport: f['variants'][sp.lower()] = bysport[sp]
 
     # ================= batch 3 =================

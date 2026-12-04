@@ -1,4 +1,1 @@
-- Gems from game 2 prompt "Name an animal that's a team nickname" (site/data/c_animal.json tier 5).
-- Daytona Tortugas (Florida State League, Reds Single-A): https://en.wikipedia.org/wiki/Daytona_Tortugas
-- Aberdeen IronBirds (Aberdeen, MD; MLB Draft League 2026): https://en.wikipedia.org/wiki/Aberdeen_IronBirds
-- Winnipeg Goldeyes (independent baseball, Winnipeg): https://en.wikipedia.org/wiki/Winnipeg_Goldeyes
+- Tier names, points and lines are the game's own (site/index.html TIERS, SNARK, SNARK_MISS).

@@ -54,7 +54,7 @@ b{font-weight:400;color:var(--amber)}
 .mid{font-size:70px;line-height:1.12}
 .sm{font-size:44px;line-height:1.2;color:var(--chalk)}
 .note{font-size:32px;line-height:1.25;color:var(--dim);margin-top:40px}
-.kick{font-family:PS;font-size:24px;color:var(--amber);text-shadow:2px 2px 0 var(--amber-deep);letter-spacing:.06em;text-transform:uppercase;margin-bottom:44px;line-height:1.5}
+.kick{font-family:PS;font-size:24px;color:var(--amber);text-shadow:2px 2px 0 var(--amber-deep);letter-spacing:.06em;margin-bottom:44px;line-height:1.5}
 .num{font-family:PS;font-size:118px;line-height:1;color:var(--amber);text-shadow:6px 6px 0 var(--red),12px 12px 0 var(--red),18px 18px 0 #3a0d12;margin-bottom:64px;white-space:nowrap}
 .goat{image-rendering:pixelated;display:block}
 .climb{display:flex;align-items:flex-end;justify-content:space-around;height:820px;padding-bottom:24px}
@@ -70,7 +70,7 @@ b{font-weight:400;color:var(--amber)}
 """
 
 def rich(t):
-    t = html.escape(t)
+    t = html.escape(str(t).lower())  # brand voice: everything lowercase (Sarah, 2026-12-04)
     return re.sub(r"\*(.+?)\*", r"<b>\1</b>", t)
 
 def goat(px, mirror=True, extra=""):
@@ -167,7 +167,11 @@ def render_post(spec_path):
     pages = [doc(slide_html(s, i + 1, n)) for i, s in enumerate(slides)]
     outs = [spec_path.parent / f"slide-{i+1:02d}.png" for i in range(n)]
     shoot(pages, outs)
-    (spec_path.parent / "caption.txt").write_text(spec["caption"].strip() + "\n")
+    # brand voice: lowercase, no hashtags (Sarah, 2026-12-04)
+    cap = re.sub(r"(?<!\S)#\w+", "", spec["caption"].lower())
+    cap = re.sub(r"[ \t]+\n", "\n", cap)
+    cap = re.sub(r"\n{3,}", "\n\n", cap).strip()
+    (spec_path.parent / "caption.txt").write_text(cap + "\n")
     print("wrote", spec_path.parent / "caption.txt")
 
 def render_avatar(out, size=320, scale=3):

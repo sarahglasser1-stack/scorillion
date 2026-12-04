@@ -1,2 +1,25 @@
-{"slides":[{"layout":"stat","kicker":"Fun fact","number":"1.00","lines":["What the scoreboard showed","for the first perfect 10","in Olympic gymnastics."],"note":"Montreal, 1976. The board only had room for three digits."}],
-"caption":"The scoreboard couldn't count that high 🤯\n\nMontreal, 1976: the first perfect 10 in Olympic gymnastics went up as a 1.00. The board only had three digits.\n\nThere's a gymnastics prompt in today's game. How deep can you go? 🐐\n\nPlay ball at scorillion.io (link in bio)\n\n#scorillion #olympics #gymnastics #sportstrivia"}
+{
+  "slides": [
+    {
+      "layout": "title",
+      "goat": true,
+      "lines": [
+        "day 2 of",
+        "*scorillion*."
+      ],
+      "sub": "game 1 is in the books. game 2 is live."
+    },
+    {
+      "layout": "stat",
+      "kicker": "fun fact",
+      "number": "1.00",
+      "lines": [
+        "what the scoreboard showed",
+        "for the first perfect 10",
+        "in olympic gymnastics."
+      ],
+      "note": "montreal, 1976. the board only had room for three digits."
+    }
+  ],
+  "caption": "day 2 of scorillion 🐐\n\nfun fact for today: montreal, 1976. the first perfect 10 in olympic gymnastics went up on the board as a 1.00. it only had three digits.\n\nthere's a gymnastics prompt in today's game. how deep can you go?\n\nscorillion.io (link in bio)"
+}

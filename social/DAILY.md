@@ -14,6 +14,7 @@ next days' prompts with their common answers and One in a Scorillion gems. Rotat
 Krillion does, roughly in this order, and never the same format two days running:
 - **Teaser fact** about a topic in TODAY's game (no answers named: a number, a story, a record),
   e.g. gymnastics prompt today -> the 1976 scoreboard that showed a perfect 10 as 1.00.
+- Sarah's ideas: "day N of scorillion" posts, the "scorillion score breakdown" (tier by tier).
 - **Yesterday's deep cuts**: 2–3 One in a Scorillion gems from YESTERDAY's prompts, with what they are.
 - **Yesterday's box score**: a big number from yesterday (how many right answers a prompt had),
   plus "The obvious one: X. Your grandma had that one."
@@ -39,8 +40,8 @@ Create a working folder (e.g. `/tmp/ig/YYYY-MM-DD/post.json`) using one of the l
 Wrap the word to highlight in `*stars*` (turns amber). Keep text short enough to fit: big
 question ≤ ~60 characters, stat lines ≤ ~26 characters each.
 
-Caption: 1–3 short lines, then `play today's scorillion at scorillion.io (link in bio)`, then
-3–5 hashtags starting with `#scorillion`. Questions end with "Drop your deepest cut below 👇".
+Caption: lowercase, 1–3 short lines, then `scorillion.io (link in bio)`. No hashtags, ever.
+Questions end with "drop your deepest cut below 👇".
 
 ```
 pip install -q playwright   # if missing; render.py falls back to /opt/pw-browsers/chromium

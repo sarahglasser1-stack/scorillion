@@ -1,2 +1,70 @@
-{"slides":[{"layout":"fact","kicker":"Yesterday's deep cuts","lines":["Name an animal that's","a team nickname.","","*Tortugas.*","*Goldeyes.*","*IronBirds.*"],"note":"Daytona, Winnipeg and Aberdeen. One in a Scorillion, all three."}],
-"caption":"Everybody said Bears. A few legends went minor league 🐢\n\nThe Daytona Tortugas, Winnipeg Goldeyes and Aberdeen IronBirds were all One in a Scorillion yesterday.\n\nNew game is live. Play ball at scorillion.io (link in bio)\n\n#scorillion #milb #sportstrivia #ballknowers"}
+{
+  "slides": [
+    {
+      "layout": "title",
+      "goat": true,
+      "lines": [
+        "scorillion",
+        "*score breakdown*."
+      ],
+      "sub": "what your answer is worth. swipe."
+    },
+    {
+      "layout": "stat",
+      "kicker": "brick",
+      "number": "0 pts",
+      "lines": [
+        "airball. shot clock violation."
+      ]
+    },
+    {
+      "layout": "stat",
+      "kicker": "warm-up",
+      "number": "10 pts",
+      "lines": [
+        "your grandma had that one."
+      ]
+    },
+    {
+      "layout": "stat",
+      "kicker": "layup",
+      "number": "15 pts",
+      "lines": [
+        "by the book. nothing fancy."
+      ]
+    },
+    {
+      "layout": "stat",
+      "kicker": "glue guy",
+      "number": "30 pts",
+      "lines": [
+        "every team needs one."
+      ]
+    },
+    {
+      "layout": "stat",
+      "kicker": "buzzer-beater",
+      "number": "60 pts",
+      "lines": [
+        "front offices are calling."
+      ]
+    },
+    {
+      "layout": "stat",
+      "kicker": "sleeper",
+      "number": "85 pts",
+      "lines": [
+        "i see you."
+      ]
+    },
+    {
+      "layout": "stat",
+      "kicker": "one in a scorillion",
+      "number": "100 pts",
+      "lines": [
+        "seek help (respectfully)."
+      ]
+    }
+  ],
+  "caption": "scorillion score breakdown 🐐\n\nthe answer everybody says is a warm-up. the one nobody thought of is one in a scorillion.\n\nwhere did you land today?\n\nscorillion.io (link in bio)"
+}

@@ -854,14 +854,14 @@ if os.path.exists(D + 'nhl_all.txt'):
            'New Jersey Devils':'New Jersey Devils (Colorado Rockies count)'}
     nteam = collections.defaultdict(set)
     for f in NR:
-        for ab in f[9].split(','):
+        for ab in f[8 if f[2] == 'G' else 9].split(','):  # goalie lines have one less stat field
             if ab in FR: nteam[FRV.get(FR[ab], FR[ab])].add(f[1])
     FAMS.append(dict(fam='nhl_team', label='NHL by team', q='Name anyone who has played for the {v}.', hint='Regular season, any era. Franchise history counts.', people=npeople, variants=nteam))
     k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season, 1917 to this week.')
     k2 = Cat('k_big', 'Big seasons', 'Name an NHL player with a 50-goal or 100-point season.', 'Regular season, any era.')
     for f in NR:
-        if int(f[10] or 0) > 0: k1.add(f[1], npeople[f[1]])
-        if f[11] == '1' or f[12] == '1': k2.add(f[1], npeople[f[1]])
+        if int(f[9 if f[2] == 'G' else 10] or 0) > 0: k1.add(f[1], npeople[f[1]])
+        if f[2] != 'G' and (f[11] == '1' or f[12] == '1'): k2.add(f[1], npeople[f[1]])  # goalie field 13 is a 40-win flag, not 50 goals/100 points
     for n in ['Wayne Gretzky','Mario Lemieux','Alex Ovechkin','Sidney Crosby','Connor McDavid','Brett Hull','Mike Bossy','Auston Matthews','Leon Draisaitl','Jaromir Jagr','Steven Stamkos','Patrick Kane']:
         for c in (k1, k2):
             if key(n) in c.e: c.e[key(n)][1] = 0
@@ -926,7 +926,7 @@ LONG.append(c)
 if os.path.exists(D + 'nhl_all.txt'):
     c = Cat('l_nhl', 'Lifers', 'Name an NHL player who played 10+ seasons.', 'Any team, any era. Skaters and goalies.')
     for f in NR:
-        try: span = int(f[8]) - int(f[7]) + 1
+        try: span = int(f[7]) - int(f[6]) + 1 if f[2] == 'G' else int(f[8]) - int(f[7]) + 1
         except: continue
         if span >= 10 and int(f[3] or 0) >= (300 if f[2] == 'G' else 450): c.add(f[1], npeople[f[1]])
     LONG.append(c)

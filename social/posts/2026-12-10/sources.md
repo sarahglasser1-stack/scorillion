@@ -1,0 +1,1 @@
+- Answer count for today's oly_gold prompt from the game data (social/upcoming.js). No answers named.

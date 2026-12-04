@@ -1,0 +1,1 @@
+- 2006 World Cup: 32 teams, 23-man squads = 736 players: https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_squads ; game data has 736 answers for wc_tour:2006 men's World Cup (social/upcoming.js).

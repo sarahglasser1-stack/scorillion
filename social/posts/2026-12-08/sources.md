@@ -1,0 +1,2 @@
+- Earl Webb, 67 doubles, 1931 Red Sox, still the MLB single-season record: https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_single-season_records ; https://www.guinnessworldrecords.com/world-records/81149-most-doubles-hit-in-a-major-league-baseball-season
+- Name not shown on purpose: Webb is an answer to today's 40-doubles prompt.

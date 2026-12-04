@@ -20,6 +20,9 @@ from zoneinfo import ZoneInfo
 LAUNCH = datetime.date(2026, 12, 4)  # LAUNCH in site/index.html (game 1)
 
 
+LOCKED_THROUGH = 20  # last game day whose prompts must not change (2026-12-24)
+
+
 def today_index():
     return (datetime.datetime.now(ZoneInfo('America/New_York')).date() - LAUNCH).days
 
@@ -42,13 +45,15 @@ def main(old_path, new_path):
     for k in sorted(set(old) - set(new)):
         errs.append(f'prompt removed: {k}')
     today = today_index()
+    # Days 0-20 (Dec 4-24, 2026) are locked: outreach and Instagram posts are planned around them.
+    lock = max(today, LOCKED_THROUGH)
     added = sorted(set(new) - set(old))
     for k in added:
-        if new[k]['d'] <= today:
-            errs.append(f'prompt added: {k} starts on day {new[k]["d"]}, but day {today} is already live; list it in build/added.json with a later day')
+        if new[k]['d'] <= lock:
+            errs.append(f'prompt added: {k} starts on day {new[k]["d"]}, but days through {lock} are live or locked; list it in build/added.json with day {lock + 1} or later')
     for k in sorted(set(old) & set(new)):
         o, n = old[k], new[k]
-        if o['d'] != n['d'] and min(o['d'], n['d']) <= today:
+        if o['d'] != n['d'] and min(o['d'], n['d']) <= lock:
             errs.append(f'{k}: start day changed {o["d"]} -> {n["d"]} on a day that has been played')
         if o['s'] != n['s']:
             errs.append(f'{k}: sport changed {o["s"]} -> {n["s"]}')

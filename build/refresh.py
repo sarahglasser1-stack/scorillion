@@ -1,0 +1,291 @@
+"""Weekly raw-data refresh for Scorillion: python3 build/refresh.py [source ...]
+
+One fetcher per raw file (or file group) listed in REFRESH.md. Each fetcher
+returns {filename: bytes} in exactly the format of the file it replaces.
+A file is replaced only if the new content is at least 90% of the old size;
+if a source fails or is unreachable the old file is kept and the reason is
+printed. Nothing is ever invented: every row comes from the source.
+Sources: nhl epl mlb nba nfl_feats nflverse lahman awards (default: all).
+"""
+import collections, csv, io, json, os, re, sys, time, traceback, zipfile
+import requests
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = os.environ.get('SCORILLION_DATA', os.path.join(os.path.dirname(HERE), 'data')) + '/'
+S = requests.Session()
+S.headers['User-Agent'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+
+
+def get(url, params=None, headers=None, tries=4, timeout=60, **kw):
+    for i in range(tries):
+        try:
+            r = S.get(url, params=params, headers=headers, timeout=timeout, **kw)
+            if r.status_code == 200: return r
+            if r.status_code in (403, 404): r.raise_for_status()
+        except requests.HTTPError: raise
+        except requests.RequestException:
+            if i == tries - 1: raise
+        time.sleep(2 * (i + 1))
+    r.raise_for_status(); return r
+
+
+def getj(url, params=None, **kw): return get(url, params, **kw).json()
+
+
+def jdump(o):  # compact JSON like the original files (", " / ": " separators, unicode kept)
+    return json.dumps(o, ensure_ascii=False).encode()
+
+
+def season_now():  # first year of the current or most recent season for Oct-June leagues
+    t = time.gmtime(); return t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
+
+
+# ---------- NHL: api.nhle.com stats REST (regular season, 1917-18 to today) ----------
+def nhl_rows(rep, cay, sort, game=False, agg=False):
+    out, start = [], 0
+    while True:
+        d = getj('https://api.nhle.com/stats/rest/en/' + rep, dict(isAggregate=str(agg).lower(), isGame=str(game).lower(), start=start, limit=100,
+                 sort=json.dumps(sort), cayenneExp=cay))
+        out += d['data']; start += 100
+        if start >= d['total'] or not d['data']: return out
+
+
+def fetch_nhl():
+    """nhl_all.txt: one line per player, sorted by playerId.
+    skater: id|name|pos|GP|G|A|PTS|firstSeason|lastSeason|TEAMS|hatTricks|50-goal season|100-point season|0
+    goalie: id|name|G|GP|W|SO|firstSeason|lastSeason|TEAMS|hatTricks|0|0|40-win season
+    nhl_teams_2016.json: {team abbrev: [everyone who played for it, 2016-17 to today]}"""
+    rs = 'gameTypeId=2 and seasonId>=19171918'
+    by_id = [{'property': 'playerId', 'direction': 'ASC'}]
+    sk = {r['playerId']: r for r in nhl_rows('skater/summary', rs, by_id, agg=True)}
+    gk = {r['playerId']: r for r in nhl_rows('goalie/summary', rs, by_id, agg=True)}
+    seasons = collections.defaultdict(list)  # playerId -> [(seasonId, teams, goals, points, wins)]
+    last = season_now()
+    for y in range(1917, last + 1):
+        sid = f'gameTypeId=2 and seasonId={y}{y + 1}'
+        for r in nhl_rows('skater/summary', sid, by_id): seasons[r['playerId']].append((r['seasonId'], r['teamAbbrevs'] or '', r['goals'] or 0, r['points'] or 0, 0))
+        for r in nhl_rows('goalie/summary', sid, by_id): seasons[r['playerId']].append((r['seasonId'], r['teamAbbrevs'] or '', 0, 0, r['wins'] or 0))
+    ht = collections.Counter(r['playerId'] for r in nhl_rows('skater/summary', rs + ' and goals>=3', by_id + [{'property': 'gameDate', 'direction': 'ASC'}], game=True))
+    lines, t16 = [], collections.defaultdict(list)
+    for pid in sorted(set(sk) | set(gk)):
+        ss = sorted(seasons.get(pid, []))
+        if not ss: continue
+        teams = []
+        for s in ss:
+            for t in s[1].split(','):
+                if t and t not in teams: teams.append(t)
+        first, lastyr = str(ss[0][0])[:4], str(ss[-1][0])[:4]
+        g50 = int(any(s[2] >= 50 for s in ss)); p100 = int(any(s[3] >= 100 for s in ss)); w40 = int(any(s[4] >= 40 for s in ss))
+        if pid in gk and (pid not in sk or gk[pid]['gamesPlayed'] >= sk[pid]['gamesPlayed']):  # mostly a goalie
+            r = gk[pid]; name = r['goalieFullName']
+            f = [pid, name, 'G', r['gamesPlayed'], r['wins'] or 0, r['shutouts'] or 0, first, lastyr, ','.join(teams), ht[pid], 0, 0, w40]
+        else:
+            r = sk[pid]; name = r['skaterFullName']
+            f = [pid, name, r['positionCode'], r['gamesPlayed'], r['goals'], r['assists'], r['points'], first, lastyr, ','.join(teams), ht[pid], g50, p100, 0]
+        lines.append('|'.join(str(x) for x in f))
+        for s in ss:
+            if s[0] >= 20162017:
+                for t in s[1].split(','):
+                    if t and name not in t16[t]: t16[t].append(name)
+    return {'nhl_all.txt': '\n'.join(lines).encode(), 'nhl_teams_2016.json': jdump(dict(t16))}
+
+
+# ---------- Premier League: footballapi.pulselive.com (the premierleague.com data API), 1992-93 to today ----------
+PL = 'https://footballapi.pulselive.com/football/'
+
+
+def pl_page_all(path, params, key=None):
+    out, page = [], 0
+    while True:
+        d = getj(PL + path, dict(params, page=page, pageSize=100))
+        blk = d[key] if key else d
+        out += blk['content']; page += 1
+        if page >= blk['pageInfo']['numPages']: return out
+
+
+def fetch_epl():
+    """epl_all.txt: id|name|apps|goals|firstSeason|lastSeason|club;club|games with 2+ goals|games with 3+ goals
+    (own goals excluded; seasons by starting year; players with at least one appearance).
+    epl_teams_2016.json: {club: [everyone who appeared for it, 2016-17 to today]}"""
+    club = lambda n: n.replace(' & ', ' and ')
+    seasons = []
+    for c in getj(PL + 'competitions/1/compseasons', dict(page=0, pageSize=100))['content']:
+        y = re.search(r'(19|20)\d\d', c['label'])
+        if y: seasons.append((int(y.group(0)), int(c['id'])))
+    seasons.sort()
+    name, apps, goals = {}, collections.Counter(), collections.Counter()
+    yrs, clubs, t16 = collections.defaultdict(set), collections.defaultdict(list), collections.defaultdict(list)
+    multi = collections.Counter(); hat = collections.Counter()
+    for y, cs in seasons:
+        for t in pl_page_all('teams', dict(comps=1, compSeasons=cs)):
+            for r in pl_page_all('stats/ranked/players/appearances', dict(comps=1, compSeasons=cs, teams=int(t['id'])), 'stats'):
+                if not r['value']: continue
+                pid = int(r['owner']['id']); name[pid] = r['owner']['name']['display']
+                apps[pid] += int(r['value']); yrs[pid].add(y)
+                cn = club(t['name'])
+                if cn not in clubs[pid]: clubs[pid].append(cn)
+                if y >= 2016 and name[pid] not in t16[cn]: t16[cn].append(name[pid])
+        for fx in pl_page_all('fixtures', dict(comps=1, compSeasons=cs, statuses='C')):
+            g = collections.Counter(int(x['personId']) for x in fx.get('goals') or [] if x.get('type') != 'O' and x.get('personId'))
+            for pid, n in g.items():
+                goals[pid] += n
+                if n >= 2: multi[pid] += 1
+                if n >= 3: hat[pid] += 1
+    lines = [f'{pid}|{name[pid]}|{apps[pid]}|{goals[pid]}|{min(yrs[pid])}|{max(yrs[pid])}|{";".join(clubs[pid])}|{multi[pid]}|{hat[pid]}'
+             for pid in sorted(name)]
+    return {'epl_all.txt': '\n'.join(lines).encode(), 'epl_teams_2016.json': jdump(dict(t16))}
+
+
+# ---------- MLB: statsapi.mlb.com (MLB Stats API), 2021 to today; Lahman covers 1871-2020 ----------
+MLB = 'https://statsapi.mlb.com/api/v1/'
+
+
+def mlb_stats(group, season, pool):
+    return getj(MLB + 'stats', dict(stats='season', group=group, season=season, playerPool=pool, sportId=1, limit=5000))['stats'][0]['splits']
+
+
+def mlb_hit(s, last='triples'):  # the all-player lists keep a 0 placeholder in the last field, as the original file does
+    t = s['stat']; return '|'.join([s['player']['fullName']] + [str(t.get(k, 0)) for k in ('homeRuns', 'stolenBases', 'hits', 'rbi', 'atBats', 'avg', 'doubles')] + [str(t.get(last, 0)) if last else '0'])
+
+
+def mlb_pit(s):
+    t = s['stat']; return '|'.join([s['player']['fullName']] + [str(t.get(k, 0)) for k in ('strikeOuts', 'wins', 'saves', 'inningsPitched', 'era')])
+
+
+def fetch_mlb():
+    """mlb_recent.json: {hitting<Y>: ["name|HR|SB|H|RBI|AB|AVG|2B|3B"], pitching<Y>: ["name|SO|W|SV|IP|ERA"]} for every
+    player (playerPool=ALL), 2021 to the latest season, in the API's default order.
+    mlb_teams_recent.json: {teams: {team name: [everyone on a full-season roster, 2021 to today]},
+    rec: carried over from the existing file}.
+    mlb_years_recent.json: {year: [everyone who played that season]}."""
+    t = time.gmtime(); last = t.tm_year if t.tm_mon >= 4 else t.tm_year - 1
+    years = list(range(2021, last + 1))
+    rec, yrs = {}, {}
+    for y in years:
+        rec[f'hitting{y}'] = [mlb_hit(s, None) for s in mlb_stats('hitting', y, 'ALL')]
+        rec[f'pitching{y}'] = [mlb_pit(s) for s in mlb_stats('pitching', y, 'ALL')]
+        yrs[str(y)] = [p['fullName'] for p in getj(MLB + 'sports/1/players', dict(season=y))['people']]
+    teams, tname = {}, {}  # keyed by team id, named by the latest season's team name (Indians -> Guardians)
+    for y in years:
+        for tm in getj(MLB + 'teams', dict(sportId=1, season=y))['teams']:
+            tname[tm['id']] = tm['teamName']
+            names = teams.setdefault(tm['id'], set())
+            for r in getj(MLB + f'teams/{tm["id"]}/roster', dict(rosterType='fullSeason', season=y)).get('roster', []):
+                names.add(r['person']['fullName'])
+    teams = {tname[i]: sorted(v) for i, v in teams.items()}  # API team order
+    # 'rec' (a leaders list the build does not read) has no reproducible query, so it is carried over unchanged
+    q = json.load(open(D + 'mlb_teams_recent.json')).get('rec', {}) if os.path.exists(D + 'mlb_teams_recent.json') else {}
+    yrs = {k: yrs[k] for k in sorted(yrs, key=lambda y: (y == '2021', y))}  # original key order: 2022..latest, then 2021
+    return {'mlb_recent.json': jdump(rec), 'mlb_teams_recent.json': jdump(dict(teams=teams, rec=q)), 'mlb_years_recent.json': jdump(yrs)}
+
+
+# ---------- NBA + WNBA: stats.nba.com ----------
+def fetch_nba():
+    """nba.json (keys pi, w, draft, fp, wfp, stat) comes from stats.nba.com endpoints that refuse cloud
+    connections. Until it is reachable from the refresh environment, keep the existing file."""
+    try:
+        get('https://stats.nba.com/stats/playerindex', dict(LeagueID='00', Season='2026-27', Historical=1), tries=1, timeout=30,
+            headers={'Referer': 'https://www.nba.com/', 'x-nba-stats-origin': 'stats', 'x-nba-stats-token': 'true'})
+    except Exception as e:
+        raise RuntimeError(f'stats.nba.com unreachable ({type(e).__name__})')
+    raise RuntimeError('stats.nba.com reachable, but the nba.json fetcher is not written yet (needs a run where the host answers)')
+
+
+# ---------- NFL single-game feats since 2025: ESPN box scores (site.api.espn.com) ----------
+ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/'
+FEATS = ('rush150', 'rec150', 'td3', 'ptd3', 'scrim200', 'rec12')
+
+
+def fetch_nfl_feats():
+    """nfl_feats_recent.txt: name|season|week|feat,feat  (regular season, 2025 to this week; nflverse
+    player_stats.csv covers 1999-2024). Feats: rush150 rec150 td3 (rush+rec TDs) ptd3 scrim200 rec12."""
+    t = time.gmtime(); last = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
+    lines = []
+    for season in range(2025, last + 1):
+        for week in range(1, 19):
+            evs = getj(ESPN + 'scoreboard', dict(seasontype=2, week=week, dates=season)).get('events', [])
+            for ev in sorted(evs, key=lambda e: (e['date'], e['id'])):
+                if not ev['status']['type'].get('completed'): continue
+                st = collections.defaultdict(lambda: collections.Counter()); order = []
+                for side in getj(ESPN + 'summary', dict(event=ev['id']))['boxscore'].get('players', []):
+                    for cat in side['statistics']:
+                        if cat['name'] not in ('passing', 'rushing', 'receiving'): continue
+                        for a in cat['athletes']:
+                            n = a['athlete']['displayName']
+                            if n not in order: order.append(n)
+                            v = dict(zip(cat['keys'], a['stats']))
+                            num = lambda k: int(v[k]) if re.fullmatch(r'-?\d+', v.get(k, '') or '') else 0
+                            if cat['name'] == 'passing': st[n]['ptd'] += num('passingTouchdowns')
+                            elif cat['name'] == 'rushing': st[n]['ry'] += num('rushingYards'); st[n]['td'] += num('rushingTouchdowns')
+                            else: st[n]['cy'] += num('receivingYards'); st[n]['td'] += num('receivingTouchdowns'); st[n]['rec'] += num('receptions')
+                for n in order:
+                    s = st[n]
+                    ok = dict(rush150=s['ry'] >= 150, rec150=s['cy'] >= 150, td3=s['td'] >= 3, ptd3=s['ptd'] >= 3, scrim200=s['ry'] + s['cy'] >= 200, rec12=s['rec'] >= 12)
+                    fs = [f for f in FEATS if ok[f]]
+                    if fs: lines.append(f'{n}|{season}|{week}|{",".join(fs)}')
+    return {'nfl_feats_recent.txt': '\n'.join(lines).encode()}
+
+
+# ---------- nflverse releases on GitHub ----------
+NFLV = 'https://github.com/nflverse/nflverse-data/releases/download/'
+
+
+def fetch_nflverse():
+    """nfl_players.csv = nflverse players/players.csv; player_stats.csv = nflverse player_stats/player_stats.csv
+    (weekly stats 1999-2024; later weeks come from nfl_feats_recent.txt). Both are copied byte for byte."""
+    return {'nfl_players.csv': get(NFLV + 'players/players.csv', timeout=300).content,
+            'player_stats.csv': get(NFLV + 'player_stats/player_stats.csv', timeout=600).content}
+
+
+# ---------- Lahman baseball database (Chadwick Bureau baseballdatabank on GitHub) ----------
+def fetch_lahman():
+    """lahman/baseballdatabank-2021.2/core/*.csv, the release build.py reads (1871-2020; 2021 on comes from the
+    MLB Stats API). Re-downloads that pinned release and replaces the CSVs byte for byte."""
+    z = zipfile.ZipFile(io.BytesIO(get('https://github.com/chadwickbureau/baseballdatabank/archive/refs/tags/v2021.2.zip', timeout=300).content))
+    out = {}
+    for n in z.namelist():
+        m = re.search(r'/core/([^/]+\.(csv|txt))$', n)
+        if m: out['lahman/baseballdatabank-2021.2/core/' + m.group(1)] = z.read(n)
+    return out
+
+
+# ---------- Wikipedia award and champions lists ----------
+def fetch_awards():
+    """awards.json: 27 hand-assembled lists (title coaches, finals MVPs, MVPs, rookies) from many Wikipedia pages.
+    There is no parser that reproduces them exactly, so new winners are added by hand after fact-checking."""
+    raise RuntimeError('no automatic fetcher: update awards.json by hand when a new champion, MVP or rookie is named')
+
+
+FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats,
+                nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
+
+
+def save(name, data):
+    path = D + name; old = os.path.getsize(path) if os.path.exists(path) else 0
+    if len(data) < 0.9 * old:
+        return f'kept old {name}: new is {len(data)} bytes vs {old} (under 90%)'
+    if os.path.exists(path) and open(path, 'rb').read() == data:
+        return f'{name}: unchanged'
+    tmp = path + '.tmp'
+    open(tmp, 'wb').write(data); os.replace(tmp, path)
+    return f'{name}: updated ({old} -> {len(data)} bytes)'
+
+
+def main(names):
+    ok = True
+    for n in names or FETCHERS:
+        t = time.time()
+        try:
+            files = FETCHERS[n]()
+        except Exception as e:
+            ok = False
+            print(f'[{n}] FAILED, old files kept: {e}'.strip())
+            if not isinstance(e, (RuntimeError, requests.RequestException)): traceback.print_exc()
+            continue
+        for fn, data in files.items(): print(f'[{n}] ' + save(fn, data))
+        print(f'[{n}] done in {time.time() - t:.0f}s')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,86 @@
+{
+  "slides": [
+    {
+      "layout": "title",
+      "goat": true,
+      "lines": [
+        "Welcome to",
+        "*Scorillion*."
+      ],
+      "sub": "The daily sports trivia game for real ball knowers."
+    },
+    {
+      "layout": "fact",
+      "kicker": "The scouting report",
+      "lines": [
+        "*7* prompts a day.",
+        "*25*-second shot clock.",
+        "Same game for everyone.",
+        "",
+        "New game every night",
+        "at midnight ET."
+      ]
+    },
+    {
+      "layout": "climb",
+      "kicker": "Higher = rarer",
+      "steps": [
+        [
+          "Warm-up",
+          "10 pts"
+        ],
+        [
+          "Buzzer-beater",
+          "60 pts"
+        ],
+        [
+          "One in a Scorillion",
+          "100 pts"
+        ]
+      ]
+    },
+    {
+      "layout": "ladder",
+      "kicker": "The box score",
+      "rows": [
+        [
+          "One in a Scorillion",
+          "100",
+          "#ff6fae"
+        ],
+        [
+          "Sleeper",
+          "85",
+          "#c08bff"
+        ],
+        [
+          "Buzzer-beater",
+          "60",
+          "#ffc83a"
+        ],
+        [
+          "Glue Guy",
+          "30",
+          "#5fd46f"
+        ],
+        [
+          "Layup",
+          "15",
+          "#62aefc"
+        ],
+        [
+          "Warm-up",
+          "10",
+          "#b9c2d6"
+        ],
+        [
+          "Brick",
+          "0",
+          "#ff5a4e"
+        ]
+      ],
+      "foot": "Rarer answer, bigger score."
+    }
+  ],
+  "caption": "Welcome to Scorillion 🐐\n\nThe daily sports trivia game for real ball knowers. 7 prompts, 25-second shot clock, same game for everyone.\n\nEvery prompt has hundreds of right answers. The one everybody says barely gets off the ground. The deep cut nobody thought of sends you into orbit.\n\nNew game every night at midnight ET. Play ball at scorillion.io (link in bio)\n\n#scorillion #sportstrivia #ballknowers"
+}

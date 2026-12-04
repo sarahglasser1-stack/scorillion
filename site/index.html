@@ -6,6 +6,21 @@
 <title>Scorillion · play ball</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%90%3C/text%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="how well do you know ball?">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="scorillion">
+<meta property="og:title" content="scorillion">
+<meta property="og:description" content="how well do you know ball?">
+<meta property="og:url" content="https://scorillion.io/">
+<meta property="og:image" content="https://scorillion.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SCORILLION · how well do you know ball?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="scorillion">
+<meta name="twitter:description" content="how well do you know ball?">
+<meta name="twitter:image" content="https://scorillion.io/og.png">
+<link rel="apple-touch-icon" href="https://scorillion.io/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap">
@@ -877,7 +892,7 @@ function renderEnd(g){ window._tl=null; tierLines(null);
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
-  $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts`;
+  $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
   $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;

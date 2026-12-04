@@ -307,6 +307,16 @@ body:not(.in-lobby) #stadium{opacity:0}
 /* scrolling screens slide under a solid HUD instead of colliding with it */
 body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:16px;background:linear-gradient(rgba(4,7,16,.97) 72%,rgba(4,7,16,0))}
 @media (prefers-reduced-motion:reduce){#ball.bob,#ball.fly{animation:none}.shake{animation:none}}
+/* centering: letter-spacing adds space after the last letter, so nudge spaced-out labels back to true center */
+.btn{text-indent:.18em}.btn.small{text-indent:.16em}
+.btn.go{white-space:nowrap}
+.sub-row .gnum,#howBtn{padding-left:.2em}
+.pips small{padding-left:.22em}
+#rTier{padding-left:.14em}#rOdds{padding-left:.3em}#rSnark{padding-left:.14em}
+.meta{text-wrap:balance}
+.meta .nw{white-space:nowrap}#card .h{text-wrap:balance}
+@media (max-width:720px){body:has(#result:not([hidden])) #you{opacity:0}}
+@media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
 </style>
 
 <div id="scene" aria-hidden="true">
@@ -348,7 +358,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <section id="lobby">
   <h1 class="logo" data-t="SCORILLION">SCORILLION</h1>
   <div class="tag">THE DAILY HUSTLE</div>
-  <div class="meta">7 prompts · 25 seconds each · rarer answers fly higher</div>
+  <div class="meta">7 prompts · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers fly higher</span></div>
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <div class="sub-row">
@@ -377,7 +387,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="ring quiet" id="card">
     <div class="pn" id="qNum">PROMPT 1 OF 7</div>
     <div class="q" id="qText"></div>
-    <div class="h" id="qHint">▲ rarer answers fly higher ▲</div>
+    <div class="h" id="qHint">▲ rarer answers fly higher ▲</div>
   </div>
   <div id="bar">
     <div class="bar-in">
@@ -738,8 +748,8 @@ async function startRound(){
   clearTimeout(window._leaveT); $("bar").classList.remove("leave");
   const card=$("card"); card.classList.remove("rise","leave"); card.hidden=false; void card.offsetWidth; card.classList.add("rise");
   const risen=new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion: reduce)").matches?0:850));
-  $("qNum").textContent=`PROMPT ${G.round+1} OF ${ROUNDS} · ${p.label.toUpperCase()}`;
-  $("qText").textContent=p.q; $("qHint").textContent="▲ rarer answers fly higher ▲";
+  $("qNum").textContent=p.label.toUpperCase();
+  $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers fly higher\u00a0▲";
   pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=`PROMPT ${G.round+1} OF ${ROUNDS}`;
   $("pill").hidden=true; pending=null;
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;

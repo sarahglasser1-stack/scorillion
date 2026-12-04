@@ -92,6 +92,27 @@
 "mlb_alltime:White Sox": 1,
 "mlb_alltime:Yankees": 1,
 "mlb_roy": 1,
+<<<<<<< HEAD
+=======
+"mlbyr_season:1970": 21,
+"mlbyr_season:1971": 21,
+"mlbyr_season:1972": 21,
+"mlbyr_season:1973": 21,
+"mlbyr_season:1974": 21,
+"mlbyr_season:1975": 21,
+"mlbyr_season:1976": 21,
+"mlbyr_season:1977": 21,
+"mlbyr_season:1978": 21,
+"mlbyr_season:1979": 21,
+"mlbyr_season:1980": 21,
+"mlbyr_season:1981": 21,
+"mlbyr_season:1982": 21,
+"mlbyr_season:1983": 21,
+"mlbyr_season:1984": 21,
+"mlbyr_season:1985": 21,
+"mlbyr_season:1986": 21,
+"mlbyr_season:1987": 21,
+>>>>>>> origin/main
 "mlbyr_season:1988": 21,
 "mlbyr_season:1989": 21,
 "mlbyr_season:1990": 21,
@@ -205,6 +226,12 @@
 "nba_team:Toronto Raptors": 1,
 "nba_team:Utah Jazz": 1,
 "nba_team:Washington Wizards": 1,
+<<<<<<< HEAD
+=======
+"nfl_class:1983": 21,
+"nfl_class:1988": 21,
+"nfl_class:1989": 21,
+>>>>>>> origin/main
 "nfl_class:1993": 21,
 "nfl_class:1996": 21,
 "nfl_class:1997": 21,

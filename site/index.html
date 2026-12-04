@@ -21,9 +21,15 @@
 <meta name="twitter:description" content="how well do you know ball?">
 <meta name="twitter:image" content="https://scorillion.io/og.png">
 <link rel="apple-touch-icon" href="https://scorillion.io/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="scorillion">
+<style>
+@font-face{font-family:"VT323";src:url(fonts/VT323.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
+</style>
 <style>
 /* Layout: full-screen night-game scene. A ball launches off a pixel stadium and climbs a sky ruler; HUD on top, prompt card under it, answer bar at the bottom. Single dark look, by design. */
 :root{
@@ -352,6 +358,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <nav class="ring quiet" id="menu" hidden>
   <button id="mHome">HOME</button>
   <button id="mAbout">ABOUT</button>
+  <button id="mRemind" hidden>REMINDER: OFF</button>
+  <button id="mInstall" hidden>GET THE APP</button>
 </nav>
 <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutH">
   <div class="ring about-card">
@@ -360,6 +368,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p>7 prompts. 25 seconds each. same for everyone.</p>
     <p>every prompt has hundreds of right answers. say what everybody says and you barely leave the ground. name the deep cut nobody thought of and you're in orbit. 🐐</p>
     <p>new game every night at midnight ET.</p>
+    <p class="dim" id="installTip" hidden>put scorillion on your home screen: tap the share button <b>⬆︎</b> in safari, then <b>add to home screen</b>. it opens like an app, full screen.</p>
     <p class="dim">found a bug or a wrong answer? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">find us @scorillion</a></p>
     <button class="btn" id="aboutClose">GOT IT</button>
   </div>
@@ -553,12 +562,46 @@ function judge(idx,input,noNick){
   return {type:"miss"};
 }
 
+/* ================= APP =================
+   scorillion.io is also an installable home-screen app (manifest.webmanifest + sw.js) and, through app/ (Capacitor),
+   an iOS and Android app. In the app, window.Capacitor is there and these add the phone stuff:
+   a daily reminder, the share sheet, and a buzz on every answer. On the web they quietly do nothing. */
+const APP=(()=>{
+  const cap=window.Capacitor, native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
+  const call=(plugin,method,opts)=>native?cap.nativePromise(plugin,method,opts||{}):Promise.reject("web");
+  const REM="scorillion-remind", HOUR=10; // 10 AM local
+  const api={native,call,live:"https://scorillion.io/",
+    buzz(t){if(!native)return;
+      if(t<0)call("Haptics","notification",{type:"ERROR"}).catch(()=>{});
+      else if(t>=TIERS.length-1)call("Haptics","notification",{type:"SUCCESS"}).catch(()=>{});
+      else call("Haptics","impact",{style:t>=3?"HEAVY":t>=1?"MEDIUM":"LIGHT"}).catch(()=>{})},
+    // the next 14 mornings, skipping any day you've already played; if you stop opening the app, it stops nagging
+    async remind(){if(!native)return; const ids=[...Array(14)].map((_,i)=>({id:100+i}));
+      await call("LocalNotifications","cancel",{notifications:ids}).catch(()=>{});
+      if(!store.get(REM))return;
+      const played=new Set(store.get("scorillion-history")||[]), now=Date.now(), out=[];
+      for(let i=0;i<14;i++){const at=new Date();at.setDate(at.getDate()+i);at.setHours(HOUR,0,0,0);
+        if(at.getTime()<=now||played.has(etDate(at)))continue;
+        const s=i===0?streak():0;
+        out.push({id:100+i,title:"scorillion",body:s>1?`keep the ${s}-day streak alive. today's 7 prompts are up.`:"today's 7 prompts are up. how well do you know ball?",schedule:{at:at.toISOString()}})}
+      if(out.length)await call("LocalNotifications","schedule",{notifications:out}).catch(()=>{})},
+    async setRemind(on){
+      if(on){const p=await call("LocalNotifications","requestPermissions").catch(()=>({display:"denied"}));
+        if(p.display!=="granted"){$("mRemind").textContent="REMINDER: BLOCKED";return}}
+      store.set(REM,on); $("mRemind").textContent="REMINDER: "+(on?"10 AM":"OFF"); api.remind()}};
+  return api;
+})();
 /* ================= DATA ================= */
 let INDEX=null; const cache=new Map();
-async function loadIndex(){ const r=await fetch("data/index.json"); INDEX=await r.json(); }
+async function getJSON(path){
+  const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  if(APP.native) return get(APP.live+path).catch(()=>get(path));
+  return get(path);
+}
+async function loadIndex(){ INDEX=await getJSON("data/index.json"); }
 async function loadPrompt(p){
   const id=p.kind==="cat"?"c_"+p.id:"f_"+p.fam;
-  if(!cache.has(id)) cache.set(id, fetch("data/"+id+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
+  if(!cache.has(id)) cache.set(id, getJSON("data/"+id+".json"));
   const raw=await cache.get(id);
   let entries;
   if(p.kind==="cat") entries=raw.map(x=>({n:x[0],t:x[1],a:x.slice(2)}));
@@ -804,7 +847,7 @@ function finish(entry){
   window._leaveT=setTimeout(()=>{bar.hidden=true;card.hidden=true;bar.classList.remove("leave");card.classList.remove("leave")},1000);
   const target=total(G.results)*FT_PER_PT;
   const reveal=()=>{
-    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false;
+    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.buzz(entry?entry.t:-1);
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+entry.n+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;
@@ -976,8 +1019,9 @@ $("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("about").hidden=true}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pending.n)){pending=null;$("pill").hidden=true}});
-$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h)}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
+$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
 $("copyBtn").onclick=async()=>{const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
+  if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return done("Copied! Go flex in the group chat.")}}catch(e){}
   try{const t=document.createElement("textarea");t.value=txt;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
@@ -1121,6 +1165,27 @@ const AMB=(()=>{
   const api={on:false,start(){size();addEventListener("resize",size);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;requestAnimationFrame(frame)}};
   return api;
 })();
+
+/* app + home-screen setup (see APP above) */
+if(APP.native){
+  document.body.classList.add("app");
+  $("mRemind").hidden=false; $("mRemind").textContent="REMINDER: "+(store.get("scorillion-remind")?"10 AM":"OFF");
+  $("mRemind").onclick=()=>APP.setRemind(!store.get("scorillion-remind"));
+  $("copyBtn").textContent="SHARE RESULT";
+  $("privText").innerHTML=$("privText").innerHTML.replace("in this browser","on this phone").replace("clear this site's data in your browser","delete the app");
+  APP.remind();
+}else if(/(^|\.)scorillion\.io$|github\.io$/.test(location.hostname)){
+  // web: work offline, and offer "add to home screen" on phones
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const phone=/iphone|ipad|android/i.test(navigator.userAgent);
+  let ask=null;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("mInstall").hidden=standalone});
+  if(phone&&!standalone)$("mInstall").hidden=false;
+  $("mInstall").onclick=()=>{menuOpen(false);
+    if(ask){ask.prompt();ask=null;return}
+    $("installTip").hidden=false;$("about").hidden=false;$("aboutClose").focus()};
+}
 
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";

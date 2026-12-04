@@ -161,7 +161,7 @@ body.in-end #altPlate{visibility:hidden}
 @keyframes barOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(46px)}}@keyframes cardOut{to{opacity:0}}
 @keyframes barIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#card.rise,#bar.appear{animation:none}}
-#bar{pointer-events:auto;position:absolute;left:0;right:0;bottom:var(--kb,0px);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(3,5,12,.85) 35%)}
+#bar{pointer-events:auto;position:absolute;left:0;right:0;bottom:0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(3,5,12,.85) 35%)}
 .bar-in{width:min(640px,100%);margin:0 auto;display:flex;flex-direction:column;gap:10px}
 #pill{align-self:center;max-width:100%;padding:7px 14px;font-size:19px;text-align:center;background:rgba(10,16,32,.94);box-shadow:0 0 0 2px var(--ink),0 0 0 4px #2a3760}
 #pill b{color:var(--amber);font-weight:400}
@@ -274,9 +274,21 @@ body.in-end #altPlate{visibility:hidden}
 /* phones and folded foldables: keep the prompt card clear of the menu button */
 @media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 110px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
 @media (max-width:360px){body{font-size:18px}.plate{min-width:74px}.plate .k{font-size:11px;letter-spacing:.16em}#answer{font-size:20px;padding:0 10px}#snap{padding:0 10px;font-size:18px;letter-spacing:.1em}#clock{width:54px;font-size:24px}.timebar{margin-left:54px}.answer{gap:10px}}
-body.kb #bar{padding-bottom:10px}
+/* phone keyboard open: pin the game to the part of the screen you can still see,
+   with the question hovering right above the answer box */
+body.kb #game{inset:auto 0 auto 0;top:var(--vvt,0px);height:var(--vvh,100%)}
+body.kb #bar{padding-bottom:8px}
+body.kb #card{top:auto;bottom:calc(var(--barh,120px) + 14px);width:min(600px,calc(100% - 32px))}
+body.kb #card.rise{animation:none}
+body.kb .hud{top:calc(var(--vvt,0px) + 6px)}
+body.kb .hudbtn,body.kb #menu{display:none}
+body.kb #rkt,body.kb #you,body.kb .tline,body.kb .mark,body.kb .tick{opacity:0}
+body.kb.tight .hud{display:none}
+/* the stadium is only for the home screen; it fades away the moment play starts */
+#stadium{transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .5s}
+body:not(.in-lobby) #stadium{opacity:0}
 /* short landscape phones */
-@media (max-height:500px) and (orientation:landscape){#lobby{padding-top:calc(env(safe-area-inset-top,0px) + 84px);gap:14px}.logo{font-size:clamp(20px,12vh,84px)}#card{top:calc(env(safe-area-inset-top,0px) + 80px);width:min(600px,calc(100% - 260px))}#card .q{font-size:24px}#bar{padding-top:6px}.hudbtn{top:calc(env(safe-area-inset-top,0px) + 70px)}#result{padding-top:70px;gap:6px}#rEmoji{font-size:44px}#nextBtn{margin-top:6px}}
+@media (max-height:500px) and (orientation:landscape) and (min-width:560px){#lobby{padding-top:calc(env(safe-area-inset-top,0px) + 84px);gap:14px}.logo{font-size:clamp(20px,12vh,84px)}#card{top:calc(env(safe-area-inset-top,0px) + 80px);width:min(600px,calc(100% - 260px))}#card .q{font-size:24px}#bar{padding-top:6px}.hudbtn{top:calc(env(safe-area-inset-top,0px) + 70px)}#result{padding-top:70px;gap:6px}#rEmoji{font-size:44px}#nextBtn{margin-top:6px}}
 /* scrolling screens slide under a solid HUD instead of colliding with it */
 body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:16px;background:linear-gradient(rgba(4,7,16,.97) 72%,rgba(4,7,16,0))}
 @media (prefers-reduced-motion:reduce){#ball.bob,#ball.fly{animation:none}.shake{animation:none}}
@@ -896,18 +908,29 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pending.n)){pending=null;$("pill").hidden=true}});
 $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h)}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
-$("copyBtn").onclick=()=>{const txt=$("shareText").textContent;const fb=()=>{$("shareText").hidden=false;const r=document.createRange();r.selectNodeContents($("shareText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copied").textContent="Selected. Copy it from here."};
-  try{navigator.clipboard.writeText(txt).then(()=>$("copied").textContent="Copied. Go flex in the group chat.",fb)}catch(e){fb()}};
+$("copyBtn").onclick=async()=>{const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
+  // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return done("Copied! Go flex in the group chat.")}}catch(e){}
+  try{const t=document.createElement("textarea");t.value=txt;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,txt.length);const ok=document.execCommand("copy");t.remove();
+    if(ok)return done("Copied! Go flex in the group chat.")}catch(e){}
+  $("shareText").hidden=false;const r=document.createRange();r.selectNodeContents($("shareText"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+  done("Couldn't copy automatically. Press and hold the text above to copy it.")};
 $("privBtn").onclick=()=>{const t=$("privText");t.hidden=!t.hidden;$("privBtn").setAttribute("aria-expanded",String(!t.hidden))};
 let lastW=innerWidth;
 if(document.fonts)document.fonts.ready.then(()=>fitStadium());
 window.addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{
   if(innerWidth===lastW&&document.activeElement===$("answer"))return; lastW=innerWidth; layout()},150)});
 // Keep the answer bar sitting right on top of the phone keyboard (iOS keeps fixed bars behind it).
-if(window.visualViewport){const vv=visualViewport;const kb=()=>{
-  const k=vv.scale>1.01?0:Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
-  document.documentElement.style.setProperty("--kb",k+"px");document.body.classList.toggle("kb",k>80)};
-  vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb)}
+if(window.visualViewport){const vv=visualViewport;let fullH={};const kb=()=>{
+  const w=Math.round(vv.width),typing=document.activeElement===$("answer");
+  if(!typing)fullH[w]=vv.height;
+  const on=typing&&vv.scale<1.01&&vv.height<(fullH[w]||screen.height*.8)-120;
+  const r=document.documentElement.style;
+  r.setProperty("--vvt",Math.round(vv.offsetTop)+"px");r.setProperty("--vvh",Math.round(vv.height)+"px");
+  r.setProperty("--barh",$("bar").offsetHeight+"px");document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340)};
+  vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);
+  $("answer").addEventListener("focus",()=>setTimeout(kb,60));$("answer").addEventListener("blur",()=>setTimeout(kb,60));kb()}
 
 
 /* ================= ROCKET =================

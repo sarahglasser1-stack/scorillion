@@ -35,9 +35,26 @@ and is not refreshed weekly.
 3. `python3 build/build.py`.
 4. `python3 build/check.py <baseline>/index.json site/data/index.json`. If it
    fails, restore the baseline `site/data/`, do not publish, and report why.
-   The prompt list must never change during a refresh: the daily slate
-   replays every day since launch from that list, so a change reshuffles
-   every game, past ones included.
+   Never remove a prompt: the daily slate replays every day since launch
+   from the prompt list, so a removal reshuffles every game, past ones
+   included. A refresh does not add prompts either.
+
+## Adding prompts (separate from the weekly refresh)
+
+Prompts are only ever added, never replaced. To add one:
+
+1. Add it in `build/build.py` (a new category, or a new variant of a
+   template family).
+2. List its id in `build/added.json` with the first game day it may appear
+   (game 1 on 2026-12-04 is day 0, so use tomorrow's day or later). The
+   game skips it on every earlier day, so days already played never change.
+3. Rebuild, then run `check.py` against the previous `index.json`: it
+   allows new prompts only when they start after today.
+4. Keep every rule: 150+ answers (80-100 for "played for since 2016"
+   prompts) with plenty from the last ~25 years, fact-checked answers, no
+   gambling language. The game itself keeps sports from going back to back
+   and allows at most two "played for / drafted by" prompts a game, only
+   one of them "since 2016".
 5. Fact-check like a sports fanatic who plays Krillion-style games every day
    (krillion.io is the style reference for difficulty and feel; Scorillion
    stays its own game). For every sport touched, check new and changed

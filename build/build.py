@@ -153,7 +153,7 @@ people = {}
 for r in nfl:
     people[r['display_name']] = min(people.get(r['display_name'], 9), nfl_tier(r))
 FAMS.append(dict(fam='nfl_college', label='NFL by college', q='Name an NFL player who played college football at {v}.', hint='Any position, any NFL era since 1974.',
-                 people=people, variants={v: s for v, s in fam_rows.items() if len(s) >= 150}))
+                 people=people, variants={v: s for v, s in fam_rows.items() if len(s) >= 150 and v != 'NA'}, known=5))
 
 # ---------- MLB (Lahman 1871-2021) ----------
 P = {r['playerID']: r for r in csv.DictReader(open(L + 'People.csv'))}
@@ -614,7 +614,7 @@ bydraft = collections.defaultdict(set)
 for r in nfl:
     if r['draft_team'] in NFLT: bydraft[NFLT[r['draft_team']]].add(r['display_name'])
 FAMS.append(dict(fam='nfl_draftteam', label='NFL Draft', q='Name a player the {v} drafted.', hint='Any round, any year in the database. Where they went after doesn\'t matter.',
-                 people=people, variants=dict(bydraft)))
+                 people=people, variants=dict(bydraft), known=5))
 FAMS = [f for f in FAMS if f['fam'] != 'oly_sc']
 OKSP = {'swimming','gymnastics','athletics','basketball','soccer','ice hockey','alpine skiing','figure skating','snowboarding','speed skating','tennis','boxing','wrestling','diving','volleyball','cycling','freestyle skiing','beach volleyball','softball','baseball','golf'}
 OKC = {'the USA','USA','United States','Great Britain','UK','China','Canada','Australia','Japan','Germany','France','Italy','Russia','the Netherlands','Norway','Sweden','Brazil','Jamaica','Kenya','South Korea','Spain','Hungary','Cuba','Mexico'}
@@ -767,7 +767,13 @@ MLBF = [('hr40', 'Name an MLB player who hit 40 homers in a season.', lambda b: 
         ('d40', 'Name an MLB player who hit 40 doubles in a season.', lambda b: b['2B'] >= 40, 'b'),
         ('k200', 'Name an MLB pitcher who struck out 200 in a season.', lambda b: b['SO'] >= 200, 'p'),
         ('w15', 'Name an MLB pitcher who won 15 games in a season.', lambda b: b['W'] >= 15, 'p'),
-        ('sv30', 'Name an MLB closer who saved 30 games in a season.', lambda b: b['SV'] >= 30, 'p')]
+        ('sv30', 'Name an MLB closer who saved 30 games in a season.', lambda b: b['SV'] >= 30, 'p'),
+        ('hr30', 'Name an MLB player who hit 30 homers in a season.', lambda b: b['HR'] >= 30, 'b'),
+        ('rbi100', 'Name an MLB player with a 100-RBI season.', lambda b: b['RBI'] >= 100, 'b'),
+        ('h200', 'Name an MLB player with a 200-hit season.', lambda b: b['H'] >= 200, 'b'),
+        ('sb50', 'Name an MLB player who stole 50 bases in a season.', lambda b: b['SB'] >= 50, 'b'),
+        ('w20', 'Name an MLB pitcher who won 20 games in a season.', lambda b: b['W'] >= 20, 'p')]
+MLBSIB = {'hr30': 'hr40', 'rbi100': 'rbi110', 'h200': 'h190', 'sb50': 'sb40', 'w20': 'w15'}
 MLBW = {'k200': 'Nolan Ryan;Randy Johnson;Pedro Martinez;Sandy Koufax;Roger Clemens;Justin Verlander;Clayton Kershaw;Gerrit Cole;Max Scherzer;Bob Gibson;Tom Seaver',
         'sv30': 'Mariano Rivera;Trevor Hoffman;Dennis Eckersley;Eric Gagne;Francisco Rodriguez;Craig Kimbrel;Edwin Diaz;Jonathan Papelbon;Billy Wagner;Lee Smith',
         'sb40': 'Rickey Henderson;Lou Brock;Ty Cobb;Tim Raines;Vince Coleman;Ichiro Suzuki;Jose Reyes;Shohei Ohtani;Ronald Acuna Jr.;Maury Wills',
@@ -778,13 +784,13 @@ MLBW = {'k200': 'Nolan Ryan;Randy Johnson;Pedro Martinez;Sandy Koufax;Roger Clem
         'h190': 'Ichiro Suzuki;Pete Rose;Ty Cobb;Derek Jeter;Wade Boggs;Tony Gwynn;Rod Carew;George Brett',
         'rbi110': 'Babe Ruth;Lou Gehrig;Hank Greenberg;Manny Ramirez;Sammy Sosa;Alex Rodriguez;Albert Pujols;David Ortiz;Aaron Judge'}
 for sid, q, ok, src in MLBF:
-    c = Cat('b_' + sid, 'Big seasons', q, 'Any season, any era.')
+    c = Cat('b_' + sid, 'Big seasons', q, 'Any season, any era.', fam='b_' + MLBSIB.get(sid, sid))
     srcd = bat if src == 'b' else pit
     for (pid, y), st in srcd.items():
         if ok(st) and pid in P: c.add(mname(pid), mtier(pid))
     for n, seasons in (rbat if src == 'b' else rpit).items():
         if any(ok(x) for x in seasons): c.add(n, mpeople.get(n, mfame.get(key(n), 2)))
-    for n in MLBW.get(sid, '').split(';'):
+    for n in MLBW.get(sid, MLBW.get(MLBSIB.get(sid), '')).split(';'):
         if n and key(n) in c.e: c.e[key(n)][1] = 0
     CATS.append(c)
 
@@ -976,8 +982,22 @@ CATS.append(ath)
 WIN = 2016
 def winfam(fam, q, hint, people, variants, mn=100):
     global FAMS
-    FAMS = [f for f in FAMS if f['fam'] != fam]
-    FAMS.append(dict(fam=fam, label='Recent rosters', q=q, hint=hint, people=people, variants=variants, min=mn, known=5))
+    # The all-time franchise version stays as its own family (<league>_alltime) and also gets
+    # every since-2016 name, so the two never disagree. Prompts are only ever added, never replaced.
+    for f in FAMS:
+        if f['fam'] == fam:
+            f['fam'] = fam.replace('_team', '_alltime')
+            f['known'] = ALLTIME_KNOWN.get(fam, 8)
+            for v, names in variants.items():
+                tgt = next((k for k in f['variants'] if k == v or k.startswith(v + ' ') or v.endswith(' ' + k.split(' (')[0])), None)
+                if tgt: f['variants'][tgt] = set(f['variants'][tgt]) | set(names)
+            for k in ALLTIME_SKIP.get(fam, ()): f['variants'].pop(k, None)
+    FAMS.append(dict(fam=fam, label='Recent rosters', q=q, hint=hint, people=people, variants=variants, min=mn, known=RECENT_KNOWN.get(fam, 5)))
+# fame tiers for NBA/NBA-era rosters lean on scoring averages, so they undercount well-known role players
+ALLTIME_KNOWN = {'nba_team': 3}
+RECENT_KNOWN = {'nba_team': 1}
+# Hornets: the NBA splits 1988-2002 (Charlotte) and 2002-13 (New Orleans) history, so a fan's "Hornets" answer is ambiguous
+ALLTIME_SKIP = {'nba_team': ('Hornets',)}
 if os.path.exists(D + 'nhl_teams_2016.json'):
     NT = json.load(open(D + 'nhl_teams_2016.json')); v = collections.defaultdict(set)
     for ab, names in NT.items():
@@ -1012,10 +1032,10 @@ if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
 
 FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']
 # fewer location-specific prompts: only the biggest countries, recent Games, no birthplace/nationality templates
-KEEPC = {'oly_country': {'the USA'}, 'wc_team': {'Brazil','Argentina','Germany','England','France','Italy','Spain','United States','Mexico','Netherlands'}}
+KEEPC = {'oly_country': {'the USA','Australia','Great Britain','Japan','Norway','Hungary'}, 'wc_team': {'Brazil','Argentina','Germany','England','France','Italy','Spain','United States','Mexico','Netherlands','Australia','Canada','Norway','Sweden'}}
 for f in FAMS:
     if f['fam'] in KEEPC: f['variants'] = {k: v for k, v in f['variants'].items() if k in KEEPC[f['fam']]}
-    if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2008','2012','2014','2016','2018','2020','2022','2024','2026'))}
+    if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2000','2002','2004','2006','2008','2010','2012','2014','2016','2018','2020','2022','2024','2026'))}
 FAMS = [f for f in FAMS if f['fam'] not in ('mlb_born', 'f1_nat')]
 # ---------- write ----------
 def too_old(fam, v):
@@ -1073,15 +1093,24 @@ import os
 O = os.environ.get('SCORILLION_OUT', os.path.join(ROOT, 'site', 'data')) + '/'  # output = site/data; os.makedirs(O, exist_ok=True)
 for fn in os.listdir(O): os.remove(O + fn)
 SPORT = {}
-for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_roy', 'mixed': 'wteams', 'basketball': 'l_hoops nba nba_all nbateams d1hoops whoops wnba nba_as nba_team wnba_team hoops_college nba_draftteam h_p40 h_p50 h_td h_r20 h_a15 h_t8 h_b7 h_pr2020', 'football': 'l_nfl f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 nfl_draftteam qb nfl_wr nfl_rb nfl_def nfl_st nfl_ol nfl_r1 cfb halftime bowls nfl_college nfl_decade nfl_posdec',
-               'baseball': 'l_mlb b_hr40 b_sb40 b_h190 b_rbi110 b_avg320 b_d40 b_k200 b_w15 b_sv30 mlb mlb_all mlb_wins mlb_hr mlb_asg mlb_ws mlb_team mlb_born mlb_decade mlb_state', 'soccer': 'l_epl s_brace s_ht epl_team wc_brace clubs epl worldclubs wsoccer wc wc_roster wc_nations wc_team wc_tour wc_ko natnick',
+for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_roy', 'mixed': 'wteams', 'basketball': 'nba_alltime wnba_alltime l_hoops nba nba_all nbateams d1hoops whoops wnba nba_as nba_team wnba_team hoops_college nba_draftteam h_p40 h_p50 h_td h_r20 h_a15 h_t8 h_b7 h_pr2020', 'football': 'l_nfl f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 nfl_draftteam qb nfl_wr nfl_rb nfl_def nfl_st nfl_ol nfl_r1 cfb halftime bowls nfl_college nfl_decade nfl_posdec',
+               'baseball': 'mlb_alltime b_hr30 b_rbi100 b_h200 b_sb50 b_w20 l_mlb b_hr40 b_sb40 b_h190 b_rbi110 b_avg320 b_d40 b_k200 b_w15 b_sv30 mlb mlb_all mlb_wins mlb_hr mlb_asg mlb_ws mlb_team mlb_born mlb_decade mlb_state', 'soccer': 'epl_alltime l_epl s_brace s_ht epl_team wc_brace clubs epl worldclubs wsoccer wc wc_roster wc_nations wc_team wc_tour wc_ko natnick',
                'olympics': 'oly oly_gold oly_track oly_swim oly_gym oly_winter oly_sports oly_multi oly_3med oly_2gold oly_sport oly_country oly_games oly_sc hosts',
-               'golf': 'golf', 'tennis': 'tennis', 'hockey': 'l_nhl nhl nhlteams nhl_all nhl_team k_ht k_big', 'motor': 'f1 f1_teams f1_tracks f1_nat motor',
+               'golf': 'golf', 'tennis': 'tennis', 'hockey': 'nhl_alltime l_nhl nhl nhlteams nhl_all nhl_team k_ht k_big', 'motor': 'f1 f1_teams f1_tracks f1_nat motor',
                'niche': 'cricket rugby cycling horse cue fight action'}.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
+# Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
+# The game skips a prompt on every day before its 'd', so already-played days never reshuffle.
+# build/added.json lists them; check.py refuses any other new prompt.
+ADDED = json.load(open(os.path.join(HERE, 'added.json'))) if os.path.exists(os.path.join(HERE, 'added.json')) else {}
+for c in idx['cats']:
+    if c['id'] in ADDED: c['d'] = ADDED[c['id']]
+for f in idx['fams']:
+    for v in f['v']:
+        if f['fam'] + ':' + v[0] in ADDED: v.append(ADDED[f['fam'] + ':' + v[0]])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for f in outf:

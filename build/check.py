@@ -2,25 +2,37 @@
 
 Exits non-zero (and prints why) when the new site/data/index.json would
 break the live game:
-  - the set of prompts changed (slateFor() replays every day since launch from
-    the prompt list, so adding or removing a prompt reshuffles every slate);
+  - a prompt was removed (slateFor() replays every day since launch from the
+    prompt list, so removing one reshuffles every slate, past ones included);
+  - a prompt was added without a start day ('d') after today's game. New prompts
+    must be listed in build/added.json with the first game day they may appear
+    (game 1 = day 0); the game skips them on earlier days, so played days
+    never change;
+  - a prompt's start day changed when either the old or new day has been played;
   - a prompt changed sport (breaks the no-back-to-back-sports rule history);
   - a prompt fell below its answer minimum (150, or 80 for team prompts),
     unless it was already below before the refresh;
   - a prompt lost more than 10% of its answers.
 """
-import json, re, sys
+import json, re, sys, datetime
+from zoneinfo import ZoneInfo
+
+LAUNCH = datetime.date(2026, 12, 4)  # LAUNCH in site/index.html (game 1)
+
+
+def today_index():
+    return (datetime.datetime.now(ZoneInfo('America/New_York')).date() - LAUNCH).days
 
 
 def prompts(path):
     d = json.load(open(path))
     out = {}
     for c in d['cats']:
-        out[c['id']] = dict(n=c.get('n', 0), s=c.get('s', 'mixed'), team=False)
+        out[c['id']] = dict(n=c.get('n', 0), s=c.get('s', 'mixed'), team=False, d=c.get('d', 0))
     for f in d['fams']:
         team = bool(re.search(r'(_team|draftteam)$', f['fam']))
         for v in f['v']:
-            out[f['fam'] + ':' + v[0]] = dict(n=v[1], s=f.get('s', 'mixed'), team=team)
+            out[f['fam'] + ':' + v[0]] = dict(n=v[1], s=f.get('s', 'mixed'), team=team, d=v[3] if len(v) > 3 else 0)
     return out
 
 
@@ -29,10 +41,15 @@ def main(old_path, new_path):
     errs = []
     for k in sorted(set(old) - set(new)):
         errs.append(f'prompt removed: {k}')
-    for k in sorted(set(new) - set(old)):
-        errs.append(f'prompt added: {k}')
+    today = today_index()
+    added = sorted(set(new) - set(old))
+    for k in added:
+        if new[k]['d'] <= today:
+            errs.append(f'prompt added: {k} starts on day {new[k]["d"]}, but day {today} is already live; list it in build/added.json with a later day')
     for k in sorted(set(old) & set(new)):
         o, n = old[k], new[k]
+        if o['d'] != n['d'] and min(o['d'], n['d']) <= today:
+            errs.append(f'{k}: start day changed {o["d"]} -> {n["d"]} on a day that has been played')
         if o['s'] != n['s']:
             errs.append(f'{k}: sport changed {o["s"]} -> {n["s"]}')
         floor = 80 if n['team'] else 150
@@ -41,7 +58,7 @@ def main(old_path, new_path):
         if n['n'] < o['n'] * 0.9:
             errs.append(f'{k}: answers dropped {o["n"]} -> {n["n"]}')
     grew = sum(1 for k in set(old) & set(new) if new[k]['n'] > old[k]['n'])
-    print(f'{len(new)} prompts, {grew} gained answers, {len(errs)} problems')
+    print(f'{len(new)} prompts ({len(added)} new, from day {min((new[k]["d"] for k in added), default="-")}), {grew} gained answers, {len(errs)} problems')
     for e in errs:
         print('  ' + e)
     return 1 if errs else 0

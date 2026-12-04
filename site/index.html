@@ -487,8 +487,8 @@ async function loadPrompt(p){
 }
 function allPrompts(){
   const out=[];
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,label:c.label,q:c.q,hint:c.hint});
-  for(const f of INDEX.fams) for(const [v,n,e] of f.v) out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,v,label:f.label,q:f.q.replace("{v}",v),hint:f.hint,id:f.fam+":"+v});
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,label:c.label,q:c.q,hint:c.hint});
+  for(const f of INDEX.fams) for(const [v,n,e,d] of f.v) out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:f.q.replace("{v}",v),hint:f.hint,id:f.fam+":"+v});
   return out;
 }
 
@@ -498,7 +498,7 @@ const gameNumber=()=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-Da
 function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function pickSlate(rand){
-  const all=allPrompts(); const cats=all.filter(p=>p.kind==="cat"), fams=all.filter(p=>p.kind==="fam");
+  const today=gameNumber()-1+SLATE_SHIFT, all=allPrompts().filter(p=>p.d<=today); const cats=all.filter(p=>p.kind==="cat"), fams=all.filter(p=>p.kind==="fam");
   const used=new Set(), out=[];
   const nFam=rand()<.5?2:3;
   const take=(pool,n)=>{let guard=0;while(n>0&&guard++<500){const p=pool[Math.floor(rand()*pool.length)];const f=p.fam.replace(/_hand$/,"");if(used.has(f))continue;used.add(f);out.push(p);n--}};
@@ -513,11 +513,13 @@ function streak(){const h=new Set(store.get("scorillion-history")||[]);let d=new
 function slateFor(day){
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
   // and a template family (e.g. "played for the {team}") rests a few days between uses.
-  const all=allPrompts().slice().sort((a,b)=>a.id<b.id?-1:1);
+  // a prompt added after launch carries d = the first game day it can appear, so earlier days replay exactly as they were played
+  const every=allPrompts().slice().sort((a,b)=>a.id<b.id?-1:1);
   const grp=p=>p.kind==="fam"?"T:"+p.fam.split("_")[0]:p.fam.replace(/_hand$/,"");
   const BIG=new Set(["basketball","football","baseball","soccer","olympics","athletes"]);
   const lastId={}, lastGrp={}, uses={}; let out=null;
   for(let d=0;d<=day;d++){
+    const all=every.filter(p=>p.d<=d);
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;
@@ -530,6 +532,8 @@ function slateFor(day){
       if(fams.has(grp(p))||fams.has(p.fam)) return false;            // never two of a kind in one game
       const team=x=>x.kind==="fam"&&/(_team|draftteam)$/.test(x.fam);
       if(team(p)&&lv<3&&s.some(team)) return false;                  // "played for the X" is hard: one per game
+      const roster=x=>x.kind==="fam"&&/(_team|_alltime|draftteam)$/.test(x.fam);
+      if(roster(p)&&lv<3&&s.filter(roster).length>=2) return false;   // at most two "played for / drafted by" prompts a game
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       return p.kind==="cat"||nf<(lv>2?7:5);
     };

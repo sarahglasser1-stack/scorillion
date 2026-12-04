@@ -806,7 +806,7 @@ for n in ['Kylian Mbappe', 'Lionel Messi', 'Miroslav Klose', 'Pele', 'Ronaldo', 
 CATS.append(br)
 
 # women's pro teams, any league or era: current rosters checked Dec 2026 (league sites, ESPN, Daily Faceoff, Wikipedia)
-wt = Cat('wteams', "Women's pro teams", "Name a women's pro sports team, any league or era.", 'WNBA, NWSL, PWHL, pro volleyball, Unrivaled, softball and the leagues before them.')
+wt = Cat('wteams', "Women's pro teams", "Name a women's pro sports team, any league or era.", 'WNBA, NWSL, PWHL, pro volleyball, Unrivaled, softball, women\'s tackle football (pro and semi-pro), top European clubs and the leagues before them.')
 for c in CATS:
     if c.id == 'whoops':
         for e in c.e.values(): wt.add(e[0], max(e[1], 2), e[2:])
@@ -826,6 +826,34 @@ for grp, tier in ((WNBA_NOW, 1), (NWSL, 1), (PWHL, 2), (MLV, 3), (LOVB, 3), (UNR
         if n == 'San Francisco Signal': al += ['SF Signal', 'Signal']
         if n.startswith('LOVB '): al += [n[5:] + ' LOVB']
         wt.add(n, tier, al)
+# more leagues and eras (Wikipedia league pages, checked Dec 2026): tackle football (WFA, IWFL, LFL/X League,
+# pro and semi-pro), earlier hockey and soccer leagues, AAGPBL baseball, NPF softball, top European clubs
+WMORE = {
+ 2: ['Rockford Peaches','Chelsea FC Women','Arsenal Women','FC Barcelona Femeni','Olympique Lyonnais Feminin','Boston Pride','Chicago Red Stars','Sky Blue FC'],
+ 3: ['Manchester City Women','Manchester United Women','Liverpool Women','Tottenham Hotspur Women','VfL Wolfsburg Women','Paris Saint-Germain Feminine','Real Madrid Femenino','Bayern Munich Women',
+     'Buffalo Beauts','Connecticut Whale','Metropolitan Riveters','Minnesota Whitecaps','Toronto Six','Calgary Inferno','Les Canadiennes de Montreal','Boston Breakers','Washington Freedom',
+     'Atlanta Beat','Philadelphia Charge','New York Power','Carolina Courage','San Diego Spirit','San Jose CyberRays','FC Kansas City','Western New York Flash','OL Reign','FC Gold Pride','Los Angeles Sol',
+     'Saint Louis Athletica','Philadelphia Independence','magicJack','USSSA Pride','Akron Racers','Kalamazoo Lassies','Fort Wayne Daisies','South Bend Blue Sox','Racine Belles',
+     'Chicago Bliss','Los Angeles Temptation','Seattle Mist','Las Vegas Sin','Philadelphia Passion','Seattle Majestics','Boston Renegades','D.C. Divas','Pittsburgh Passion','Minnesota Vixen'],
+ 4: ['Everton Women','Aston Villa Women','Brighton and Hove Albion Women','West Ham United Women','Leicester City Women','Crystal Palace Women','London City Lionesses','Reading Women',
+     'Birmingham City Women','Bristol City Women','Notts County Ladies','Doncaster Rovers Belles','Yeovil Town Ladies','Montreal Force','Montreal Stars','Brampton Thunder','Markham Thunder',
+     'Boston Blades','Worcester Blades','Toronto Furies','Shenzhen KRS Vanke Rays','Kunlun Red Star','Burlington Barracudas','Chicago Colleens','Peoria Redwings','Kenosha Comets','Milwaukee Chicks',
+     'Minneapolis Millerettes','Grand Rapids Chicks','Muskegon Lassies','Battle Creek Belles','Muskegon Belles','Springfield Sallies','Pennsylvania Rebellion','Scrap Yard Dawgs','Philadelphia Force',
+     'NY/NJ Comets','Washington Glory','New England Riptide','Arizona Heat','Rockford Thunder','Michigan Ice','Carolina Diamonds','Cleveland Comets','Canadian Wild','Aussie Peppers','NY/NJ Juggernaut',
+     'Boston Militia','Chicago Force','San Diego Surge','Austin Outlaws','Indy Crash','Dallas Elite','Central Cal War Angels','Cali War','Atlanta Phoenix','Detroit Dark Angels','St. Louis Slam',
+     'New York Sharks','Kansas City Tribe','Tampa Bay Inferno','Baltimore Nighthawks','Houston Energy','Sacramento Sirens','Utah Falconz','Keystone Assault','Columbus Comets','Philadelphia Phantomz',
+     'Arlington Impact','Kansas City Storm','New York Knockout','Oregon Hawks','West Michigan Mayhem','Orlando Anarchy','Acadiana Zydeco','Las Vegas Showgirlz','Carolina Phoenix',
+     'Jacksonville Dixie Blues','Miami Fury','Portland Shockwave','Mile High Blaze','Nevada Storm','Derby City Dynamite','Arizona Outkast','Oklahoma City Lady Force','Alabama Fire',
+     'Richmond Black Widows','Pacific Warriors','Nebraska Pride','New York Wolves','Houston Power','Cincinnati Cougars','Baltimore Charm','Atlanta Steam','Omaha Heart','Minnesota Valkyrie',
+     'Green Bay Chill','Orlando Fantasy','Tampa Breeze','Jacksonville Breeze','San Diego Seduction','Toledo Crush','Cleveland Crush','Dallas Desire','Denver Dream','Austin Acoustic',
+     'Nashville Knights','Atlanta Empire','Kansas City Force','Toronto Triumph','Denver Rush','Austin Sound','Los Angeles Black Storm','Miami Tequestas','New England Defenders','Seattle Thunder',
+     'Arizona Red Devils','Omaha Red Devils','Miami Caliente','New York Majesty','New England Liberty','Pittsburgh Rebellion','BC Angels','Regina Rage','Saskatoon Sirens','Calgary Fillies']}
+WALT = {'Chelsea FC Women':['Chelsea Women','Chelsea FC Women'],'FC Barcelona Femeni':['Barcelona Femeni','Barca Femeni','Barcelona Women'],'Olympique Lyonnais Feminin':['OL Lyonnes','Lyon Feminin','Lyon Women'],
+ 'Les Canadiennes de Montreal':['Les Canadiennes','Montreal Canadiennes'],'San Jose CyberRays':['Bay Area CyberRays','CyberRays'],'Sky Blue FC':['NJ/NY Gotham FC'],'Shenzhen KRS Vanke Rays':['Vanke Rays','KRS Vanke Rays'],
+ 'Scrap Yard Dawgs':['Houston Scrap Yard Dawgs'],'Paris Saint-Germain Feminine':['PSG Feminine','PSG Women'],'Brighton and Hove Albion Women':['Brighton Women'],'D.C. Divas':['DC Divas'],
+ 'NY/NJ Comets':['New York/New Jersey Comets'],'NY/NJ Juggernaut':['New York/New Jersey Juggernaut'],'VfL Wolfsburg Women':['Wolfsburg Women'],'Bayern Munich Women':['FC Bayern Women']}
+for tier, names in WMORE.items():
+    for n in names: wt.add(n, tier, WALT.get(n, []))
 for n in ['New York Liberty','Las Vegas Aces','Indiana Fever','Chicago Sky','Angel City FC','Kansas City Current','Portland Thorns FC']:
     if key(n) in wt.e: wt.e[key(n)][1] = 0
 CATS.append(wt)

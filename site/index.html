@@ -260,6 +260,17 @@ body.in-end #altPlate{visibility:hidden}
 .alts{margin:12px 0 0 66px;font-size:17px;color:var(--dim);line-height:1.5}
 .alts h3{font-size:13px;font-weight:400;letter-spacing:.2em;color:var(--faint);margin:8px 0 2px}
 .alts .t{color:var(--tc)}
+.alts .gem{margin:6px 0 4px;color:var(--chalk)}.alts .gem b{color:var(--tc);font-weight:400}
+.alts .find{all:unset;box-sizing:border-box;width:100%;margin:8px 0 6px;padding:8px 10px;font:inherit;font-size:16px;color:var(--chalk);background:rgba(10,16,32,.9);box-shadow:0 0 0 2px #26335a}
+.alts .find:focus{box-shadow:0 0 0 2px var(--amber)}.alts .find::placeholder{color:var(--faint)}
+.alts details{border-top:1px solid #1d2747}.alts details:first-child{border-top:0}
+.alts summary{cursor:pointer;padding:9px 0;list-style:none;display:flex;gap:8px;align-items:baseline}.alts summary::-webkit-details-marker{display:none}
+.alts summary::after{content:"+";margin-left:auto;color:var(--faint)}.alts details[open] summary::after{content:"–"}
+.alts summary .n{color:var(--faint);font-size:15px}
+.alts .lst{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 0 10px;font-size:16px}.alts .lst span,.alts .found span{overflow-wrap:anywhere}
+.alts .me{color:var(--chalk);text-decoration:underline;text-underline-offset:3px}
+.alts .more{all:unset;cursor:pointer;color:var(--amber);font-size:15px;letter-spacing:.1em}
+@media (max-width:560px){.alts{margin-left:0}}
 .logbook{margin:0;font-size:18px;letter-spacing:.16em;color:var(--dim)}.logbook b{color:var(--chalk);font-weight:400}
 .admin{font-size:15px;letter-spacing:.14em;color:var(--faint);line-height:1.8;padding:18px 0 10px}
 .admin a,.linkish{color:var(--dim);text-decoration:underline;text-underline-offset:3px}
@@ -376,7 +387,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
           <li>Wrong guesses just bounce. Keep firing until the clock hits zero.</li>
         </ul>
         <div class="ladder" id="ladder"></div>
-        <p style="font-size:15px;color:var(--dim);margin:12px 0 0">Rarity comes from Scorillion's graders: hand-graded tiers on top of real databases (every NBA, NFL and MLB player, World Cup squad, Olympic medalist and F1 grid). Not live crowd stats.</p>
+        <p style="font-size:15px;color:var(--dim);margin:12px 0 0">every answer comes from real databases (every NBA, NFL and MLB player, World Cup squad, Olympic medalist and F1 grid). rarity comes from how often people actually read about each answer, so the names everyone knows are warm-ups and the deep cuts climb. each prompt has exactly one 🐐 one in a scorillion: a deep cut real fans can still land.</p>
       </div>
     </div>
   </div>
@@ -441,7 +452,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <footer class="admin">
       FOUND A BUG? WRONG ANSWER? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">FIND US @SCORILLION</a> ·
       <button class="linkish" id="privBtn" aria-expanded="false">PRIVACY</button>
-      <span id="privText" hidden><br>Scorillion keeps your streak and results in this browser. When you're signed in, your score and answers for the day are saved with an anonymous player id so the curve and "other players chose this" counts work. No names, no emails, no ads. To wipe it, clear this site's data in your browser.</span><br><span style="opacity:.7">Not affiliated with any league, team or player. Stats from official league sources.</span>
+      <span id="privText" hidden><br>Scorillion keeps your streak and results in this browser. we save anonymous answers to make the game better: your score, and every guess you type, are saved with an anonymous player id so the curve and "other players chose this" counts work. No names, no emails, no ads. To wipe it, clear this site's data in your browser.</span><br><span style="opacity:.7">Not affiliated with any league, team or player. Stats from official league sources.</span>
     </footer>
   </div>
 </section>
@@ -551,11 +562,9 @@ async function loadPrompt(p){
   const raw=await cache.get(id);
   let entries;
   if(p.kind==="cat") entries=raw.map(x=>({n:x[0],t:x[1],a:x.slice(2)}));
-  else { const v=raw.v.find(v=>v.v===p.v); entries=v.i.map(i=>({n:raw.p[i][0],t:raw.p[i][1],a:[]})); }
-  // like Krillion: the deepest answers are a Walk-off (85); only a few designated gems per prompt are One in a Scorillion (100)
-  entries.forEach(e=>{if(e.t>=4)e.t=4});
-  const deep=entries.filter(e=>e.t===4).map(e=>[hashStr("gem|"+p.id+"|"+keyOf(e.n)),e]).sort((a,b)=>a[0]-b[0]);
-  deep.slice(0,Math.max(3,Math.ceil(deep.length/12))).forEach(([,e])=>e.t=5);
+  else { const v=raw.v.find(v=>v.v===p.v); entries=v.i.map((i,j)=>({n:raw.p[i][0],t:v.t?v.t[j]:Math.min(4,raw.p[i][1]),a:[]})); }
+  // like Krillion: tiers come from how often each answer gets read about (build/fame.py), and each prompt has
+  // exactly one gem, One in a Scorillion (100), set in the data at build time. Nothing here is random.
   return entries;
 }
 function allPrompts(){
@@ -759,6 +768,7 @@ async function startRound(){
   G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
   inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);
+  G.t0=performance.now(); G.log=[];
   const end=performance.now()+SECONDS*1000; clearInterval(timer);
   const tick=()=>{const rem=Math.max(0,end-performance.now()),s=Math.ceil(rem/1000),f=rem/(SECONDS*1000);
     $("clockN").textContent=String(s).padStart(2,"0"); $("clock").style.setProperty("--p",f); $("clock").classList.toggle("hot",s<=5);
@@ -770,8 +780,9 @@ function pill(html,bad){const p=$("pill");p.innerHTML=html;p.hidden=false;p.clas
 function onSubmit(ev){
   ev.preventDefault(); if(busy||!G||$("answer").disabled) return;
   const v=$("answer").value.trim(); if(!v) return;
-  if(pending && keyOf(v)===keyOf(pending.n)) return finish(pending);
-  const r=judge(G.idx,v);
+  const note=(r,e)=>{if(G.log&&G.log.length<40)G.log.push({g:v.slice(0,60),r,t:e?e.t:null,ms:Math.round(performance.now()-G.t0)})};
+  if(pending && keyOf(v)===keyOf(pending.n)){note("confirm",pending);return finish(pending)}
+  const r=judge(G.idx,v); note(r.type,r.e);
   if(r.type==="hit") return finish(r.e);
   if(r.type==="suggest"){pending=r.e;$("answer").value=r.e.n;$("answer").select();
     pill(`“${esc(v)}” → <b>“${esc(r.e.n)}”</b><small>submit again to confirm · or edit</small>`);return}
@@ -785,6 +796,7 @@ function finish(entry){
   clearInterval(timer); busy=true;
   const p=G.slate[G.round]; const T=entry?TIERS[entry.t]:MISS;
   G.results.push({id:p.id,cat:p.label,q:p.q,ans:entry?entry.n:null,key:entry?keyOf(entry.n):null,tier:entry?entry.t:-1,pts:T.pts});
+  logGuesses(p,entry);
   $("answer").disabled=true; $("pill").hidden=true;
   // the answer lifts out of the box, and the box sinks away more slowly behind it
   const ir=$("answer").getBoundingClientRect(), bar=$("bar"), card=$("card");
@@ -825,6 +837,17 @@ async function crowdDb(){
   return{id,
     put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
     day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};
+}
+// Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
+// (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous
+// player id as the scores; no names, no emails. Fire and forget: a failed save never touches the game.
+function logGuesses(p,entry){
+  try{if(!SUPA.url||!SUPA.key||!G)return;
+    let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
+    const row={player:id,day:G.date||etDate(),num:G.num||null,mode:G.mode||"daily",round:G.round,prompt:p.id,
+      guesses:G.log||[],answer:entry?entry.n:null,tier:entry?entry.t:-1,ms:Math.round(performance.now()-(G.t0||performance.now()))};
+    fetch(SUPA.url+"/rest/v1/guesses",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{});
+  }catch(e){}
 }
 async function saveAndFetchCrowd(g){
   const c=await crowdDb(); if(!c) return null;
@@ -871,9 +894,29 @@ function drawClimb(rs){
 function drawBands(t){
   $("bands").innerHTML=BANDS.map((b,i)=>`<tr class="${t>=b[0]&&t<=b[1]?"me":""}" style="--tc:${["var(--t0)","var(--t1)","var(--t2)","var(--t3)","var(--t5)"][i]}"><td class="e">${b[2]}</td><td class="r">${b[1]>9999?b[0]+"+":b[0]+"–"+b[1]}</td><td class="d">${esc(b[3])}</td></tr>`).join("");
 }
-function sampleAlts(entries,mine,seed){
-  const r=rng(hashStr(seed)),by=[[],[],[],[],[],[]];entries.forEach(e=>{if(keyOf(e.n)!==mine)by[e.t].push(e)});
-  const out=[];[[0,2],[1,1],[2,1],[3,1],[4,1],[5,1]].forEach(([t,k])=>{const a=by[t];for(let j=0;j<k&&a.length;j++)out.push(a.splice(Math.floor(r()*a.length),1)[0])});return out;
+// Krillion-style answer sheet: every accepted answer, grouped by tier, gem first. Tiers open on tap; a find box searches them all.
+const SHEET_CAP=400;
+function sheetHtml(en,mine){
+  const tag=t=>`<span class="t" style="--tc:${TIERS[t].color}">${TIERS[t].emoji}</span>`;
+  const gem=en.find(e=>e.t===5);
+  let h=`<h3>every answer that counted · ${en.length.toLocaleString()}</h3>`;
+  if(gem) h+=`<div class="gem" style="--tc:${TIERS[5].color}">${tag(5)} the one in a scorillion: <b>${esc(gem.n)}</b>${keyOf(gem.n)===mine?" (that's you)":""}</div>`;
+  h+=`<input class="find" type="search" placeholder="find an answer" aria-label="find an answer" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="found" hidden></div><div class="tiers">`;
+  for(const t of [4,3,2,1,0]){const n=en.filter(e=>e.t===t).length;if(!n)continue;
+    h+=`<details data-t="${t}" style="--tc:${TIERS[t].color}"><summary>${tag(t)} <span class="t">${TIERS[t].name.toLowerCase()} · ${TIERS[t].pts}</span> <span class="n">${n.toLocaleString()}</span></summary><div class="lst"></div></details>`}
+  return h+`</div>`;
+}
+function wireSheet(box,en,mine){
+  const line=e=>`<span class="${keyOf(e.n)===mine?"me":""}">${esc(e.n)}</span>`;
+  box.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{const l=d.querySelector(".lst");if(!d.open||l.dataset.done)return;
+    const all=en.filter(e=>e.t===+d.dataset.t).sort((a,b)=>a.n.localeCompare(b.n));
+    const fill=n=>{l.innerHTML=all.slice(0,n).map(line).join("")+(all.length>n?`<button class="more">show all ${all.length.toLocaleString()}</button>`:"");
+      const m=l.querySelector(".more");if(m)m.onclick=()=>fill(all.length)};
+    fill(SHEET_CAP);l.dataset.done=1}));
+  const f=box.querySelector(".find"),out=box.querySelector(".found"),tiers=box.querySelector(".tiers");
+  f.addEventListener("input",()=>{const k=keyOf(f.value);out.hidden=!k;tiers.hidden=!!k;if(!k)return;
+    const hits=en.filter(e=>keyOf(e.n).includes(k)||e.a.some(a=>keyOf(a).includes(k))).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n));
+    out.innerHTML=hits.length?hits.slice(0,60).map(e=>`<span class="t" style="--tc:${TIERS[e.t].color}">${TIERS[e.t].emoji}</span> ${line(e)} <span class="t" style="--tc:${TIERS[e.t].color}">· ${TIERS[e.t].pts}</span>`).join("<br>")+(hits.length>60?`<br><span style="color:var(--faint)">${hits.length-60} more, keep typing</span>`:""):`<span style="color:var(--faint)">not on the sheet</span>`});
 }
 async function drawBox(g,crowd){
   const slate=g.mode==="daily"?slateFor(g.num-1+SLATE_SHIFT):null;
@@ -890,9 +933,8 @@ async function drawBox(g,crowd){
     if(crowd){const top=[...crowd.picks[i].entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
       if(top.length){let names=new Map();if(p){try{(await loadPrompt(p)).forEach(e=>names.set(keyOf(e.n),e))}catch(e){}}
         html+=`<h3>WHAT EVERYONE ELSE SAID</h3>`+top.map(([k,c])=>{const e=names.get(k);return `${esc(e?e.n:k)} <span class="t">· ${c}</span>`}).join("<br>")}}
-    if(p){try{const en=await loadPrompt(p);const alts=sampleAlts(en,r.key,(g.date||"")+r.id);
-      html+=`<h3>OTHER ANSWERS THAT COUNTED</h3>`+alts.map(e=>`<span style="--tc:${TIERS[e.t].color}" class="t">${TIERS[e.t].emoji}</span> ${esc(e.n)} <span class="t" style="--tc:${TIERS[e.t].color}">· ${TIERS[e.t].pts}</span>`).join("<br>")+`<br><span style="color:var(--faint)">${en.length.toLocaleString()} accepted answers in all.</span>`}catch(e){}}
-    box.innerHTML=html||"No other answers to show.";box.dataset.done=1;
+    let en=null;if(p){try{en=await loadPrompt(p);html+=sheetHtml(en,r.key)}catch(e){en=null}}
+    box.innerHTML=html||"No other answers to show.";box.dataset.done=1;if(en)wireSheet(box,en,r.key);
   });
 }
 function logStats(){const h=store.get("scorillion-scores")||{};const v=Object.values(h);if(!v.length)return "";

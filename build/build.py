@@ -1149,13 +1149,61 @@ for c in idx['cats']:
 for f in idx['fams']:
     for v in f['v']:
         if f['fam'] + ':' + v[0] in ADDED: v.append(ADDED[f['fam'] + ':' + v[0]])
+
+# ---------- rarity, the Krillion way ----------
+# Krillion scores rarity against "how often a name actually turns up in what people read", and gives each prompt
+# exactly one 100-point gem: a deep cut that's satisfying to land and that at least a few players will get.
+# Ours: data/fame.json (build/fame.py) holds how often each answer's Wikipedia article is read. Prompts about
+# people are re-ranked by it once their lookups are in; answers with no clear article keep the stat-based fame
+# guess above. Hand-graded prompts about teams, places and things keep their hand tiers and a hand-picked gem
+# (build/gems.json). A prompt whose lookups aren't done yet has no gem until they are. index.json ('e' counts, variant picks) is
+# computed above from the fame guess and is left alone, so past daily slates stay exactly as they were.
+FAME_F = os.path.join(ROOT, 'data', 'fame.json')
+FAME = json.load(open(FAME_F)) if os.path.exists(FAME_F) else {}
+GEMS = json.load(open(os.path.join(HERE, 'gems.json'))) if os.path.exists(os.path.join(HERE, 'gems.json')) else {}  # hand-picked gems: {"prompt id": "Name"}
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams'.split())
+FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer', 'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
+def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
+def cutoffs(n):
+    """How many answers sit in each tier, by familiarity rank. Like Krillion's sheets: a handful of first-thought
+    answers, a few dozen crowd picks, and most of the list deep."""
+    c0 = min(10, max(3, round(1.2 * n ** .3))); c1 = min(c0 * 2, n)
+    c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5)))
+    return c0, c1, c2, c3
+def rarity(pid, names, old):
+    """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
+    g = fgroup(pid); n = len(names)
+    t = [min(4, o) for o in old]
+    want = [i for i in range(n) if n <= 12000 or old[i] <= 3]          # same rule as wanted() in build/fame.py
+    fam = [FAME.get(nm + '|' + g) for nm in names]
+    v = [f[1] if f and f[0] else None for f in fam]
+    matched = [i for i in want if v[i] is not None]
+    ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .95 * len(want) and len(matched) >= .5 * len(want)
+    if ready:
+        c = cutoffs(n)
+        for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):
+            t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
+            if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
+    gem = None
+    if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
+    elif ready:
+        deep = sorted((i for i in matched if t[i] == 4), key=lambda i: (-v[i], names[i]))
+        if deep: gem = deep[min(len(deep) - 1, len(deep) // 10)]     # well into the deep end, but a name real fans know
+    if gem is not None: t[gem] = 5
+    return t
+for c in outc:
+    nt = rarity(c['id'], [e[0] for e in c['e']], [e[1] for e in c['e']])
+    for e, t in zip(c['e'], nt): e[1] = t
+for f in outf:
+    for v in f['v']:
+        v['t'] = rarity(f['fam'] + ':' + v['v'], [f['p'][i][0] for i in v['i']], [f['p'][i][1] for i in v['i']])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for f in outf:
     if not f['v']: continue
-    json.dump({'p': f['p'], 'v': [{'v': v['v'], 'i': v['i']} for v in f['v']]}, open(O + 'f_' + f['fam'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump({'p': f['p'], 'v': [{'v': v['v'], 'i': v['i'], 't': v['t']} for v in f['v']]}, open(O + 'f_' + f['fam'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 tot = sum(len(c['e']) for c in outc); nv = sum(len(f['v']) for f in outf)
 print('static prompts', len(outc), 'answers', tot, '| template families', len(outf), 'variants', nv)
 for c in outc:
-    tc = collections.Counter(e[1] for e in c['e']); print(f"  {c['id']:14} {len(c['e']):6}  " + '/'.join(str(tc[i]) for i in range(5)))
+    tc = collections.Counter(e[1] for e in c['e']); print(f"  {c['id']:14} {len(c['e']):6}  " + '/'.join(str(tc[i]) for i in range(6)))
 for f in outf: print('  FAM', f['fam'], len(f['v']), [v['v'] for v in f['v']][:6])

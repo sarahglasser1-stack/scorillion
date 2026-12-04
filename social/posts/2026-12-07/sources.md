@@ -1,1 +1,1 @@
-- Gems from game 3 prompt "Name a sports video game or game franchise" (site/data, tier 5): Mario Hoops 3-on-3 (Nintendo DS, 2006), Golf With Your Friends (Blacklight Interactive, 2020), The Golf Club (HB Studios, 2014). Madden NFL is tier 0.
+- 904 answers: game 3 prompt nfl_st (social/upcoming.js on main after PR 12). Justin Tucker is tier 0.

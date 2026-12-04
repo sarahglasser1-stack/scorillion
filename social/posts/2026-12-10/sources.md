@@ -1,1 +1,1 @@
-- Answer count for today's oly_gold prompt from the game data (social/upcoming.js). No answers named.
+- 32 NFL + 30 NBA + 30 MLB + 32 NHL + 30 MLS (San Diego FC joined 2025) = 154; matches game data c_teams.json (154). No answers named.

@@ -1,1 +1,2 @@
-- Perfect 10 shown as 1.00 (3-digit board), Montreal 1976: https://en.wikipedia.org/wiki/Perfect_10_(gymnastics) ; https://olympics.com/en/news/snapped-reflections-and-revelations-on-comaneci-s-perfect-10
+- Fastest PL hat-trick 2:56 (Mané, Southampton v Aston Villa, 16 May 2015): https://www.guinnessworldrecords.com/world-records/385454-fastest-hat-trick-in-a-football-soccer-english-premier-league-match ; https://www.skysports.com/football/news/9852435/southamptons-sadio-mane-breaks-robbie-fowlers-record-with-fastest-ever-premier-league-hat-trick
+- Scorer not named: he's an answer to today's EPL hat-trick prompt.

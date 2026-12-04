@@ -1,13 +1,22 @@
 {
   "slides": [
     {
-      "layout": "title",
-      "goat": true,
-      "lines": [
-        "scorillion",
-        "*score breakdown*."
-      ],
-      "sub": "what your answer is worth. swipe."
+      "layout": "climb",
+      "kicker": "scorillion score breakdown",
+      "steps": [
+        [
+          "brick",
+          "0 pts"
+        ],
+        [
+          "glue guy",
+          "30 pts"
+        ],
+        [
+          "one in a scorillion",
+          "100 pts"
+        ]
+      ]
     },
     {
       "layout": "stat",

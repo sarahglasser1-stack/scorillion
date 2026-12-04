@@ -1,4 +1,2 @@
-- Bill Veeck owned Indians, St. Louis Browns, White Sox; sent Eddie Gaedel (3 ft 7 in) to bat in 1951: https://en.wikipedia.org/wiki/Bill_Veeck ; https://baseballhall.org/hall-of-famers/veeck-bill ; https://en.wikipedia.org/wiki/Eddie_Gaedel
-- Philip K. Wrigley owned the Chicago Cubs: https://en.wikipedia.org/wiki/Philip_K._Wrigley
-- Hugh Culverhouse owned the Tampa Bay Buccaneers: https://en.wikipedia.org/wiki/Hugh_Culverhouse
-- All tier 5 in the game data for the agent/owner/commissioner prompt; Roger Goodell is tier 0.
+- San Jose Earthquakes, MLS, founded 1996 as the San Jose Clash: https://en.wikipedia.org/wiki/San_Jose_Earthquakes ; https://www.mlssoccer.com/clubs/san-jose-earthquakes/
+- Game 7 team prompt: gem San Jose Earthquakes, Dallas Cowboys tier 0 (main after PR 12).

@@ -1,2 +1,2 @@
-- Earl Webb, 67 doubles, 1931 Red Sox, still the MLB single-season record: https://en.wikipedia.org/wiki/List_of_Major_League_Baseball_single-season_records ; https://www.guinnessworldrecords.com/world-records/81149-most-doubles-hit-in-a-major-league-baseball-season
-- Name not shown on purpose: Webb is an answer to today's 40-doubles prompt.
+- The Air Up There (1994), Kevin Bacon as an assistant coach recruiting in Kenya: https://en.wikipedia.org/wiki/The_Air_Up_There ; https://www.allmovie.com/movie/the-air-up-there-vm1081734
+- Game 4 sports movie prompt: gem The Air Up There, Rocky tier 0 (main after PR 12).

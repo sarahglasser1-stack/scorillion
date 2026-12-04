@@ -1065,6 +1065,14 @@ for f in FAMS:
     if f['fam'] in KEEPC: f['variants'] = {k: v for k, v in f['variants'].items() if k in KEEPC[f['fam']]}
     if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2000','2002','2004','2006','2008','2010','2012','2014','2016','2018','2020','2022','2024','2026'))}
 FAMS = [f for f in FAMS if f['fam'] not in ('mlb_born', 'f1_nat')]
+# ---------- more prompts (build/more.py), added after launch ----------
+import more
+more.add(globals())
+for f in FAMS:
+    if f['fam'] == 'nfl_posdec': f['known'] = 3
+    if f['fam'] == 'oly_sport':  # individual sports only: 2020-26 team-event rosters aren't in the data
+        f['known'] = 1
+        f['variants'] = {k: v for k, v in f['variants'].items() if k not in ('soccer', 'ice hockey', 'basketball', 'volleyball', 'baseball', 'softball', 'beach volleyball', 'tennis')}
 # ---------- write ----------
 def too_old(fam, v):
     m = re.search(r'(1[89]\d\d)', v)
@@ -1126,6 +1134,8 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
                'olympics': 'oly oly_gold oly_track oly_swim oly_gym oly_winter oly_sports oly_multi oly_3med oly_2gold oly_sport oly_country oly_games oly_sc hosts',
                'golf': 'golf', 'tennis': 'tennis', 'hockey': 'nhl_alltime l_nhl nhl nhlteams nhl_all nhl_team k_ht k_big', 'motor': 'f1 f1_teams f1_tracks f1_nat motor',
                'niche': 'cricket rugby cycling horse cue fight action'}.items():
+    for i in ids.split(): SPORT[i] = k
+for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} for c in outc],

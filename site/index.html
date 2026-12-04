@@ -497,7 +497,7 @@ function buildIndex(entries){
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 const NONPERSON=new Set("teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
-function judge(idx,input){
+function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
   const toks=norm(input).split(" ").filter(Boolean);
   const pick=list=>{if(!list.length)return null;const l=list.slice().sort((a,b)=>a.t-b.t);
@@ -518,7 +518,9 @@ function judge(idx,input){
     const r=pick(c); if(r) return r;
   }
   // nicknames for first names (Mike Jordan, Steph Curry, Chris Paul)
-  if(toks.length>=2&&NICKS[toks[0]]){for(const alt of NICKS[toks[0]]){const kk=alt+toks.slice(1).join("");if(idx.exact.has(kk))return {type:"hit",e:idx.exact.get(kk)}}}
+  if(toks.length>=2&&NICKS[toks[0]]){for(const alt of NICKS[toks[0]]){const kk=alt+toks.slice(1).join("");if(idx.exact.has(kk))return {type:"hit",e:idx.exact.get(kk)}}
+    // nickname plus a typo (steph cury -> Stephen Curry)
+    if(!noNick)for(const alt of NICKS[toks[0]]){const r=judge(idx,alt+" "+toks.slice(1).join(" "),true);if(r.type==="hit"||r.type==="suggest")return {type:"suggest",e:r.e}}}
   // sounds the same (Djokovic/Jokovic, Mbappe/Mbape, Kristaps/Christaps)
   {const q=skel(k);if(q.length>=4&&idx.sk.has(q)){const r=pick(idx.sk.get(q));if(r)return r}}
   // last name right or one letter off, first name close (eric haaland -> Erling Haaland)

@@ -1,0 +1,1 @@
+- 904 answers: game 3 prompt nfl_st answer count via social/upcoming.js (site/data). Justin Tucker listed as tier 0 (most common).

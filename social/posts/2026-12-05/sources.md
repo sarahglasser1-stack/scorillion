@@ -1,0 +1,1 @@
+- Perfect 10 shown as 1.00 (3-digit board), Montreal 1976: https://en.wikipedia.org/wiki/Perfect_10_(gymnastics) ; https://olympics.com/en/news/snapped-reflections-and-revelations-on-comaneci-s-perfect-10

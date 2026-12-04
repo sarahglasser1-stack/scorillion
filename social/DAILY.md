@@ -3,24 +3,25 @@
 The daily scheduled task follows this file. It drafts ONE post for today (America/New_York date),
 renders it, and hands it to Sarah to publish. It never posts to Instagram itself.
 
-## 1. Pick today's post
-Look at today's date and the sports calendar first (web search). Priority:
-1. **Timely**: something big happening today or this week (Super Bowl week, March Madness, NBA/NHL
-   trade deadline, Opening Day, the Masters, World Cup, an anniversary of a famous game *today*,
-   a record just broken). During a big event, post facts about that event.
-2. Otherwise alternate between a **question of the day** (open prompt with many right answers,
-   Scorillion-style: "name a ...") and a **fun fact** (one striking number or story).
-3. Rotate sports across the week (NFL, NBA, MLB, NHL, college, soccer, WNBA, golf, tennis, F1,
-   Olympics...). Check `/mnt/project-files/instagram/` for the last 14 days and do not repeat a sport two days
-   running or reuse a fact/question.
+## 0. Cadence (Sarah, 2026-12-04)
+One feed post a day, published around 12:30 PM ET, no approval needed (standing consent).
+Krillion posted 9 times in its first month (busy launch week, then about weekly); Buffer's
+2026 data says 6–9 posts a week grows reach and followers fastest, so daily is the target.
 
-Voice: the Scorillion brand voice, the same as the game's own copy. Sentence case, short, punchy,
-fan-to-fan locker-room talk with a dry wink. Borrow the game's words: ball knowers, deep cut,
-shot clock, play ball, scouting report, box score, Warm-up / Layup / Glue Guy / Buzzer-beater /
-Sleeper / One in a Scorillion / Brick, "Your grandma had that one.", "Certified ball knower.",
-"First-ballot hall of famer.", "Seek help (respectfully)." The simpler the better: one idea per post.
-Never: gambling or betting language (odds, picks, locks, parlays, spreads), rumors, injuries
-or tragedies played for laughs, politics.
+## 1. Pick today's post (plan around the game, never spoil it)
+Run `node social/upcoming.js <today> 3` (serve `site/` on port 8765 first) to see today's and the
+next days' prompts with their common answers and One in a Scorillion gems. Rotate formats like
+Krillion does, roughly in this order, and never the same format two days running:
+- **Teaser fact** about a topic in TODAY's game (no answers named: a number, a story, a record),
+  e.g. gymnastics prompt today -> the 1976 scoreboard that showed a perfect 10 as 1.00.
+- **Yesterday's deep cuts**: 2–3 One in a Scorillion gems from YESTERDAY's prompts, with what they are.
+- **Yesterday's box score**: a big number from yesterday (how many right answers a prompt had),
+  plus "The obvious one: X. Your grandma had that one."
+- **Question of the day** (not one of the game's prompts), **timely fact** for a big event this
+  week (Super Bowl, March Madness, a record just broken), or a **score joke** like Krillion's
+  "you're worth 10 points".
+Never name an answer to a prompt before its game day is over. Never repeat a fact or a sport two
+days running; check `/mnt/project-files/instagram/` for what already ran.
 
 ## 2. Fact-check (required)
 - Every number, date, name and "first/only/most/record" claim must be confirmed in **two
@@ -47,7 +48,17 @@ python3 social/render.py /tmp/ig/YYYY-MM-DD/post.json
 ```
 Open every PNG and check that nothing overflows or overlaps. Fix and re-render if it does.
 
-## 4. Hand it over
-Copy the folder to `/mnt/project-files/instagram/YYYY-MM-DD/` (slides, caption.txt, sources.md)
-and post ONE short message in the thread with the slides attached and the caption in a code
-block, so Sarah can copy it. Do not open a PR for daily posts.
+## 4. Publish
+Put the post in `social/posts/YYYY-MM-DD/` (post.json, slides, caption.txt, sources.md), commit and
+push it so the PNGs are on raw.githubusercontent.com. Then publish on @scorillion with Claude in
+Chrome (Sarah's Chrome, account @scorillion; if it shows her personal account, switch with the
+saved @scorillion login, never type a password):
+1. On instagram.com, inject a button whose click runs `window.open('https://example.com/','scorhelper')`
+   and a `message` listener that stores `e.data.scor` (origin https://example.com). Real-click it.
+2. In the example.com tab, fetch the PNGs from raw.githubusercontent.com and
+   `window.opener.postMessage({scor:{s1:ArrayBuffer,...}}, 'https://www.instagram.com')`. Close it.
+3. Create > set the files on the dialog's file input with DataTransfer > crop 4:5 > Next > Next >
+   type the caption > check "Add AI label" and Facebook sharing are off > Share. Verify on the profile.
+NEVER use Sarah's clipboard. If Chrome is unreachable, post the slides and caption in the thread
+and tell Sarah it's ready for her to post.
+Copy the folder to `/mnt/project-files/instagram/YYYY-MM-DD/` too.

@@ -27,8 +27,9 @@ Slates reshuffle whenever new prompts are added, so re-check every prompt-linked
 Never name an answer to a prompt before its game day is over. Never repeat a fact or a sport two
 days running; check `/mnt/project-files/instagram/` for what already ran.
 
-Voice: Sarah's voice. EVERYTHING lowercase (slides and caption; render.py enforces it) and NO
-hashtags. Short, punchy, fan-to-fan locker-room talk with a dry wink, using the game's own words:
+Voice: Sarah's voice. EVERYTHING lowercase (slides and caption; render.py enforces it), NO
+hashtags, NO emojis, NO "link in bio" / scorillion.io line. Captions are one or two short casual lines,
+the way she texts ("where'd you land today", "don't say the obvious one"), nothing that sounds like AI copy. Short, punchy, fan-to-fan locker-room talk with a dry wink, using the game's own words:
 ball knowers, deep cut, shot clock, play ball, scouting report, box score, the tier names, "your
 grandma had that one.", "i see you.", "seek help (respectfully)." One idea per post.
 Never: gambling or betting language (odds, picks, locks, parlays, spreads), rumors, injuries or
@@ -50,8 +51,7 @@ Create a working folder (e.g. `/tmp/ig/YYYY-MM-DD/post.json`) using one of the l
 Wrap the word to highlight in `*stars*` (turns amber). Keep text short enough to fit: big
 question ≤ ~60 characters, stat lines ≤ ~26 characters each.
 
-Caption: lowercase, 1–3 short lines, then `scorillion.io (link in bio)`. No hashtags, ever.
-Questions end with "drop your deepest cut below 👇".
+Caption: one or two short lowercase lines in Sarah's voice. No emojis, no hashtags, no link line.
 
 ```
 pip install -q playwright   # if missing; render.py falls back to /opt/pw-browsers/chromium

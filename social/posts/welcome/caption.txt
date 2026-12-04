@@ -1,7 +1,5 @@
-welcome to scorillion 🐐
-
-the daily sports trivia game for real ball knowers. 7 prompts, 25-second shot clock, same game for everyone.
+welcome to scorillion. the daily sports trivia game for real ball knowers. 7 prompts a day, 25 seconds each, same game for everyone.
 
 every prompt has hundreds of right answers. the one everybody says barely gets off the ground. the deep cut nobody thought of sends you into orbit.
 
-new game every night at midnight eastern. play ball at scorillion.io (link in bio)
+new game every night at midnight

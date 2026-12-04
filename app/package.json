@@ -1,0 +1,27 @@
+{
+  "name": "scorillion-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "scorillion for the App Store and Google Play: the scorillion.io site wrapped with Capacitor",
+  "scripts": {
+    "web": "node scripts/copy-web.mjs",
+    "icons": "npx @capacitor/assets generate --ios --android --iconBackgroundColor '#0c1433' --iconBackgroundColorDark '#0c1433' --splashBackgroundColor '#060a16' --splashBackgroundColorDark '#060a16'",
+    "sync": "npm run web && npx cap sync",
+    "ios": "npm run sync && npx cap open ios",
+    "android": "npm run sync && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.0"
+  }
+}

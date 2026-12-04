@@ -1,0 +1,28 @@
+{
+  "appId": "io.scorillion.app",
+  "appName": "Scorillion",
+  "webDir": "www",
+  "backgroundColor": "#060a16",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#060a16"
+  },
+  "android": {
+    "backgroundColor": "#060a16"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#060a16",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#060a16",
+      "overlaysWebView": true
+    },
+    "LocalNotifications": {
+      "iconColor": "#ffc83a"
+    }
+  }
+}

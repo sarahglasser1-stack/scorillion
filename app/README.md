@@ -1,0 +1,39 @@
+# scorillion app (iOS + Android)
+
+The game in `../site` wrapped with [Capacitor](https://capacitorjs.com) so it can go on the App Store and Google Play.
+
+## what the app adds on top of the website
+- **plays offline**: the whole game ships inside the app. When there's signal it pulls the latest data from scorillion.io, so the daily game matches the site and the weekly data refresh reaches the app without an App Store update.
+- **daily reminder** (menu > REMINDER): a 10 AM nudge, skipped on days you already played, with your streak in it.
+- **share sheet**: "SHARE RESULT" opens the phone's share menu (iMessage, IG, etc.) instead of copy-paste.
+- **haptics**: a buzz on every answer, a big one for a 🐐.
+- portrait-locked, full-screen, pixel goat icon and dark splash.
+
+The website also became an installable home-screen app (`site/manifest.webmanifest`, `site/sw.js`), and `site/privacy.html` is the privacy policy the stores ask for.
+
+## when to ship an app update
+Data updates (the weekly refresh, new prompts in `site/data`) reach the app on their own.
+Changes to the game code in `site/index.html` (rules, slate logic, new screens) only reach the app after a new build.
+If slate logic changes, ship the app update the same day, or the app and the site could serve different daily games.
+
+## build it (on a Mac)
+Needs Node 24+, Xcode (free, Mac App Store), and for Android, Android Studio.
+
+    cd app
+    npm install
+    npm run ios        # copies site/ into the app, then opens Xcode
+    npm run android    # same, opens Android Studio
+
+In Xcode: pick the **App** target > Signing & Capabilities > Team = your Apple Developer account. Then Product > Archive > Distribute App > App Store Connect.
+Before each new upload, bump the version (General > Version / Build).
+
+Icons: `python3 app/scripts/make_icons.py` (from the repo root) redraws them from the pixel goat, then `npm run icons` fills the iOS and Android icon sets.
+
+The **App builds** GitHub Action checks that both apps compile on every PR that touches `site/` or `app/`, and attaches a debug Android APK you can install on an Android phone to test.
+
+## store listing basics
+- name: Scorillion · bundle id: `io.scorillion.app` · category: Games > Trivia (secondary: Sports)
+- privacy policy: https://scorillion.io/privacy.html · support: https://scorillion.io
+- App Privacy answers (App Store Connect): collects **Gameplay Content** and a **User ID** (the random anonymous player id), used for **App Functionality** and **Analytics**, **not linked** to identity, **no tracking**.
+- age rating: no objectionable content (4+)
+- uses no encryption beyond HTTPS (already declared in Info.plist, so no export question)

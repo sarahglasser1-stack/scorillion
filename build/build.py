@@ -1,0 +1,1094 @@
+"""Build Ballion's data.json from hand lists + real sports databases."""
+import csv, json, re, unicodedata, sys, collections, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from hand2 import get as hand2
+D = os.environ.get('SCORILLION_DATA', os.path.join(ROOT, 'data')) + '/'  # raw data folder
+L = D + 'lahman/baseballdatabank-2021.2/core/'
+
+def norm(s):
+    s = unicodedata.normalize('NFD', s.lower())
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').replace('ß', 'ss').replace('&', ' and ')
+    s = re.sub(r"['’`.]", '', s); s = re.sub(r'[^a-z0-9]+', ' ', s)
+    s = re.sub(r'\b(the|jr|sr|iii|ii|iv)\b', ' ', s)
+    return re.sub(r'\s+', ' ', s).strip()
+def key(s): return norm(s).replace(' ', '')
+def tcase(n):
+    return ' '.join(w.capitalize() if (w.isupper() and len(w) > 1) else w for w in n.split())
+
+def parse_tiers(t):
+    out = []
+    for tier, s in enumerate(t):
+        for raw in s.split(';'):
+            raw = raw.strip()
+            if not raw or raw.endswith('?') or re.search(r'\bdupe?\b', raw): continue
+            parts = [p.strip() for p in raw.split('|') if p.strip() and not p.strip().endswith('?')]
+            if parts: out.append([parts[0], tier] + parts[1:])
+    return out
+
+class Cat:
+    def __init__(s, id, label, q, hint, fam=None):
+        s.id, s.label, s.q, s.hint, s.fam = id, label, q, hint, fam or id
+        s.e = collections.OrderedDict()   # key -> [name,tier,alts...]
+    def add(s, name, tier, alts=()):
+        name = name.strip()
+        if not name: return
+        k = key(name)
+        if not k: return
+        if k in s.e:
+            cur = s.e[k]; cur[1] = min(cur[1], tier)
+            for a in alts:
+                if a and a not in cur[2:] and a != cur[0]: cur.append(a)
+        else: s.e[k] = [name, tier] + [a for a in alts if a and a != name]
+    def out(s):
+        return dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
+
+CATS = []
+old = json.load(open(os.path.join(HERE, 'old_cats.json')))
+HAND = {c['id']: c for c in old + hand2()}
+def hand_entries(cid): return parse_tiers(HAND[cid]['t'])
+
+# fame maps for overriding data tiers: full-name key -> best tier (also first+last key)
+def fame_from(*cids):
+    m = {}
+    for cid in cids:
+        for e in hand_entries(cid):
+            for n in [e[0]] + e[2:]:
+                k = key(n); m[k] = min(m.get(k, 9), e[1])
+    return m
+def fl_key(name):
+    t = norm(re.sub(r'\(.*?\)', '', name)).split()
+    return (t[0] + t[-1]) if len(t) >= 2 else ''.join(t)
+
+# ---------- static hand categories (those not superseded by data) ----------
+data_backed = {'f1', 'wc', 'mlb', 'qb', 'nba'}
+for cid, c in HAND.items():
+    cat = Cat(cid, c['label'], c['q'], c.get('hint', ''))
+    for e in hand_entries(cid): cat.add(e[0], e[1], e[2:])
+    if cid in data_backed:
+        cat.id = cid + '_hand'; cat.fam = cid   # keep, but data versions below add more
+    CATS.append(cat)
+# The old hand NBA (All-Star) list stays as its own prompt; mark others to be replaced
+CATS = [c for c in CATS if c.id not in ('f1_hand', 'wc_hand', 'qb_hand')]
+for c in CATS:
+    if c.id == 'nba_hand': c.id = 'nba'; c.fam = 'nba_as'
+    if c.id == 'mlb_hand': c.id = 'mlb'; c.fam = 'mlb_as'
+
+FAMS = []  # templated families
+
+# ---------- NBA: every player (nba_api static) ----------
+from nba_api.stats.static import players as nbap
+fame = fame_from('nba')
+nba = Cat('nba_all', 'NBA', 'Name anyone who has played in the NBA.', 'All 75+ seasons. Benchwarmers count.')
+for e in hand_entries('nba'): nba.add(e[0], e[1], e[2:])
+extra_nba = {"Jalen Green":2,"Coby White":3,"Austin Reaves":2,"Cooper Flagg":1,"Dylan Harper":2,"Ace Bailey":2,"Stephon Castle":2,"Zaccharie Risacher":3,"Amen Thompson":2,"Ausar Thompson":3,"Chet Holmgren":2,"Jalen Duren":3,"Franz Wagner":2,"Moritz Wagner":3,"Josh Giddey":2,"Josh Hart":2,"OG Anunoby":2,"Mikal Bridges":2,"Derrick White":2,"Marcus Smart":2,"Lonzo Ball":2,"LaMelo Ball":1,"Bronny James":1,"Jamal Murray":2,"Aaron Gordon":2,"Michael Porter Jr.":2,"Dennis Schroder":3,"Buddy Hield":3,"Bogdan Bogdanovic":3,"Jonas Valanciunas":3,"Steven Adams":2,"Kelly Oubre Jr.":3,"Tobias Harris":3,"Tyler Herro":2,"Duncan Robinson":3,"Jordan Poole":2,"Andrew Wiggins":2,"Jonathan Kuminga":3,"Brandin Podziemski":3,"Alex Caruso":2,"Jarrett Allen":3,"Max Strus":3,"De'Aaron Fox":2,"Keegan Murray":3,"Malik Monk":3,"Zach LaVine":2,"Nikola Vucevic":2,"Lu Dort":3,"Isaiah Hartenstein":3,"Naz Reid":3,"Rudy Gobert":2,"Mike Conley":2,"Julius Randle":2,"Jaden McDaniels":3,"Deni Avdija":3,"Shaedon Sharpe":3,"Scoot Henderson":3,"Anfernee Simons":3,"Jusuf Nurkic":3,"Jerami Grant":3,"Kyle Kuzma":3,"Jordan Clarkson":3,"Collin Sexton":3,"Walker Kessler":3,"Keyonte George":3,"Brandon Miller":2,"Miles Bridges":3,"Terry Rozier":3,"Mark Williams":3,"RJ Barrett":2,"Immanuel Quickley":3,"Jakob Poeltl":3,"Gradey Dick":3,"Jabari Smith Jr.":3,"Jalen Suggs":3,"Wendell Carter Jr.":3,"Herbert Jones":3,"Trey Murphy III":3,"Dejounte Murray":2,"Zach Edey":2,"Desmond Bane":2,"Santi Aldama":3,"Ja Morant":1,"Bilal Coulibaly":3,"Alex Sarr":3,"Jordan Hawkins":3,"Onyeka Okongwu":3,"Jalen Johnson":2,"Dyson Daniels":3,"Clint Capela":3,"Bobby Portis":3,"Brook Lopez":2,"Kevin Huerter":3,"Daniel Gafford":3,"Dereck Lively II":3,"P.J. Washington":3,"Klay Thompson":1,"Jaden Ivey":3,"Ausar":3,"Tari Eason":3,"Fred VanVleet":2,"Victor Oladipo":2,"Lonnie Walker IV":4,"Ben Simmons":2,"Cam Thomas":3,"Nic Claxton":3,"Spencer Dinwiddie":3,"Cam Johnson":3,"Norman Powell":3,"Ivica Zubac":3,"Kris Dunn":3,"Russell Westbrook":1,"Bradley Beal":2,"Grayson Allen":3,"Royce O'Neale":4,"Nick Richards":4,"Jalen Brunson":1,"Mitchell Robinson":3,"Karl-Anthony Towns":1,"Kel'el Ware":3,"Nikola Jovic":3,"Jaime Jaquez Jr.":3,"Andrew Nembhard":3,"Bennedict Mathurin":3,"Pascal Siakam":2,"Myles Turner":2,"T.J. McConnell":3,"Obi Toppin":3,"Aaron Nesmith":3,"Kawhi Leonard":1,"James Harden":1,"Kris Middleton":2,"Malik Beasley":3,"Gary Trent Jr.":3,"Damian Lillard":1,"Kevin Porter Jr.":3,"Matas Buzelis":3,"Josh Green":4,"Cason Wallace":3,"Kon Knueppel":2,"VJ Edgecombe":2,"Tre Johnson":3,"Egor Demin":3,"Jeremiah Fears":3,"Collin Murray-Boyles":3,"Khaman Maluach":3,"Derik Queen":3,"Kasparas Jakucionis":3}
+for n, t in extra_nba.items(): nba.add(n, t)
+for p in nbap.get_players():
+    n = p['full_name']; k = key(n)
+    t = fame.get(k, fame.get(fl_key(n)))
+    if t is None: t = 3 if p['is_active'] else 4
+    nba.add(n, t)
+CATS.append(nba)
+
+# ---------- NFL (nflverse players) ----------
+nfl = list(csv.DictReader(open(D + 'nfl_players.csv')))
+star = {  # hand fame for non-QBs
+ 0: "Jerry Rice;Randy Moss;Travis Kelce;Rob Gronkowski;Justin Jefferson;Tyreek Hill;Emmitt Smith;Barry Sanders;Walter Payton;Adrian Peterson;Christian McCaffrey;Derrick Henry;Saquon Barkley;Lawrence Taylor;Ray Lewis;J.J. Watt;Aaron Donald;Deion Sanders;Reggie White;Justin Tucker;Adam Vinatieri;Pat McAfee;Ja'Marr Chase;Calvin Johnson",
+ 1: "Larry Fitzgerald;Terrell Owens;Tony Gonzalez;Davante Adams;CeeDee Lamb;Cooper Kupp;Puka Nacua;Odell Beckham Jr.;Julio Jones;Antonio Brown;DK Metcalf;Stefon Diggs;A.J. Brown;Amon-Ra St. Brown;Marvin Harrison;Michael Irvin;Cris Carter;Steve Smith Sr.;Chad Johnson;Ochocinco;Megatron;LaDainian Tomlinson;Marshawn Lynch;Bijan Robinson;Jahmyr Gibbs;Ashton Jeanty;Eric Dickerson;Marcus Allen;Bo Jackson;Marshall Faulk;Edgerrin James;Frank Gore;Le'Veon Bell;Ezekiel Elliott;Alvin Kamara;Josh Jacobs;Jonathan Taylor;Shaun Alexander;Thurman Thomas;Curtis Martin;Tony Dorsett;Earl Campbell;Terrell Davis;Jamal Lewis;Priest Holmes;Clinton Portis;Reggie Bush;Micah Parsons;T.J. Watt;Myles Garrett;Ed Reed;Troy Polamalu;Brian Urlacher;Charles Woodson;Champ Bailey;Darrelle Revis;Richard Sherman;Michael Strahan;Bruce Smith;Derrick Thomas;Junior Seau;Von Miller;Nick Bosa;Sauce Gardner;Jalen Ramsey;Ronnie Lott;Mike Singletary;Jason Taylor;Dwight Freeney;Julius Peppers;Jared Allen;Khalil Mack;Sean Taylor;Bobby Wagner;Luke Kuechly;Patrick Willis;Jevon Kearse;Warren Sapp;Ndamukong Suh;Joey Bosa;Aidan Hutchinson;Maxx Crosby;Fred Warner;Derwin James;Jalen Carter;Chris Jones;Morten Andersen;Ray Guy;Sebastian Janikowski;Shane Lechler;Brandon Aubrey;Harrison Butker;Jason Elam;Gary Anderson;George Kittle;Mark Andrews;Brock Bowers;Sam LaPorta;Trey McBride;Jason Witten;Antonio Gates;Shannon Sharpe;Jimmy Graham;Greg Olsen;Zach Ertz;Kellen Winslow;Mike Ditka;Malik Nabers;Garrett Wilson;Chris Olave;Drake London;Nico Collins;Mike Evans;Chris Godwin;DeVonta Smith;Jaylen Waddle;Deebo Samuel;Brandon Aiyuk;Tee Higgins;Rashee Rice;Xavier Worthy;Brian Thomas Jr.;Ladd McConkey;Jaxon Smith-Njigba;Zay Flowers;Terry McLaurin;DJ Moore;Keenan Allen;Mike Williams;Amari Cooper;Jarvis Landry;Tyler Lockett;Adam Thielen;Hines Ward;Wes Welker;Julian Edelman;Andre Johnson;Reggie Wayne;Torry Holt;Isaac Bruce;Andre Reed;James Lofton;Tim Brown;Sterling Sharpe;Herman Moore;Joe Horn;DeAndre Hopkins;Demaryius Thomas;Dez Bryant;Josh Gordon;Alshon Jeffery;Brandon Marshall;Vincent Jackson;Roddy White;Victor Cruz;Kenny Golladay;Allen Robinson;Kenny Stills? ;Breece Hall;Kyren Williams;James Cook;De'Von Achane;Jalen? ;Joe Mixon;Aaron Jones;Nick Chubb;Dalvin Cook;Austin Ekeler;David Johnson;Todd Gurley;Leonard Fournette;Kareem Hunt;Melvin Gordon;Chris Johnson;Arian Foster;Ray Rice;Maurice Jones-Drew;Steven Jackson;Brian Westbrook;Willis McGahee;Fred Taylor;Ricky Williams;Corey Dillon;Jerome Bettis;Eddie George;Ahman Green;Tiki Barber;Warrick Dunn;Garrison Hearst;Ricky Watters;Barry Foster;Natrone Means;Herschel Walker;Roger Craig;John Riggins;Franco Harris;O.J. Simpson;Larry Csonka;Jim Brown;Gale Sayers;Kenny Easley? "}
+starfame = {}
+for t, s in star.items():
+    for n in s.split(';'):
+        n = n.strip()
+        if n and not n.endswith('?'): starfame[key(n)] = t
+qbfame = fame_from('qb')
+def nfl_tier(r):
+    n = r['display_name']; k = key(n)
+    for m in (qbfame, starfame):
+        if k in m: return m[k]
+    try: yrs = int(r['last_season'] or r['rookie_season'] or 0) - int(r['rookie_season'] or 0) + 1
+    except: yrs = 1
+    rnd = r['draft_round']
+    if yrs >= 11 or (rnd == '1' and yrs >= 7): return 2
+    if yrs >= 5 or rnd == '1': return 3
+    return 4
+POS = {
+ 'qb':('Quarterbacks','Name a quarterback who has played in an NFL game.','Since 1974 in the database, plus the legends.',{'QB'}),
+ 'nfl_wr':('Receivers','Name an NFL wide receiver or tight end.','Anyone who has suited up, stars to special teamers.',{'WR','TE'}),
+ 'nfl_rb':('Running backs','Name an NFL running back or fullback.','Bell cows, scatbacks, goal-line guys.',{'RB','FB'}),
+ 'nfl_def':('Defense','Name an NFL defensive player.','Linemen, linebackers, corners, safeties.',{'DE','DT','NT','DL','LB','OLB','ILB','MLB','DB','CB','S','SAF','FS'}),
+ 'nfl_st':('Special teams','Name an NFL kicker, punter or long snapper.','The most niche prompt in the building.',{'K','P','LS'}),
+ 'nfl_ol':('O-line','Name an NFL offensive lineman.','Tackles, guards and centers. Respect the big guys.',{'OT','G','C','OL','T'}),
+}
+for cid,(lab,q,h,ps) in POS.items():
+    c = Cat(cid, lab, q, h)
+    if cid == 'qb':
+        for e in hand_entries('qb'): c.add(e[0], e[1], e[2:])
+    for n, t in starfame.items(): pass
+    for r in nfl:
+        if r['position'] in ps: c.add(r['display_name'], nfl_tier(r))
+    if cid == 'nfl_rb':
+        for n in star[1].split(';'):
+            pass
+    CATS.append(c)
+# hand-add pre-1974 legends to positions
+pre = {'nfl_rb':"Jim Brown;Gale Sayers;O.J. Simpson;Larry Csonka;Franco Harris;Paul Hornung;Jim Taylor;Lenny Moore;Hugh McElhenny;Joe Perry;Marion Motley;Steve Van Buren;Ollie Matson;Red Grange;Bronko Nagurski;Jim Thorpe;Ernie Nevers",
+       'nfl_wr':"Don Hutson;Lance Alworth;Raymond Berry;Paul Warfield;Fred Biletnikoff;Charley Taylor;Bob Hayes;Elroy Hirsch;Mike Ditka;John Mackey;Kellen Winslow;Dave Casper;Lynn Swann;John Stallworth;Steve Largent;Charlie Joiner;Drew Pearson",
+       'nfl_def':"Dick Butkus;Deacon Jones;Merlin Olsen;Joe Greene;Jack Lambert;Jack Ham;Mel Blount;Ray Nitschke;Chuck Bednarik;Night Train Lane;Dick LeBeau;Willie Lanier;Bob Lilly;Alan Page;Carl Eller;Willie Davis;Herb Adderley;Sam Huff;Gino Marchetti;Jack Youngblood;Lee Roy Selmon;Ted Hendricks;Mike Curtis",
+       'nfl_st':"Jan Stenerud;Lou Groza;George Blanda;Tom Dempsey;Garo Yepremian;Nick Lowery;Pat Summerall;Mark Moseley;Ray Guy;Sammy Baugh",
+       'nfl_ol':"Anthony Munoz;Jim Otto;Forrest Gregg;Art Shell;Gene Upshaw;John Hannah;Larry Allen;Jonathan Ogden;Walter Jones;Orlando Pace;Bruce Matthews;Mike Webster;Dwight Stephenson;Jim Parker;Joe Thomas;Jason Kelce;Zack Martin;Trent Williams;Quenton Nelson;Lane Johnson;Tyron Smith;Penei Sewell;Jordan Mailata;Michael Oher;Will Shields;Randall McDaniel;Tony Boselli;Steve Hutchinson;Alan Faneca;Kevin Mawae;Jeff Saturday;Maurkice Pouncey;Travis Frederick;Creed Humphrey;Frank Ragnow;Andrew Whitworth;Jahri Evans;Logan Mankins;Marshal Yanda;Chris Samuels;Willie Roaf;Gary Zimmerman;Russ Grimm;Joe Jacoby;Jackie Slater;Ron Yary;Mike Munchak;Jerry Kramer;Ray? "}
+for c in CATS:
+    if c.id in pre:
+        for n in pre[c.id].split(';'):
+            n = n.strip()
+            if n and not n.endswith('?'): c.add(n, 1 if key(n) in starfame and starfame[key(n)] <= 1 else 2)
+    if c.id == 'nfl_ol':
+        for n in pre['nfl_ol'].split(';')[:4]: c.add(n.strip(), 1)
+        for n in ['Jason Kelce', 'Michael Oher', 'Joe Thomas', 'Jordan Mailata', 'Larry Allen', 'Anthony Munoz']: c.add(n, 1)
+# NFL college template
+fam_rows = collections.defaultdict(set)
+for r in nfl:
+    if r['college_name']: fam_rows[r['college_name']].add(r['display_name'])
+people = {}
+for r in nfl:
+    people[r['display_name']] = min(people.get(r['display_name'], 9), nfl_tier(r))
+FAMS.append(dict(fam='nfl_college', label='NFL by college', q='Name an NFL player who played college football at {v}.', hint='Any position, any NFL era since 1974.',
+                 people=people, variants={v: s for v, s in fam_rows.items() if len(s) >= 150}))
+
+# ---------- MLB (Lahman 1871-2021) ----------
+P = {r['playerID']: r for r in csv.DictReader(open(L + 'People.csv'))}
+AS = collections.Counter(r['playerID'] for r in csv.DictReader(open(L + 'AllstarFull.csv')))
+HOF = {r['playerID'] for r in csv.DictReader(open(L + 'HallOfFame.csv')) if r['inducted'] == 'Y' and r['category'] == 'Player'}
+G = collections.Counter(); TEAMS = collections.defaultdict(set)
+franch = {}; fname = {}
+for r in csv.DictReader(open(L + 'Teams.csv')):
+    franch[(r['yearID'], r['teamID'])] = r['franchID']
+    if int(r['yearID']) >= 2015: fname[r['franchID']] = r['name']
+for r in csv.DictReader(open(L + 'Appearances.csv')):
+    G[r['playerID']] += int(r['G_all'] or 0)
+    f = franch.get((r['yearID'], r['teamID']))
+    if f: TEAMS[f].add(r['playerID'])
+W = collections.Counter(); HR = collections.Counter()
+for r in csv.DictReader(open(L + 'Pitching.csv')): W[r['playerID']] += int(r['W'] or 0)
+for r in csv.DictReader(open(L + 'Batting.csv')): HR[r['playerID']] += int(r['HR'] or 0)
+mfame = fame_from('mlb')
+def mname(pid):
+    p = P[pid]; return f"{p['nameFirst']} {p['nameLast']}".strip()
+def mtier(pid):
+    n = mname(pid); k = key(n)
+    if k in mfame: return mfame[k]
+    a = AS[pid]
+    if pid in HOF: return 1
+    if a >= 5: return 2
+    if a >= 1 or G[pid] >= 1500: return 3
+    return 4
+mall = Cat('mlb_all', 'MLB', 'Name anyone who has played in Major League Baseball.', 'Every big leaguer since 1871 counts. Yes, even the cup-of-coffee guys.')
+for e in hand_entries('mlb'): mall.add(e[0], e[1], e[2:])
+for pid in P:
+    if G[pid] > 0 and P[pid]['nameFirst'].strip(): mall.add(mname(pid), mtier(pid))
+# Chadwick register (keyed to MLB's own player IDs) adds everyone through the latest season
+import glob
+lahman_by_bbref = {r['bbrefID']: pid for pid, r in P.items()}
+CHAD = []
+for f in sorted(glob.glob(D + 'reg/p*.csv')):
+    for r in csv.DictReader(open(f, encoding='utf-8')):
+        if r['mlb_played_first'] and r['name_last']:
+            CHAD.append(r)
+for r in CHAD:
+    first = (r['name_first'] or '').strip()
+    if not first: continue
+    n = f"{first} {r['name_last']}".replace('  ', ' ').strip()
+    pid = lahman_by_bbref.get(r['key_bbref'])
+    if pid and pid in P: continue   # already added with Lahman stats
+    span = int(r['mlb_played_last']) - int(r['mlb_played_first']) + 1
+    t = mfame.get(key(n), 3 if span >= 8 else 4)
+    mall.add(n, t)
+CATS.append(mall)
+w = Cat('mlb_wins', 'Pitching', 'Name an MLB pitcher with 100 or more career wins.', 'Starters from every era. 300-game winners are chalk.')
+for pid, v in W.items():
+    if v >= 100:
+        k = key(mname(pid)); t = mfame.get(k, 1 if v >= 300 else 2 if v >= 220 else 3 if v >= 150 else 4)
+        w.add(mname(pid), t)
+for n in ['Clayton Kershaw','Justin Verlander','Max Scherzer','Zack Greinke','Gerrit Cole','Chris Sale','Madison Bumgarner','Adam Wainwright','Jon Lester','Cole Hamels','Johnny Cueto','Yu Darvish','Masahiro Tanaka','Sonny Gray','Charlie Morton','Lance Lynn','Kyle Hendricks','Jose Quintana','Jacob deGrom']:
+    w.add(n, mfame.get(key(n), 2))
+for n in ['Nolan Ryan','Cy Young','Clayton Kershaw','Randy Johnson','Greg Maddux','Pedro Martinez','Sandy Koufax','Roger Clemens']:
+    w.add(n, 0)
+CATS.append(w)
+h = Cat('mlb_hr', 'Power', 'Name an MLB hitter with 200 or more career home runs.', 'Sluggers from the dead-ball era to the launch-angle era.')
+for pid, v in HR.items():
+    if v >= 200:
+        k = key(mname(pid)); t = mfame.get(k, 1 if v >= 500 else 2 if v >= 380 else 3 if v >= 280 else 4)
+        h.add(mname(pid), t)
+for n, t in [('Aaron Judge',0),('Shohei Ohtani',0),('Kyle Schwarber',2),('Pete Alonso',2),('Juan Soto',1),('Bryce Harper',1),('Mookie Betts',1),('Rafael Devers',2),('Matt Olson',3),('Austin Riley',3),('Christian Yelich',2),('Marcell Ozuna',3),('Jose Ramirez',2),('Corey Seager',2),('Manny Machado',1),('Fernando Tatis Jr',2),('Ronald Acuna Jr',2),('Vladimir Guerrero Jr',1),('Cal Raleigh',2),('Eugenio Suarez',3),('Salvador Perez',2),('Mike Trout',0),('Giancarlo Stanton',1),('Nolan Arenado',2),('Paul Goldschmidt',2)]:
+    h.add(n, t)
+CATS.append(h)
+# MLB franchise template + birth-country template
+active = {'ANA':'Angels','ARI':'Diamondbacks','ATL':'Braves','BAL':'Orioles','BOS':'Red Sox','CHC':'Cubs','CHW':'White Sox','CIN':'Reds','CLE':'Guardians','COL':'Rockies','DET':'Tigers','FLA':'Marlins','HOU':'Astros','KCR':'Royals','LAD':'Dodgers','MIL':'Brewers','MIN':'Twins','NYM':'Mets','NYY':'Yankees','OAK':'Athletics','PHI':'Phillies','PIT':'Pirates','SDP':'Padres','SEA':'Mariners','SFG':'Giants','STL':'Cardinals','TBD':'Rays','TEX':'Rangers','TOR':'Blue Jays','WSN':'Nationals (or Expos)'}
+mpeople = {mname(pid): mtier(pid) for pid in P if G[pid] > 0}
+for e in hand_entries('mlb'): mpeople.setdefault(e[0], e[1])
+mlbv = {nm: {mname(p) for p in TEAMS[f] if p in P} for f, nm in active.items()}
+# 2022 to now: official MLB Stats API full-season rosters
+RT = json.load(open(D + 'mlb_teams_recent.json'))['teams'] if os.path.exists(D + 'mlb_teams_recent.json') else {}
+for nick, names in RT.items():
+    tgt = next((v for v in mlbv if v == nick or v.startswith(nick + ' ')), None)
+    if not tgt: continue
+    for n in names:
+        mlbv[tgt].add(n); mpeople.setdefault(n, mfame.get(key(n), 3))
+FAMS.append(dict(fam='mlb_team', label='MLB by team', q='Name a player who has played for the {v}.', hint='Franchise history counts (Brooklyn Dodgers, Montreal Expos...).',
+                 people=mpeople, variants=mlbv))
+for c in CATS:
+    if c.id == 'mlb_all':
+        for names in RT.values():
+            for n in names: c.add(n, mfame.get(key(n), 4))
+bc = collections.defaultdict(set)
+for pid, p in P.items():
+    if G[pid] > 0 and p['birthCountry'] and p['birthCountry'] != 'USA': bc[p['birthCountry']].add(mname(pid))
+cmap = {'D.R.':'the Dominican Republic','P.R.':'Puerto Rico','CAN':'Canada','Venezuela':'Venezuela','Cuba':'Cuba','Mexico':'Mexico','Japan':'Japan','Panama':'Panama','Colombia':'Colombia','Nicaragua':'Nicaragua','Curacao':'Curaçao','Australia':'Australia','South Korea':'South Korea','Germany':'Germany','Ireland':'Ireland','United Kingdom':'the United Kingdom'}
+FAMS.append(dict(fam='mlb_born', label='MLB around the world', q='Name an MLB player born in {v}.', hint='Big leaguers from outside the U.S.',
+                 people=mpeople, variants={cmap[c]: s for c, s in bc.items() if c in cmap and len(s) >= 30}))
+
+# ---------- World Cup (men 1930-2022, women 1991-2019) ----------
+wpl = {r['player_id']: r for r in csv.DictReader(open(D + 'wc_players.csv'))}
+def wname(r):
+    g, f = r['given_name'], r['family_name']
+    if g in ('', 'not applicable'): return f
+    return f"{g} {f}"
+goals = collections.Counter(r['player_id'] for r in csv.DictReader(open(D + 'wc_goals.csv')) if r['own_goal'] == '0')
+wfame = fame_from('wc', 'epl', 'wsoccer')
+def wtier(pid):
+    r = wpl[pid]; n = wname(r); k = key(n)
+    if k in wfame: return wfame[k]
+    if fl_key(n) in wfame: return wfame[fl_key(n)]
+    g = goals[pid]; tc = int(r['count_tournaments'] or 1)
+    if g >= 8: return 1
+    if g >= 3 or tc >= 4: return 2
+    if g >= 1 or tc >= 3: return 3
+    return 4
+wsc = Cat('wc', 'World Cup', "Name a player who has scored at a men's or women's FIFA World Cup.", "Group stage tap-ins count. Own goals don't.")
+for e in hand_entries('wc'): wsc.add(e[0], e[1], e[2:])
+for pid, g in goals.items():
+    if pid in wpl: wsc.add(wname(wpl[pid]), wtier(pid))
+CATS.append(wsc)
+wro = Cat('wc_roster', 'World Cup rosters', 'Name a player who was on a World Cup roster.', "Men's 1930-2026, women's 1991-2023. Backup keepers count.")
+squads = list(csv.DictReader(open(D + 'wc_squads.csv')))
+for e in hand_entries('wc'): wro.add(e[0], e[1], e[2:])
+for r in squads:
+    pid = r['player_id']
+    if pid in wpl: wro.add(wname(wpl[pid]), wtier(pid))
+CATS.append(wro)
+byteam = collections.defaultdict(set); wpeople = {}
+for r in squads:
+    pid = r['player_id']
+    if pid in wpl:
+        n = wname(wpl[pid]); byteam[r['team_name']].add(n); wpeople[n] = min(wpeople.get(n, 9), wtier(pid))
+apps = collections.Counter()
+for (t, tour) in {(r['team_name'], r['tournament_id']) for r in squads}: apps[t] += 1
+TEAMFIX = {'USA':'United States','China PR':'China','Korea Republic':'South Korea','Republic of Ireland':'Ireland','IR Iran':'Iran',"Côte d'Ivoire":'Ivory Coast','Türkiye':'Turkey','Czechia':'Czech Republic','Cabo Verde':'Cape Verde','Curaçao':'Curacao','Congo DR':'DR Congo'}
+def wc_extra(path):
+    out = []
+    if not os.path.exists(path): return out
+    for line in open(path, encoding='utf-8'):
+        p = line.rstrip('\n').split('\t')
+        if len(p) < 3 or not p[0]: continue
+        out.append((tcase(p[0]), TEAMFIX.get(p[1], p[1]), int(p[2] or 0)))
+    return out
+WCSTAR = {key(n): t for n, t in [('Lamine Yamal',1),('Erling Haaland',0),('Jude Bellingham',1),('Kylian Mbappe',0),('Lionel Messi',0),('Cristiano Ronaldo',0),('Harry Kane',1),('Vinicius Junior',1),('Jamal Musiala',1),('Florian Wirtz',1),('Pedri',1),('Ousmane Dembele',1),('Bukayo Saka',1),('Lautaro Martinez',1),('Julian Alvarez',1),('Mohamed Salah',1),('Achraf Hakimi',1),('Christian Pulisic',1),('Son Heungmin',1),('Kai Havertz',2),('Cody Gakpo',2),('Romelu Lukaku',1),('Kevin De Bruyne',1),('Luka Modric',1),('Virgil Van Dijk',1),('Neymar Jr',1),('Alexis Mac Allister',2),('Enzo Fernandez',2),('Mikel Oyarzabal',2),('Aitana Bonmati',1),('Alexia Putellas',1),('Sam Kerr',1),('Alex Morgan',0),('Megan Rapinoe',0),('Trinity Rodman',1),('Lauren James',1),('Alessia Russo',1),('Mary Earps',1),('Lucy Bronze',1),('Marta',0),('Christine Sinclair',1),('Hinata Miyazawa',2),('Salma Paralluelo',2),('Linda Caicedo',2)]}
+for path in [D + 'wwc2023.tsv', D + 'wc2026.tsv']:
+    for n, team, g in wc_extra(path):
+        k = key(n); t = min(WCSTAR.get(k, 9), wfame.get(k, wfame.get(fl_key(n), 2 if g >= 3 else 3 if g >= 1 else 4)))
+        wro.add(n, t)
+        if g > 0: wsc.add(n, t)
+        byteam[team].add(n); wpeople[n] = min(wpeople.get(n, 9), t)
+    for team in {x[1] for x in wc_extra(path)}: apps[team] += 1
+FAMS.append(dict(fam='wc_team', label='World Cup by country', q='Name a player who represented {v} at a World Cup.', hint="Men's or women's squads. Any tournament.",
+                 people=wpeople, variants={v: s for v, s in byteam.items() if len(s) >= 70}))
+wn = Cat('wc_nations', 'World Cup nations', "Name a country that has played at a men's or women's World Cup.", 'Defunct nations count (Zaire, Yugoslavia, Soviet Union).')
+for t, n in apps.items():
+    wn.add(t, 0 if t in ('Brazil', 'Germany', 'Argentina', 'France', 'Italy', 'England', 'Spain') else 1 if n >= 14 else 2 if n >= 8 else 3 if n >= 3 else 4)
+for a, b in [('United States', 'USA'), ('West Germany', 'Germany'), ('Netherlands', 'Holland'), ('South Korea', 'Korea Republic'), ('Ivory Coast', "Côte d'Ivoire")]:
+    if key(a) in wn.e: wn.e[key(a)].append(b)
+CATS.append(wn)
+
+# ---------- Olympics 1896-2016 ----------
+noc = {}
+with open(D + 'noc.csv', newline='') as f:
+    for r in csv.DictReader(f): noc[r['NOC']] = r['region']
+ostar = {0: "Michael Phelps;Usain Bolt;Simone Biles;Katie Ledecky;Carl Lewis;Jesse Owens;Nadia Comaneci;Mark Spitz",
+         1: "Florence Griffith Joyner;Jackie Joyner-Kersee;Eliud Kipchoge;Mo Farah;Allyson Felix;Shelly-Ann Fraser-Pryce;Michael Johnson;Sebastian Coe;Paavo Nurmi;Emil Zatopek;Larisa Latynina;Bjorn Daehlie;Marit Bjorgen;Ole Einar Bjorndalen;Apolo Anton Ohno;Eric Heiden;Bonnie Blair;Katarina Witt;Sonja Henie;Kristi Yamaguchi;Yuzuru Hanyu;Shaun White;Lindsey Vonn;Mikaela Shiffrin;Jean-Claude Killy;Hermann Maier;Bode Miller;Ian Thorpe;Ryan Lochte;Missy Franklin;Dara Torres;Natalie Coughlin;Greg Louganis;Mary Lou Retton;Shawn Johnson;Nastia Liukin;Gabby Douglas;Aly Raisman;Kerri Strug;Olga Korbut;Vera Caslavska;Haile Gebrselassie;Kenenisa Bekele;Abebe Bikila;David Rudisha;Wayde van Niekerk;Gail Devers;Edwin Moses;Bob Beamon;Dick Fosbury;Al Oerter;Bruce Jenner;Daley Thompson;Steve Redgrave;Chris Hoy;Bradley Wiggins;Jason Kenny;Laura Kenny;Ben Ainslie;Cathy Freeman;Dawn Fraser;Kosuke Kitajima;Sun Yang;Lin Dan;Zhang Yining;Ma Long;Deng Yaping;Guo Jingjing;Yao Ming;LeBron James;Kobe Bryant;Kevin Durant;Lisa Leslie;Diana Taurasi;Sue Bird;Teddy Riner;Mijain Lopez;Aleksandr Karelin;Teofilo Stevenson;Vasyl Lomachenko;Oscar De La Hoya;Muhammad Ali;Andre Ward;Laszlo Papp;Rafer Johnson;Bob Mathias;Valeriy Borzov;Sergey Bubka;Yelena Isinbayeva;Javier Sotomayor;Kenenisa dupe;Tirunesh Dibaba;Vivian Cheruiyot;Allyson dupe;Sanya Richards-Ross;Veronica Campbell-Brown;Merlene Ottey;Asafa Powell;Yohan Blake;Justin Gatlin;Maurice Greene;Donovan Bailey;Linford Christie;Ashton Eaton;Jessica Ennis-Hill;Kelly Holmes;Paula Radcliffe;Hicham El Guerrouj;Noah Ngeny;Ezekiel Kemboi;Galen Rupp;Meb Keflezighi"}
+osf = {}; ostar_name = {}
+for t, s in ostar.items():
+    for n in s.split(';'):
+        n = n.strip()
+        if n and 'dupe' not in n:
+            osf[key(n)] = t; osf[fl_key(n)] = min(osf.get(fl_key(n), 9), t); ostar_name[fl_key(n)] = n
+def oclean(n):
+    n = re.sub(r'\s*\(.*?\)', '', n); n = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', '', n).strip()
+    m = re.search(r'"([^"]+)"', n)
+    if m: return m.group(1).strip() + ' ' + n.split()[-1]
+    n = n.replace('"', '')
+    t = n.split()
+    if len(t) > 2 and not any(w.lower() in ('van','de','da','der','von','dos','del','la','le','di') for w in t[1:-1]): n = t[0] + ' ' + t[-1]
+    return n
+oly = list(csv.DictReader(open(D + 'oly.csv')))
+med = collections.defaultdict(set); ath = {}
+for r in oly:
+    if r['Medal'] != 'NA': med[r['ID']].add((r['Games'], r['Event'], r['Medal']))
+for r in oly: ath[r['ID']] = r
+def otier(i):
+    n = oclean(ath[i]['Name']); k = key(n)
+    for kk in (k, fl_key(n)):
+        if kk in osf: return osf[kk]
+    m = len(med[i])
+    return 1 if m >= 7 else 2 if m >= 4 else 3 if m >= 2 else 4
+def oalts(n):
+    t = n.split()
+    a = []
+    if len(t) > 2: a += [t[0] + ' ' + t[-1], t[0] + ' ' + t[1]]
+    return a
+def ocat(cid, label, q, hint, pred):
+    c = Cat(cid, label, q, hint)
+    for i, ms in med.items():
+        r = ath[i]
+        if pred(r, ms):
+            n = oclean(r['Name']); al = oalts(n)
+            if fl_key(n) in ostar_name and ostar_name[fl_key(n)] != n: al = [n] + al; n = ostar_name[fl_key(n)]
+            c.add(n, otier(i), al)
+    return c
+CATS.append(ocat('oly_gold', 'Olympic gold', 'Name an Olympic gold medalist.', 'Summer or Winter, any sport, 1896 to Milano Cortina 2026.', lambda r, ms: any(m[2] == 'Gold' for m in ms)))
+CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: r['Sport'] == 'Athletics'))
+CATS.append(ocat('oly_swim', 'Swimming', 'Name an Olympic medalist in swimming or diving.', 'The pool is deep. So is this list.', lambda r, ms: r['Sport'] in ('Swimming', 'Diving')))
+CATS.append(ocat('oly_gym', 'Gymnastics', 'Name an Olympic gymnastics medalist.', 'Artistic, rhythmic or trampoline.', lambda r, ms: r['Sport'] in ('Gymnastics', 'Rhythmic Gymnastics', 'Trampolining')))
+CATS.append(ocat('oly_winter', 'Winter Olympics', 'Name a Winter Olympics medalist.', 'Skiing, skating, sliding, curling, hockey.', lambda r, ms: r['Season'] == 'Winter'))
+# recent stars (2020/2022/2024/2026) by hand into those cats
+recent = {'oly_gold': "Leon Marchand;Noah Lyles;Julien Alfred;Mondo Duplantis|Armand Duplantis;Sydney McLaughlin-Levrone|Sydney McLaughlin;Faith Kipyegon;Rebeca Andrade;Sunisa Lee|Suni Lee;Caeleb Dressel;Ariarne Titmus;Summer McIntosh;Pan Zhanle;Kaylia Nemour;Shinji? ;Jakob Ingebrigtsen;Karsten Warholm;Femke Bol;Letsile Tebogo;Arshad Nadeem;Neeraj Chopra;Tamirat Tola;Sifan Hassan;Beatrice Chebet;Yulimar Rojas;Elaine Thompson-Herah;Hidilyn Diaz;Novak Djokovic;Zheng Qinwen;Rayssa? ;Arisa Trew;Keegan Palmer;Yuto Horigome;Ayumu Hirano;Eileen Gu;Chloe Kim;Su Yiming;Nathan Chen;Kamila? ;Johannes Thingnes Boe;Therese Johaug;Kaillie Humphries;Erin Jackson;Ireen Wust;Nils van der Poel;Marco Odermatt;Mikaela? ;Lara Gut-Behrami;Federica Brignone;Breezy Johnson;Gabby Thomas;Cole Hocker;Quincy Hall;Masai Russell;Valarie Allman;Ryan Crouser;Tara Davis-Woodhall;Rai Benjamin;Grant Holloway;Tobi Amusan? ;Torri Huske;Kate Douglass;Regan Smith;Bobby Finke;Gretchen Walsh? ;Jordan Chiles? ;Jade Carey;Hezly Rivera? ;Paul Chelimo? ;Kipchoge dupe",
+          'oly_track': "Noah Lyles;Julien Alfred;Mondo Duplantis|Armand Duplantis;Sydney McLaughlin-Levrone|Sydney McLaughlin;Faith Kipyegon;Jakob Ingebrigtsen;Karsten Warholm;Femke Bol;Letsile Tebogo;Arshad Nadeem;Neeraj Chopra;Sifan Hassan;Beatrice Chebet;Yulimar Rojas;Elaine Thompson-Herah;Gabby Thomas;Sha'Carri Richardson;Fred Kerley;Kishane Thompson;Cole Hocker;Quincy Hall;Masai Russell;Valarie Allman;Ryan Crouser;Tara Davis-Woodhall;Rai Benjamin;Grant Holloway;Athing Mu;Marileidy Paulino;Andre De Grasse;Lamont Marcell Jacobs;Mutaz Essa Barshim;Gianmarco Tamberi;Nafissatou Thiam;Katarina Johnson-Thompson;Damian Warner;Joshua Cheptegei;Peres Jepchirchir;Tamirat Tola",
+          'oly_swim': "Leon Marchand;Caeleb Dressel;Ariarne Titmus;Summer McIntosh;Pan Zhanle;Torri Huske;Kate Douglass;Regan Smith;Bobby Finke;Gretchen Walsh;Kaylee McKeown;Mollie O'Callaghan;Emma McKeon;Adam Peaty;Tom Dean;Duncan Scott;David Popovici;Kristof Milak;Evgeny Rylov;Lydia Jacoby;Quan Hongchan;Chen Yuxi;Tom Daley",
+          'oly_gym': "Rebeca Andrade;Sunisa Lee|Suni Lee;Kaylia Nemour;Jordan Chiles;Jade Carey;Hezly Rivera;Daiki Hashimoto;Shinnosuke Oka;Rhys McClenaghan;Carlos Yulo;Nina Derwael;Alice D'Amato;Manila Esposito;Zou Jingyuan;Max Whitlock",
+          'oly_winter': "Eileen Gu;Chloe Kim;Su Yiming;Nathan Chen;Johannes Thingnes Boe;Therese Johaug;Kaillie Humphries;Erin Jackson;Ireen Wust;Nils van der Poel;Marco Odermatt;Lara Gut-Behrami;Federica Brignone;Breezy Johnson;Ilia Malinin;Alysa Liu;Jordan Stolz;Mark McMorris;Jamie Anderson;Red Gerard;Anna Gasser;Zoi Sadowski-Synnott;Ester Ledecka;Sofia Goggia;Petra Vlhova;Jessie Diggins;Klaebo|Johannes Hosflot Klaebo;Shaun White;Mikaela Shiffrin;Yuzuru Hanyu;Kamila Valieva"}
+for c in CATS:
+    if c.id in recent:
+        for raw in recent[c.id].split(';'):
+            raw = raw.strip()
+            if not raw or raw.endswith('?') or 'dupe' in raw: continue
+            ps = raw.split('|'); c.add(ps[0], osf.get(key(ps[0]), 2), ps[1:])
+        for k, t in osf.items():  # boost known stars present
+            if k in c.e: c.e[k][1] = min(c.e[k][1], t)
+for c in CATS:
+    if c.id == 'oly_winter':
+        for n in ['Shaun White','Lindsey Vonn','Mikaela Shiffrin','Apolo Anton Ohno','Chloe Kim','Eileen Gu','Yuzuru Hanyu']: c.add(n, 0)
+# fl-key boosts for stars
+for c in CATS:
+    if c.id.startswith('oly_'):
+        for k, e in c.e.items():
+            fk = fl_key(e[0])
+            if fk in osf: e[1] = min(e[1], osf[fk])
+# ---- 2020-2026 official individual medalists (olympics.com data service) ----
+import os
+OCODE = {'ATH':'Athletics','SWM':'Swimming','DIV':'Diving','OWS':'Swimming','GAR':'Gymnastics','GRY':'Rhythmic Gymnastics','GTR':'Trampolining',
+ 'WRE':'Wrestling','FEN':'Fencing','BOX':'Boxing','JUD':'Judo','SHO':'Shooting','ROW':'Rowing','CSP':'Canoeing','CSL':'Canoeing','TTE':'Table Tennis',
+ 'BDM':'Badminton','WLF':'Weightlifting','TKW':'Taekwondo','ARC':'Archery','ARC-O':'Archery','CTR':'Cycling','CRD':'Cycling','MTB':'Cycling','BMX':'Cycling','BMF':'Cycling',
+ 'TRI':'Triathlon','GLF':'Golf','TEN':'Tennis','MPN':'Modern Pentathlon','SKB':'Skateboarding','SRF':'Surfing','CLB':'Sport Climbing','KTE':'Karate','BKG':'Breaking','EQU':'Equestrianism','SAL':'Sailing',
+ 'ALP':'Alpine Skiing','CCS':'Cross Country Skiing','BTH':'Biathlon','SSK':'Speed Skating','STK':'Short Track Speed Skating','FSK':'Figure Skating','SBD':'Snowboarding','FRS':'Freestyle Skiing',
+ 'LUG':'Luge','BOB':'Bobsleigh','SKN':'Skeleton','SJP':'Ski Jumping','NCB':'Nordic Combined','CUR':'Curling','SMT':'Ski Mountaineering'}
+WINTER = {'ALP','CCS','BTH','SSK','STK','FSK','SBD','FRS','LUG','BOB','SKN','SJP','NCB','CUR','SMT','IHO'}
+NOCX = {'ROC':'Russia','AIN':None,'EOR':None,'TPE':'Taiwan','HKG':'China'}
+RECENT = []
+if os.path.exists(D + 'oly_recent.json'):
+    for games, rows in json.load(open(D + 'oly_recent.json')).items():
+        for row in rows:
+            n, rnoc, codes, medals = (row.split('\t') + ['', '', '', ''])[:4]
+            n = tcase(n); codes = codes.split('/')
+            RECENT.append(dict(n=n, noc=rnoc, codes=codes, m=medals, games=games))
+def rtier(r):
+    k = key(r['n'])
+    if k in osf: return osf[k]
+    if fl_key(r['n']) in osf: return osf[fl_key(r['n'])]
+    g = r['m'].count('G'); tot = len(r['m'])
+    return 2 if g >= 3 else 3 if tot >= 2 or g >= 1 else 4
+for c in CATS:
+    if not c.id.startswith('oly_') or c.id == 'oly_sports': continue
+    for r in RECENT:
+        cs = set(r['codes']); t = rtier(r)
+        ok = {'oly_gold': 'G' in r['m'], 'oly_track': 'ATH' in cs, 'oly_swim': bool(cs & {'SWM','DIV','OWS'}),
+              'oly_gym': bool(cs & {'GAR','GRY','GTR'}), 'oly_winter': bool(cs & WINTER)}.get(c.id, False)
+        if ok: c.add(r['n'], t, oalts(r['n']))
+# Olympic sports ever + templates
+osp = Cat('oly_sports', 'Olympic history', 'Name a sport that has been on the Olympic program, ever.', 'Including the ones they dropped (tug of war, art competitions).')
+spc = collections.Counter(r['Sport'] for r in oly)
+for s, n in spc.items():
+    osp.add(s, 0 if s in ('Athletics', 'Swimming', 'Gymnastics', 'Basketball', 'Football', 'Ice Hockey') else 1 if n > 8000 else 2 if n > 2500 else 3 if n > 300 else 4,
+            {'Athletics': ['Track and Field'], 'Football': ['Soccer'], 'Tug-Of-War': ['Tug of War'], 'Art Competitions': ['Art', 'Arts'], 'Jeu De Paume': ['Real Tennis'], 'Motorboating': ['Powerboating'], 'Military Ski Patrol': ['Ski Patrol'], 'Basque Pelota': ['Pelota'], 'Table Tennis': ['Ping Pong'], 'Ice Hockey': ['Hockey']}.get(s, []))
+for s, t in [('Skateboarding', 2), ('Surfing', 2), ('Sport Climbing', 2), ('Breaking', 2), ('Karate', 3), ('Baseball/Softball', 3), ('Flag Football', 2), ('Cricket (2028)', 3), ('Squash', 3), ('Lacrosse (2028)', 3), ('BMX', 2), ('Ski Mountaineering', 4), ('3x3 Basketball', 2), ('Freestyle Skiing', 2), ('Snowboarding', 1)]:
+    osp.add(s, t)
+CATS.append(osp)
+opeople = {}; bysport = collections.defaultdict(set); bycountry = collections.defaultdict(set)
+for i, ms in med.items():
+    r = ath[i]; n = oclean(r['Name']); opeople[n] = min(opeople.get(n, 9), otier(i))
+    bysport[r['Sport']].add(n); reg = noc.get(r['NOC'], r['Team'])
+    if reg and reg != 'NA': bycountry[reg].add(n)
+for r in RECENT:
+    t = rtier(r); opeople[r['n']] = min(opeople.get(r['n'], 9), t)
+    for cd in r['codes']:
+        if cd in OCODE: bysport[OCODE[cd]].add(r['n'])
+    reg = NOCX.get(r['noc'], noc.get(r['noc']))
+    if reg and reg != 'NA': bycountry[reg].add(r['n'])
+FAMS.append(dict(fam='oly_sport', label='Olympic medalists', q='Name an Olympic medalist in {v}.', hint='1896 to 2026, any country.',
+                 people=opeople, variants={('soccer' if s == 'Football' else 'field hockey' if s == 'Hockey' else s.lower()): v for s, v in bysport.items() if len(v) >= 120 and s not in ('Art Competitions',)}))
+FAMS.append(dict(fam='oly_country', label='Olympians by country', q='Name an Olympic medalist from {v}.', hint='Any sport, 1896 to 2026.',
+                 people=opeople, variants={('the USA' if c == 'USA' else 'Great Britain' if c == 'UK' else 'the Netherlands' if c == 'Netherlands' else c): v for c, v in bycountry.items() if len(v) >= 120}))
+
+# ---------- F1 (f1db, through 2025) ----------
+if not os.path.isdir(D + 'f1'):  # f1db ships zipped
+    import zipfile; zipfile.ZipFile(D + 'f1db.zip').extractall(D + 'f1')
+fd = list(csv.DictReader(open(D + 'f1/f1db-drivers.csv')))
+ffame = fame_from('f1')
+fc = Cat('f1', 'Formula 1', 'Name a driver who has started a Formula 1 Grand Prix.', 'Champions, backmarkers, one-race wonders.')
+for e in hand_entries('f1'): fc.add(e[0], e[1], e[2:])
+fpeople = {}; fnat = collections.defaultdict(set)
+for r in fd:
+    if int(r['totalRaceStarts'] or 0) < 1: continue
+    n = r['name']; k = key(n)
+    t = ffame.get(k, 1 if int(r['totalChampionshipWins'] or 0) else 2 if int(r['totalRaceWins'] or 0) >= 5 else 3 if int(r['totalPodiums'] or 0) >= 1 else 4)
+    fc.add(n, t, [r['fullName']] if r['fullName'] != n else []); fpeople[n] = t; fnat[r['nationalityCountryId']].add(n)
+CATS.append(fc)
+cons = Cat('f1_teams', 'F1 teams', 'Name a Formula 1 constructor, past or present.', 'Works teams, privateers, short-lived disasters.')
+for r in csv.DictReader(open(D + 'f1/f1db-constructors.csv')):
+    if int(r['totalRaceStarts'] or 0) < 1: continue
+    wins = int(r['totalRaceWins'] or 0); n = r['name']
+    t = 0 if n in ('Ferrari', 'McLaren', 'Mercedes', 'Red Bull', 'Williams') else 1 if wins >= 30 else 2 if wins >= 5 else 3 if wins >= 1 or int(r['totalRaceStarts']) >= 100 else 4
+    cons.add(n, t, [r['fullName']] if r['fullName'] != n else [])
+for a, b in [('Red Bull', 'Red Bull Racing'), ('RB', 'Racing Bulls'), ('Haas', 'Haas F1'), ('Sauber', 'Kick Sauber'), ('Cadillac', 'Cadillac F1')]:
+    if key(a) in cons.e: cons.e[key(a)].append(b)
+cons.add('Cadillac', 2); cons.add('Audi', 2)
+CATS.append(cons)
+circ = Cat('f1_tracks', 'Circuits', 'Name a circuit that has hosted a Formula 1 World Championship race.', 'Street circuits and long-gone tracks count.')
+for r in csv.DictReader(open(D + 'f1/f1db-circuits.csv')):
+    n = r['name']; held = int(r['totalRacesHeld'] or 0)
+    t = 0 if n in ('Monaco', 'Monza', 'Silverstone', 'Spa-Francorchamps') else 1 if held >= 30 else 2 if held >= 10 else 3 if held >= 3 else 4
+    circ.add(n, t, [x for x in [r['fullName'], r['placeName']] if x and x != n])
+CATS.append(circ)
+natname = {'united-kingdom':'the UK','italy':'Italy','france':'France','united-states-of-america':'the USA','germany':'Germany','brazil':'Brazil','argentina':'Argentina','switzerland':'Switzerland','belgium':'Belgium','japan':'Japan','australia':'Australia','netherlands':'the Netherlands','south-africa':'South Africa','austria':'Austria','spain':'Spain','sweden':'Sweden','canada':'Canada','finland':'Finland','mexico':'Mexico','new-zealand':'New Zealand'}
+FAMS.append(dict(fam='f1_nat', label='F1 by nationality', q='Name a Formula 1 driver from {v}.', hint='Anyone who started a Grand Prix.',
+                 people=fpeople, variants={natname[c]: s for c, s in fnat.items() if c in natname and len(s) >= 12}))
+
+
+# ---------- more templated prompts (so daily slates don't repeat for months) ----------
+# MLB by debut decade + home state (Lahman + Chadwick)
+deb = collections.defaultdict(set)
+for pid, pr in P.items():
+    if G[pid] > 0 and pr['nameFirst'].strip() and pr['debut'][:4].isdigit():
+        deb[pr['debut'][:3] + '0s'].add(mname(pid))
+for r in CHAD:
+    if r['name_first'] and r['mlb_played_first'] and int(r['mlb_played_first']) >= 2022:
+        n = f"{r['name_first']} {r['name_last']}".strip(); deb['2020s'].add(n); mpeople.setdefault(n, 4)
+FAMS.append(dict(fam='mlb_decade', label='MLB by decade', q='Name an MLB player who debuted in the {v}.', hint='Their first big-league game came in that decade.',
+                 people=mpeople, variants={d: v for d, v in deb.items() if len(v) >= 150}))
+STATES = {'AL':'Alabama','AZ':'Arizona','AR':'Arkansas','CA':'California','CO':'Colorado','CT':'Connecticut','DE':'Delaware','FL':'Florida','GA':'Georgia','HI':'Hawaii','ID':'Idaho','IL':'Illinois','IN':'Indiana','IA':'Iowa','KS':'Kansas','KY':'Kentucky','LA':'Louisiana','ME':'Maine','MD':'Maryland','MA':'Massachusetts','MI':'Michigan','MN':'Minnesota','MS':'Mississippi','MO':'Missouri','MT':'Montana','NE':'Nebraska','NV':'Nevada','NH':'New Hampshire','NJ':'New Jersey','NM':'New Mexico','NY':'New York','NC':'North Carolina','ND':'North Dakota','OH':'Ohio','OK':'Oklahoma','OR':'Oregon','PA':'Pennsylvania','RI':'Rhode Island','SC':'South Carolina','SD':'South Dakota','TN':'Tennessee','TX':'Texas','UT':'Utah','VT':'Vermont','VA':'Virginia','WA':'Washington State','WV':'West Virginia','WI':'Wisconsin','WY':'Wyoming','DC':'Washington, D.C.'}
+bst = collections.defaultdict(set)
+for pid, pr in P.items():
+    if G[pid] > 0 and pr['birthCountry'] == 'USA' and pr['birthState'] in STATES and pr['nameFirst'].strip():
+        bst[STATES[pr['birthState']]].add(mname(pid))
+FAMS.append(dict(fam='mlb_state', label='MLB hometowns', q='Name an MLB player born in {v}.', hint='Any era. Their birthplace, not where they played.',
+                 people=mpeople, variants={st: v for st, v in bst.items() if len(v) >= 60}))
+# NFL by rookie decade, and position group by decade
+rdec = collections.defaultdict(set); pdec = collections.defaultdict(set)
+GROUP = {'QB':'quarterback','WR':'wide receiver','TE':'tight end','RB':'running back','LB':'linebacker','OLB':'linebacker','ILB':'linebacker','MLB':'linebacker','CB':'cornerback','DB':'defensive back','S':'safety','SAF':'safety','FS':'safety','DE':'defensive end','DT':'defensive tackle','NT':'defensive tackle','K':'kicker','P':'punter'}
+for r in nfl:
+    y = r['rookie_season']
+    if y and y.isdigit():
+        d = y[:3] + '0s'; rdec[d].add(r['display_name'])
+        g = GROUP.get(r['position'])
+        if g: pdec[(g, d)].add(r['display_name'])
+FAMS.append(dict(fam='nfl_decade', label='NFL by decade', q='Name an NFL player whose rookie season came in the {v}.', hint='Any position.',
+                 people=people, variants={d: v for d, v in rdec.items() if len(v) >= 150}))
+FAMS.append(dict(fam='nfl_posdec', label='NFL eras', q='Name an NFL {v}.', hint='Rookie season in that decade. Any team.',
+                 people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60}))
+# World Cup by tournament
+bytour = collections.defaultdict(set)
+for r in squads:
+    pid = r['player_id']
+    if pid in wpl: bytour[r['tournament_name'].replace('FIFA ', '')].add(wname(wpl[pid]))
+for path, lab in [(D + 'wwc2023.tsv', "2023 Women's World Cup"), (D + 'wc2026.tsv', "2026 Men's World Cup")]:
+    for n, team, g in wc_extra(path): bytour[lab].add(n)
+FAMS.append(dict(fam='wc_tour', label='World Cup history', q='Name a player who was on a squad at the {v}.', hint='Any country. Stars and backups both count.',
+                 people=wpeople, variants={t.replace("Men's World Cup", "men's World Cup").replace("Women's World Cup", "women's World Cup"): v for t, v in bytour.items() if len(v) >= 100}))
+# Olympics by Games, and sport x country
+bygames = collections.defaultdict(set); sc = collections.defaultdict(set)
+for i, ms in med.items():
+    r = ath[i]; n = oclean(r['Name']); reg = noc.get(r['NOC'], r['Team'])
+    for g in {m[0] for m in ms}:
+        bygames[f"{g} ({r['City'] if g == r['Games'] else ''})".replace(' ()', '')].add(n)
+    if reg and reg != 'NA': sc[(r['Sport'], reg)].add(n)
+games_city = {}
+for r in oly: games_city[r['Games']] = r['City']
+bygames2 = collections.defaultdict(set)
+for i, ms in med.items():
+    n = oclean(ath[i]['Name'])
+    for g in {m[0] for m in ms}: bygames2[f"{games_city.get(g, '')} {g.split()[0]} {g.split()[1]} Games"].add(n)
+RG = {'tokyo-2020':'Tokyo 2020 Summer Games','beijing-2022':'Beijing 2022 Winter Games','paris-2024':'Paris 2024 Summer Games','milano-cortina-2026':'Milano Cortina 2026 Winter Games'}
+for r in RECENT:
+    bygames2[RG[r['games']]].add(r['n'])
+    reg = NOCX.get(r['noc'], noc.get(r['noc']))
+    for cd in r['codes']:
+        if cd in OCODE and reg: sc[(OCODE[cd], reg)].add(r['n'])
+bygames2 = {g.replace('Antwerpen', 'Antwerp').replace('Athina', 'Athens').replace('Roma', 'Rome').replace('Moskva', 'Moscow').replace('Torino','Turin').replace('Sankt Moritz','St. Moritz'): v for g, v in bygames2.items()}
+sc = {(('field hockey' if sp == 'Hockey' else sp), ('the Netherlands' if c == 'Netherlands' else c)): v for (sp, c), v in sc.items()}
+FAMS.append(dict(fam='oly_games', label='Olympic Games', q='Name a medalist from the {v}.', hint='Any sport, any country.',
+                 people=opeople, variants={g.strip(): v for g, v in bygames2.items() if len(v) >= 60}))
+CNAME = {'USA':'the USA','UK':'Great Britain'}
+FAMS.append(dict(fam='oly_sc', label='Olympic deep cuts', q='Name an Olympic {v}.', hint='Any Games, 1896 to 2026.',
+                 people=opeople, variants={f"{sp.lower()} medalist from {CNAME.get(c, c)}": v for (sp, c), v in sc.items() if len(v) >= 45 and sp != 'Art Competitions'}))
+
+# ---------- big-sport broad prompts (lots of answers, real warm-ups) ----------
+# Olympians across multiple Games
+pg = {}   # fl_key -> dict(n, games:set, medals:int, golds:set(games), sports:set, tier)
+for i, ms in med.items():
+    r = ath[i]; n = oclean(r['Name']); k = fl_key(n)
+    if k in ostar_name: n = ostar_name[k]
+    d = pg.setdefault(k + '|' + r['Sport'], dict(n=n, games=set(), medals=0, golds=set(), t=otier(i)))
+    d['games'] |= {m[0] for m in ms}; d['medals'] += len(ms); d['golds'] |= {m[0] for m in ms if m[2] == 'Gold'}
+    d['t'] = min(d['t'], otier(i))
+for r in RECENT:
+    sp = {OCODE.get(c) for c in r['codes']} - {None}
+    hit = None
+    for spn in sp:
+        kk = fl_key(r['n']) + '|' + spn
+        if kk in pg: hit = pg[kk]; break
+    if not hit: hit = pg.setdefault(fl_key(r['n']) + '|' + (sorted(sp)[0] if sp else '?'), dict(n=r['n'], games=set(), medals=0, golds=set(), t=rtier(r)))
+    hit['games'].add(r['games']); hit['medals'] += len(r['m'])
+    if 'G' in r['m']: hit['golds'].add(r['games'])
+    hit['t'] = min(hit['t'], rtier(r))
+OWARM = ['Michael Phelps','Simone Biles','Usain Bolt','Katie Ledecky','Allyson Felix','Carl Lewis','Shaun White','Mikaela Shiffrin','Apolo Anton Ohno','Lindsey Vonn','Chloe Kim','Ryan Lochte','Shelly-Ann Fraser-Pryce','Kevin Durant','LeBron James','Diana Taurasi','Sue Bird','Serena Williams','Venus Williams','Andy Murray','Novak Djokovic','Rafael Nadal','Mo Farah','Eliud Kipchoge','Sydney McLaughlin-Levrone','Caeleb Dressel','Jordan Chiles','Suni Lee','Alex Morgan','Megan Rapinoe','Lisa Leslie']
+def multi_cat(cid, label, q, hint, ok, tf):
+    c = Cat(cid, label, q, hint)
+    for d in pg.values():
+        if ok(d): c.add(d['n'], min(d['t'], tf(d)), oalts(d['n']))
+    for n in OWARM:
+        if key(n) in c.e: c.e[key(n)][1] = 0
+    return c
+CATS.append(multi_cat('oly_multi', 'Olympic longevity', 'Name an athlete who won medals at two or more different Olympic Games.', 'Summer or Winter. Same sport, different Games.',
+    lambda d: len(d['games']) >= 2, lambda d: 1 if len(d['games']) >= 4 else 2 if len(d['games']) == 3 else 3 if d['medals'] >= 3 else 4))
+CATS.append(multi_cat('oly_3med', 'Olympic medal haul', 'Name an athlete with three or more career Olympic medals.', 'Any color, any sport, any Games.',
+    lambda d: d['medals'] >= 3, lambda d: 1 if d['medals'] >= 8 else 2 if d['medals'] >= 5 else 3 if d['medals'] >= 4 else 4))
+CATS.append(multi_cat('oly_2gold', 'Repeat champions', 'Name an athlete who won gold at two or more different Olympics.', 'Back-to-back or years apart. Team golds count.',
+    lambda d: len(d['golds']) >= 2, lambda d: 1 if len(d['golds']) >= 3 else 3 if d['medals'] >= 4 else 4))
+# MLB All-Stars, World Series champs, Hall of Famers
+asg = Cat('mlb_asg', 'MLB All-Stars', 'Name a player who has made an MLB All-Star team.', 'Any year since 1933.')
+for pid, a in AS.items():
+    if pid in P: asg.add(mname(pid), min(mtier(pid), 1 if a >= 10 else 2 if a >= 5 else 3 if a >= 2 else 4))
+for n, t in [('Aaron Judge',0),('Shohei Ohtani',0),('Mike Trout',0),('Juan Soto',1),('Bobby Witt Jr',1),('Gunnar Henderson',2),('Elly De La Cruz',2),('Paul Skenes',1),('Tarik Skubal',2),('Cal Raleigh',2),('Corbin Carroll',2),('Julio Rodriguez',1),('Adley Rutschman',2),('Yoshinobu Yamamoto',2),('Pete Crow-Armstrong',3),('Jackson Chourio',3),('James Wood',3)]:
+    asg.add(n, t)
+for n in ['Babe Ruth','Derek Jeter','Ken Griffey Jr','Mike Trout','Aaron Judge','Shohei Ohtani','Willie Mays','Hank Aaron','Mickey Mantle','David Ortiz','Albert Pujols','Barry Bonds']:
+    if key(n) in asg.e: asg.e[key(n)][1] = 0
+CATS.append(asg)
+wsw = {(r['yearID'], r['teamIDwinner']) for r in csv.DictReader(open(L + 'SeriesPost.csv')) if r['round'] == 'WS'}
+ws = Cat('mlb_ws', 'World Series', 'Name a player who won a World Series.', 'Anyone on a title team. 1903 to now.')
+for r in csv.DictReader(open(L + 'Appearances.csv')):
+    if (r['yearID'], r['teamID']) in wsw and r['playerID'] in P and int(r['G_all'] or 0) > 0:
+        ws.add(mname(r['playerID']), mtier(r['playerID']))
+for n, t in [('Freddie Freeman',1),('Mookie Betts',0),('Shohei Ohtani',0),('Yoshinobu Yamamoto',2),('Will Smith',3),('Max Muncy',3),('Teoscar Hernandez',2),('Walker Buehler',2),('Clayton Kershaw',0),('Blake Snell',2),('Tommy Edman',3),('Kike Hernandez',2),('Andy Pages',3),('Corey Seager',1),('Marcus Semien',2),('Adolis Garcia',2),('Nathan Eovaldi',2),('Josh Jung',3),('Evan Carter',3),('Jose Altuve',0),('Alex Bregman',1),('Justin Verlander',0),('Yordan Alvarez',1),('Jeremy Pena',2),('Kyle Tucker',2),('Framber Valdez',2),('Freddie Freeman',1)]:
+    ws.add(n, t)
+for n in ['Derek Jeter','Babe Ruth','David Ortiz','Mariano Rivera','Buster Posey','Jose Altuve','Mookie Betts','Yogi Berra','Mickey Mantle','Joe DiMaggio']:
+    if key(n) in ws.e: ws.e[key(n)][1] = 0
+CATS.append(ws)
+# NFL first-round picks
+r1 = Cat('nfl_r1', 'NFL Draft', 'Name a player who was a first-round pick in the NFL Draft.', 'Any team, any year in the database (1970s to now).')
+for r in nfl:
+    if r['draft_round'] == '1': r1.add(r['display_name'], min(nfl_tier(r), 3))
+for n in ['Peyton Manning','Tom Brady','Patrick Mahomes','Joe Burrow','Caleb Williams','Travis Hunter','Cam Ward','Trevor Lawrence','Josh Allen','Aaron Rodgers','Calvin Johnson','Andrew Luck','Bo Jackson','Deion Sanders']:
+    if key(n) in r1.e: r1.e[key(n)][1] = 0
+r1.e.pop(key('Tom Brady'), None)
+CATS.append(r1)
+# World Cup knockout scorers
+ko = Cat('wc_ko', 'World Cup knockouts', "Name a player who scored in a World Cup knockout match.", "Round of 16 or later, men's or women's. Shootout kicks don't count.")
+for r in csv.DictReader(open(D + 'wc_goals.csv')):
+    if r['own_goal'] == '0' and r['stage_name'] not in ('group stage', 'first group stage', 'second group stage', 'final round') and r['player_id'] in wpl:
+        ko.add(wname(wpl[r['player_id']]), wtier(r['player_id']))
+for n in ['Lionel Messi','Kylian Mbappe','Pele','Diego Maradona','Zinedine Zidane','Ronaldo','Miroslav Klose','Megan Rapinoe','Alex Morgan','Carli Lloyd','Mario Gotze','Andres Iniesta','Geoff Hurst']:
+    if key(n) in ko.e: ko.e[key(n)][1] = 0
+CATS.append(ko)
+
+# NFL by drafting team (nflverse draft data)
+NFLT = {'LA':'Rams','CIN':'Bengals','NE':'Patriots','PIT':'Steelers','GB':'Packers','DAL':'Cowboys','BUF':'Bills','SF':'49ers','MIA':'Dolphins','NYJ':'Jets','MIN':'Vikings','LAC':'Chargers','ATL':'Falcons','KC':'Chiefs','NYG':'Giants','DET':'Lions','PHI':'Eagles','HOU':'Texans','CHI':'Bears','SEA':'Seahawks','LV':'Raiders','DEN':'Broncos','CLE':'Browns','TB':'Buccaneers','NO':'Saints','WAS':'Commanders (or Redskins)','BAL':'Ravens','IND':'Colts','ARI':'Cardinals','JAX':'Jaguars','TEN':'Titans (or Oilers)','CAR':'Panthers'}
+bydraft = collections.defaultdict(set)
+for r in nfl:
+    if r['draft_team'] in NFLT: bydraft[NFLT[r['draft_team']]].add(r['display_name'])
+FAMS.append(dict(fam='nfl_draftteam', label='NFL Draft', q='Name a player the {v} drafted.', hint='Any round, any year in the database. Where they went after doesn\'t matter.',
+                 people=people, variants=dict(bydraft)))
+FAMS = [f for f in FAMS if f['fam'] != 'oly_sc']
+OKSP = {'swimming','gymnastics','athletics','basketball','soccer','ice hockey','alpine skiing','figure skating','snowboarding','speed skating','tennis','boxing','wrestling','diving','volleyball','cycling','freestyle skiing','beach volleyball','softball','baseball','golf'}
+OKC = {'the USA','USA','United States','Great Britain','UK','China','Canada','Australia','Japan','Germany','France','Italy','Russia','the Netherlands','Norway','Sweden','Brazil','Jamaica','Kenya','South Korea','Spain','Hungary','Cuba','Mexico'}
+for f in FAMS:
+    if f['fam'] == 'oly_sport': f['variants'] = {k: v for k, v in f['variants'].items() if k in OKSP}
+    if f['fam'] == 'oly_country': f['variants'] = {k: v for k, v in f['variants'].items() if k in OKC}
+
+
+# Mexico & Caribbean clubs (prompt now says outside Europe, the U.S. and Canada)
+MXC = [("Santos Laguna",2,[]),("Leon",2,["Club Leon"]),("Pachuca",2,[]),("Atlas",2,[]),("Necaxa",2,[]),("Puebla",3,["Club Puebla"]),("Queretaro",3,["Gallos Blancos"]),
+ ("Mazatlan FC",3,["Mazatlan"]),("FC Juarez",3,["Bravos de Juarez"]),("Club Tijuana",2,["Xolos","Tijuana Xolos"]),("Atletico San Luis",3,["San Luis"]),
+ ("Tomateros de Culiacan",3,["Tomateros"]),("Naranjeros de Hermosillo",3,["Naranjeros"]),("Charros de Jalisco",3,["Charros"]),("Algodoneros de Guasave",4,["Algodoneros"]),
+ ("Leones de Yucatan",3,["Leones"]),("Toros de Tijuana",3,[]),("Acereros de Monclova",4,["Acereros"]),("Pericos de Puebla",4,["Pericos"]),("Rieleros de Aguascalientes",4,["Rieleros"]),
+ ("Saraperos de Saltillo",4,["Saraperos"]),("Tecolotes de los Dos Laredos",4,["Tecolotes"]),("Guerreros de Oaxaca",4,[]),("Olmecas de Tabasco",4,["Olmecas"]),("Piratas de Campeche",4,[]),
+ ("Dorados de Chihuahua",3,["Chihuahua Dorados","Dorados"]),("Caliente de Durango",4,[]),("Conspiradores de Queretaro",4,[]),("El Aguila de Veracruz",4,["Aguila de Veracruz"]),
+ ("Bravos de Leon",4,[]),("Mariachis de Guadalajara",4,["Mariachis"]),("Fuerza Regia",3,["Fuerza Regia de Monterrey"]),("Soles de Mexicali",4,[]),("Astros de Jalisco",4,[]),
+ ("Venados de Mazatlan",3,["Venados"]),("Yaquis de Obregon",3,["Yaquis"]),("Aguilas de Mexicali",4,[]),("Cangrejeros de Santurce",3,["Cangrejeros"]),("Leones del Escogido",3,["Escogido"]),
+ ("Aguilas Cibaenas",3,[]),("Navegantes del Magallanes",3,["Magallanes"]),("Leones del Caracas",3,[]),("Alacranes de Durango",4,[])]
+for c in CATS:
+    if c.id == 'worldclubs':
+        for n, t, al in MXC: c.add(n, t, al)
+
+# ---------- NBA.com official data: NBA + WNBA together ----------
+NB = json.load(open(D + 'nba.json')) if os.path.exists(D + 'nba.json') else None
+if NB:
+    hfame = {}
+    for c in CATS:
+        if c.id in ('nba_all', 'nba', 'wnba'):
+            for e in c.e.values():
+                for n in [e[0]] + e[2:]: hfame[key(n)] = min(hfame.get(key(n), 9), e[1])
+    hrows = {}
+    for lg, blob in (('nba', NB['pi']), ('wnba', NB['w'])):
+        for line in blob.split('\n'):
+            f = line.split('|')
+            if len(f) < 11: continue
+            n = (f[0] + ' ' + f[1]).strip(); col = f[3].strip(); ctry = f[4].strip()
+            try: ppg = float(f[8] or 0)
+            except: ppg = 0
+            try: yrs = int(f[10] or 0) - int(f[9] or 0) + 1
+            except: yrs = 1
+            hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9])
+    def htier(n):
+        k = key(n); t = min(hfame.get(k, 9), hfame.get(fl_key(n), 9))
+        r = hrows.get(n)
+        if r:
+            pt = 1 if r['ppg'] >= 22 else 2 if r['ppg'] >= 15 or (r['ppg'] >= 11 and r['yrs'] >= 12) else 3 if r['ppg'] >= 8 or r['yrs'] >= 8 else 4
+            t = min(t, pt)
+        return t if t < 9 else 4
+    hpeople = {}
+    def hp(n):
+        if n not in hpeople: hpeople[n] = htier(n)
+        return n
+    # by franchise (team history includes relocations)
+    NICK = lambda full: full.split()[-1] if not full.endswith('Blazers') else 'Trail Blazers'
+    nbat = {}
+    for team, names in NB['fp'].items():
+        nm = NICK(team)
+        nm = {'76ers': '76ers', 'Thunder': 'Thunder (or SuperSonics)', 'Grizzlies': 'Grizzlies', 'Nets': 'Nets', 'Clippers': 'Clippers', 'Kings': 'Kings', 'Hornets': 'Hornets', 'Pelicans': 'Pelicans'}.get(nm, nm)
+        nbat[nm] = {hp(x) for x in names.split(';') if x}
+    FAMS.append(dict(fam='nba_team', label='NBA by team', q='Name anyone who has played for the {v}.', hint='Franchise history counts.', people=hpeople, variants=nbat))
+    wt = {}
+    for team, names in NB['wfp'].items():
+        tn = team.split('#')[0]
+        if not tn: continue
+        wt.setdefault(tn, set()).update(hp(x) for x in names.split(';') if x)
+    FAMS.append(dict(fam='wnba_team', label='WNBA by team', q='Name anyone who has played for the {v}.', hint='Franchise history counts.', people=hpeople, variants={k: v for k, v in wt.items() if len(v) >= 60}))
+    # college: NBA and WNBA together
+    bycol = collections.defaultdict(set)
+    for n, r in hrows.items():
+        if r['col'] and r['col'] not in ('None', '-', ''): bycol[r['col']].add(hp(n))
+    COLN = {'Connecticut': 'UConn', 'North Carolina': 'North Carolina', 'UCLA': 'UCLA', 'Southern California': 'USC', 'Louisiana State': 'LSU', 'Nevada-Las Vegas': 'UNLV'}
+    FAMS.append(dict(fam='hoops_college', label='Hoops by college', q='Name an NBA or WNBA player who played college ball at {v}.', hint='Pros from that school, any era.', people=hpeople,
+                     variants={COLN.get(c, c): v for c, v in bycol.items() if len(v) >= 45}))
+    # NBA draft by team
+    bydr = collections.defaultdict(set)
+    for line in NB['draft'].split('\n'):
+        f = line.split('|')
+        if len(f) >= 5 and f[4].strip(): bydr[NICK(f[4].strip())].add(hp(f[0]))
+    FAMS.append(dict(fam='nba_draftteam', label='NBA Draft', q='Name a player the {v} drafted.', hint='Any round, any year. Where they went after doesn\'t matter.', people=hpeople,
+                     variants={k: v for k, v in bydr.items() if len(v) >= 80}))
+    # game-log feats, NBA (since 1983) + WNBA (since 1997)
+    ST = NB['stat']
+    for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
+                          ('td', 'Triple-doubles', 'Name an NBA or WNBA player with a triple-double.'),
+                          ('r20', 'Glass cleaners', 'Name an NBA or WNBA player with a 20-rebound game.'),
+                          ('a15', 'Dimes', 'Name an NBA or WNBA player with a 15-assist game.'),
+                          ('t8', 'From deep', 'Name an NBA or WNBA player who made 8 threes in a game.'),
+                          ('b7', 'Rim protectors', 'Name an NBA or WNBA player with 7 blocks in a game.'),
+                          ('pr2020', 'Double-doubles', 'Name an NBA or WNBA player with a 20-point, 20-rebound game.')]:
+        c = Cat('h_' + sid, label, q, 'NBA games since 1983-84, WNBA since 1997.')
+        for lg in ('00', '10'):
+            for n in ST.get(sid + '_' + lg, '').split(';'):
+                if n: c.add(n, htier(n))
+        CATS.append(c)
+
+# ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------
+if os.path.exists(D + 'player_stats.csv'):
+    feats = collections.defaultdict(set)
+    for r in csv.DictReader(open(D + 'player_stats.csv')):
+        n = r['player_display_name']; f = lambda k: float(r[k] or 0)
+        if f('rushing_yards') >= 150: feats['rush150'].add(n)
+        if f('receiving_yards') >= 150: feats['rec150'].add(n)
+        if f('rushing_tds') + f('receiving_tds') >= 3: feats['td3'].add(n)
+        if f('passing_tds') >= 3: feats['ptd3'].add(n)
+        if f('rushing_yards') + f('receiving_yards') >= 200: feats['scrim200'].add(n)
+        if f('receptions') >= 12: feats['rec12'].add(n)
+    if os.path.exists(D + 'nfl_feats_recent.txt'):
+        pk = {key(n): n for n in people}
+        def pkn(n):
+            k = key(n)
+            if k in pk: return pk[k]
+            k2 = key(re.sub(r'\s+(Jr\.?|Sr\.?|II|III|IV|V)$', '', n))
+            for cand in (k2,):
+                if cand in pk: return pk[cand]
+            return n
+        for line in open(D + 'nfl_feats_recent.txt').read().split('\n'):
+            f = line.split('|')
+            if len(f) == 4:
+                for sid in f[3].split(','): feats[sid].add(pkn(f[0]))
+    for sid, label, q in [('rush150', 'Ground game', 'Name an NFL player who ran for 150 yards in a game.'),
+                          ('rec150', 'Big plays', 'Name an NFL player with a 150-yard receiving game.'),
+                          ('td3', 'Hat tricks', 'Name an NFL player who scored 3 touchdowns in a game.'),
+                          ('ptd3', 'Air raid', 'Name an NFL quarterback who threw 3 TD passes in a game.'),
+                          ('scrim200', 'Big plays', 'Name an NFL player with 200 scrimmage yards in a game.'),
+                          ('rec12', 'Volume', 'Name an NFL player who caught 12 passes in a game.')]:
+        c = Cat('f_' + sid, label, q, 'Regular-season games, 1999 to this week.')
+        for n in feats[sid]: c.add(n, people.get(n, 3))
+        CATS.append(c)
+
+# ---------- MLB single-season feats (Lahman through 2021, plus recent by hand) ----------
+bat = collections.defaultdict(lambda: collections.Counter()); pit = collections.defaultdict(lambda: collections.Counter())
+for r in csv.DictReader(open(L + 'Batting.csv')):
+    k = (r['playerID'], r['yearID'])
+    for c_ in ('HR', 'SB', 'H', 'AB', 'RBI', '2B'): bat[k][c_] += int(r[c_] or 0)
+for r in csv.DictReader(open(L + 'Pitching.csv')):
+    k = (r['playerID'], r['yearID'])
+    for c_ in ('SO', 'W', 'SV'): pit[k][c_] += int(r[c_] or 0)
+REC = json.load(open(D + 'mlb_recent.json')) if os.path.exists(D + 'mlb_recent.json') else {}
+rbat = collections.defaultdict(list); rpit = collections.defaultdict(list)
+for k, rows_ in REC.items():
+    for line in rows_:
+        f = line.split('|')
+        if k.startswith('hitting'): rbat[f[0]].append(dict(HR=int(f[1]), SB=int(f[2]), H=int(f[3]), RBI=int(f[4]), AB=int(f[5]), **{'2B': int(f[7])}))
+        else: rpit[f[0]].append(dict(SO=int(f[1]), W=int(f[2]), SV=int(f[3])))
+MLBF = [('hr40', 'Name an MLB player who hit 40 homers in a season.', lambda b: b['HR'] >= 40, 'b'),
+        ('sb40', 'Name an MLB player who stole 40 bases in a season.', lambda b: b['SB'] >= 40, 'b'),
+        ('h190', 'Name an MLB player with 190 hits in a season.', lambda b: b['H'] >= 190, 'b'),
+        ('rbi110', 'Name an MLB player who drove in 110 runs in a season.', lambda b: b['RBI'] >= 110, 'b'),
+        ('avg320', 'Name an MLB player who hit .320 or better in a season.', lambda b: b['AB'] >= 400 and b['H'] / b['AB'] >= .320, 'b'),
+        ('d40', 'Name an MLB player who hit 40 doubles in a season.', lambda b: b['2B'] >= 40, 'b'),
+        ('k200', 'Name an MLB pitcher who struck out 200 in a season.', lambda b: b['SO'] >= 200, 'p'),
+        ('w15', 'Name an MLB pitcher who won 15 games in a season.', lambda b: b['W'] >= 15, 'p'),
+        ('sv30', 'Name an MLB closer who saved 30 games in a season.', lambda b: b['SV'] >= 30, 'p')]
+MLBW = {'k200': 'Nolan Ryan;Randy Johnson;Pedro Martinez;Sandy Koufax;Roger Clemens;Justin Verlander;Clayton Kershaw;Gerrit Cole;Max Scherzer;Bob Gibson;Tom Seaver',
+        'sv30': 'Mariano Rivera;Trevor Hoffman;Dennis Eckersley;Eric Gagne;Francisco Rodriguez;Craig Kimbrel;Edwin Diaz;Jonathan Papelbon;Billy Wagner;Lee Smith',
+        'sb40': 'Rickey Henderson;Lou Brock;Ty Cobb;Tim Raines;Vince Coleman;Ichiro Suzuki;Jose Reyes;Shohei Ohtani;Ronald Acuna Jr.;Maury Wills',
+        'avg320': 'Ted Williams;Tony Gwynn;Ty Cobb;Rogers Hornsby;Ichiro Suzuki;George Brett;Wade Boggs;Larry Walker;Rod Carew;Babe Ruth',
+        'd40': 'Albert Pujols;Todd Helton;Freddie Freeman;Nomar Garciaparra;Craig Biggio;David Ortiz;Miguel Cabrera;Mookie Betts;Stan Musial',
+        'w15': 'Cy Young;Walter Johnson;Christy Mathewson;Sandy Koufax;Bob Gibson;Justin Verlander;Clayton Kershaw;Roger Clemens;Randy Johnson;Greg Maddux;Tom Seaver;Denny McLain',
+        'hr40': 'Babe Ruth;Barry Bonds;Hank Aaron;Mark McGwire;Sammy Sosa;Ken Griffey Jr.;Alex Rodriguez;Aaron Judge;Shohei Ohtani;Albert Pujols;David Ortiz',
+        'h190': 'Ichiro Suzuki;Pete Rose;Ty Cobb;Derek Jeter;Wade Boggs;Tony Gwynn;Rod Carew;George Brett',
+        'rbi110': 'Babe Ruth;Lou Gehrig;Hank Greenberg;Manny Ramirez;Sammy Sosa;Alex Rodriguez;Albert Pujols;David Ortiz;Aaron Judge'}
+for sid, q, ok, src in MLBF:
+    c = Cat('b_' + sid, 'Big seasons', q, 'Any season, any era.')
+    srcd = bat if src == 'b' else pit
+    for (pid, y), st in srcd.items():
+        if ok(st) and pid in P: c.add(mname(pid), mtier(pid))
+    for n, seasons in (rbat if src == 'b' else rpit).items():
+        if any(ok(x) for x in seasons): c.add(n, mpeople.get(n, mfame.get(key(n), 2)))
+    for n in MLBW.get(sid, '').split(';'):
+        if n and key(n) in c.e: c.e[key(n)][1] = 0
+    CATS.append(c)
+
+# ---------- World Cup multi-goal games ----------
+gm = collections.Counter()
+for r in csv.DictReader(open(D + 'wc_goals.csv')):
+    if r['own_goal'] == '0': gm[(r['match_id'], r['player_id'])] += 1
+br = Cat('wc_brace', 'World Cup', 'Name a player who scored twice in a World Cup game.', "Men's or women's, any tournament.")
+for (m, pid), cnt_ in gm.items():
+    if cnt_ >= 2 and pid in wpl: br.add(wname(wpl[pid]), wtier(pid))
+for n in ['Kylian Mbappe', 'Lionel Messi', 'Miroslav Klose', 'Pele', 'Ronaldo', 'Alex Morgan', 'Carli Lloyd', 'Harry Kane', 'Cristiano Ronaldo']:
+    if key(n) in br.e: br.e[key(n)][1] = 0
+CATS.append(br)
+
+# women's pro teams, any league or era: current rosters checked Dec 2026 (league sites, ESPN, Daily Faceoff, Wikipedia)
+wt = Cat('wteams', "Women's pro teams", "Name a women's pro sports team, any league or era.", 'WNBA, NWSL, PWHL, pro volleyball, Unrivaled, softball and the leagues before them.')
+for c in CATS:
+    if c.id == 'whoops':
+        for e in c.e.values(): wt.add(e[0], max(e[1], 2), e[2:])
+WNBA_NOW = ['Atlanta Dream','Chicago Sky','Connecticut Sun','Dallas Wings','Golden State Valkyries','Indiana Fever','Las Vegas Aces','Los Angeles Sparks','Minnesota Lynx','New York Liberty','Phoenix Mercury','Portland Fire','Seattle Storm','Toronto Tempo','Washington Mystics']
+NWSL = ['Kansas City Current','Washington Spirit','Portland Thorns FC','Gotham FC','Orlando Pride','San Diego Wave FC','North Carolina Courage','Racing Louisville FC','Seattle Reign FC','Bay FC','Angel City FC','Denver Summit FC','Boston Legacy FC','Houston Dash','Chicago Stars FC','Utah Royals']
+PWHL = ['Boston Fleet','Detroit Clutch','Hamilton Havoc','Minnesota Frost','Montreal Victoire','New York Sirens','Ottawa Charge','San Jose Sea Lions','Seattle Torrent','Toronto Sceptres','Vancouver Goldeneyes','Vegas Vanguards']
+MLV = ['Atlanta Vibe','Columbus Fury','Dallas Pulse','DC Flight','Grand Rapids Rise','Indy Ignite','Los Angeles Thunder','Minnesota Forge','NorCal Rumble','Omaha Supernovas','Orlando Valkyries','Vegas Thrill']
+LOVB = ['LOVB Atlanta','LOVB Austin','LOVB Houston','LA Orbit','LOVB Madison','LOVB Miami','LOVB Minnesota','LOVB Nebraska','LOVB Salt Lake','San Francisco Signal']
+UNR = ['Phantom BC','Hive BC','Laces BC','Breeze BC','Vinyl BC','Rose BC','Lunar Owls BC','Mist BC']
+AUSL = ['Chicago Bandits','Carolina Blaze','Utah Talons','Texas Volts','Portland Cascade','Oklahoma City Spark']
+def nick(n):
+    w = n.replace(' FC','').replace(' BC','').split()
+    return ' '.join(w[1:]) if len(w) > 1 and not n.startswith('LOVB') else None
+for grp, tier in ((WNBA_NOW, 1), (NWSL, 1), (PWHL, 2), (MLV, 3), (LOVB, 3), (UNR, 3), (AUSL, 3)):
+    for n in grp:
+        al = [x for x in [nick(n), n.replace(' FC',''), n.replace(' BC','')] if x and x != n]
+        if n == 'San Francisco Signal': al += ['SF Signal', 'Signal']
+        if n.startswith('LOVB '): al += [n[5:] + ' LOVB']
+        wt.add(n, tier, al)
+for n in ['New York Liberty','Las Vegas Aces','Indiana Fever','Chicago Sky','Angel City FC','Kansas City Current','Portland Thorns FC']:
+    if key(n) in wt.e: wt.e[key(n)][1] = 0
+CATS.append(wt)
+# ---------- NHL: official NHL stats API (api.nhle.com), every regular-season player 1917-18 to today ----------
+if os.path.exists(D + 'nhl_all.txt'):
+    nfame = fame_from('nhl')
+    NR = [l.split('|') for l in open(D + 'nhl_all.txt').read().split('\n') if l]
+    def ntier(f):
+        n = f[1]; t = nfame.get(key(n), nfame.get(fl_key(n)))
+        if t is not None: return t
+        gp = int(f[3] or 0)
+        if f[2] == 'G':
+            w = int(f[4] or 0); return 1 if w >= 250 else 2 if w >= 120 else 3 if gp >= 150 else 4
+        pts = int(f[6] or 0); recent = int(f[8] or 0) >= 2010
+        return 1 if pts >= 800 or (recent and pts >= 450) else 2 if pts >= 400 or (recent and pts >= 200) else 3 if gp >= 400 or pts >= 200 else 4
+    npeople = {}
+    for f in NR: npeople[f[1]] = min(npeople.get(f[1], 9), ntier(f))
+    na = Cat('nhl_all', 'NHL', 'Name anyone who has played in the NHL.', 'Every era since 1917. Grinders and backup goalies count.')
+    for e in hand_entries('nhl'): na.add(e[0], e[1], e[2:])
+    for n, t in npeople.items(): na.add(n, t)
+    CATS.append(na)
+    FR = {'ANA':'Anaheim Ducks','BOS':'Boston Bruins','BUF':'Buffalo Sabres','CGY':'Calgary Flames','AFM':'Calgary Flames','CAR':'Carolina Hurricanes','HFD':'Carolina Hurricanes',
+          'CHI':'Chicago Blackhawks','COL':'Colorado Avalanche','QUE':'Colorado Avalanche','CBJ':'Columbus Blue Jackets','DAL':'Dallas Stars','MNS':'Dallas Stars',
+          'DET':'Detroit Red Wings','DCG':'Detroit Red Wings','DFL':'Detroit Red Wings','EDM':'Edmonton Oilers','FLA':'Florida Panthers','LAK':'Los Angeles Kings',
+          'MIN':'Minnesota Wild','MTL':'Montreal Canadiens','NSH':'Nashville Predators','NJD':'New Jersey Devils','KCS':'New Jersey Devils','CLR':'New Jersey Devils',
+          'NYI':'New York Islanders','NYR':'New York Rangers','OTT':'Ottawa Senators','PHI':'Philadelphia Flyers','PIT':'Pittsburgh Penguins','SJS':'San Jose Sharks',
+          'SEA':'Seattle Kraken','STL':'St. Louis Blues','TBL':'Tampa Bay Lightning','TOR':'Toronto Maple Leafs','TAN':'Toronto Maple Leafs','TSP':'Toronto Maple Leafs',
+          'VAN':'Vancouver Canucks','VGK':'Vegas Golden Knights','WSH':'Washington Capitals','WPG':'Winnipeg Jets','ATL':'Winnipeg Jets','UTA':'Utah Mammoth',
+          'ARI':'Arizona Coyotes','PHX':'Arizona Coyotes','WIN':'Arizona Coyotes'}
+    FRV = {'Calgary Flames':'Calgary Flames (Atlanta Flames count)','Carolina Hurricanes':'Carolina Hurricanes (Hartford Whalers count)','Colorado Avalanche':'Colorado Avalanche (Quebec Nordiques count)',
+           'Dallas Stars':'Dallas Stars (Minnesota North Stars count)','Winnipeg Jets':'Winnipeg Jets (Atlanta Thrashers count)','Arizona Coyotes':'Arizona Coyotes (original Winnipeg Jets count)',
+           'New Jersey Devils':'New Jersey Devils (Colorado Rockies count)'}
+    nteam = collections.defaultdict(set)
+    for f in NR:
+        for ab in f[9].split(','):
+            if ab in FR: nteam[FRV.get(FR[ab], FR[ab])].add(f[1])
+    FAMS.append(dict(fam='nhl_team', label='NHL by team', q='Name anyone who has played for the {v}.', hint='Regular season, any era. Franchise history counts.', people=npeople, variants=nteam))
+    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season, 1917 to this week.')
+    k2 = Cat('k_big', 'Big seasons', 'Name an NHL player with a 50-goal or 100-point season.', 'Regular season, any era.')
+    for f in NR:
+        if int(f[10] or 0) > 0: k1.add(f[1], npeople[f[1]])
+        if f[11] == '1' or f[12] == '1': k2.add(f[1], npeople[f[1]])
+    for n in ['Wayne Gretzky','Mario Lemieux','Alex Ovechkin','Sidney Crosby','Connor McDavid','Brett Hull','Mike Bossy','Auston Matthews','Leon Draisaitl','Jaromir Jagr','Steven Stamkos','Patrick Kane']:
+        for c in (k1, k2):
+            if key(n) in c.e: c.e[key(n)][1] = 0
+    CATS += [k1, k2]
+
+# ---------- Premier League: official PL data API, every season 1992-93 to today ----------
+if os.path.exists(D + 'epl_all.txt'):
+    pfame = fame_from('epl')
+    PR = [l.split('|') for l in open(D + 'epl_all.txt').read().split('\n') if l]
+    def ptier(f):
+        n = f[1]; t = pfame.get(key(n), pfame.get(fl_key(n), wfame.get(key(n))))
+        if t is not None: return t
+        ap, g = int(f[2] or 0), int(f[3] or 0)
+        return 1 if g >= 60 or ap >= 330 or (int(f[5] or 0) >= 2018 and (g >= 35 or ap >= 200)) else 2 if ap >= 180 or g >= 30 else 3 if ap >= 60 else 4
+    ppeople = {f[1]: ptier(f) for f in PR if f[1] and int(f[2] or 0) > 0}
+    for c in CATS:
+        if c.id == 'epl':
+            for n, t in ppeople.items(): c.add(n, max(t, 1))
+    CLUBN = {'Brighton and Hove Albion': 'Brighton', 'Wolverhampton Wanderers': 'Wolves', 'AFC Bournemouth': 'Bournemouth'}
+    pteam = collections.defaultdict(set)
+    for f in PR:
+        if f[1] in ppeople:
+            for cl in f[6].split(';'):
+                if cl: pteam[CLUBN.get(cl, cl)].add(f[1])
+    FAMS.append(dict(fam='epl_team', label='Premier League clubs', q='Name a player who has played for {v} in the Premier League.', hint='1992-93 to today. One appearance counts.', people=ppeople, variants=pteam))
+    s1 = Cat('s_brace', 'Premier League', 'Name a player who scored twice in a Premier League game.', 'Hat tricks count too. 1992 to this week.')
+    s2 = Cat('s_ht', 'Premier League', 'Name a player who scored a Premier League hat trick.', '1992 to this week.')
+    for f in PR:
+        if int(f[7] or 0) > 0: s1.add(f[1], ppeople.get(f[1], 3))
+        if int(f[8] or 0) > 0: s2.add(f[1], ppeople.get(f[1], 3))
+    for n in ['Alan Shearer','Thierry Henry','Wayne Rooney','Harry Kane','Mohamed Salah','Sergio Aguero','Erling Haaland','Cristiano Ronaldo','Frank Lampard','Didier Drogba','Robin van Persie','Michael Owen']:
+        for c in (s1, s2):
+            if key(n) in c.e: c.e[key(n)][1] = 0
+    CATS += [s1, s2]
+
+# ---------- longevity: 10+ seasons in a league (easy, huge pools) ----------
+LONG = []
+if 'hrows' in globals():
+    c = Cat('l_hoops', 'Lifers', 'Name an NBA or WNBA player who played 10+ seasons.', 'Seasons in the league, any teams, any era.')
+    for n, r in hrows.items():
+        if r['yrs'] >= 10: c.add(n, hpeople.get(n, htier(n)))
+    LONG.append(c)
+c = Cat('l_nfl', 'Lifers', 'Name an NFL player who played 10+ seasons.', 'Any position, any team, since 1970-ish.')
+for r in nfl:
+    try: yrs = int(r['last_season']) - int(r['rookie_season']) + 1
+    except: continue
+    if yrs >= 10: c.add(r['display_name'], people.get(r['display_name'], 3))
+LONG.append(c)
+mys = collections.defaultdict(set)
+for r in csv.DictReader(open(L + 'Appearances.csv')): mys[r['playerID']].add(r['yearID'])
+c = Cat('l_mlb', 'Lifers', 'Name an MLB player who played 10+ seasons.', 'Any team, any era. Seasons with at least one game.')
+RTY = json.load(open(D + 'mlb_teams_recent.json')) if os.path.exists(D + 'mlb_teams_recent.json') else {}
+recent_years = collections.defaultdict(set)
+MY = json.load(open(D + 'mlb_years_recent.json')) if os.path.exists(D + 'mlb_years_recent.json') else {}
+for yr, names in MY.items():
+    for n in names: recent_years[n].add(yr)
+for pid, ys in mys.items():
+    if pid not in P: continue
+    n = mname(pid); tot = len(ys) + len(recent_years.get(n, ()))
+    if tot >= 10: c.add(n, mtier(pid))
+LONG.append(c)
+if os.path.exists(D + 'nhl_all.txt'):
+    c = Cat('l_nhl', 'Lifers', 'Name an NHL player who played 10+ seasons.', 'Any team, any era. Skaters and goalies.')
+    for f in NR:
+        try: span = int(f[8]) - int(f[7]) + 1
+        except: continue
+        if span >= 10 and int(f[3] or 0) >= (300 if f[2] == 'G' else 450): c.add(f[1], npeople[f[1]])
+    LONG.append(c)
+if os.path.exists(D + 'epl_all.txt'):
+    c = Cat('l_epl', 'Lifers', 'Name a player who spent 10+ seasons in the Premier League.', '1992 to today, any clubs.')
+    for f in PR:
+        try: span = int(f[5]) - int(f[4]) + 1
+        except: continue
+        if span >= 10 and int(f[2] or 0) >= 200: c.add(f[1], ppeople.get(f[1], 3))
+    LONG.append(c)
+CATS += LONG
+
+# ---------- awards & coaches (Wikipedia award and champions lists, checked Dec 2026) ----------
+if os.path.exists(D + 'awards.json'):
+    AW = json.load(open(D + 'awards.json'))
+    junk = re.compile(r"(season|strike|cancel|lockout|Award|Trophy|Not awarded|^NHL$|^—$)", re.I)
+    known_t = {}
+    for c in CATS:
+        if c.id in ('athletes', 'coach', 'nhl_all', 'epl', 'wnba', 'qb', 'mlb_all', 'nba_all'):
+            for e in c.e.values(): known_t[key(e[0])] = min(known_t.get(key(e[0]), 9), e[1])
+    def awcat(cid, label, q, hint, keys, top):
+        c = Cat(cid, label, q, hint, fam='coach' if 'coach' in cid else 'awards')
+        for k in keys:
+            for n in AW.get(k, []):
+                if n and not junk.search(n) and len(n) > 3: c.add(n, min(known_t.get(key(n), 9), 3) if known_t.get(key(n), 9) < 9 else 3)
+        for n in top:
+            if key(n) in c.e: c.e[key(n)][1] = 0
+        CATS.append(c)
+    awcat('a_champcoach', 'Title coaches', 'Name a coach or manager who won a championship.', "Super Bowl, NBA title, World Series, Stanley Cup or NCAA men's hoops. Any era.",
+          ['sb', 'nba_win', 'ws_win', 'sc_win', 'ncaa_m'], ['Bill Belichick', 'Phil Jackson', 'Gregg Popovich', 'Andy Reid', 'Vince Lombardi', 'Pat Riley', 'Red Auerbach', 'Joe Torre', 'Scotty Bowman', 'Mike Krzyzewski', 'Steve Kerr', 'John Wooden'])
+    awcat('a_finalcoach', 'Coaches', 'Name a coach or manager who reached the Super Bowl, NBA Finals, World Series or Stanley Cup Final.', 'Won or lost the final, any era. That means winning their conference or league.',
+          ['sbl', 'nba_fin', 'ws_all', 'sc_all'], ['Bill Belichick', 'Phil Jackson', 'Gregg Popovich', 'Andy Reid', 'Pat Riley', 'Joe Torre', 'Steve Kerr', 'Don Shula', 'Tom Landry', 'Sean McVay', 'Kyle Shanahan', 'Erik Spoelstra'])
+    awcat('a_fmvp', 'Big-game MVPs', 'Name a Super Bowl, NBA Finals, World Series or Stanley Cup playoff MVP.', 'Super Bowl MVP, NBA or WNBA Finals MVP, World Series MVP, Conn Smythe.',
+          ['sb_mvp', 'fmvp', 'wsmvp', 'smythe', 'wfmvp'], ['Tom Brady', 'Patrick Mahomes', 'Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Joe Montana', 'Peyton Manning', 'Eli Manning', 'Shaquille O\'Neal', 'Tim Duncan', 'Kevin Durant'])
+    awcat('a_mvp', 'MVPs', 'Name a regular-season MVP from the NFL, NBA, WNBA, MLB or NHL.', 'Any era. One MVP award is enough.',
+          ['nflmvp', 'nbamvp', 'mlbmvp', 'hart', 'wmvp'], ['Tom Brady', 'Patrick Mahomes', 'Michael Jordan', 'LeBron James', 'Wayne Gretzky', 'Shohei Ohtani', 'Aaron Judge', 'Barry Bonds', 'Peyton Manning', 'Connor McDavid', 'Stephen Curry', 'Nikola Jokic'])
+    awcat('a_roy', 'Rookies of the Year', 'Name a Rookie of the Year from the NFL, NBA, WNBA, MLB or NHL.', 'NFL offensive or defensive, NBA, WNBA, MLB (either league), NHL Calder Trophy.',
+          ['nbaroy', 'mlbroy', 'calder', 'oroy', 'wroy'], ['LeBron James', 'Michael Jordan', 'Caitlin Clark', 'Victor Wembanyama', 'Aaron Judge', 'Mike Trout', 'Sidney Crosby', 'Connor Bedard', 'Ja\'Marr Chase', 'Justin Jefferson', 'Derek Jeter', 'Ichiro Suzuki'])
+
+# one huge warm-up-friendly prompt across the big leagues
+ath = Cat('athletes', 'Pro athletes', 'Name a player from the NFL, NBA, MLB, NHL or WNBA.', 'Any era. Stars and benchwarmers both count.')
+for c in CATS:
+    if c.id in ('nba_all','qb','nfl_wr','nfl_rb','nfl_def','nfl_st','nfl_ol','mlb_all','nhl','nhl_all','wnba'):
+        for e in c.e.values(): ath.add(e[0], e[1], e[2:])
+CATS.append(ath)
+# ---------- team prompts: last 10 seasons only (2016 to today), easier than all-time ----------
+WIN = 2016
+def winfam(fam, q, hint, people, variants, mn=100):
+    global FAMS
+    FAMS = [f for f in FAMS if f['fam'] != fam]
+    FAMS.append(dict(fam=fam, label='Recent rosters', q=q, hint=hint, people=people, variants=variants, min=mn, known=5))
+if os.path.exists(D + 'nhl_teams_2016.json'):
+    NT = json.load(open(D + 'nhl_teams_2016.json')); v = collections.defaultdict(set)
+    for ab, names in NT.items():
+        if ab in FR and FR[ab] not in ('Arizona Coyotes', 'Utah Mammoth'):
+            for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
+    winfam('nhl_team', 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.', npeople, v)
+if os.path.exists(D + 'epl_teams_2016.json'):
+    ET = json.load(open(D + 'epl_teams_2016.json')); v = collections.defaultdict(set)
+    for cl, names in ET.items():
+        for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
+    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since 2016.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
+mv = collections.defaultdict(set)
+for r in csv.DictReader(open(L + 'Appearances.csv')):
+    if int(r['yearID']) >= WIN:
+        f = franch.get((r['yearID'], r['teamID']))
+        if f in active and r['playerID'] in P: mv[active[f]].add(mname(r['playerID']))
+for nick_, names in RT.items():
+    tgt = next((x for x in active.values() if x == nick_ or x.startswith(nick_ + ' ')), None)
+    if tgt:
+        for n in names: mv[tgt].add(n); mpeople.setdefault(n, mfame.get(key(n), 3))
+recstar = collections.Counter(line.split('|')[0] for rows_ in REC.values() for line in rows_)
+for n, c_ in recstar.items():
+    if c_ >= 2: mpeople[n] = min(mpeople.get(n, 9), 1)
+winfam('mlb_team', 'Name a player who has played for the {v} since 2016.', '2016 to today, any role. One game counts.', mpeople, {k.replace(' (or Expos)', ''): x for k, x in mv.items()})
+if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
+    BT = json.load(open(D + 'nba_teams_2016.json'))
+    for lg, fam in (('nba', 'nba_team'), ('wnba', 'wnba_team')):
+        v = collections.defaultdict(set)
+        for tm, names in BT[lg].items():
+            for n in names: v[tm].add(hp(n))
+        winfam(fam, 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
+
+FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']
+# fewer location-specific prompts: only the biggest countries, recent Games, no birthplace/nationality templates
+KEEPC = {'oly_country': {'the USA'}, 'wc_team': {'Brazil','Argentina','Germany','England','France','Italy','Spain','United States','Mexico','Netherlands'}}
+for f in FAMS:
+    if f['fam'] in KEEPC: f['variants'] = {k: v for k, v in f['variants'].items() if k in KEEPC[f['fam']]}
+    if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2008','2012','2014','2016','2018','2020','2022','2024','2026'))}
+FAMS = [f for f in FAMS if f['fam'] not in ('mlb_born', 'f1_nat')]
+# ---------- write ----------
+def too_old(fam, v):
+    m = re.search(r'(1[89]\d\d)', v)
+    y = int(m.group(1)) if m else None
+    if fam == 'wc_tour': return y is not None and y < 1982
+    if fam == 'oly_games': return y is not None and y < 1972
+    if fam == 'mlb_decade': return y is not None and y < 1940
+    if fam == 'nfl_decade': return y is not None and y < 1970
+    if fam == 'nfl_posdec': return y is not None and y < 1980
+    return False
+def famout(f):
+    names = sorted(f['people'].keys())
+    idx = {n: i for i, n in enumerate(names)}
+    vs = [{'v': v, 'i': sorted(idx[n] for n in s if n in idx)} for v, s in f['variants'].items()]
+    vs = [v for v in vs if len(v['i']) >= 12]
+    tiers = {i: f['people'][n] for n, i in idx.items()}
+    vs = [v for v in vs if len(v['i']) >= f.get('min', 150) and sum(1 for i in v['i'] if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v['v'])]
+    for v in vs: v['e'] = sum(1 for i in v['i'] if tiers[i] <= 1)
+    return dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
+def retier(c):
+    es = list(c.e.values()); n = len(es)
+    if sum(1 for e in es if e[1] >= 3) >= 0.15 * n: return
+    rest = [e for e in es if e[1] > 0]; m = len(rest)
+    for i, e in enumerate(rest):
+        f = i / max(1, m)
+        e[1] = 1 if f < .22 else 2 if f < .50 else 3 if f < .78 else 4
+def spread(c):
+    es = sorted(c.e.values(), key=lambda e: e[1]); rest = [e for e in es if e[1] > 0]; m = len(rest)
+    for i, e in enumerate(rest):
+        f = i / max(1, m); e[1] = max(e[1] if e[1] <= 1 else 1, 1 if f < .15 else 2 if f < .40 else 3 if f < .70 else 4)
+for c in CATS:
+    if c.id[:2] in ('h_', 'f_', 'b_', 'k_', 's_', 'l_', 'a_') or c.id == 'wc_brace': spread(c)
+for c in CATS: retier(c)
+MIN_ANS, MIN_KNOWN = 150, 8
+def known(es): return sum(1 for e in es if e[1] <= 1)
+outc = [c.out() for c in CATS if len(c.e) >= MIN_ANS and known(c.e.values()) >= MIN_KNOWN]
+print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not (len(c.e) >= MIN_ANS and known(c.e.values()) >= MIN_KNOWN)))
+RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
+for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
+outf = [famout(f) for f in FAMS]
+QFIX = {'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
+ 'mascot':'Name a sports mascot.','sports':'Name a sport.','venue':'Name a pro sports stadium, arena, ballpark or track.','animal':'Name an animal that\'s a team nickname.',
+ 'whoops':"Name a women's pro basketball team, any league or era.",'worldclubs':'Name a pro sports club outside Europe, the U.S. and Canada.',"wsoccer":"Name a women's soccer player.",
+ 'clubs':'Name a European soccer club.','nhl':'Name an NHL star, All-Star or Hall of Famer.','qb':'Name an NFL quarterback.','oly_multi':'Name an athlete who medaled at two or more Olympics.',
+ 'oly_2gold':'Name an athlete who won gold at two or more Olympics.','oly_sports':"Name a sport that's ever been in the Olympics.",'f1':'Name a Formula 1 driver.','f1_tracks':'Name a Formula 1 circuit.',
+ 'oly_track':'Name an Olympic track and field medalist.','wc':'Name a player who has scored at a World Cup.','wc_nations':'Name a country that has played in a World Cup.',
+ 'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
+ 'mlb_ws':'Name a player who has won a World Series.','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
+ 'nfl_decade':'Name an NFL player who debuted in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
+ 'nba_all':'Name anyone who has ever played in the NBA.','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
+for c in outc: c['q'] = QFIX.get(c['id'], c['q'])
+for f in outf: f['q'] = QFIX.get(f['fam'], f['q'])
+import os
+O = os.environ.get('SCORILLION_OUT', os.path.join(ROOT, 'site', 'data')) + '/'  # output = site/data; os.makedirs(O, exist_ok=True)
+for fn in os.listdir(O): os.remove(O + fn)
+SPORT = {}
+for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_roy', 'mixed': 'wteams', 'basketball': 'l_hoops nba nba_all nbateams d1hoops whoops wnba nba_as nba_team wnba_team hoops_college nba_draftteam h_p40 h_p50 h_td h_r20 h_a15 h_t8 h_b7 h_pr2020', 'football': 'l_nfl f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 nfl_draftteam qb nfl_wr nfl_rb nfl_def nfl_st nfl_ol nfl_r1 cfb halftime bowls nfl_college nfl_decade nfl_posdec',
+               'baseball': 'l_mlb b_hr40 b_sb40 b_h190 b_rbi110 b_avg320 b_d40 b_k200 b_w15 b_sv30 mlb mlb_all mlb_wins mlb_hr mlb_asg mlb_ws mlb_team mlb_born mlb_decade mlb_state', 'soccer': 'l_epl s_brace s_ht epl_team wc_brace clubs epl worldclubs wsoccer wc wc_roster wc_nations wc_team wc_tour wc_ko natnick',
+               'olympics': 'oly oly_gold oly_track oly_swim oly_gym oly_winter oly_sports oly_multi oly_3med oly_2gold oly_sport oly_country oly_games oly_sc hosts',
+               'golf': 'golf', 'tennis': 'tennis', 'hockey': 'l_nhl nhl nhlteams nhl_all nhl_team k_ht k_big', 'motor': 'f1 f1_teams f1_tracks f1_nat motor',
+               'niche': 'cricket rugby cycling horse cue fight action'}.items():
+    for i in ids.split(): SPORT[i] = k
+def sp(i): return SPORT.get(i, 'mixed')
+idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} for c in outc],
+           fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
+json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+for f in outf:
+    if not f['v']: continue
+    json.dump({'p': f['p'], 'v': [{'v': v['v'], 'i': v['i']} for v in f['v']]}, open(O + 'f_' + f['fam'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+tot = sum(len(c['e']) for c in outc); nv = sum(len(f['v']) for f in outf)
+print('static prompts', len(outc), 'answers', tot, '| template families', len(outf), 'variants', nv)
+for c in outc:
+    tc = collections.Counter(e[1] for e in c['e']); print(f"  {c['id']:14} {len(c['e']):6}  " + '/'.join(str(tc[i]) for i in range(5)))
+for f in outf: print('  FAM', f['fam'], len(f['v']), [v['v'] for v in f['v']][:6])

@@ -20,6 +20,7 @@ Layouts (all text is plain; *word* turns a word amber):
   fact     : {"kicker": "...", "lines": ["..."], "note": "source / small print"}
   climb    : {"kicker": "...", "steps": [["label", "pts"], ...]}   # goats climbing
   cta      : {"lines": ["..."], "url": "scorillion.io"}
+  ladder   : {"kicker": "...", "rows": [["label", "pts", "#color"], ...], "foot": "...", "url": "scorillion.io"}
 """
 import base64, html, json, re, sys
 from pathlib import Path
@@ -61,6 +62,10 @@ b{font-weight:400;color:var(--amber)}
 .step .lab{font-size:38px;color:var(--chalk);text-align:center;max-width:300px;line-height:1}
 .step .pts{font-family:PS;font-size:22px;color:var(--amber)}
 .ground{height:10px;background:var(--turf);margin:0 -64px}
+.ladder{display:flex;flex-direction:column;gap:34px;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed rgba(242,238,223,.14);padding-bottom:22px}
+.tn{font-family:PS;font-size:30px;letter-spacing:.02em}
+.tp{font-size:56px;color:var(--chalk)}
 .url{font-family:PS;font-size:46px;color:var(--amber);text-shadow:4px 4px 0 var(--red);margin-top:70px}
 """
 
@@ -111,6 +116,16 @@ def slide_html(s, i, n):
                         f'<div class="lab">{rich(lab)}</div><div class="pts">{rich(pts)}</div></div>')
         inner = (f'<div class="kick" style="text-align:center">{rich(s["kicker"])}</div>' if s.get("kicker") else "")
         inner += f'<div class="climb">{"".join(cols)}</div><div class="ground"></div>'
+        body = f'<div class="body">{inner}</div>'
+    elif lay == "ladder":
+        rows = "".join(f'<div class="row"><span class="tn" style="color:{c}">{rich(l)}</span><span class="tp">{rich(pt)}</span></div>'
+                       for l, pt, c in s["rows"])
+        inner = (f'<div class="kick">{rich(s["kicker"])}</div>' if s.get("kicker") else "")
+        inner += f'<div class="ladder">{rows}</div>'
+        if s.get("foot"):
+            inner += f'<div class="mid" style="margin-top:56px">{rich(s["foot"])}</div>'
+        if s.get("url"):
+            inner += f'<div class="url" style="margin-top:40px">{rich(s["url"])}</div>'
         body = f'<div class="body">{inner}</div>'
     elif lay == "cta":
         inner = goat(7, extra="margin:0 auto 64px") + lines(s["lines"], "mid")

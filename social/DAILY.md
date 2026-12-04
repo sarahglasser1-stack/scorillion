@@ -24,6 +24,13 @@ Krillion does, roughly in this order, and never the same format two days running
 Never name an answer to a prompt before its game day is over. Never repeat a fact or a sport two
 days running; check `/mnt/project-files/instagram/` for what already ran.
 
+Voice: Sarah's voice. EVERYTHING lowercase (slides and caption; render.py enforces it) and NO
+hashtags. Short, punchy, fan-to-fan locker-room talk with a dry wink, using the game's own words:
+ball knowers, deep cut, shot clock, play ball, scouting report, box score, the tier names, "your
+grandma had that one.", "i see you.", "seek help (respectfully)." One idea per post.
+Never: gambling or betting language (odds, picks, locks, parlays, spreads), rumors, injuries or
+tragedies played for laughs, politics.
+
 ## 2. Fact-check (required)
 - Every number, date, name and "first/only/most/record" claim must be confirmed in **two
   independent reliable sources** (league site, Pro-/Basketball-/Baseball-/Hockey-Reference,

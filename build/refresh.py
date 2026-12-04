@@ -94,8 +94,10 @@ def fetch_nhl():
         for s in seasons.get(int(f[0]), []):
             y = int(str(s[0])[:4])
             if 1995 <= y < last: byseason[f'{y}-{str(y + 1)[2:]}'].add(f[1])
+    # nhl_pim.json: {name: career regular-season penalty minutes} for skaters with 500+
+    pim = {r['skaterFullName']: r['penaltyMinutes'] for r in sk.values() if (r.get('penaltyMinutes') or 0) >= 500}
     return {'nhl_all.txt': '\n'.join(lines).encode(), 'nhl_teams_2016.json': jdump(dict(t16)),
-            'nhl_seasons.json': jdump({k: sorted(v) for k, v in sorted(byseason.items())})}
+            'nhl_seasons.json': jdump({k: sorted(v) for k, v in sorted(byseason.items())}), 'nhl_pim.json': jdump(dict(sorted(pim.items())))}
 
 
 # ---------- Premier League: footballapi.pulselive.com (the premierleague.com data API), 1992-93 to today ----------
@@ -141,7 +143,15 @@ def fetch_epl():
                 if n >= 3: hat[pid] += 1
     lines = [f'{pid}|{name[pid]}|{apps[pid]}|{goals[pid]}|{min(yrs[pid])}|{max(yrs[pid])}|{";".join(clubs[pid])}|{multi[pid]}|{hat[pid]}'
              for pid in sorted(name)]
-    return {'epl_all.txt': '\n'.join(lines).encode(), 'epl_teams_2016.json': jdump(dict(t16))}
+    return {'epl_all.txt': '\n'.join(lines).encode(), 'epl_teams_2016.json': jdump(dict(t16)), 'epl_red.json': jdump(epl_red())}
+
+
+def epl_red():
+    """epl_red.json: {name: Premier League red cards, 1992-93 to today} for everyone sent off at least once."""
+    out = {}
+    for r in pl_page_all('stats/ranked/players/red_card', dict(comps=1), 'stats'):
+        if r['value']: out[r['owner']['name']['display']] = out.get(r['owner']['name']['display'], 0) + int(r['value'])
+    return dict(sorted(out.items()))
 
 
 # ---------- MLB: statsapi.mlb.com (MLB Stats API), 2021 to today; Lahman covers 1871-2020 ----------

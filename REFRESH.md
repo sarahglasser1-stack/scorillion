@@ -3,7 +3,8 @@
 This is the runbook the weekly scheduled task follows. It runs in the
 `scorillion` cloud environment, which allows only the hosts below.
 
-Live game: https://claude.ai/artifact/X1cnEo53TMy52FWNVD1ivZ
+Live game: https://claude.ai/artifact/X1cnEo53TMy52FWNVD1ivZ and
+https://scorillion.io (GitHub Pages, deployed from `site/` on every push to `main`)
 
 ## Sources, by raw file in `data/`
 
@@ -54,5 +55,7 @@ and is not refreshed weekly.
 7. Republish `site/index.html` with every `site/data/*.json` to the artifact
    URL above. Do not pass `capabilities`, so the db and user settings and
    the players' scores carry over.
-8. Commit and push to `main` (files under 100 MB each).
+8. Commit and push to `main` (files under 100 MB each). The push also
+   republishes https://scorillion.io through the "Publish site" GitHub
+   Action; check that its run passed.
 9. Report what changed per source, what was skipped and why.

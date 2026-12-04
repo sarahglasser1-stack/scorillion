@@ -4,7 +4,7 @@ Everything here is built from the same official data build.py already reads, so 
 stay as current and fact-checked as the rest of the game. Called from build.py with its globals.
 New prompt ids must also be listed in build/added.json with a future start day.
 """
-import collections, csv, json, os
+import collections, csv, json, os, re
 
 
 def add(g):
@@ -232,10 +232,121 @@ def add(g):
                        'Short Track Speed Skating', 'Snowboarding', 'Freestyle Skiing', 'Luge'):
                 if sp in bysport: f['variants'][sp.lower()] = bysport[sp]
 
+    # ================= batch 3 =================
+    fl_key = g['fl_key']
+    if NB:
+        BH = json.load(open(D + 'hof_nba.json'))
+        cat('h_hof', 'Hall of Fame', 'Name a player in the Basketball Hall of Fame.', 'Inducted as a player at Springfield, men or women, through the class of 2026.',
+            [(n, min(htier(n), 2)) for n in BH], warm=['Michael Jordan', 'Kobe Bryant', 'Magic Johnson', 'Larry Bird', 'Shaquille O\'Neal', 'Tim Duncan', 'Dirk Nowitzki'])
+        nfr = collections.Counter()
+        for team, names in NB['fp'].items():
+            for x in {x for x in names.split(';') if x}: nfr[x] += 1
+        cat('h_fr7', 'Journeymen', 'Name an NBA player who played for 7 or more franchises.', 'Relocated franchises count once (Sonics and Thunder are one).',
+            [(n, htier(n)) for n, c in nfr.items() if c >= 7], warm=['Chucky Brown', 'Ish Smith', 'Joe Smith', 'Tony Massenburg', 'Jim Jackson', 'Kevin Ollie'])
+        cat('h_p35', 'Big nights', 'Name an NBA or WNBA player who scored 35 in a game.', hh, feat('p35'), fam='h_p40',
+            warm=['Kobe Bryant', 'Michael Jordan', 'LeBron James', 'Stephen Curry', 'Caitlin Clark', 'A\'ja Wilson'])
+    if NR:
+        FR = g['FR']
+        cat('k_t6', 'Journeymen', 'Name an NHL player who played for 6 or more franchises.', 'Relocated franchises count once (Nordiques and Avalanche are one).',
+            [(f[1], nt(f)) for f in NR if len({FR.get(t, t) for t in f[9].split(',') if t}) >= 6], warm=['Mike Sillinger', 'Jaromir Jagr', 'Mark Recchi', 'Mike Cammalleri'])
+    def ht(r):
+        try: return int(float(r['height']))
+        except: return 0
+    def wt(r):
+        try: return int(float(r['weight']))
+        except: return 0
+    nh = 'Listed height and weight, anyone since 1974.'
+    cat('n_w340', 'Big boys', 'Name an NFL player listed at 340 pounds or more.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if wt(r) >= 340],
+        warm=['Vita Vea', 'Dexter Lawrence', 'Jordan Mailata', 'Trent Brown', 'Albert Haynesworth', 'Haloti Ngata', 'Jonathan Ogden', 'Ted Washington', 'Tony Siragusa', 'Mekhi Becton', 'Gilbert Brown', 'Orlando Brown'])
+    cat('n_h80', 'Giants', 'Name an NFL player listed at 6-foot-8 or taller.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if ht(r) >= 80],
+        warm=['Calais Campbell', 'Jordan Mailata', 'Jonathan Ogden', 'Too Tall Jones', 'Harold Carmichael', 'Nate Solder', 'Alejandro Villanueva', 'Joe Alt', 'Trent Brown', 'Bryant McKinnie', 'Sebastian Vollmer'])
+    cat('n_short', 'Small but mighty', 'Name an NFL player listed at 5-foot-8 or shorter.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < ht(r) <= 68],
+        warm=['Darren Sproles', 'Maurice Jones-Drew', 'Barry Sanders', 'Doug Flutie', 'Tyreek Hill', 'Tarik Cohen', 'Dexter McCluster'])
+
+    # three or more World Cups: men 1930-2026, women 1991-2023
+    wpl, wname, wtier, squads, wc_extra = g['wpl'], g['wname'], g['wtier'], g['squads'], g['wc_extra']
+    pteams = collections.defaultdict(set)
+    for r in squads: pteams[r['player_id']].add(r['team_name'])
+    last = lambda pid: max(int(y) for y in wpl[pid]['list_tournaments'].replace(' ', '').split(',') if y.isdigit())
+    idx = collections.defaultdict(set)
+    for pid, r in wpl.items():
+        for t in pteams[pid]: idx[(key(wname(r)), t)].add(pid); idx[(fl_key(wname(r)), t)].add(pid)
+    WCSAME = {'roozbehcheshmi': 'Rouzbeh Cheshmi', 'shojakhalilzadeh': 'Shojae Khalilzadeh', 'willianpacho': 'William Pacho', 'kouitakura': 'Ko Itakura',
+              'amirmurillo': 'Michael Amir Murillo', 'ericdavis': 'Erick Davis', 'lebohangramalepe': 'Lebogang Ramalepe'}
+    tc = {pid: int(r['count_tournaments'] or 1) for pid, r in wpl.items()}
+    for path in [D + 'wwc2023.tsv', D + 'wc2026.tsv']:
+        for n, team, _ in wc_extra(path):
+            n2 = WCSAME.get(key(n), n)
+            cand = set()
+            for tt in {team} | {t for t in g['TEAMFIX'] if g['TEAMFIX'][t] == team}:
+                cand |= idx.get((key(n2), tt), set()) | idx.get((fl_key(n2), tt), set())
+            if cand: tc[max(cand, key=last)] += 1
+    cat('wc_3', 'World Cup', 'Name a player who went to 3 or more World Cups.', "Men's through 2026, women's through 2023. On the squad counts.",
+        [(wname(wpl[p]), wtier(p)) for p, c in tc.items() if c >= 3], warm=['Lionel Messi', 'Cristiano Ronaldo', 'Marta', 'Christine Sinclair', 'Lothar Matthaus', 'Miroslav Klose', 'Megan Rapinoe'])
+
+    # (Olympic 5-medal / 3-gold prompts wait until 2018-2026 medal data is complete)
+
+    # F1: anyone who scored a championship point
+    if os.path.exists(fpath):
+        pts = collections.Counter()
+        for r in csv.DictReader(open(fpath)):
+            try: pts[r['driverId']] += float(r['points'] or 0)
+            except ValueError: pass
+        cat('f1_pts', 'Formula 1', 'Name an F1 driver who scored a championship point.', 'Any points finish in a World Championship Grand Prix, 1950 to now.',
+            [(dn[d], 1 if p >= 300 else 2 if p >= 50 else 3 if p >= 10 else 4) for d, p in pts.items() if p > 0 and d in dn], fam='f1_pod',
+            warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso', 'Charles Leclerc', 'Lando Norris'])
+
+    # MLB: 30-steal seasons, 6+ franchises
+    cat('b_sb30', 'Speed', 'Name an MLB player who stole 30 bases in a season.', 'Any season, any era.', season(lambda b: b['SB'] >= 30), fam='b_sb40',
+        warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Ichiro Suzuki', 'Shohei Ohtani', 'Ronald Acuna Jr.', 'Elly De La Cruz'])
+    franch, TEAMS = g['franch'], g['TEAMS']
+    pfr = collections.defaultdict(set)
+    for f, pids in TEAMS.items():
+        for pid in pids: pfr[pid].add(f)
+    strip = lambda n: re.sub(r'\b(jr|sr|ii|iii|iv)\b\.?', '', n, flags=re.I).strip()
+    NICKN = {'matthew': 'matt', 'michael': 'mike', 'philip': 'phil', 'phillip': 'phil', 'thomas': 'tom', 'nathaniel': 'nate', 'daniel': 'dan', 'danny': 'dan',
+             'zachary': 'zach', 'zack': 'zach', 'joshua': 'josh', 'christopher': 'chris', 'nicholas': 'nick', 'william': 'will', 'robert': 'rob', 'jonathan': 'jon',
+             'joseph': 'joe', 'anthony': 'tony', 'benjamin': 'ben', 'samuel': 'sam', 'jacob': 'jake', 'alexander': 'alex', 'andrew': 'andy', 'jeffrey': 'jeff',
+             'gregory': 'greg', 'timothy': 'tim', 'kenneth': 'ken', 'edward': 'ed', 'richard': 'rick', 'steven': 'steve', 'stephen': 'steve', 'patrick': 'pat', 'cameron': 'cam'}
+    def canon(n):
+        t = [w for w in g['norm'](strip(n)).split() if len(w) > 1]
+        if not t: return ''
+        return NICKN.get(t[0], t[0]) + t[-1]
+    byname = collections.defaultdict(set); bycanon = collections.defaultdict(set)
+    for pid in pfr:
+        if pid in P: byname[key(strip(mname(pid)))].add(pid); bycanon[canon(mname(pid))].add(pid)
+    NICKF = {'Angels': 'ANA', 'Diamondbacks': 'ARI', 'D-backs': 'ARI', 'Braves': 'ATL', 'Orioles': 'BAL', 'Red Sox': 'BOS', 'Cubs': 'CHC', 'White Sox': 'CHW', 'Reds': 'CIN', 'Guardians': 'CLE',
+             'Rockies': 'COL', 'Tigers': 'DET', 'Marlins': 'FLA', 'Astros': 'HOU', 'Royals': 'KCR', 'Dodgers': 'LAD', 'Brewers': 'MIL', 'Twins': 'MIN', 'Mets': 'NYM',
+             'Yankees': 'NYY', 'Athletics': 'OAK', 'Phillies': 'PHI', 'Pirates': 'PIT', 'Padres': 'SDP', 'Mariners': 'SEA', 'Giants': 'SFG', 'Cardinals': 'STL',
+             'Rays': 'TBD', 'Rangers': 'TEX', 'Blue Jays': 'TOR', 'Nationals': 'WSN'}
+    rfr = collections.defaultdict(set)
+    for team, names in g['RT'].items():
+        fr = next((v for k, v in NICKF.items() if team == k or team.endswith(' ' + k)), None)
+        if not fr: raise SystemExit('MLB team not mapped: ' + team)
+        for n in names: rfr[n].add(fr)
+    lasty = collections.Counter()
+    for (pid, y) in list(bat) + list(pit): lasty[pid] = max(lasty[pid], int(y))
+    mj = {}  # name -> franchises
+    ralt = {}  # Lahman id -> name MLB uses now (Matthew Joyce -> Matt Joyce)
+    for n, frs in rfr.items():
+        ids = byname.get(key(strip(n))) or bycanon.get(canon(n), set())
+        if len(ids) > 1: ids = {pid for pid in ids if lasty.get(pid, 0) >= 2018}  # namesakes: credit whoever was active at the 2020/2021 seam
+        if ids:
+            for pid in ids:
+                pfr[pid] |= frs
+                if key(n) != key(mname(pid)): ralt.setdefault(pid, set()).add(n)
+        else: mj[n] = frs
+    out = [(mname(pid), mtier(pid)) for pid, s in pfr.items() if pid in P and len(s) >= 6] + [(n, mpeople.get(n, 3)) for n, s in mj.items() if len(s) >= 6]
+    c6 = cat('b_fr6', 'Journeymen', 'Name an MLB player who played for 6 or more franchises.', 'Relocated franchises count once (Expos and Nationals are one).', out,
+        warm=['Edwin Jackson', 'Octavio Dotel', 'Rich Hill', 'Rickey Henderson', 'Bartolo Colon', 'Mike Morgan', 'Matt Stairs'])
+    for pid, alts in ralt.items():
+        e = c6.e.get(key(mname(pid)))
+        if e: e.extend(a for a in alts if a not in e)
+
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 's_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod'}
+SPORT = {'basketball': 'h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+         'soccer': 'wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+         'football': 'n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts'}

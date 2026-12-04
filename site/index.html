@@ -416,7 +416,7 @@ const ROUNDS=7, SECONDS=25, FT_PER_PT=50, LAUNCH="2026-12-04";
 const TIERS=[
  {name:"WARM-UP",          pts:10,  emoji:"🥱", color:"var(--t0)"},
  {name:"LAYUP",            pts:15,  emoji:"📈", color:"var(--t1)"},
- {name:"GLUE GUY",         pts:30,  emoji:"🧩", color:"var(--t2)"},
+ {name:"GLUE GUY",         pts:30,  emoji:"🥶", color:"var(--t2)"},
  {name:"BUZZER-BEATER",    pts:60,  emoji:"🔥", color:"var(--t3)"},
  {name:"SLEEPER",          pts:85,  emoji:"👀", color:"var(--t4)"},
  {name:"ONE IN A SCORILLION", pts:100, emoji:"🐐", color:"var(--t5)"}];
@@ -762,7 +762,7 @@ function finish(entry){
 }
 function rankOf(t){let r=RANKS[0][1];for(const [m,n] of RANKS)if(t>=m)r=n;return r}
 const BANDS=[[0,150,"🥱","Preseason form. Back tomorrow."],[151,250,"📈","Solid starter. You know more than the box score."],
- [251,350,"🧩","Certified ball knower."],[351,449,"🔥","The scouts want your notes."],[450,99999,"🐐","First-ballot hall of famer."]];
+ [251,350,"🥶","Certified ball knower."],[351,449,"🔥","The scouts want your notes."],[450,99999,"🐐","First-ballot hall of famer."]];
 const PRIOR={mu:230,sd:85};
 let CROWD=null; // {scores:[], picks:[Map key->count] , n}
 // Shared scores: the claude.ai artifact uses its built-in db; scorillion.io uses Supabase.

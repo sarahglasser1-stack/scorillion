@@ -717,7 +717,7 @@ const PRIOR={mu:230,sd:85};
 let CROWD=null; // {scores:[], picks:[Map key->count] , n}
 // Shared scores: the claude.ai artifact uses its built-in db; scorillion.io uses Supabase.
 // SUPA.url and SUPA.key are the project's public URL and publishable (anon) key, safe to ship.
-const SUPA={url:"",key:""};
+const SUPA={url:"https://erpedzvregwvjrbhsdes.supabase.co",key:"sb_publishable_eWPAIdDAMwGxU_uIjakQEQ_2nm0jR0R"};
 async function crowdDb(){
   try{if(window.claude&&claude.use){const db=await claude.use("db");const u=await claude.use("user");
     if(db&&u){const id=await u.id();if(id)return{
@@ -725,7 +725,7 @@ async function crowdDb(){
       day:async(day)=>(await db.collection("plays").where("day","==",day).limit(1000).get()).docs.map(d=>({id:d.id,...d.data()}))}}}}catch(e){}
   if(!SUPA.url||!SUPA.key)return null;
   let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
-  const H={apikey:SUPA.key,Authorization:"Bearer "+SUPA.key,"Content-Type":"application/json"};
+  const H={apikey:SUPA.key,"Content-Type":"application/json"};
   return{id,
     put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
     day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};

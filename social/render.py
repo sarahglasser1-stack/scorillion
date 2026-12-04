@@ -155,12 +155,18 @@ def render_post(spec_path):
     (spec_path.parent / "caption.txt").write_text(spec["caption"].strip() + "\n")
     print("wrote", spec_path.parent / "caption.txt")
 
-def render_avatar(out):
-    # Instagram crops the profile picture to a circle: keep the goat inside the middle ~70%.
-    body = (f'<div style="width:1080px;height:1080px;background:var(--navy);display:flex;align-items:center;justify-content:center">'
-            f'{goat(17, extra="margin-top:30px")}</div>')
+def render_avatar(out, size=320, scale=3):
+    """Profile picture: small, crisp pixel goat on the game's navy (like Krillion's small shrimp).
+    Instagram stores profile pictures at 320x320, so render at exactly that size with an integer
+    nearest-neighbour scale: every sprite pixel stays a sharp square, no resampling blur."""
+    from PIL import Image
+    g = Image.open(HERE / "assets/goat32.png").convert("RGBA").transpose(Image.FLIP_LEFT_RIGHT)
+    g = g.resize((g.width * scale, g.height * scale), Image.NEAREST)
+    a = Image.new("RGBA", (size, size), (12, 20, 51, 255))  # --sky #0c1433
+    a.paste(g, ((size - g.width) // 2, (size - g.height) // 2 + scale), g)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    shoot([doc(body, 1080, 1080)], [out], (1080, 1080))
+    a.convert("RGB").save(out)
+    print("wrote", out)
 
 if __name__ == "__main__":
     if sys.argv[1] == "--avatar":

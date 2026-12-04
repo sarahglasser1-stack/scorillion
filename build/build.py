@@ -1068,7 +1068,9 @@ if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
 
 FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']
 # fewer location-specific prompts: only the biggest countries, recent Games, no birthplace/nationality templates
-KEEPC = {'oly_country': {'the USA','Australia','Great Britain','Japan','Norway','Hungary'}, 'wc_team': {'Brazil','Argentina','Germany','England','France','Italy','Spain','United States','Mexico','Netherlands','Australia','Canada','Norway','Sweden'}}
+KEEPC = {'oly_country': {'the USA','Australia','Great Britain','Japan','Norway','Hungary','Canada','Germany','France','Italy','China','Sweden','the Netherlands','South Korea','Finland'},
+         'wc_team': {'Brazil','Argentina','Germany','England','France','Italy','Spain','United States','Mexico','Netherlands','Australia','Canada','Norway','Sweden',
+                     'Portugal','Belgium','Uruguay','Croatia','Japan','South Korea','Denmark','Colombia','Switzerland','Nigeria','Cameroon','Chile'}}
 for f in FAMS:
     if f['fam'] in KEEPC: f['variants'] = {k: v for k, v in f['variants'].items() if k in KEEPC[f['fam']]}
     if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2000','2002','2004','2006','2008','2010','2012','2014','2016','2018','2020','2022','2024','2026'))}

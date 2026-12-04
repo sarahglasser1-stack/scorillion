@@ -209,11 +209,11 @@ def add(g):
     # families: draft classes, MLB seasons, NBA draft decades, more Olympic sports
     cls = collections.defaultdict(set)
     for r in nfl:
-        if r['draft_year'].isdigit() and int(r['draft_year']) >= 2001: cls[r['draft_year']].add(r['display_name'])
+        if r['draft_year'].isdigit() and int(r['draft_year']) >= 1980: cls[r['draft_year']].add(r['display_name'])
     FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5))
     yrs = collections.defaultdict(set)
     for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
-        if int(r['yearID']) >= 2001 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
+        if int(r['yearID']) >= 1970 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
     yr_recent = json.load(open(D + 'mlb_years_recent.json')) if os.path.exists(D + 'mlb_years_recent.json') else {}
     yp = dict(mpeople)  # own copy, so other MLB families' files don't change
     for y, names in yr_recent.items():
@@ -364,6 +364,10 @@ def add(g):
                          ('Pascal Wehrlein', 3), ('Jenson Button', 1), ('Kevin Magnussen', 2), ('Nico Hulkenberg', 2), ('Mark Webber', 2), ('Rubens Barrichello', 2),
                          ('Dan Gurney', 2), ('Bruce McLaren', 2), ('Phil Hill', 3), ('Travis Pastrana', 1)]:
                 if key(n) not in c.e: c.add(n, t)
+
+    # batch 4: every Olympics since 2014 (winter rosters are deep but have fewer household names)
+    for f in FAMS:
+        if f['fam'] == 'oly_games': f['known'] = 5
 
     CATS.extend(new)
     return new

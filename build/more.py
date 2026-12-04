@@ -348,6 +348,23 @@ def add(g):
         e = c6.e.get(key(mname(pid)))
         if e: e.extend(a for a in alts if a not in e)
 
+    # 'motor' (hand list) holds NASCAR, IndyCar, sports cars, rally, Dakar, drag racing, touring cars, Formula E,
+    # MotoGP, superbikes and motocross, so the prompt says that instead of "NASCAR, IndyCar or sports-car".
+    # F1 drivers who also raced (and mostly won) elsewhere count too.
+    for c in CATS:
+        if c.id == 'motor':
+            c.label = 'Racing'
+            c.q = 'Name a racer from any series except Formula 1.'
+            c.hint = 'NASCAR, IndyCar, Le Mans, rally, drag racing, MotoGP and more. Cars or bikes. F1 drivers count for their other series.'
+            for n, t in [('Mario Andretti', 0), ('Juan Pablo Montoya', 1), ('Michael Andretti', 1), ('Takuma Sato', 2), ('Marcus Ericsson', 2), ('Alex Zanardi', 1),
+                         ('Jacques Villeneuve', 2), ('Emerson Fittipaldi', 1), ('Danny Sullivan', 2), ('Jim Clark', 2), ('Eddie Cheever', 3), ('Sebastien Bourdais', 2),
+                         ('Jacky Ickx', 2), ('Brendon Hartley', 3), ('Sebastien Buemi', 3), ('Fernando Alonso', 1), ('Justin Wilson', 3), ('Romain Grosjean', 2),
+                         ('Alexander Rossi', 2), ('Felipe Nasr', 3), ('Jean-Eric Vergne', 3), ('Nelson Piquet Jr', 3), ('Mika Hakkinen', 2), ('Paul di Resta', 3),
+                         ('Kamui Kobayashi', 3), ('Nigel Mansell', 1), ('Graham Hill', 2), ('Kimi Raikkonen', 1), ('Robert Kubica', 2), ('Stoffel Vandoorne', 3),
+                         ('Pascal Wehrlein', 3), ('Jenson Button', 1), ('Kevin Magnussen', 2), ('Nico Hulkenberg', 2), ('Mark Webber', 2), ('Rubens Barrichello', 2),
+                         ('Dan Gurney', 2), ('Bruce McLaren', 2), ('Phil Hill', 3), ('Travis Pastrana', 1)]:
+                if key(n) not in c.e: c.add(n, t)
+
     CATS.extend(new)
     return new
 

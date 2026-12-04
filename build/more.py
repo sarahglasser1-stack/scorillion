@@ -169,10 +169,73 @@ def add(g):
             [(dn[d], 1 if c >= 50 else 2 if c >= 10 else 3 if c >= 3 else 4) for d, c in pod.items() if d in dn],
             warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso'])
 
+    # ================= batch 2 =================
+    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
+        [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 15],
+        warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Allen Iverson'])
+    if NR:
+        cat('k_g300', 'Snipers', 'Name an NHL player with 300 career goals.', hk, [(f[1], nt(f)) for f in sk if int(f[4] or 0) >= 300],
+            warm=['Wayne Gretzky', 'Alex Ovechkin', 'Gordie Howe', 'Mario Lemieux', 'Sidney Crosby', 'Brett Hull'])
+        cat('k_a400', 'Playmakers', 'Name an NHL player with 400 career assists.', hk, [(f[1], nt(f)) for f in sk if int(f[5] or 0) >= 400], fam='k_p500',
+            warm=['Wayne Gretzky', 'Sidney Crosby', 'Connor McDavid', 'Ron Francis', 'Joe Thornton'])
+        cat('k_gw100', 'Goalies', 'Name an NHL goalie with 100 career wins.', hk, [(f[1], nt(f)) for f in gl if int(f[4] or 0) >= 100], fam='k_g',
+            warm=['Patrick Roy', 'Martin Brodeur', 'Marc-Andre Fleury', 'Henrik Lundqvist', 'Dominik Hasek', 'Carey Price'])
+        HH = json.load(open(D + 'hof_nhl.json'))
+        cat('k_hof', 'Hall of Fame', 'Name a player in the Hockey Hall of Fame.', 'Inducted as a player, men or women.', [(n, min(npeople.get(n, 2), 2)) for n in HH],
+            warm=['Wayne Gretzky', 'Mario Lemieux', 'Bobby Orr', 'Gordie Howe', 'Patrick Roy', 'Jaromir Jagr'])
+    if PR:
+        cat('s_g30', 'Premier League', 'Name a player with 30 Premier League goals.', '1992-93 to this week.', [(f[1], pt(f)) for f in rows if int(f[3] or 0) >= 30],
+            warm=['Alan Shearer', 'Harry Kane', 'Wayne Rooney', 'Mohamed Salah', 'Thierry Henry', 'Erling Haaland'])
+        cat('s_a200', 'Premier League', 'Name a player with 200 Premier League appearances.', '1992-93 to this week.', [(f[1], pt(f)) for f in rows if int(f[2] or 0) >= 200], fam='s_a300')
+    cat('n_late', 'NFL Draft', 'Name an NFL player drafted in the sixth round or later.', 'Rounds 6 to 12, 1974 draft to now.',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if r['draft_round'].isdigit() and int(r['draft_round']) >= 6],
+        warm=['Tom Brady', 'Brock Purdy', 'Richard Sherman', 'Antonio Brown', 'Terrell Davis', 'Julian Edelman', 'Shannon Sharpe'])
+    cat('n_k', 'Special teams', 'Name an NFL kicker.', 'Anyone who kicked in an NFL game since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if r['position'] == 'K'], fam='nfl_st',
+        warm=['Justin Tucker', 'Adam Vinatieri', 'Harrison Butker', 'Brandon Aubrey', 'Sebastian Janikowski'])
+    cat('n_p', 'Special teams', 'Name an NFL punter.', 'Anyone who punted in an NFL game since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if r['position'] == 'P'], fam='nfl_st',
+        warm=['Ray Guy', 'Pat McAfee', 'Shane Lechler', 'Johnny Hekker', 'Michael Dickson'])
+    FH = json.load(open(D + 'hof_nfl.json'))
+    cat('n_hof', 'Hall of Fame', 'Name a member of the Pro Football Hall of Fame.', 'Players, coaches and contributors, through the class of 2026.',
+        [(n, min(g['people'].get(n, 2), 2)) for n in FH], warm=['Jerry Rice', 'Walter Payton', 'Peyton Manning', 'Lawrence Taylor', 'Jim Brown', 'Joe Montana'])
+    # Baseball Hall of Fame: Lahman (through 2018) plus every class since (baseballhall.org)
+    people_csv = {r['playerID']: (r['nameFirst'] + ' ' + r['nameLast']).strip() for r in csv.DictReader(open(g['L'] + 'People.csv'))}
+    hof = [people_csv.get(r['playerID'], '') for r in csv.DictReader(open(g['L'] + 'HallOfFame.csv')) if r['inducted'] == 'Y']
+    hof += ['Mariano Rivera', 'Roy Halladay', 'Edgar Martinez', 'Mike Mussina', 'Harold Baines', 'Lee Smith', 'Derek Jeter', 'Larry Walker', 'Ted Simmons', 'Marvin Miller',
+            'David Ortiz', 'Gil Hodges', 'Jim Kaat', 'Minnie Minoso', 'Tony Oliva', "Buck O'Neil", 'Bud Fowler', 'Scott Rolen', 'Fred McGriff', 'Adrian Beltre', 'Todd Helton',
+            'Joe Mauer', 'Jim Leyland', 'Ichiro Suzuki', 'CC Sabathia', 'Billy Wagner', 'Dick Allen', 'Dave Parker', 'Carlos Beltran', 'Andruw Jones', 'Jeff Kent']
+    cat('b_hof', 'Hall of Fame', 'Name a member of the Baseball Hall of Fame.', 'Players, managers, executives and umpires, through the class of 2026.',
+        [(n, min(mpeople.get(n, 2), 2)) for n in hof if n], warm=['Babe Ruth', 'Hank Aaron', 'Jackie Robinson', 'Derek Jeter', 'Willie Mays', 'Ken Griffey Jr.'])
+
+    # families: draft classes, MLB seasons, NBA draft decades, more Olympic sports
+    cls = collections.defaultdict(set)
+    for r in nfl:
+        if r['draft_year'].isdigit() and int(r['draft_year']) >= 2001: cls[r['draft_year']].add(r['display_name'])
+    FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5))
+    yrs = collections.defaultdict(set)
+    for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
+        if int(r['yearID']) >= 2001 and r['playerID'] in P: yrs[r['yearID']].add(mname(r['playerID']))
+    yr_recent = json.load(open(D + 'mlb_years_recent.json')) if os.path.exists(D + 'mlb_years_recent.json') else {}
+    yp = dict(mpeople)  # own copy, so other MLB families' files don't change
+    for y, names in yr_recent.items():
+        for n in names: yrs[y].add(n); yp.setdefault(n, 3)
+    FAMS.append(dict(fam='mlbyr_season', label='MLB seasons', q='Name an MLB player who played in {v}.', hint='Any team, any role. One game counts.', people=yp, variants=yrs, known=5))
+    if NB:
+        dd = collections.defaultdict(set)
+        for n, y, r, p in picks:
+            if y >= 1980: dd[str(y)[:3] + '0s'].add(n)
+        FAMS.append(dict(fam='nba_drdec', label='NBA Draft', q='Name a player drafted into the NBA in the {v}.', hint='Any round, any team.',
+                         people=g['hpeople'] | {n: htier(n) for s in dd.values() for n in s}, variants=dd, known=5))
+    bysport = g.get('bysport', {})
+    for f in FAMS:
+        if f['fam'] == 'oly_sport':
+            for sp in ('Fencing', 'Judo', 'Weightlifting', 'Shooting', 'Archery', 'Taekwondo', 'Cross Country Skiing', 'Biathlon', 'Ski Jumping',
+                       'Short Track Speed Skating', 'Snowboarding', 'Freestyle Skiing', 'Luge'):
+                if sp in bysport: f['variants'][sp.lower()] = bysport[sp]
+
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 's_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod'}
+SPORT = {'basketball': 'h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+         'soccer': 's_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+         'football': 'n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod'}

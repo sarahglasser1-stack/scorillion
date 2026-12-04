@@ -68,7 +68,8 @@ body.in-lobby .tline,body.in-end .tline{opacity:0}
 #ball.fly{animation:spin .5s steps(4) infinite}
 @keyframes spin{to{rotate:360deg}}
 canvas.px{image-rendering:pixelated;position:absolute}
-#stadium{left:50%;transform:translateX(-50%);bottom:0}
+#stadium{left:50%;transform:translateX(-50%) translateY(var(--lift,0px));bottom:0;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+@media (prefers-reduced-motion:reduce){#stadium{transition:none}}
 .cloud{position:absolute;opacity:.55}
 
 /* ---------- HUD ---------- */
@@ -271,7 +272,7 @@ body.in-end #altPlate{visibility:hidden}
   #menu{top:calc(env(safe-area-inset-top,0px) + 120px)}
 }
 /* phones and folded foldables: keep the prompt card clear of the menu button */
-@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 110px)}}
+@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 110px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
 @media (max-width:360px){body{font-size:18px}.plate{min-width:74px}.plate .k{font-size:11px;letter-spacing:.16em}#answer{font-size:20px;padding:0 10px}#snap{padding:0 10px;font-size:18px;letter-spacing:.1em}#clock{width:54px;font-size:24px}.timebar{margin-left:54px}.answer{gap:10px}}
 body.kb #bar{padding-bottom:10px}
 /* short landscape phones */
@@ -634,8 +635,14 @@ function buildWorld(){
   const sc=document.createElement("canvas");const sh=Math.round(Y(36000)-Y(14000));sc.width=200;sc.height=Math.round(sh/4);sc.className="px";
   const sx=sc.getContext("2d"),r=rng(3);for(let i=0;i<420;i++){sx.fillStyle=r()<.15?"#ffe7a1":"#cfd8f5";sx.globalAlpha=.3+r()*.7;sx.fillRect(Math.floor(r()*200),Math.floor(r()*sc.height),1,1)}
   sc.style.width="100%";sc.style.height=sh+"px";sc.style.left="0";at(sc,14000);
-  setAlt(curAlt,true); if(window._tl!=null) tierLines(window._tl);
+  setAlt(curAlt,true); if(window._tl!=null) tierLines(window._tl); fitStadium();
 }
+// On the home screen, sink the stadium below the menu text so they never overlap; it rises back when play starts.
+function fitStadium(){const st=$("stadium");if(!st)return;let lift=0;
+  if(document.body.classList.contains("in-lobby")){
+    const top=window.innerHeight-parseFloat(st.style.bottom)-st.offsetHeight+Y(curAlt);
+    lift=Math.max(0,Math.ceil($("howBtn").getBoundingClientRect().bottom+$("lobby").scrollTop+16-top))}
+  st.style.setProperty("--lift",lift+"px")}
 // climbing into a sunrise: night navy at the start, light morning blue near the top
 const SKY=[[0,[16,20,54]],[700,[17,24,62]],[2000,[21,32,76]],[5000,[28,46,98]],[12000,[35,60,116]],[22000,[40,70,130]],[35000,[46,80,142]]]; // subtle: even the top stays a deep blue
 function skyAt(ft){for(let i=1;i<SKY.length;i++){if(ft<=SKY[i][0]){const [a,ca]=SKY[i-1],[b,cb]=SKY[i];const f=(ft-a)/(b-a);return "rgb("+ca.map((v,k)=>Math.round(v+(cb[k]-v)*f)).join(",")+")"}}return "rgb(178,222,250)"}
@@ -684,7 +691,7 @@ function catWord(l){if(PROPER.test(l))return l;const w=l.split(" ");return w.map
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 function show(which){for(const id of ["lobby","game","end"])$(id).hidden=id!==which;
   $("ball").hidden=which==="lobby"; $("you").hidden=which==="lobby"; AMB.on=false;
-  document.body.classList.toggle("in-lobby",which==="lobby");document.body.classList.toggle("in-end",which==="end")}
+  document.body.classList.toggle("in-lobby",which==="lobby");document.body.classList.toggle("in-end",which==="end");fitStadium()}
 
 async function startGame(mode){
   if(!INDEX) return;
@@ -893,6 +900,7 @@ $("copyBtn").onclick=()=>{const txt=$("shareText").textContent;const fb=()=>{$("
   try{navigator.clipboard.writeText(txt).then(()=>$("copied").textContent="Copied. Go flex in the group chat.",fb)}catch(e){fb()}};
 $("privBtn").onclick=()=>{const t=$("privText");t.hidden=!t.hidden;$("privBtn").setAttribute("aria-expanded",String(!t.hidden))};
 let lastW=innerWidth;
+if(document.fonts)document.fonts.ready.then(()=>fitStadium());
 window.addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{
   if(innerWidth===lastW&&document.activeElement===$("answer"))return; lastW=innerWidth; layout()},150)});
 // Keep the answer bar sitting right on top of the phone keyboard (iOS keeps fixed bars behind it).

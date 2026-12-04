@@ -7,9 +7,11 @@ from hand2 import get as hand2
 D = os.environ.get('SCORILLION_DATA', os.path.join(ROOT, 'data')) + '/'  # raw data folder
 L = D + 'lahman/baseballdatabank-2021.2/core/'
 
+LETTERS = str.maketrans({'ø': 'o', 'æ': 'ae', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'œ': 'oe', 'ı': 'i'})
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower())
     s = ''.join(c for c in s if unicodedata.category(c) != 'Mn').replace('ß', 'ss').replace('&', ' and ')
+    s = s.translate(LETTERS)  # letters NFD can't split: Ødegaard, Bjørgen, Dæhlie, Włodarczyk
     s = re.sub(r"['’`.]", '', s); s = re.sub(r'[^a-z0-9]+', ' ', s)
     s = re.sub(r'\b(the|jr|sr|iii|ii|iv)\b', ' ', s)
     return re.sub(r'\s+', ' ', s).strip()
@@ -321,7 +323,7 @@ for t, s in ostar.items():
         n = n.strip()
         if n and 'dupe' not in n:
             osf[key(n)] = t; osf[fl_key(n)] = min(osf.get(fl_key(n), 9), t); ostar_name[fl_key(n)] = n
-def oclean(n):
+def _oclean(n):
     n = re.sub(r'\s*\(.*?\)', '', n); n = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', '', n).strip()
     m = re.search(r'"([^"]+)"', n)
     if m: return m.group(1).strip() + ' ' + n.split()[-1]
@@ -329,6 +331,10 @@ def oclean(n):
     t = n.split()
     if len(t) > 2 and not any(w.lower() in ('van','de','da','der','von','dos','del','la','le','di') for w in t[1:-1]): n = t[0] + ' ' + t[-1]
     return n
+# oly.csv lost every non-ASCII letter ('Ireen Wst'); put them back from Olympedia names (data/oly_names_fix.json)
+OFIX = json.load(open(D + 'oly_names_fix.json', encoding='utf-8'))
+def oclean(n):
+    n = _oclean(n); return OFIX.get(n, n)
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
@@ -382,16 +388,18 @@ for c in CATS:
         for k, e in c.e.items():
             fk = fl_key(e[0])
             if fk in osf: e[1] = min(e[1], osf[fk])
-# ---- 2020-2026 official individual medalists (olympics.com data service) ----
+# ---- 2018-2026 medalists, every event incl. team rosters (Wikipedia medal-winner lists; breakers from olympics.com) ----
 import os
 OCODE = {'ATH':'Athletics','SWM':'Swimming','DIV':'Diving','OWS':'Swimming','GAR':'Gymnastics','GRY':'Rhythmic Gymnastics','GTR':'Trampolining',
  'WRE':'Wrestling','FEN':'Fencing','BOX':'Boxing','JUD':'Judo','SHO':'Shooting','ROW':'Rowing','CSP':'Canoeing','CSL':'Canoeing','TTE':'Table Tennis',
  'BDM':'Badminton','WLF':'Weightlifting','TKW':'Taekwondo','ARC':'Archery','ARC-O':'Archery','CTR':'Cycling','CRD':'Cycling','MTB':'Cycling','BMX':'Cycling','BMF':'Cycling',
  'TRI':'Triathlon','GLF':'Golf','TEN':'Tennis','MPN':'Modern Pentathlon','SKB':'Skateboarding','SRF':'Surfing','CLB':'Sport Climbing','KTE':'Karate','BKG':'Breaking','EQU':'Equestrianism','SAL':'Sailing',
  'ALP':'Alpine Skiing','CCS':'Cross Country Skiing','BTH':'Biathlon','SSK':'Speed Skating','STK':'Short Track Speed Skating','FSK':'Figure Skating','SBD':'Snowboarding','FRS':'Freestyle Skiing',
- 'LUG':'Luge','BOB':'Bobsleigh','SKN':'Skeleton','SJP':'Ski Jumping','NCB':'Nordic Combined','CUR':'Curling','SMT':'Ski Mountaineering'}
+ 'LUG':'Luge','BOB':'Bobsleigh','SKN':'Skeleton','SJP':'Ski Jumping','NCB':'Nordic Combined','CUR':'Curling','SMT':'Ski Mountaineering',
+ 'IHO':'Ice Hockey','BKB':'Basketball','FBL':'Football','HOC':'Hockey','HBL':'Handball','VVO':'Volleyball','VBV':'Beach Volleyball','WPO':'Water Polo',
+ 'RU7':'Rugby Sevens','BSB':'Baseball','SBL':'Softball','SWA':'Synchronized Swimming'}
 WINTER = {'ALP','CCS','BTH','SSK','STK','FSK','SBD','FRS','LUG','BOB','SKN','SJP','NCB','CUR','SMT','IHO'}
-NOCX = {'ROC':'Russia','AIN':None,'EOR':None,'TPE':'Taiwan','HKG':'China'}
+NOCX = {'ROC':'Russia','OAR':'Russia','AIN':None,'EOR':None,'TPE':'Taiwan','HKG':'China'}
 RECENT = []
 if os.path.exists(D + 'oly_recent.json'):
     for games, rows in json.load(open(D + 'oly_recent.json')).items():
@@ -525,7 +533,7 @@ bygames2 = collections.defaultdict(set)
 for i, ms in med.items():
     n = oclean(ath[i]['Name'])
     for g in {m[0] for m in ms}: bygames2[f"{games_city.get(g, '')} {g.split()[0]} {g.split()[1]} Games"].add(n)
-RG = {'tokyo-2020':'Tokyo 2020 Summer Games','beijing-2022':'Beijing 2022 Winter Games','paris-2024':'Paris 2024 Summer Games','milano-cortina-2026':'Milano Cortina 2026 Winter Games'}
+RG = {'pyeongchang-2018':'PyeongChang 2018 Winter Games','tokyo-2020':'Tokyo 2020 Summer Games','beijing-2022':'Beijing 2022 Winter Games','paris-2024':'Paris 2024 Summer Games','milano-cortina-2026':'Milano Cortina 2026 Winter Games'}
 for r in RECENT:
     bygames2[RG[r['games']]].add(r['n'])
     reg = NOCX.get(r['noc'], noc.get(r['noc']))
@@ -806,7 +814,7 @@ for n in ['Kylian Mbappe', 'Lionel Messi', 'Miroslav Klose', 'Pele', 'Ronaldo', 
 CATS.append(br)
 
 # women's pro teams, any league or era: current rosters checked Dec 2026 (league sites, ESPN, Daily Faceoff, Wikipedia)
-wt = Cat('wteams', "Women's pro teams", "Name a women's pro sports team, any league or era.", 'WNBA, NWSL, PWHL, pro volleyball, Unrivaled, softball and the leagues before them.')
+wt = Cat('wteams', "Women's pro teams", "Name a women's pro sports team, any league or era.", 'WNBA, NWSL, PWHL, pro volleyball, Unrivaled, softball, women\'s tackle football (pro and semi-pro), top European clubs and the leagues before them.')
 for c in CATS:
     if c.id == 'whoops':
         for e in c.e.values(): wt.add(e[0], max(e[1], 2), e[2:])
@@ -826,6 +834,34 @@ for grp, tier in ((WNBA_NOW, 1), (NWSL, 1), (PWHL, 2), (MLV, 3), (LOVB, 3), (UNR
         if n == 'San Francisco Signal': al += ['SF Signal', 'Signal']
         if n.startswith('LOVB '): al += [n[5:] + ' LOVB']
         wt.add(n, tier, al)
+# more leagues and eras (Wikipedia league pages, checked Dec 2026): tackle football (WFA, IWFL, LFL/X League,
+# pro and semi-pro), earlier hockey and soccer leagues, AAGPBL baseball, NPF softball, top European clubs
+WMORE = {
+ 2: ['Rockford Peaches','Chelsea FC Women','Arsenal Women','FC Barcelona Femeni','Olympique Lyonnais Feminin','Boston Pride','Chicago Red Stars','Sky Blue FC'],
+ 3: ['Manchester City Women','Manchester United Women','Liverpool Women','Tottenham Hotspur Women','VfL Wolfsburg Women','Paris Saint-Germain Feminine','Real Madrid Femenino','Bayern Munich Women',
+     'Buffalo Beauts','Connecticut Whale','Metropolitan Riveters','Minnesota Whitecaps','Toronto Six','Calgary Inferno','Les Canadiennes de Montreal','Boston Breakers','Washington Freedom',
+     'Atlanta Beat','Philadelphia Charge','New York Power','Carolina Courage','San Diego Spirit','San Jose CyberRays','FC Kansas City','Western New York Flash','OL Reign','FC Gold Pride','Los Angeles Sol',
+     'Saint Louis Athletica','Philadelphia Independence','magicJack','USSSA Pride','Akron Racers','Kalamazoo Lassies','Fort Wayne Daisies','South Bend Blue Sox','Racine Belles',
+     'Chicago Bliss','Los Angeles Temptation','Seattle Mist','Las Vegas Sin','Philadelphia Passion','Seattle Majestics','Boston Renegades','D.C. Divas','Pittsburgh Passion','Minnesota Vixen'],
+ 4: ['Everton Women','Aston Villa Women','Brighton and Hove Albion Women','West Ham United Women','Leicester City Women','Crystal Palace Women','London City Lionesses','Reading Women',
+     'Birmingham City Women','Bristol City Women','Notts County Ladies','Doncaster Rovers Belles','Yeovil Town Ladies','Montreal Force','Montreal Stars','Brampton Thunder','Markham Thunder',
+     'Boston Blades','Worcester Blades','Toronto Furies','Shenzhen KRS Vanke Rays','Kunlun Red Star','Burlington Barracudas','Chicago Colleens','Peoria Redwings','Kenosha Comets','Milwaukee Chicks',
+     'Minneapolis Millerettes','Grand Rapids Chicks','Muskegon Lassies','Battle Creek Belles','Muskegon Belles','Springfield Sallies','Pennsylvania Rebellion','Scrap Yard Dawgs','Philadelphia Force',
+     'NY/NJ Comets','Washington Glory','New England Riptide','Arizona Heat','Rockford Thunder','Michigan Ice','Carolina Diamonds','Cleveland Comets','Canadian Wild','Aussie Peppers','NY/NJ Juggernaut',
+     'Boston Militia','Chicago Force','San Diego Surge','Austin Outlaws','Indy Crash','Dallas Elite','Central Cal War Angels','Cali War','Atlanta Phoenix','Detroit Dark Angels','St. Louis Slam',
+     'New York Sharks','Kansas City Tribe','Tampa Bay Inferno','Baltimore Nighthawks','Houston Energy','Sacramento Sirens','Utah Falconz','Keystone Assault','Columbus Comets','Philadelphia Phantomz',
+     'Arlington Impact','Kansas City Storm','New York Knockout','Oregon Hawks','West Michigan Mayhem','Orlando Anarchy','Acadiana Zydeco','Las Vegas Showgirlz','Carolina Phoenix',
+     'Jacksonville Dixie Blues','Miami Fury','Portland Shockwave','Mile High Blaze','Nevada Storm','Derby City Dynamite','Arizona Outkast','Oklahoma City Lady Force','Alabama Fire',
+     'Richmond Black Widows','Pacific Warriors','Nebraska Pride','New York Wolves','Houston Power','Cincinnati Cougars','Baltimore Charm','Atlanta Steam','Omaha Heart','Minnesota Valkyrie',
+     'Green Bay Chill','Orlando Fantasy','Tampa Breeze','Jacksonville Breeze','San Diego Seduction','Toledo Crush','Cleveland Crush','Dallas Desire','Denver Dream','Austin Acoustic',
+     'Nashville Knights','Atlanta Empire','Kansas City Force','Toronto Triumph','Denver Rush','Austin Sound','Los Angeles Black Storm','Miami Tequestas','New England Defenders','Seattle Thunder',
+     'Arizona Red Devils','Omaha Red Devils','Miami Caliente','New York Majesty','New England Liberty','Pittsburgh Rebellion','BC Angels','Regina Rage','Saskatoon Sirens','Calgary Fillies']}
+WALT = {'Chelsea FC Women':['Chelsea Women','Chelsea FC Women'],'FC Barcelona Femeni':['Barcelona Femeni','Barca Femeni','Barcelona Women'],'Olympique Lyonnais Feminin':['OL Lyonnes','Lyon Feminin','Lyon Women'],
+ 'Les Canadiennes de Montreal':['Les Canadiennes','Montreal Canadiennes'],'San Jose CyberRays':['Bay Area CyberRays','CyberRays'],'Sky Blue FC':['NJ/NY Gotham FC'],'Shenzhen KRS Vanke Rays':['Vanke Rays','KRS Vanke Rays'],
+ 'Scrap Yard Dawgs':['Houston Scrap Yard Dawgs'],'Paris Saint-Germain Feminine':['PSG Feminine','PSG Women'],'Brighton and Hove Albion Women':['Brighton Women'],'D.C. Divas':['DC Divas'],
+ 'NY/NJ Comets':['New York/New Jersey Comets'],'NY/NJ Juggernaut':['New York/New Jersey Juggernaut'],'VfL Wolfsburg Women':['Wolfsburg Women'],'Bayern Munich Women':['FC Bayern Women']}
+for tier, names in WMORE.items():
+    for n in names: wt.add(n, tier, WALT.get(n, []))
 for n in ['New York Liberty','Las Vegas Aces','Indiana Fever','Chicago Sky','Angel City FC','Kansas City Current','Portland Thorns FC']:
     if key(n) in wt.e: wt.e[key(n)][1] = 0
 CATS.append(wt)
@@ -995,7 +1031,7 @@ def winfam(fam, q, hint, people, variants, mn=100):
     FAMS.append(dict(fam=fam, label='Recent rosters', q=q, hint=hint, people=people, variants=variants, min=mn, known=RECENT_KNOWN.get(fam, 5)))
 # fame tiers for NBA/NBA-era rosters lean on scoring averages, so they undercount well-known role players
 ALLTIME_KNOWN = {'nba_team': 3}
-RECENT_KNOWN = {'nba_team': 1}
+RECENT_KNOWN = {'nba_team': 1, 'epl_team': 4}  # epl 4: Southampton sits right at the line
 # Hornets: the NBA splits 1988-2002 (Charlotte) and 2002-13 (New Orleans) history, so a fan's "Hornets" answer is ambiguous
 ALLTIME_SKIP = {'nba_team': ('Hornets',)}
 if os.path.exists(D + 'nhl_teams_2016.json'):
@@ -1037,6 +1073,14 @@ for f in FAMS:
     if f['fam'] in KEEPC: f['variants'] = {k: v for k, v in f['variants'].items() if k in KEEPC[f['fam']]}
     if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2000','2002','2004','2006','2008','2010','2012','2014','2016','2018','2020','2022','2024','2026'))}
 FAMS = [f for f in FAMS if f['fam'] not in ('mlb_born', 'f1_nat')]
+# ---------- more prompts (build/more.py), added after launch ----------
+import more
+more.add(globals())
+for f in FAMS:
+    if f['fam'] == 'nfl_posdec': f['known'] = 3
+    if f['fam'] == 'oly_sport':  # individual sports only: 2020-26 team-event rosters aren't in the data
+        f['known'] = 1
+        f['variants'] = {k: v for k, v in f['variants'].items() if k not in ('soccer', 'ice hockey', 'basketball', 'volleyball', 'baseball', 'softball', 'beach volleyball', 'tennis')}
 # ---------- write ----------
 def too_old(fam, v):
     m = re.search(r'(1[89]\d\d)', v)
@@ -1099,6 +1143,8 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
                'golf': 'golf', 'tennis': 'tennis', 'hockey': 'nhl_alltime l_nhl nhl nhlteams nhl_all nhl_team k_ht k_big', 'motor': 'f1 f1_teams f1_tracks f1_nat motor',
                'niche': 'cricket rugby cycling horse cue fight action'}.items():
     for i in ids.split(): SPORT[i] = k
+for k, ids in more.SPORT.items():
+    for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
@@ -1111,13 +1157,61 @@ for c in idx['cats']:
 for f in idx['fams']:
     for v in f['v']:
         if f['fam'] + ':' + v[0] in ADDED: v.append(ADDED[f['fam'] + ':' + v[0]])
+
+# ---------- rarity, the Krillion way ----------
+# Krillion scores rarity against "how often a name actually turns up in what people read", and gives each prompt
+# exactly one 100-point gem: a deep cut that's satisfying to land and that at least a few players will get.
+# Ours: data/fame.json (build/fame.py) holds how often each answer's Wikipedia article is read. Prompts about
+# people are re-ranked by it once their lookups are in; answers with no clear article keep the stat-based fame
+# guess above. Hand-graded prompts about teams, places and things keep their hand tiers and a hand-picked gem
+# (build/gems.json). A prompt whose lookups aren't done yet has no gem until they are. index.json ('e' counts, variant picks) is
+# computed above from the fame guess and is left alone, so past daily slates stay exactly as they were.
+FAME_F = os.path.join(ROOT, 'data', 'fame.json')
+FAME = json.load(open(FAME_F)) if os.path.exists(FAME_F) else {}
+GEMS = json.load(open(os.path.join(HERE, 'gems.json'))) if os.path.exists(os.path.join(HERE, 'gems.json')) else {}  # hand-picked gems: {"prompt id": "Name"}
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams'.split())
+FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer', 'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
+def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
+def cutoffs(n):
+    """How many answers sit in each tier, by familiarity rank. Like Krillion's sheets: a handful of first-thought
+    answers, a few dozen crowd picks, and most of the list deep."""
+    c0 = min(10, max(3, round(1.2 * n ** .3))); c1 = min(c0 * 2, n)
+    c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5)))
+    return c0, c1, c2, c3
+def rarity(pid, names, old):
+    """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
+    g = fgroup(pid); n = len(names)
+    t = [min(4, o) for o in old]
+    want = [i for i in range(n) if n <= 12000 or old[i] <= 3]          # same rule as wanted() in build/fame.py
+    fam = [FAME.get(nm + '|' + g) for nm in names]
+    v = [f[1] if f and f[0] else None for f in fam]
+    matched = [i for i in want if v[i] is not None]
+    ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .95 * len(want) and len(matched) >= .5 * len(want)
+    if ready:
+        c = cutoffs(n)
+        for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):
+            t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
+            if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
+    gem = None
+    if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
+    elif ready:
+        deep = sorted((i for i in matched if t[i] == 4), key=lambda i: (-v[i], names[i]))
+        if deep: gem = deep[min(len(deep) - 1, len(deep) // 10)]     # well into the deep end, but a name real fans know
+    if gem is not None: t[gem] = 5
+    return t
+for c in outc:
+    nt = rarity(c['id'], [e[0] for e in c['e']], [e[1] for e in c['e']])
+    for e, t in zip(c['e'], nt): e[1] = t
+for f in outf:
+    for v in f['v']:
+        v['t'] = rarity(f['fam'] + ':' + v['v'], [f['p'][i][0] for i in v['i']], [f['p'][i][1] for i in v['i']])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for f in outf:
     if not f['v']: continue
-    json.dump({'p': f['p'], 'v': [{'v': v['v'], 'i': v['i']} for v in f['v']]}, open(O + 'f_' + f['fam'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump({'p': f['p'], 'v': [{'v': v['v'], 'i': v['i'], 't': v['t']} for v in f['v']]}, open(O + 'f_' + f['fam'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 tot = sum(len(c['e']) for c in outc); nv = sum(len(f['v']) for f in outf)
 print('static prompts', len(outc), 'answers', tot, '| template families', len(outf), 'variants', nv)
 for c in outc:
-    tc = collections.Counter(e[1] for e in c['e']); print(f"  {c['id']:14} {len(c['e']):6}  " + '/'.join(str(tc[i]) for i in range(5)))
+    tc = collections.Counter(e[1] for e in c['e']); print(f"  {c['id']:14} {len(c['e']):6}  " + '/'.join(str(tc[i]) for i in range(6)))
 for f in outf: print('  FAM', f['fam'], len(f['v']), [v['v'] for v in f['v']][:6])

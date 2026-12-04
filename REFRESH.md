@@ -22,6 +22,13 @@ https://scorillion.io (GitHub Pages, deployed from `site/` on every push to `mai
 Everything else in `data/` (Olympics, World Cup, F1, `reg/`) is historical
 and is not refreshed weekly.
 
+Olympics: `oly.csv` (1896-2016) plus `oly_recent.json` (2018-2026, every medal event
+including team rosters, parsed from Wikipedia's "List of 20XX Olympics medal winners"
+pages; breakers keep their stage names). `oly.csv` lost every non-ASCII letter, so
+`oly_names_fix.json` maps those names back (Ireen Wst -> Ireen Wüst) from Olympedia.
+Bjørn Dæhlie was missing from `oly.csv`; his 12 medals are appended at the end (ID 900001).
+After a new Games, add its medal list to `oly_recent.json` and its key to `RG` in build.py.
+
 ## Steps
 
 1. `pip install -r requirements.txt`. Keep a copy of `site/data/` as the baseline.
@@ -32,7 +39,11 @@ and is not refreshed weekly.
    spelling). Write to a temp file and replace the real file only if the
    result is at least 90% the size of the old one. If a source is unreachable
    or fails, keep the old file and note it. Never invent data.
-3. `python3 build/build.py`.
+3. `python3 build/build.py`, then rarity (see "Rarity" below):
+   `node build/slates.js && python3 build/fame.py --minutes=90 && python3 build/build.py`.
+   fame.py only looks up answers it hasn't seen, in the order prompts come up,
+   and stops cleanly at the time budget; commit `data/fame.json` with the rest.
+   If Wikipedia is unreachable, skip it: build.py keeps the stat-based tiers.
 4. `python3 build/check.py <baseline>/index.json site/data/index.json`. If it
    fails, restore the baseline `site/data/`, do not publish, and report why.
    Never remove a prompt: the daily slate replays every day since launch
@@ -76,3 +87,17 @@ Prompts are only ever added, never replaced. To add one:
    republishes https://scorillion.io through the "Publish site" GitHub
    Action; check that its run passed.
 9. Report what changed per source, what was skipped and why.
+
+## Rarity (how tiers and the 100 are set)
+
+Like Krillion, rarity comes from familiarity, not from what players typed.
+`build/fame.py` records how often each answer's English Wikipedia article was
+read over the last 60 days (`data/fame.json`). `build/build.py` ranks each
+prompt about people by that number: a handful of Warm-ups, a few dozen Layups
+and Glue Guys, then Buzzer-Beaters, and most of the list as Sleepers. Each
+prompt gets exactly one One in a Scorillion: a deep cut about a tenth of the
+way into the Sleepers, so it's rare but real fans can land it. Prompts about
+teams, places and things keep their hand tiers; their gems are hand-picked in
+`build/gems.json` (any prompt id can be listed there to override its gem).
+Only `site/data/c_*.json` / `f_*.json` tiers change: `index.json` stays as it
+was, so past daily slates never move.

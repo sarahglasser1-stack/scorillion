@@ -418,11 +418,32 @@ def add(g):
         warm=['Mariano Rivera', 'Trevor Hoffman', 'Lee Smith', 'Dennis Eckersley', 'Craig Kimbrel', 'Kenley Jansen', 'Billy Wagner'])
     cat('b_c1500k', 'Career milestones', 'Name an MLB pitcher with 1,500 career strikeouts.', 'Regular season, any era.', career('SO', 1500), fam='b_c2000k',
         warm=['Nolan Ryan', 'Randy Johnson', 'Clayton Kershaw', 'Justin Verlander', 'Max Scherzer', 'Gerrit Cole', 'Chris Sale'])
+    # ================= batch 6 (from Dec 25): ejections, penalties, fines =================
+    if os.path.exists(D + 'epl_red.json'):
+        cat('s_red', 'Sent off', 'Name a player who was sent off in a Premier League match.', 'Any red card, 1992-93 to this week.',
+            [(n, ppeople.get(n, 3)) for n, c in json.load(open(D + 'epl_red.json')).items() if c >= 1],
+            warm=['Patrick Vieira', 'Roy Keane', 'Duncan Ferguson', 'Richard Dunne', 'Joey Barton', 'Wayne Rooney', 'Vinnie Jones', 'Lee Cattermole'])
+    if NR and os.path.exists(D + 'nhl_pim.json'):
+        pc = cat('k_pim1000', 'Sin bin', 'Name an NHL player with 1,000 career penalty minutes.', hk,
+                 [(n, npeople.get(n, 3)) for n, m in json.load(open(D + 'nhl_pim.json')).items() if m >= 1000],
+                 warm=['Dave Williams', 'Dale Hunter', 'Tie Domi', 'Marty McSorley', 'Bob Probert', 'Chris Chelios', 'Chris Pronger', 'Brendan Shanahan'])
+        e = pc.e.get(key('Dave Williams'))
+        if e and 'Tiger Williams' not in e: e.append('Tiger Williams')
+    nk = {key(n): t for n, t in npeople.items()}
+    if os.path.exists(D + 'susp_nhl.json'):
+        cat('k_susp', 'Supplemental discipline', 'Name an NHL player who was suspended or fined.', 'Any league suspension or fine since the 2009-10 season.',
+            [(n, nk[key(n)]) for n in json.load(open(D + 'susp_nhl.json'))['players'] if key(n) in nk], fam='k_pim1000',
+            warm=['Tom Wilson', 'Brad Marchand', 'Raffi Torres', 'Matthew Tkachuk', 'Nazem Kadri', 'Evander Kane', 'Alex Ovechkin', 'Sidney Crosby'])
+    mk = {key(n): t for n, t in mpeople.items()}
+    if os.path.exists(D + 'susp_mlb_ped.json'):
+        cat('b_ped', 'Suspended', 'Name an MLB player who was suspended for PEDs.', "Under MLB's drug policy, 2005 to now. Big leaguers only.",
+            [(n, mk.get(key(n), 3)) for n in json.load(open(D + 'susp_mlb_ped.json'))['players']],
+            warm=['Alex Rodriguez', 'Ryan Braun', 'Manny Ramirez', 'Robinson Cano', 'Fernando Tatis Jr.', 'Rafael Palmeiro', 'Melky Cabrera', 'Nelson Cruz'])
 
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 'wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+SPORT = {'basketball': 'h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+         'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
          'football': 'nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

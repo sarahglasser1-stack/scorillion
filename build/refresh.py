@@ -87,7 +87,15 @@ def fetch_nhl():
             if s[0] >= 20162017:
                 for t in s[1].split(','):
                     if t and name not in t16[t]: t16[t].append(name)
-    return {'nhl_all.txt': '\n'.join(lines).encode(), 'nhl_teams_2016.json': jdump(dict(t16))}
+    # nhl_seasons.json: {"2009-10": [everyone who played that regular season]}, 1995-96 through the last finished season
+    byseason = collections.defaultdict(set)
+    for f in lines:
+        f = f.split('|')
+        for s in seasons.get(int(f[0]), []):
+            y = int(str(s[0])[:4])
+            if 1995 <= y < last: byseason[f'{y}-{str(y + 1)[2:]}'].add(f[1])
+    return {'nhl_all.txt': '\n'.join(lines).encode(), 'nhl_teams_2016.json': jdump(dict(t16)),
+            'nhl_seasons.json': jdump({k: sorted(v) for k, v in sorted(byseason.items())})}
 
 
 # ---------- Premier League: footballapi.pulselive.com (the premierleague.com data API), 1992-93 to today ----------
@@ -157,14 +165,19 @@ def fetch_mlb():
     player (playerPool=ALL), 2021 to the latest season, in the API's default order.
     mlb_teams_recent.json: {teams: {team name: [everyone on a full-season roster, 2021 to today]},
     rec: carried over from the existing file}.
-    mlb_years_recent.json: {year: [everyone who played that season]}."""
+    mlb_years_recent.json: {year: [everyone who played that season]}.
+    mlb_pos_recent.json: {name: [primary position abbreviations MLB listed, 2021 to now]}."""
     t = time.gmtime(); last = t.tm_year if t.tm_mon >= 4 else t.tm_year - 1
     years = list(range(2021, last + 1))
-    rec, yrs = {}, {}
+    rec, yrs, pos = {}, {}, {}
     for y in years:
         rec[f'hitting{y}'] = [mlb_hit(s, None) for s in mlb_stats('hitting', y, 'ALL')]
         rec[f'pitching{y}'] = [mlb_pit(s) for s in mlb_stats('pitching', y, 'ALL')]
-        yrs[str(y)] = [p['fullName'] for p in getj(MLB + 'sports/1/players', dict(season=y))['people']]
+        ppl = getj(MLB + 'sports/1/players', dict(season=y))['people']
+        yrs[str(y)] = [p['fullName'] for p in ppl]
+        for p in ppl:
+            ab = p.get('primaryPosition', {}).get('abbreviation')
+            if ab and ab not in pos.setdefault(p['fullName'], []): pos[p['fullName']].append(ab)
     teams, tname = {}, {}  # keyed by team id, named by the latest season's team name (Indians -> Guardians)
     for y in years:
         for tm in getj(MLB + 'teams', dict(sportId=1, season=y))['teams']:
@@ -176,7 +189,8 @@ def fetch_mlb():
     # 'rec' (a leaders list the build does not read) has no reproducible query, so it is carried over unchanged
     q = json.load(open(D + 'mlb_teams_recent.json')).get('rec', {}) if os.path.exists(D + 'mlb_teams_recent.json') else {}
     yrs = {k: yrs[k] for k in sorted(yrs, key=lambda y: (y == '2021', y))}  # original key order: 2022..latest, then 2021
-    return {'mlb_recent.json': jdump(rec), 'mlb_teams_recent.json': jdump(dict(teams=teams, rec=q)), 'mlb_years_recent.json': jdump(yrs)}
+    return {'mlb_recent.json': jdump(rec), 'mlb_teams_recent.json': jdump(dict(teams=teams, rec=q)), 'mlb_years_recent.json': jdump(yrs),
+            'mlb_pos_recent.json': jdump(dict(sorted(pos.items())))}
 
 
 # ---------- NBA + WNBA: stats.nba.com ----------

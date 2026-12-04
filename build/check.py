@@ -12,9 +12,10 @@ break the live game:
   - a prompt changed sport (breaks the no-back-to-back-sports rule history);
   - a prompt fell below its answer minimum (150, or 80 for team prompts),
     unless it was already below before the refresh;
-  - a prompt lost more than 10% of its answers.
+  - a prompt lost more than 10% of its answers;
+  - any site/data JSON file doesn't parse, or a build file has merge-conflict markers.
 """
-import json, re, sys, datetime
+import glob, json, os, re, sys, datetime
 from zoneinfo import ZoneInfo
 
 LAUNCH = datetime.date(2026, 12, 4)  # LAUNCH in site/index.html (game 1)
@@ -65,9 +66,26 @@ def main(old_path, new_path):
             errs.append(f'{k}: answers dropped {o["n"]} -> {n["n"]}')
     grew = sum(1 for k in set(old) & set(new) if new[k]['n'] > old[k]['n'])
     print(f'{len(new)} prompts ({len(added)} new, from day {min((new[k]["d"] for k in added), default="-")}), {grew} gained answers, {len(errs)} problems')
+    errs += broken_files(os.path.dirname(os.path.abspath(new_path)))
     for e in errs:
         print('  ' + e)
     return 1 if errs else 0
+
+
+def broken_files(data_dir):
+    """Every data file must parse (the game fetches c_*.json / f_*.json lazily, so a bad one only breaks
+    the day its prompt comes up), and no source file may keep merge-conflict markers."""
+    errs = []
+    for f in sorted(glob.glob(os.path.join(data_dir, '*.json'))):
+        try:
+            json.load(open(f))
+        except ValueError as e:
+            errs.append(f'{os.path.basename(f)}: not valid JSON ({e})')
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for f in glob.glob(os.path.join(root, 'build', '*')) + [os.path.join(root, 'site', 'index.html')]:
+        if os.path.isfile(f) and re.search(r'^(<{7} |>{7} )', open(f, errors='ignore').read(), re.M):
+            errs.append(f'{os.path.relpath(f, root)}: merge-conflict markers')
+    return errs
 
 
 if __name__ == '__main__':

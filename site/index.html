@@ -462,6 +462,23 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 const DAILY_KEY="scorillion-daily-v2"; // bump to reset everyone's saved daily result
 const SLATE_SHIFT=0;
 const ROUNDS=7, SECONDS=25, FT_PER_PT=50, LAUNCH="2026-12-04";
+// From game day MIX_FROM on (Sarah, Dec 5): mostly NFL, college football and basketball, some MLB, one slot for
+// everything else (soccer, hockey, Olympics...), and team prompts only for the biggest teams. Earlier days replay as played.
+const MIX_FROM=2;
+const BIG_TEAMS={
+  nba_alltime:["Lakers","Celtics","Warriors","Bulls","Knicks","Heat","Spurs","76ers","Mavericks","Cavaliers"],
+  nba_team:["Los Angeles Lakers","Boston Celtics","Golden State Warriors","New York Knicks","Miami Heat","Chicago Bulls","Cleveland Cavaliers","Philadelphia 76ers"],
+  nfl_draftteam:["Cowboys","Patriots","Packers","Steelers","49ers","Giants","Bears","Chiefs","Eagles"],
+  nfl_college:["Alabama","Ohio State","Michigan","Notre Dame","USC","Georgia","LSU","Texas","Florida","Miami","Penn State","Clemson","Florida State","Tennessee"],
+  mlb_alltime:["Yankees","Red Sox","Dodgers","Cubs","Giants","Cardinals","Mets","Braves"],
+  mlb_team:["Yankees","Red Sox","Dodgers","Cubs","Mets"],
+  epl_alltime:["Manchester United","Liverpool","Arsenal","Chelsea","Manchester City"],
+  epl_team:["Manchester United","Liverpool","Arsenal","Chelsea","Manchester City"],
+  wc_team:["United States","Brazil","Argentina","England"],
+  nhl_alltime:["Toronto Maple Leafs","Montreal Canadiens","New York Rangers","Boston Bruins","Chicago Blackhawks","Detroit Red Wings"],
+  nhl_team:[], wnba_alltime:[], wnba_team:[]};
+const mixOK=p=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v));
+const MIX_CAP={football:3,basketball:3,baseball:1};
 const TIERS=[
  {name:"WARM-UP",          pts:10,  emoji:"🥱", color:"var(--t0)"},
  {name:"LAYUP",            pts:15,  emoji:"📈", color:"var(--t1)"},
@@ -597,25 +614,32 @@ function slateFor(day){
   // and a template family (e.g. "played for the {team}") rests a few days between uses.
   // a prompt added after launch carries d = the first game day it can appear, so earlier days replay exactly as they were played
   const every=allPrompts().slice().sort((a,b)=>a.id<b.id?-1:1);
-  const grp=p=>p.kind==="fam"?"T:"+p.fam.split("_")[0]:p.fam.replace(/_hand$/,"");
+  const grp0=p=>p.kind==="fam"?"T:"+p.fam.split("_")[0]:p.fam.replace(/_hand$/,"");
   const BIG=new Set(["basketball","football","baseball","soccer","olympics","athletes"]);
   const lastId={}, lastGrp={}, uses={}; let out=null;
   for(let d=0;d<=day;d++){
-    const all=every.filter(p=>p.d<=d);
+    const mix=d>=MIX_FROM;
+    const all=every.filter(p=>p.d<=d&&(!mix||mixOK(p)));
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;
+    const grp=p=>mix&&MIX_CAP[p.s]&&p.kind==="fam"?p.fam:grp0(p);       // mix days: two different NFL templates may share a game
     const fits=(p,lv)=>{
       const sp=s.map(x=>x.s), n=sp.filter(x=>x===p.s).length, last=sp[sp.length-1];
       if(p.s===last) return false;                                   // never back-to-back sports
+      if(mix){                                                       // football and basketball first, some MLB, one of everything else
+        const cap=MIX_CAP[p.s]; if(cap!=null){if(n>=(lv>2&&p.s==="baseball"?2:cap)) return false}
+        else if(sp.filter(x=>MIX_CAP[x]==null).length>=(lv>2?2:1)) return false;
+      } else {
       if(n>=(BIG.has(p.s)?(lv>2?3:2):1)) return false;                // a big sport at most twice a day
       if(lv<2&&!BIG.has(p.s)&&sp.filter(x=>!BIG.has(x)).length>=2) return false; // 5+ of 7 from the big five
       if((p.s==="niche"||p.s==="motor")&&sp.some(x=>x==="niche"||x==="motor")) return false;
+      }
       if(fams.has(grp(p))||fams.has(p.fam)) return false;            // never two of a kind in one game
       const team=x=>x.kind==="fam"&&/(_team|draftteam)$/.test(x.fam);
       if(team(p)&&lv<3&&s.some(team)) return false;                  // "played for the X" is hard: one per game
       const roster=x=>x.kind==="fam"&&/(_team|_alltime|draftteam)$/.test(x.fam);
-      if(roster(p)&&lv<3&&s.filter(roster).length>=2) return false;   // at most two "played for / drafted by" prompts a game
+      if(roster(p)&&lv<3&&s.filter(roster).length>=(mix?1:2)) return false;   // at most two "played for / drafted by" prompts a game
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       return p.kind==="cat"||nf<(lv>2?7:5);
     };

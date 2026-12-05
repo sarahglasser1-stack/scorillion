@@ -479,6 +479,8 @@ const BIG_TEAMS={
   nhl_team:[], wnba_alltime:[], wnba_team:[]};
 const mixOK=p=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v));
 const MIX_CAP={football:3,basketball:3,baseball:1};
+// From LADDER_FROM on: steps of the same stat (100-yard game, 150-yard game...) sit at least LADDER_GAP days apart
+const LADDER_FROM=21, LADDER_GAP=14;
 const TIERS=[
  {name:"WARM-UP",          pts:10,  emoji:"🥱", color:"var(--t0)"},
  {name:"LAYUP",            pts:15,  emoji:"📈", color:"var(--t1)"},
@@ -617,6 +619,7 @@ function slateFor(day){
   const grp0=p=>p.kind==="fam"?"T:"+p.fam.split("_")[0]:p.fam.replace(/_hand$/,"");
   const BIG=new Set(["basketball","football","baseball","soccer","olympics","athletes"]);
   const lastId={}, lastGrp={}, uses={}; let out=null;
+  const famN={}; for(const p of every) if(p.kind==="cat") famN[p.fam]=(famN[p.fam]||0)+1;
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
     const all=every.filter(p=>p.d<=d&&(!mix||mixOK(p)));
@@ -641,6 +644,7 @@ function slateFor(day){
       const roster=x=>x.kind==="fam"&&/(_team|_alltime|draftteam)$/.test(x.fam);
       if(roster(p)&&lv<3&&s.filter(roster).length>=(mix?1:2)) return false;   // at most two "played for / drafted by" prompts a game
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
+      if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<LADDER_GAP) return false;
       return p.kind==="cat"||nf<(lv>2?7:5);
     };
     while(s.length<ROUNDS){

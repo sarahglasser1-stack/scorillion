@@ -101,3 +101,8 @@ teams, places and things keep their hand tiers; their gems are hand-picked in
 `build/gems.json` (any prompt id can be listed there to override its gem).
 Only `site/data/c_*.json` / `f_*.json` tiers change: `index.json` stays as it
 was, so past daily slates never move.
+
+Wikipedia rate-limits cloud clients hard, so one big prompt (1,000+ names) can
+take longer than a run. `--minutes` is checked after every batch of 50, and the
+lookups for an unfinished prompt are saved in `data/.fame_partial.json`, which
+is committed alongside `data/fame.json` so the next run carries on from there.

@@ -217,14 +217,15 @@ def fetch_nba():
 
 # ---------- NFL single-game feats since 2025: ESPN box scores (site.api.espn.com) ----------
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/'
-FEATS = ('rush150', 'rec150', 'td3', 'ptd3', 'scrim200', 'rec12')
+FEATS = ('rush150', 'rec150', 'td3', 'ptd3', 'scrim200', 'rec12', 'rush100', 'rush200', 'rec100', 'rec200', 'pass300', 'pass400', 'ptd4', 'ptd5')
 
 
 def fetch_nfl_feats():
     """nfl_feats_recent.txt: name|season|week|feat,feat  (regular season, 2025 to this week; nflverse
-    player_stats.csv covers 1999-2024). Feats: rush150 rec150 td3 (rush+rec TDs) ptd3 scrim200 rec12."""
+    player_stats.csv covers 1999-2024). Feats: see FEATS. nfl_season_recent.json: {season: {name: [rush yds, rec yds,
+    pass yds, rec TDs]}} regular-season totals from the same box scores."""
     t = time.gmtime(); last = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
-    lines = []
+    lines = []; tot = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0, 0]))
     for season in range(2025, last + 1):
         for week in range(1, 19):
             evs = getj(ESPN + 'scoreboard', dict(seasontype=2, week=week, dates=season)).get('events', [])
@@ -239,15 +240,18 @@ def fetch_nfl_feats():
                             if n not in order: order.append(n)
                             v = dict(zip(cat['keys'], a['stats']))
                             num = lambda k: int(v[k]) if re.fullmatch(r'-?\d+', v.get(k, '') or '') else 0
-                            if cat['name'] == 'passing': st[n]['ptd'] += num('passingTouchdowns')
+                            if cat['name'] == 'passing': st[n]['ptd'] += num('passingTouchdowns'); st[n]['py'] += num('passingYards')
                             elif cat['name'] == 'rushing': st[n]['ry'] += num('rushingYards'); st[n]['td'] += num('rushingTouchdowns')
-                            else: st[n]['cy'] += num('receivingYards'); st[n]['td'] += num('receivingTouchdowns'); st[n]['rec'] += num('receptions')
+                            else: st[n]['cy'] += num('receivingYards'); st[n]['td'] += num('receivingTouchdowns'); st[n]['rec'] += num('receptions'); st[n]['ctd'] += num('receivingTouchdowns')
                 for n in order:
                     s = st[n]
-                    ok = dict(rush150=s['ry'] >= 150, rec150=s['cy'] >= 150, td3=s['td'] >= 3, ptd3=s['ptd'] >= 3, scrim200=s['ry'] + s['cy'] >= 200, rec12=s['rec'] >= 12)
+                    ok = dict(rush150=s['ry'] >= 150, rec150=s['cy'] >= 150, td3=s['td'] >= 3, ptd3=s['ptd'] >= 3, scrim200=s['ry'] + s['cy'] >= 200, rec12=s['rec'] >= 12,
+                              rush100=s['ry'] >= 100, rush200=s['ry'] >= 200, rec100=s['cy'] >= 100, rec200=s['cy'] >= 200,
+                              pass300=s['py'] >= 300, pass400=s['py'] >= 400, ptd4=s['ptd'] >= 4, ptd5=s['ptd'] >= 5)
+                    t_ = tot[str(season)][n]; t_[0] += s['ry']; t_[1] += s['cy']; t_[2] += s['py']; t_[3] += s['ctd']
                     fs = [f for f in FEATS if ok[f]]
                     if fs: lines.append(f'{n}|{season}|{week}|{",".join(fs)}')
-    return {'nfl_feats_recent.txt': '\n'.join(lines).encode()}
+    return {'nfl_feats_recent.txt': '\n'.join(lines).encode(), 'nfl_season_recent.json': jdump({y: dict(sorted(v.items())) for y, v in tot.items()})}
 
 
 # ---------- nflverse releases on GitHub ----------
@@ -280,7 +284,78 @@ def fetch_awards():
     raise RuntimeError('no automatic fetcher: update awards.json by hand when a new champion, MVP or rookie is named')
 
 
-FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats,
+# ---------- NBA technicals, flagrants and ejections: ESPN play-by-play, 2002-03 to today ----------
+ESPN_NBA = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'
+
+
+def nba_disc_season(y):
+    """{'tech'|'flag'|'eject': {name: count}} for the regular season and playoffs starting in fall of year y."""
+    import concurrent.futures as cf, datetime as dt
+    days, d = [], dt.date(y, 10, 1)
+    while d <= dt.date(y + 1, 6, 30): days.append(d.strftime('%Y%m%d')); d += dt.timedelta(days=1)
+    def evs(day):
+        return [e['id'] for e in getj(ESPN_NBA + 'scoreboard', dict(dates=day)).get('events', [])
+                if e.get('status', {}).get('type', {}).get('completed') and e.get('season', {}).get('type') in (2, 3)]
+    with cf.ThreadPoolExecutor(8) as ex: ids = sorted({i for l in ex.map(evs, days) for i in l})
+    def game(eid):
+        d = getj(ESPN_NBA + 'summary', dict(event=eid)); nm = {}
+        for side in d.get('boxscore', {}).get('players', []):
+            for st in side.get('statistics', []):
+                for a in st.get('athletes', []):
+                    if a.get('athlete', {}).get('displayName'): nm[a['athlete']['id']] = a['athlete']['displayName']
+        out = []
+        for pl in d.get('plays', []):
+            t = pl.get('type', {}).get('text', ''); tl = t.lower(); txt = pl.get('text', '').lower()
+            if 'free throw' in tl or tl.startswith('no ') or 'no ejection' in txt: continue
+            kind = ('flag' if tl.startswith('flagrant foul') else 'tech' if tl in ('technical foul', 'double technical foul') else
+                    'eject' if 'eject' in tl or ' ejected' in txt else None)
+            if kind:
+                # the fouling player comes first; a flagrant's second participant is the player fouled
+                for x in pl.get('participants', [])[:2 if tl == 'double technical foul' else 1]:
+                    n = nm.get(x.get('athlete', {}).get('id'))
+                    if n: out.append((kind, n))
+        return out
+    res = {'tech': collections.Counter(), 'flag': collections.Counter(), 'eject': collections.Counter()}
+    with cf.ThreadPoolExecutor(8) as ex:
+        for out in ex.map(game, ids):
+            for k, n in out: res[k][n] += 1
+    return {k: dict(sorted(v.items())) for k, v in res.items()} | {'games': len(ids)}
+
+
+def fetch_nba_disc():
+    """nba_disc.json: {season start year: nba_disc_season()}. Earlier seasons are kept; only the
+    last two are fetched again, so the weekly refresh stays quick."""
+    path = D + 'nba_disc.json'
+    old = json.load(open(path)) if os.path.exists(path) else json.load(open(path + '.partial')) if os.path.exists(path + '.partial') else {}
+    t = time.gmtime(); cur = t.tm_year if t.tm_mon >= 10 else t.tm_year - 1
+    for y in range(2002, cur + 1):
+        if str(y) not in old or y >= cur - 1:
+            old[str(y)] = nba_disc_season(y); print(f'  [nba_disc] {y}: {old[str(y)]["games"]} games', flush=True)
+            with open(path + '.partial', 'w') as fh: json.dump(old, fh)  # resume point if a long first run dies
+    return {'nba_disc.json': jdump(dict(sorted(old.items())))}
+
+
+# ---------- NFL penalties and ejections: nflverse play-by-play, 1999 to this week ----------
+def fetch_nfl_pen():
+    """nfl_pen.json: {season: {penalty type: {gsis_id: count}, 'Ejected': {gsis_id: count}}}, regular season and
+    playoffs. Earlier seasons are kept; only the last two are fetched again."""
+    import gzip
+    path = D + 'nfl_pen.json'
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    t = time.gmtime(); cur = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
+    for y in range(1999, cur + 1):
+        if str(y) in old and y < cur - 1: continue
+        raw = gzip.decompress(get(NFLV + f'pbp/play_by_play_{y}.csv.gz', timeout=600).content).decode()
+        out = collections.defaultdict(collections.Counter)
+        for r in csv.DictReader(io.StringIO(raw)):
+            pid = r.get('penalty_player_id') or ''
+            if r.get('penalty') == '1' and pid and r.get('penalty_type'): out[r['penalty_type']][pid] += 1
+            if 'eject' in (r.get('desc') or '').lower() and pid: out['Ejected'][pid] += 1
+        old[str(y)] = {k: dict(sorted(v.items())) for k, v in sorted(out.items())}; print(f'  [nfl_pen] {y}', flush=True)
+    return {'nfl_pen.json': jdump(dict(sorted(old.items())))}
+
+
+FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

@@ -28,7 +28,11 @@ PARTIAL_F = os.path.join(ROOT, 'data', '.fame_partial.json')   # resumable looku
 PARTIAL = json.load(open(PARTIAL_F)) if os.path.exists(PARTIAL_F) else {}
 PARTIAL = {t: p for t, p in PARTIAL.items() if p is None or p.get('v')}   # 0 views = never got its pageviews; look again  # seconds between requests; one request at a time, as Wikimedia asks of bots
 S = requests.Session()
-S.headers['User-Agent'] = 'scorillion-build/1.0 (daily sports trivia game; familiarity scores)'
+S.headers['User-Agent'] = 'scorillion-build/1.1 (https://scorillion.io/; daily sports trivia game; familiarity scores) python-requests'
+STOP = None   # time budget end; checked between batches so a huge prompt can stop midway and resume next run
+
+
+class OutOfTime(Exception): pass
 
 # prompts whose answers are teams, places or things (same list as NONPERSON in site/index.html)
 NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams'.split())
@@ -171,14 +175,21 @@ def run(titles_by_key, workers=1):
     for n, ch in enumerate(chunks):
         res = {t: (None if p is None else {'title': p['title'], 'pageprops': p.get('pageprops') or {}, 'v': views(p.get('pageviews'))}) for t, p in query(ch).items()}
         got.update(res); PARTIAL.update(res); print(f"    {time.strftime('%H:%M:%S')} +{len(ch)}", flush=True)
-        if n % 50 == 49: json.dump(PARTIAL, open(PARTIAL_F, 'w'))
-    json.dump(PARTIAL, open(PARTIAL_F, 'w'))
+        save_partial()
+        if STOP and time.time() > STOP and n < len(chunks) - 1: raise OutOfTime
+    save_partial()
     out = {}
     for k, ts in titles_by_key.items():
         g = k.rsplit('|', 1)[1]
         for t in ts:
             if ok(got.get(t), g): out[k] = [got[t]['title'], got[t]['v']]; break
     return out, got
+
+
+def save_partial():
+    """Lookups for a prompt that isn't finished yet. Committed with fame.json so the next run picks up where this one stopped."""
+    tmp = PARTIAL_F + '.tmp'
+    json.dump(dict(sorted(PARTIAL.items())), open(tmp, 'w'), ensure_ascii=False, separators=(',', ':')); os.replace(tmp, PARTIAL_F)
 
 
 def clean(t):
@@ -193,7 +204,8 @@ def save(cache):
 def main(refetch=False, minutes=None):
     cache = json.load(open(OUT)) if os.path.exists(OUT) and not refetch else {}
     cache = {k: v for k, v in cache.items() if not (v[0] and not v[1])}   # matched but 0 views: pageviews never arrived, look again
-    stop = time.time() + minutes * 60 if minutes else None
+    global STOP
+    stop = STOP = time.time() + minutes * 60 if minutes else None
     P = prompt_names(); pids = order(set(P)); done = 0
     for pid in pids:
         g, es = P[pid]
@@ -202,14 +214,21 @@ def main(refetch=False, minutes=None):
         if not keys: done += 1; continue
         if stop and time.time() > stop: print(f'time budget used up; {done} of {len(pids)} prompts complete'); break
         first = {k: [k.rsplit('|', 1)[0]] for k in keys}
-        found, got = run(first)
+        try:
+            found, got = run(first)
+        except OutOfTime:
+            print(f'time budget used up midway through {pid}; its lookups so far are saved in data/.fame_partial.json'); break
         retry = {}
         for k in keys:
             if k in found: continue
             name = k.rsplit('|', 1)[0]
             if got.get(name) is None: continue          # no page at all: nobody writes about them
             retry[k] = [f'{name} {sfx}' for sfx in SUFFIX[g] if '{' not in sfx]
-        if retry: found.update(run(retry)[0])
+        if retry:
+            try:
+                found.update(run(retry)[0])
+            except OutOfTime:
+                print(f'time budget used up midway through {pid}; its lookups so far are saved in data/.fame_partial.json'); break
         for k in keys: cache[k] = found.get(k, [None, -1])
         save(cache); done += 1
         print(f'{pid}: {len(keys)} looked up, {sum(1 for k in keys if cache[k][0])} matched ({done}/{len(pids)} prompts)', flush=True)

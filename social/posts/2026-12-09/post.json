@@ -1,11 +1,20 @@
 {
   "slides": [
     {
-      "layout": "question",
-      "kicker": "question of the day",
-      "question": "name a player who scored in a *world cup final*.",
-      "hint": "men's or women's, any year."
+      "layout": "fact",
+      "kicker": "yesterday's deep cut",
+      "lines": [
+        "name a pro sports stadium,",
+        "arena, ballpark or track.",
+        "",
+        "everybody said",
+        "*madison square garden*.",
+        "",
+        "one in a scorillion:",
+        "*rickwood field.*"
+      ],
+      "note": "birmingham, alabama. opened 1910. oldest pro ballpark in america."
     }
   ],
-  "caption": "name a player who scored in a world cup final. men's or women's, any year. go deep"
+  "caption": "madison square garden is a warm-up. rickwood field is a 100"
 }

@@ -1,1 +1,2 @@
-- Open question, no claims beyond the prompt. Many valid answers (men's finals since 1930, women's since 1991).
+- Rickwood Field opened Aug 18, 1910, Birmingham AL, oldest professional ballpark in the US: https://en.wikipedia.org/wiki/Rickwood_Field ; https://www.mlb.com/news/history-of-rickwood-field-birmingham-alabama
+- Venue prompt (Dec 8 game): gem Rickwood Field, Madison Square Garden tier 0.

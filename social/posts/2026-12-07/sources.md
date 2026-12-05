@@ -1,1 +1,1 @@
-- 904 answers: game 3 prompt nfl_st (social/upcoming.js on main after PR 12). Justin Tucker is tier 0.
+- 3,719 = answer count for n_dl (Dec 6 game) from social/upcoming.js on main after PR 20; Aaron Donald is tier 0.

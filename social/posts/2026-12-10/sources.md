@@ -1,1 +1,1 @@
-- 32 NFL + 30 NBA + 30 MLB + 32 NHL + 30 MLS (San Diego FC joined 2025) = 154; matches game data c_teams.json (154). No answers named.
+- 189 = answer count for nfl_r1pos:wide receiver (Dec 10 game) from social/upcoming.js on main after PR 20. No answers named.

@@ -1,2 +1,2 @@
-- San Jose Earthquakes, MLS, founded 1996 as the San Jose Clash: https://en.wikipedia.org/wiki/San_Jose_Earthquakes ; https://www.mlssoccer.com/clubs/san-jose-earthquakes/
-- Game 7 team prompt: gem San Jose Earthquakes, Dallas Cowboys tier 0 (main after PR 12).
+- Donald Igwebuike, born in Nigeria, Buccaneers kicker 1985-1989 (also 1990 Vikings): https://en.wikipedia.org/wiki/Donald_Igwebuike ; https://www.si.com/nfl/2020/07/22/donal-igwebuike-30-years-after-false-drug-charges
+- n_k prompt (Dec 10 game): gem Donald Igwebuike, Harrison Butker tier 0.

@@ -1,18 +1,11 @@
 {
   "slides": [
     {
-      "layout": "fact",
-      "kicker": "yesterday's deep cut",
-      "lines": [
-        "name a sports movie.",
-        "",
-        "everybody said *rocky*.",
-        "",
-        "one in a scorillion:",
-        "*the air up there.*"
-      ],
-      "note": "1994. kevin bacon flies to kenya to recruit a basketball star."
+      "layout": "question",
+      "kicker": "question of the day",
+      "question": "name a pro sports *stadium, arena, ballpark or track*.",
+      "hint": "any sport, any era."
     }
   ],
-  "caption": "rocky is a warm-up. the air up there is a 100"
+  "caption": "name a pro sports stadium, arena, ballpark or track. any sport, any era. go deep"
 }

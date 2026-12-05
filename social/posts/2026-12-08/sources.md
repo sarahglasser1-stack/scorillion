@@ -1,2 +1,1 @@
-- The Air Up There (1994), Kevin Bacon as an assistant coach recruiting in Kenya: https://en.wikipedia.org/wiki/The_Air_Up_There ; https://www.allmovie.com/movie/the-air-up-there-vm1081734
-- Game 4 sports movie prompt: gem The Air Up There, Rocky tier 0 (main after PR 12).
+- Dec 8 game has the venue prompt (main after PR 20). No answers named.

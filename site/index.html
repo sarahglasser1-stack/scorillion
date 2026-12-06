@@ -479,6 +479,22 @@ const BIG_TEAMS={
   nhl_team:[], wnba_alltime:[], wnba_team:[]};
 const mixOK=p=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v));
 const MIX_CAP={football:3,basketball:3,baseball:1};
+// From EASY_FROM on (Sarah, Dec 6: "Olympic medalist in judo" was too hard): the one non-football/basketball/baseball
+// slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
+const EASY_FROM=3;
+const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
+  "sports","teams","trophy","venue","vgames","leagues","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc"]);
+const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
+  oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
+  epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
+const easyOK=p=>{
+  if(MIX_CAP[p.s]==null) return p.kind==="cat"?OTHER_OK.has(p.id):!!(OTHER_FAM[p.fam]&&OTHER_FAM[p.fam](p.v));
+  const y=parseInt(String(p.v||""),10);
+  if(p.kind==="fam"&&/_decade$/.test(p.fam)&&y&&y<1980) return false;
+  if(p.fam==="nfl_posdec"&&/19[5-7]0s/.test(p.v)) return false;
+  if(p.fam==="nfl_class"&&y&&y<2000) return false;
+  return true;
+};
 // From LADDER_FROM on: steps of the same stat (100-yard game, 150-yard game...) sit at least LADDER_GAP days apart
 const LADDER_FROM=21, LADDER_GAP=14;
 const TIERS=[
@@ -622,7 +638,7 @@ function slateFor(day){
   const famN={}; for(const p of every) if(p.kind==="cat") famN[p.fam]=(famN[p.fam]||0)+1;
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
-    const all=every.filter(p=>p.d<=d&&(!mix||mixOK(p)));
+    const all=every.filter(p=>p.d<=d&&(!mix||mixOK(p))&&(d<EASY_FROM||easyOK(p)));
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;

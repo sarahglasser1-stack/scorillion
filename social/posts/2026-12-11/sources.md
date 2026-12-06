@@ -1,2 +1,2 @@
-- Donald Igwebuike, born in Nigeria, Buccaneers kicker 1985-1989 (also 1990 Vikings): https://en.wikipedia.org/wiki/Donald_Igwebuike ; https://www.si.com/nfl/2020/07/22/donal-igwebuike-30-years-after-false-drug-charges
-- n_k prompt (Dec 10 game): gem Donald Igwebuike, Adam Vinatieri tier 0 (Butker dropped at Sarah's request).
+- Bobby Bonds, first player with five 30-30 seasons (1969, 1973, 1975, 1977, 1978): https://www.mlb.com/news/bobby-bonds-redefined-the-leadoff-position-c266982600 ; https://www.baseball-reference.com/bullpen/Bobby_Bonds
+- mlb_hr prompt (Dec 10 game): gem Bobby Bonds, Babe Ruth tier 0 (main after PR 22).

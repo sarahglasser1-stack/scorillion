@@ -1,1 +1,1 @@
-- 189 = answer count for nfl_r1pos:wide receiver (Dec 10 game) from social/upcoming.js on main after PR 20. No answers named.
+- Dec 10 game has oly_games:Beijing 2008 Summer Games (main after PR 22). No answers named.

@@ -1,16 +1,11 @@
 {
   "slides": [
     {
-      "layout": "stat",
-      "kicker": "yesterday's box score",
-      "number": "3,719",
-      "lines": [
-        "right answers to",
-        "\"name an nfl",
-        "defensive lineman.\""
-      ],
-      "note": "the obvious one: aaron donald. your grandma had that one."
+      "layout": "question",
+      "kicker": "question of the day",
+      "question": "name a pro sports *stadium, arena, ballpark or track*.",
+      "hint": "any sport, any era."
     }
   ],
-  "caption": "3,719 right answers and aaron donald is still just a warm-up"
+  "caption": "name a pro sports stadium, arena, ballpark or track. any sport, any era. go deep"
 }

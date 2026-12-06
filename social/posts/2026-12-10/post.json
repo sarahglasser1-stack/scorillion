@@ -1,15 +1,11 @@
 {
   "slides": [
     {
-      "layout": "stat",
-      "kicker": "today's game",
-      "number": "189",
-      "lines": [
-        "first-round wide receivers",
-        "to pick from today."
-      ],
-      "note": "name the one nobody else does."
+      "layout": "question",
+      "kicker": "question of the day",
+      "question": "name a medalist from the *beijing 2008* summer games.",
+      "hint": "any sport, any country."
     }
   ],
-  "caption": "189 first-round wide receivers to pick from today. don't say the obvious one"
+  "caption": "name a medalist from the beijing 2008 summer games. any sport, any country. go deep"
 }

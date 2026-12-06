@@ -1,1 +1,2 @@
-- Dec 8 game has the venue prompt (main after PR 20). No answers named.
+- Rickwood Field opened Aug 18, 1910, Birmingham AL, oldest professional ballpark in the US: https://en.wikipedia.org/wiki/Rickwood_Field ; https://www.mlb.com/news/history-of-rickwood-field-birmingham-alabama
+- Venue prompt (Dec 7 game): gem Rickwood Field, Madison Square Garden tier 0.

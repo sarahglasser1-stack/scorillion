@@ -1,1 +1,1 @@
-- 3,719 = answer count for n_dl (Dec 6 game) from social/upcoming.js on main after PR 20; Aaron Donald is tier 0.
+- Dec 7 game has the venue prompt (main after PR 22). No answers named.

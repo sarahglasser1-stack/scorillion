@@ -520,8 +520,11 @@ const COMMON_FIRST=new Set("james john robert michael mike william bill david ri
 
 /* ================= NAME MATCHING ================= */
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/ł/g,"l").replace(/[đð]/g,"d").replace(/þ/g,"th").replace(/œ/g,"oe").replace(/ı/g,"i").replace(/&/g," and ").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(the|jr|sr|iii|ii|iv)\b/g," ").replace(/\s+/g," ").trim()}
+// a name starts the same: same first letter, first two letters swapped (alrry), or same sound (cris/kris)
+function sameStart(a,b){return a[0]===b[0]||(a[0]===b[1]&&a[1]===b[0])||skel(a)===skel(b)}
 const keyOf=s=>norm(s).replace(/ /g,"");
-function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=new Array(b.length+1);for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let c=[i],m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}return p[b.length]}
+// edit distance where two swapped letters count as one typo (jrodan -> jordan)
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,p=new Array(b.length+1);for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let c=[i],m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;pp=p;p=c}return p[b.length]}
 const NICKS=(()=>{const g="mike michael mikey|steph stephen steve steven|chris christopher christian|bill william will billy willie|bob robert rob bobby robbie|jim james jimmy jamie|joe joseph joey|tom thomas tommy|dan daniel danny|matt matthew|nick nicholas nicky|tony anthony|alex alexander alexandre alejandro|ben benjamin benny|sam samuel sammy|dave david|rick richard ricky rich dick|zach zachary zack|ken kenneth kenny|ron ronald ronnie|greg gregory|jeff jeffrey|pat patrick|andy andrew drew|kat katherine kate katie|ed edward eddie|fred frederick freddie|larry lawrence|jon jonathan john johnny|al albert alan allen|charlie charles chuck|josh joshua|nate nathan nathaniel|jake jacob|tim timothy|vince vincent|gabe gabriel|liz elizabeth beth|meg megan|sue susan|max maximilian".split("|");const m={};for(const grp of g){const ws=grp.split(" ");for(const w of ws)m[w]=ws.filter(x=>x!==w)}return m})();
 function skel(k){if(!k)return "";let s=k.replace(/ph/g,"f").replace(/ck/g,"k").replace(/qu/g,"k").replace(/x/g,"ks").replace(/dj/g,"j").replace(/th/g,"t").replace(/sch/g,"sh").replace(/c/g,"k").replace(/q/g,"k").replace(/z/g,"s").replace(/y/g,"i").replace(/w/g,"v").replace(/h/g,"");
   s=s[0]+s.slice(1).replace(/[aeiou]/g,"");return s.replace(/(.)\1+/g,"$1")}
@@ -534,7 +537,7 @@ function buildIndex(entries){
     if(toks.length<2){single.add(keyOf(e.n));continue}
     const f=toks[0], l=toks.slice(1).join("");
     e._f=f; e._l=l; e._l1=toks[toks.length-1];
-    if(toks.length>2){const fl=toks[0]+toks[toks.length-1];if(!exact.has(fl)){exact.set(fl,e);fuzzKeys.push(fl)}}
+    if(toks.length>2&&!/-/.test(e.n)){const fl=toks[0]+toks[toks.length-1];if(!exact.has(fl)){exact.set(fl,e);fuzzKeys.push(fl)}}
     (byFirst.get(f)||byFirst.set(f,[]).get(f)).push(e);
     (byLast.get(toks[toks.length-1])||byLast.set(toks[toks.length-1],[]).get(toks[toks.length-1])).push(e);
   }
@@ -566,19 +569,29 @@ function judge(idx,input,noNick){
   // nicknames for first names (Mike Jordan, Steph Curry, Chris Paul)
   if(toks.length>=2&&NICKS[toks[0]]){for(const alt of NICKS[toks[0]]){const kk=alt+toks.slice(1).join("");if(idx.exact.has(kk))return {type:"hit",e:idx.exact.get(kk)}}
     // nickname plus a typo (steph cury -> Stephen Curry)
-    if(!noNick)for(const alt of NICKS[toks[0]]){const r=judge(idx,alt+" "+toks.slice(1).join(" "),true);if(r.type==="hit"||r.type==="suggest")return {type:"suggest",e:r.e}}}
+    if(!noNick)for(const alt of NICKS[toks[0]]){const r=judge(idx,alt+" "+toks.slice(1).join(" "),true);if((r.type==="hit"||r.type==="suggest")&&r.e._f===alt)return {type:"suggest",e:r.e}}}
   // sounds the same (Djokovic/Jokovic, Mbappe/Mbape, Kristaps/Christaps)
-  {const q=skel(k);if(q.length>=4&&idx.sk.has(q)){const r=pick(idx.sk.get(q));if(r)return r}}
+  {const q=skel(k);if(q.length>=4&&idx.sk.has(q)){let l=idx.sk.get(q);
+    if(toks.length>=2){const t0=toks[0],tr=toks.slice(1).join(""),ok=(a,b)=>skel(a)===skel(b)&&lev(a,b,3)<=(b.length>=6?2:1);
+      l=l.filter(e=>!e._f||(ok(t0,e._f)&&ok(tr,e._l)))}
+    const r=pick(l);if(r)return r}}
   // last name right or one letter off, first name close (eric haaland -> Erling Haaland)
   if(toks.length>=2){const t0=toks[0],tl=toks[toks.length-1];const c=[];
     for(const lk of idx.lastKeys){if(Math.abs(lk.length-tl.length)>1)continue;if(lk!==tl&&(tl.length<5||lev(tl,lk,1)>1))continue;
-      for(const e of idx.byLast.get(lk)){const f=e._f;const d=lev(t0,f,3);if(d<=Math.min(3,Math.max(1,Math.floor(f.length/2)))&&(t0[0]===f[0]||d<=1))c.push(e)}}
+      for(const e of idx.byLast.get(lk)){const f=e._f;const d=lev(t0,f,3);if(d<=Math.min(2,Math.max(1,Math.floor(f.length/3)))&&sameStart(t0,f))c.push(e)}}
     const r=pick([...new Set(c)]);if(r)return r}
   if(k.length>=6){ // a typo on the full name
     const core=keyOf(norm(input).replace(/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|garden|bowl|fc|club)\b/g," "))||k;
     const max=core.length>=12?3:core.length>=9?2:1;
     let best=null,bd=max+1;
+    // with a first and last name typed, each half has to be close on its own: "mike trout" is not a typo of
+    // Michael Grove (3 letters off in a 5-letter last name), "jackie robinson" is not Chuckie Robinson
+    const two=toks.length>=2, t0=toks[0], tl=toks.slice(1).join("");
+    const halves=e=>{if(!two||!e._f)return true;
+      const dl=Math.min(lev(tl,e._l,2),lev(toks[toks.length-1],e._l1,2));if(dl>(e._l1.length>=10?2:e._l1.length>=4?1:0))return false;
+      return sameStart(t0,e._f)&&lev(t0,e._f,3)<=(e._f.length>=7?2:e._f.length>=4?1:0)};
     for(const key of idx.fuzzKeys){if(Math.abs(key.length-k.length)>max)continue;const d=lev(k,key,Math.min(max,bd));
+      if(d<=max&&!halves(idx.exact.get(key)))continue;
       if(d<bd||(d===bd&&best&&idx.exact.get(key).t<best.t)){bd=d;best=idx.exact.get(key)}}
     if(best&&bd<=max) return {type:"suggest",e:best};
   }

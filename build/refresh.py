@@ -358,12 +358,21 @@ def fetch_nfl_pen():
 def fetch_nfl_def():
     """nfl_def.json: {season: {gsis_id: [sacks, interceptions, defensive TDs, best sacks in a game, best INTs in a game]}},
     regular season. nflverse player_stats_def.csv covers 1999-2024; stats_player_week_YYYY.csv covers 2025 on.
-    'names': {gsis_id: display name} for ids nflverse players.csv may not know yet."""
+    'names': {gsis_id: display name} for ids nflverse players.csv may not know yet.
+    nfl_off_recent.json: {season: {name: [position, pass TDs, rush TDs, rec TDs]}}, regular season 2025 on
+    (player_stats.csv has 1999-2024), for the broad-prompt variations (QB who ran for a TD...)."""
     t = time.gmtime(); cur = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
     srcs = [get(NFLV + 'player_stats/player_stats_def.csv', timeout=600).text]
     for y in range(2025, cur + 1):
         srcs.append(get(NFLV + f'stats_player/stats_player_week_{y}.csv', timeout=600).text)
-    out = collections.defaultdict(dict); names = {}
+    out = collections.defaultdict(dict); names = {}; off = collections.defaultdict(dict)
+    for raw in srcs[1:]:
+        for r in csv.DictReader(io.StringIO(raw)):
+            if r.get('season_type') != 'REG': continue
+            f = lambda k: int(float(r.get(k) or 0)); t = (f('passing_tds'), f('rushing_tds'), f('receiving_tds'))
+            if not any(t): continue
+            v = off[r['season']].setdefault(r['player_display_name'], [r['position'], 0, 0, 0])
+            for i in range(3): v[i + 1] += t[i]
     for raw in srcs:
         for r in csv.DictReader(io.StringIO(raw)):
             if r.get('season_type') != 'REG' or not r.get('player_id'): continue
@@ -374,7 +383,8 @@ def fetch_nfl_def():
             v = out[r['season']].setdefault(pid, [0, 0, 0, 0, 0])
             v[0] += sk; v[1] += it; v[2] += td; v[3] = max(v[3], sk); v[4] = max(v[4], it)
     seasons = {y: {k: [round(x, 1) if x % 1 else int(x) for x in v] for k, v in sorted(d.items())} for y, d in sorted(out.items())}
-    return {'nfl_def.json': jdump(dict(seasons=seasons, names=dict(sorted(names.items()))))}
+    return {'nfl_def.json': jdump(dict(seasons=seasons, names=dict(sorted(names.items())))),
+            'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
 FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,

@@ -44,7 +44,9 @@ class Cat:
                 if a and a not in cur[2:] and a != cur[0]: cur.append(a)
         else: s.e[k] = [name, tier] + [a for a in alts if a and a != name]
     def out(s):
-        return dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
+        d = dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
+        if getattr(s, 'vr', 0): d['vr'] = 1   # a variation of a broad prompt: rests 4+ weeks after its parent (slateFor VAR_GAP)
+        return d
 
 CATS = []
 old = json.load(open(os.path.join(HERE, 'old_cats.json')))
@@ -1124,8 +1126,9 @@ for c in CATS:
 for c in CATS: retier(c)
 MIN_ANS, MIN_KNOWN = 150, 8
 def known(es): return sum(1 for e in es if e[1] <= 1)
-outc = [c.out() for c in CATS if len(c.e) >= MIN_ANS and known(c.e.values()) >= MIN_KNOWN]
-print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not (len(c.e) >= MIN_ANS and known(c.e.values()) >= MIN_KNOWN)))
+keep = lambda c: len(c.e) >= getattr(c, 'min', MIN_ANS) and known(c.e.values()) >= getattr(c, 'known', MIN_KNOWN)
+outc = [c.out() for c in CATS if keep(c)]
+print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not keep(c)))
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
 for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
 outf = [famout(f) for f in FAMS]
@@ -1154,7 +1157,7 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
 for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
-idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} for c in outc],
+idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.

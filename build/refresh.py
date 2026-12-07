@@ -355,7 +355,29 @@ def fetch_nfl_pen():
     return {'nfl_pen.json': jdump(dict(sorted(old.items())))}
 
 
-FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen,
+def fetch_nfl_def():
+    """nfl_def.json: {season: {gsis_id: [sacks, interceptions, defensive TDs, best sacks in a game, best INTs in a game]}},
+    regular season. nflverse player_stats_def.csv covers 1999-2024; stats_player_week_YYYY.csv covers 2025 on.
+    'names': {gsis_id: display name} for ids nflverse players.csv may not know yet."""
+    t = time.gmtime(); cur = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
+    srcs = [get(NFLV + 'player_stats/player_stats_def.csv', timeout=600).text]
+    for y in range(2025, cur + 1):
+        srcs.append(get(NFLV + f'stats_player/stats_player_week_{y}.csv', timeout=600).text)
+    out = collections.defaultdict(dict); names = {}
+    for raw in srcs:
+        for r in csv.DictReader(io.StringIO(raw)):
+            if r.get('season_type') != 'REG' or not r.get('player_id'): continue
+            f = lambda k: float(r.get(k) or 0)
+            sk, it, td = f('def_sacks'), f('def_interceptions'), f('def_tds')
+            if not (sk or it or td): continue
+            pid = r['player_id']; names[pid] = r['player_display_name']
+            v = out[r['season']].setdefault(pid, [0, 0, 0, 0, 0])
+            v[0] += sk; v[1] += it; v[2] += td; v[3] = max(v[3], sk); v[4] = max(v[4], it)
+    seasons = {y: {k: [round(x, 1) if x % 1 else int(x) for x in v] for k, v in sorted(d.items())} for y, d in sorted(out.items())}
+    return {'nfl_def.json': jdump(dict(seasons=seasons, names=dict(sorted(names.items()))))}
+
+
+FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

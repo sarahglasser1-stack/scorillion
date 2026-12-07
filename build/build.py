@@ -150,12 +150,18 @@ for c in CATS:
 # NFL college template
 fam_rows = collections.defaultdict(set)
 for r in nfl:
-    if r['college_name']: fam_rows[r['college_name']].add(r['display_name'])
+    # transfers list every school ("Florida State; Oregon State; Clemson"): count the player at each one
+    for c in r['college_name'].split(';'):
+        if c.strip(): fam_rows[c.strip()].add(r['display_name'])
+# the schools (and their order) stay exactly as they were before transfers were split, so no prompt is added
+# and played days never reshuffle
+NFL_COLLEGES = ['Pittsburgh', 'Nebraska', 'Clemson', 'Tennessee', 'Notre Dame', 'Florida State', 'Syracuse', 'Michigan', 'Texas A&M', 'USC',
+                'Texas', 'Penn State', 'Ohio State', 'LSU', 'Georgia', 'Oklahoma State', 'Stanford', 'Miami', 'Alabama', 'Florida']
 people = {}
 for r in nfl:
     people[r['display_name']] = min(people.get(r['display_name'], 9), nfl_tier(r))
 FAMS.append(dict(fam='nfl_college', label='NFL by college', q='Name an NFL player who played college football at {v}.', hint='Any position, any NFL era since 1974.',
-                 people=people, variants={v: s for v, s in fam_rows.items() if len(s) >= 150 and v != 'NA'}, known=5))
+                 people=people, variants={v: fam_rows[v] for v in NFL_COLLEGES}, known=5))
 
 # ---------- MLB (Lahman 1871-2021) ----------
 P = {r['playerID']: r for r in csv.DictReader(open(L + 'People.csv'))}

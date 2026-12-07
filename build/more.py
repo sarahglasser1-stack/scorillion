@@ -539,6 +539,40 @@ def add(g):
         cat('h_top10', 'NBA Draft', 'Name a top-10 pick in the NBA draft.', 'Picks 1 through 10, any year since 1947.',
             [(n, htier(n)) for n, y, r, p_ in picks if r == 1 and p_ <= 10], fam='h_r1',
             warm=['LeBron James', 'Kobe Bryant', 'Michael Jordan', 'Stephen Curry', 'Kevin Durant', 'Victor Wembanyama'])
+    # ================= batch 8 (from Dec 7 build): NFL defense, NBA honors, College Football Hall of Fame =================
+    if os.path.exists(D + 'nfl_def.json'):
+        nd = json.load(open(D + 'nfl_def.json'))
+        gsn = {r['gsis_id']: r['display_name'] for r in g.get('nfl', []) if r.get('gsis_id')} if g.get('nfl') else {}
+        dn = lambda pid: nflname(gsn.get(pid) or nd['names'].get(pid, pid))
+        ds = collections.defaultdict(set)
+        for y, v in nd['seasons'].items():
+            for pid, (sk, it, td, bsk, bit) in v.items():
+                n = dn(pid)
+                if bsk >= 3: ds['sack3'].add(n)
+                if bsk >= 2: ds['sack2'].add(n)
+                if bit >= 2: ds['int2'].add(n)
+                if td >= 1: ds['dtd'].add(n)
+                if sk >= 10: ds['s10sk'].add(n)
+        hg8 = 'Regular-season games, 1999 to this week.'; hs8 = 'Regular season, 1999 to now.'
+        for cid, k, fam, lab, q, h, warm in [
+                ('f_sack3', 'sack3', 'f_sack', 'Sack masters', 'Name an NFL player with a 3-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Khalil Mack']),
+                ('f_sack2', 'sack2', 'f_sack', 'Sack masters', 'Name an NFL player with a 2-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Micah Parsons']),
+                ('f_s10sk', 's10sk', 'f_sack', 'Sack masters', 'Name an NFL player with a 10-sack season.', hs8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Michael Strahan', 'Jared Allen']),
+                ('f_int2', 'int2', 'f_int', 'Ball hawks', 'Name an NFL player with a 2-interception game.', hg8, ['Ed Reed', 'Charles Woodson', 'Darrelle Revis', 'Richard Sherman', 'Troy Polamalu', 'Ty Law']),
+                ('f_dtd', 'dtd', 'f_int', 'Defense scores', 'Name an NFL player who scored a touchdown on defense.', hg8 + ' Interception or fumble returns.', ['Ed Reed', 'Charles Woodson', 'Rod Woodson', 'Deion Sanders', 'Champ Bailey', 'Aaron Donald'])]:
+            cat(cid, lab, q, h, [(n, nt7(n)) for n in ds[k]], fam=fam, warm=warm)
+    if NB and os.path.exists(D + 'nba_honors.json'):
+        hn = json.load(open(D + 'nba_honors.json'))
+        for cid, k, fam, lab, q, h, warm in [
+                ('h_allnba', 'allnba', 'h_honor', 'All-NBA', 'Name a player who made an All-NBA team.', 'First, second or third team, any season since 1946-47.', ['LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Stephen Curry', 'Nikola Jokic', 'Giannis Antetokounmpo']),
+                ('h_alldef', 'alldef', 'h_honor', 'Lockdown', 'Name a player who made an NBA All-Defensive team.', 'First or second team, any season since 1968-69.', ['Michael Jordan', 'Kawhi Leonard', 'Draymond Green', 'Rudy Gobert', 'Ben Wallace', 'Dennis Rodman', 'Gary Payton']),
+                ('h_rookie', 'rookie', 'h_honor', 'Rookies', 'Name a player who made the NBA All-Rookie team.', 'First or second team, any season since 1962-63.', ['LeBron James', 'Victor Wembanyama', 'Luka Doncic', 'Tim Duncan', 'Shaquille O\'Neal', 'Larry Bird']),
+                ('h_three', 'three', 'h_contest', 'From deep', 'Name a player who was in the NBA Three-Point Contest.', 'Any year, 1986 on. Winning not required.', ['Stephen Curry', 'Larry Bird', 'Klay Thompson', 'Damian Lillard', 'Ray Allen', 'Reggie Miller', 'Dirk Nowitzki'])]:
+            cat(cid, lab, q, h, [(n, htier(n)) for n in hn[k]], fam=fam, warm=warm)
+    if os.path.exists(D + 'cfb_hof.json'):
+        cat('c_hof', 'College legends', 'Name a player in the College Football Hall of Fame.', 'Players only, any era, through the latest class.',
+            [(n, nt7(nflname(n))) for n in json.load(open(D + 'cfb_hof.json'))['players']],
+            warm=['Tim Tebow', 'Herschel Walker', 'Barry Sanders', 'Bo Jackson', 'Peyton Manning', 'Reggie Bush', 'Archie Griffin', 'Doug Flutie'])
     # stadium former names and nicknames (checked against each venue's naming history)
     VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
            'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
@@ -577,6 +611,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+SPORT = {'basketball': 'h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}
+         'football': 'f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

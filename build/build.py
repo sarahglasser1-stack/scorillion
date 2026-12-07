@@ -1194,7 +1194,7 @@ def rarity(pid, names, old):
     fam = [FAME.get(nm + '|' + g) for nm in names]
     v = [f[1] if f and f[0] else None for f in fam]
     matched = [i for i in want if v[i] is not None]
-    ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .95 * len(want) and len(matched) >= .5 * len(want)
+    ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .85 * len(want) and len(matched) >= .5 * len(want)
     if ready:
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):

@@ -691,3 +691,26 @@ Baker Mayfield|2026|12|pass300
 Bucky Irving|2026|12|rush100
 Patrick Mahomes|2026|13|pass300
 Blake Corum|2026|13|rush100
+Brock Purdy|2026|13|ptd3,pass300,ptd4
+Darnell Mooney|2026|13|rec100
+Joe Burrow|2026|13|pass300
+Ja'Marr Chase|2026|13|rec150,rec12,rec100
+Jordan Love|2026|13|ptd3,pass300
+Matthew Golden|2026|13|rec100
+Christian Watson|2026|13|rec100
+Travis Etienne Jr.|2026|13|rush100
+Audric Estime|2026|13|rush100
+Caleb Williams|2026|13|ptd3
+Rome Odunze|2026|13|rec100
+Ladd McConkey|2026|13|rec100
+Tony Pollard|2026|13|rush100
+Carnell Tate|2026|13|rec150,rec100
+Bo Nix|2026|13|ptd3
+Pat Bryant|2026|13|rec100
+Saquon Barkley|2026|13|rush100
+Kedon Slovis|2026|13|ptd3,pass300
+Tyler Allgeier|2026|13|rush100
+Reggie Virgil|2026|13|rec100
+Harrison Wallace III|2026|13|rec100
+Kirk Cousins|2026|13|pass300
+Justin Jefferson|2026|13|rec150,scrim200,rec12,rec100,rec200

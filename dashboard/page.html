@@ -143,22 +143,22 @@ function drawBoard(){
   const views=(S.social.posts||[]).reduce((a,p)=>a+(p.views||0),0);
   const all=S.all_time_players;
   const tiles=[
-    [fmt(t.players),`players today${t.finished&&t.finished!==t.players?` (<em>${fmt(t.finished)}</em> finished)`:""}${y&&y.players?`, <em>${fmt(y.players)}</em> yesterday`:""}`],
+    [fmt(t.players),`players today${y&&y.players?`, <em>${fmt(y.players)}</em> yesterday`:""}`],
     [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
     [fmt(t.high),`today's high, <em>${fmt(t.perfect)}</em> perfect 700${t.perfect===1?"":"s"}`],
     [fmt(t.low),`today's low, median <em>${fmt(t.median)}</em>`],
     [busy,"busiest hour (ET)"],
     [short(views),"social views so far"],
-    [short(all),"different players since launch (finished at least one game)"]];
+    [short(all),"different people who have played since launch"]];
   $("board").innerHTML=tiles.map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
   $("lede").textContent=`game #${t.num} is live. ${fmt(t.players)} players so far and the median is ${fmt(t.median)}.`;
 }
 function drawDays(){
   const rows=[...S.days].reverse();
-  $("days").innerHTML=`<thead><tr><th>Game</th><th class="n">Players</th><th class="n">Finished</th><th class="n">High</th><th class="n">Low</th><th class="n">Median</th><th class="n">Avg answer</th><th class="n">Brick %</th></tr></thead><tbody>`+
-    rows.map(d=>`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}${d.live?" (live)":""}</td><td class="n">${fmt(d.players)}</td><td class="n">${fmt(d.finished)}</td><td class="n">${fmt(d.high)}</td><td class="n">${fmt(d.low)}</td><td class="n">${fmt(d.median)}</td><td class="n">${secs(d.answer_ms_avg)}</td><td class="n">${d.brick_pct==null?"–":esc(d.brick_pct)+"%"}</td></tr>`).join("")+"</tbody>";
+  $("days").innerHTML=`<thead><tr><th>Game</th><th class="n">Players</th><th class="n">High</th><th class="n">Low</th><th class="n">Median</th><th class="n">Avg answer</th><th class="n">Brick %</th></tr></thead><tbody>`+
+    rows.map(d=>`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}${d.live?" (live)":""}</td><td class="n">${fmt(d.players)}</td><td class="n">${fmt(d.high)}</td><td class="n">${fmt(d.low)}</td><td class="n">${fmt(d.median)}</td><td class="n">${secs(d.answer_ms_avg)}</td><td class="n">${d.brick_pct==null?"–":esc(d.brick_pct)+"%"}</td></tr>`).join("")+"</tbody>";
   const gaps=S.days.filter(d=>d.src!=="guesses").length;
-  $("daysNote").textContent=S.rpc?"Players = everyone who answered at least one prompt. High, low and median count finished games only (first try at each round). The guess log starts with game #4 on Dec 7.":
+  $("daysNote").textContent=S.rpc?"Players = everyone who tried that day's game, each person once. High, low and median use complete 7-round games, since a half-played game has no final score. The guess log starts with game #4 on Dec 7.":
     `Today comes straight from the scores table. ${gaps>1?"Past days only keep what was saved at the time, and":"Days before today and"} answer times fill in once the stats step is run in Supabase.`;
 }
 function drawMap(){
@@ -179,7 +179,7 @@ function drawDist(){
   const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const sc=t.scores||{};
   const keys=[];for(let b=0;b<=700;b+=50)keys.push(b);const v=keys.map(k=>sc[k]||0),max=Math.max(1,...v);
   const col=b=>b>=600?"var(--t5)":b>=450?"var(--t4)":b>=300?"var(--t3)":b>=150?"var(--t1)":"var(--t0)";
-  $("distSub").textContent=`game #${t.num}: ${fmt(t.finished)} finished games, middle 80% between ${fmt(t.p10)} and ${fmt(t.p90)}`;
+  $("distSub").textContent=`game #${t.num}: complete games, middle 80% between ${fmt(t.p10)} and ${fmt(t.p90)}`;
   chart($("dist"),(W,H)=>{const p={l:6,r:6,t:22,b:24},bw=(W-p.l-p.r)/keys.length,ch=H-p.t-p.b,small=W<420;
     $("dist").innerHTML=v.map((n,i)=>{const h=Math.max(n?2:0,n/max*ch),x=p.l+i*bw+bw*.12,y=p.t+ch-h;
       return `<rect x="${x}" y="${y}" width="${bw*.76}" height="${h}" rx="2" fill="${col(keys[i])}"><title>${keys[i]}–${keys[i]+49}: ${fmt(n)}</title></rect>`+

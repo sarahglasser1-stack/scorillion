@@ -163,8 +163,11 @@ def main():
         social = json.load(open(os.path.join(os.path.dirname(a.out), "social.json")))
     except (OSError, ValueError):
         pass
-    _, hd = req("/rest/v1/plays?select=id&limit=1", headers={"Prefer": "count=exact"})
-    total = int((hd.get("Content-Range") or "*/0").split("/")[-1] or 0)  # one plays row per player id, ever
+    try:  # different people who ever tried it (guess log + saved scores), each counted once
+        total, _ = req("/rest/v1/rpc/dash_total", {})
+    except urllib.error.HTTPError:
+        _, hd = req("/rest/v1/plays?select=id&limit=1", headers={"Prefer": "count=exact"})
+        total = int((hd.get("Content-Range") or "*/0").split("/")[-1] or 0)  # finishers only
     out = {"all_time_players": total, "updated_at": now.isoformat(timespec="minutes"), "rpc": rpc, "days": days, "places": places,
            "social": social}
     os.makedirs(os.path.dirname(a.out), exist_ok=True)

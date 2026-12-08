@@ -80,8 +80,7 @@ footer{color:var(--faint);font-size:13px}
 <section class="band"><div class="grid2">
   <div class="card"><h2>Where people play from</h2><p class="sub" id="mapSub">by the time zone their phone or laptop is set to</p>
     <div class="map" id="map"></div><div id="mapEmpty"></div></div>
-  <div class="card"><h2 id="placesHead">Top places</h2><p class="sub">share of players. Tap one to see its time zones</p><div class="rows" id="places"></div>
-    <h2 style="margin-top:22px">US by time zone</h2><div class="rows" id="us"></div></div>
+  <div class="card"><h2 id="placesHead">Top places</h2><p class="sub">share of players. Tap one to see its time zones</p><div class="rows" id="places"></div></div>
 </div></section>
 
 <section class="band"><div class="card">
@@ -125,7 +124,6 @@ function drawBoard(){
   const all=S.all_time;
   const tiles=[
     [fmt(t.players),`players ${t.live?"today":"on game #"+t.num}${y&&y.players?`, <em>${fmt(y.players)}</em> the day before`:""}`],
-    [fmt(t.finished),`finished all 7 rounds${t.players?`, <em>${Math.round(t.finished/t.players*100)}%</em> of players`:""}`],
     [fmt(t.median),`median score${t.p90?`, top 10% hit <em>${fmt(t.p90)}</em>+`:""}`],
     [secs(t.answer_ms_avg),"avg time to answer a prompt"],
     [t.brick_pct==null?"–":t.brick_pct+"%","of answers bricked"],
@@ -186,7 +184,6 @@ function drawPlaces(){
     rows(zs.length?zs:[],"places","var(--amber)");if(!zs.length)$("places").innerHTML=`<p class="note">no players from here yet</p>`;
     $("places").insertAdjacentHTML("beforeend",`<p class="note"><a href="#" id="clearSel">show all places</a></p>`);$("clearSel").onclick=e=>{e.preventDefault();SEL=null;drawMap()};}
   else{$("placesHead").textContent="Top places";rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n,c.cc]),"places","var(--amber)")}
-  rows(["Eastern","Central","Mountain","Pacific","Alaska","Hawaii"].filter(k=>(P.us||{})[k]).map(k=>[k,P.us[k]]),"us","var(--t1)");
   for(const r of document.querySelectorAll("#places [data-pick]")){const go=()=>{SEL=r.dataset.pick;drawMap()};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}}
 }
 

@@ -508,6 +508,8 @@ for pid, pr in P.items():
 FAMS.append(dict(fam='mlb_state', label='MLB hometowns', q='Name an MLB player born in {v}.', hint='Any era. Their birthplace, not where they played.',
                  people=mpeople, variants={st: v for st, v in bst.items() if len(v) >= 60}))
 # NFL by rookie decade, and position group by decade
+# every position nflverse seasonal rosters list (3-4 OLBs that players.csv calls DE count as linebackers)
+NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
 rdec = collections.defaultdict(set); pdec = collections.defaultdict(set)
 GROUP = {'QB':'quarterback','WR':'wide receiver','TE':'tight end','RB':'running back','LB':'linebacker','OLB':'linebacker','ILB':'linebacker','MLB':'linebacker','CB':'cornerback','DB':'defensive back','S':'safety','SAF':'safety','FS':'safety','DE':'defensive end','DT':'defensive tackle','NT':'defensive tackle','K':'kicker','P':'punter'}
 for r in nfl:
@@ -516,10 +518,19 @@ for r in nfl:
         d = y[:3] + '0s'; rdec[d].add(r['display_name'])
         g = GROUP.get(r['position'])
         if g: pdec[(g, d)].add(r['display_name'])
+pbase = {k for k, v in pdec.items() if len(v) >= 60}
+pdec_base = {k: set(v) for k, v in pdec.items()}   # the prompt set is decided from players.csv positions alone (famout 'base')
+for r in nfl:
+    y = r['rookie_season']
+    if y and y.isdigit():
+        for g in {GROUP.get(p) for p in NPOS_ALL.get(r['gsis_id'], [])} - {None}:
+            if (g, y[:3] + '0s') in pbase: pdec[(g, y[:3] + '0s')].add(r['display_name'])
+pdec = {k: v for k, v in pdec.items() if k in pbase}
 FAMS.append(dict(fam='nfl_decade', label='NFL by decade', q='Name an NFL player whose rookie season came in the {v}.', hint='Any position.',
                  people=people, variants={d: v for d, v in rdec.items() if len(v) >= 150}))
 FAMS.append(dict(fam='nfl_posdec', label='NFL eras', q='Name an NFL {v}.', hint='Rookie season in that decade. Any team.',
-                 people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60}))
+                 people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60},
+                 base={f"{g} who debuted in the {d}": v for (g, d), v in pdec_base.items() if len(v) >= 60}))
 # World Cup by tournament
 bytour = collections.defaultdict(set)
 for r in squads:
@@ -1155,7 +1166,11 @@ def famout(f):
     vs = [{'v': v, 'i': sorted(idx[n] for n in s if n in idx)} for v, s in f['variants'].items()]
     vs = [v for v in vs if len(v['i']) >= 12]
     tiers = {i: f['people'][n] for n, i in idx.items()}
-    vs = [v for v in vs if len(v['i']) >= f.get('min', 150) and sum(1 for i in v['i'] if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v['v'])]
+    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v)
+    if 'base' in f:   # extra answers never add a variant: keep exactly the ones the base answer sets pass
+        vs = [v for v in vs if v['v'] in f['base'] and ok(v['v'], [idx[n] for n in f['base'][v['v']] if n in idx])]
+    else:
+        vs = [v for v in vs if ok(v['v'], v['i'])]
     for v in vs: v['e'] = sum(1 for i in v['i'] if tiers[i] <= 1)
     return dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
 def retier(c):

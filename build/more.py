@@ -139,8 +139,9 @@ def add(g):
             ('n_lb', 'Linebackers', 'Name an NFL linebacker.', {'LB', 'OLB', 'ILB', 'MLB'}, ['Ray Lewis', 'Lawrence Taylor', 'Brian Urlacher', 'Micah Parsons', 'T.J. Watt']),
             ('n_db', 'Secondary', 'Name an NFL cornerback or safety.', {'CB', 'DB', 'S', 'SAF', 'FS', 'SS'}, ['Deion Sanders', 'Ed Reed', 'Troy Polamalu', 'Charles Woodson', 'Darrelle Revis']),
             ('n_dl', 'Trenches', 'Name an NFL defensive lineman.', {'DE', 'DT', 'NT', 'DL'}, ['Reggie White', 'J.J. Watt', 'Aaron Donald', 'Michael Strahan', 'Myles Garrett'])]
+    NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
     for cid, lab, q, ps, warm in NPOS:
-        cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if r['position'] in ps], fam='nfl_def', warm=warm)
+        cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def', warm=warm)
     cat('n_undrafted', 'Undrafted', 'Name an NFL player who went undrafted.', 'Made an NFL roster without being drafted, 1974 to now.',
         [(r['display_name'], nfl_tier(r)) for r in nfl if not r['draft_round'] and r['rookie_season']],
         warm=['Kurt Warner', 'Tony Romo', 'Warren Moon', 'Wes Welker', 'Antonio Gates', 'Adam Vinatieri', 'James Harrison', 'Austin Ekeler'])

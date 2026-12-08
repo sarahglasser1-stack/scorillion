@@ -515,6 +515,20 @@ def fetch_nfl_pen():
     return {'nfl_pen.json': jdump(dict(sorted(old.items())))}
 
 
+def fetch_nfl_pos():
+    """nfl_pos.json: {gsis_id: [every position and depth-chart position nflverse seasonal rosters list, 1974 on]}.
+    players.csv keeps one position per player, so a 3-4 outside linebacker it calls a DE (Ryan Kerrigan,
+    Za'Darius Smith) would miss "Name an NFL linebacker". Position prompts accept any position a player was listed at."""
+    t = time.gmtime(); cur = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
+    pos = collections.defaultdict(set)
+    for y in range(1974, cur + 1):
+        for r in csv.DictReader(io.StringIO(get(NFLV + f'rosters/roster_{y}.csv', timeout=300).text)):
+            if r.get('gsis_id'):
+                for k in ('position', 'depth_chart_position'):
+                    if r.get(k): pos[r['gsis_id']].add(r[k])
+    return {'nfl_pos.json': jdump({k: sorted(v) for k, v in sorted(pos.items())})}
+
+
 def fetch_nfl_def():
     """nfl_def.json: {season: {gsis_id: [sacks, interceptions, defensive TDs, best sacks in a game, best INTs in a game]}},
     regular season. nflverse player_stats_def.csv covers 1999-2024; stats_player_week_YYYY.csv covers 2025 on.
@@ -553,7 +567,7 @@ def fetch_nfl_def():
             'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
-FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, rosters10=fetch_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
+FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, rosters10=fetch_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def, nfl_pos=fetch_nfl_pos,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

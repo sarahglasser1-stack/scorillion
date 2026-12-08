@@ -1275,6 +1275,12 @@ for f in outf:
     for v in f['v']:
         v['t'] = rarity(f['fam'] + ':' + v['v'], [f['p'][i][0] for i in v['i']], [f['p'][i][1] for i in v['i']])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+# old names that players still type (Sarah, Dec 8 edge-case pass)
+NAME_ALIAS = {"Metta World Peace": ["Ron Artest"], "Kareem Abdul-Jabbar": ["Lew Alcindor"], "World B. Free": ["Lloyd Free"], "Enes Freedom": ["Enes Kanter"]}
+for c in outc:
+    for e in c['e']:
+        for a_ in NAME_ALIAS.get(e[0], []):
+            if a_ not in e[2:]: e.append(a_)
 for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for f in outf:
     if not f['v']: continue

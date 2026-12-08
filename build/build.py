@@ -1242,8 +1242,8 @@ REVIEW = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os
 # 3-5 apply from game day NEW_FROM on; earlier days keep the tiers they were played with.
 # Each signal is used for a prompt only once 85% of its looked-up names have it, so names are judged alike.
 def _load(f): return json.load(open(os.path.join(ROOT, 'data', f))) if os.path.exists(os.path.join(ROOT, 'data', f)) else {}
-LANGS, YEAR, CROWD = _load('langs.json'), _load('fame_year.json'), _load('crowd.json')
-LANG_W = .5
+LANGS, YEAR, CROWD, NGRAM, LINKS = _load('langs.json'), _load('fame_year.json'), _load('crowd.json'), _load('ngram.json'), _load('links.json')
+LANG_W, LINK_W = .5, .25   # links (Wikipedia "what links here", data/links.json) weigh less: team and draft navboxes pad them
 SLATES = json.load(open(os.path.join(HERE, 'slates.json'))) if os.path.exists(os.path.join(HERE, 'slates.json')) else []
 DAY_OF = {}
 for d_, ps_ in enumerate(SLATES):
@@ -1257,6 +1257,14 @@ for d_, day_ in CROWD.items():
         if not x_.get('n') or p_ not in SIZE: continue
         dn_ = (datetime.date.fromisoformat(d_) - datetime.date(2026, 12, 4)).days
         for nm_, k_ in x_['a'].items(): CROWD_FAM[(fgroup(p_), key(nm_))].append((k_ / x_['n'], k_, SIZE[p_], p_, dn_))
+# 6) data/popular.json: who fans buy and vote for right now (league jersey-sales lists, All-Star fan vote leaders).
+#    On a recent top-selling jersey list: no deeper than glue guy. Leading the fan vote: no deeper than buzzer-beater.
+POP = _load('popular.json')
+POP_CAP = collections.defaultdict(lambda: 4)
+for kind_, cap_ in (('votes', 3), ('jersey', 2)):
+    for g_, lists_ in POP.get(kind_, {}).items():
+        for names_ in lists_.values():
+            for nm_ in names_: POP_CAP[(g_, key(nm_))] = min(POP_CAP[(g_, key(nm_))], cap_)
 def crowd_cap(pid, g, name, n):
     # only plays from days before this prompt's day, so a day's tiers never move once it's live
     day = DAY_OF.get(pid, 10 ** 6)
@@ -1279,10 +1287,21 @@ def rarity(pid, names, old):
         sc = {i: math.log10(v[i] + 1) for i in matched}
         if fresh(pid) and sum(1 for i in matched if ttl[i] in LANGS) >= .85 * len(matched):
             for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
+        if fresh(pid) and sum(1 for i in matched if ttl[i] in LINKS) >= .85 * len(matched):
+            for i in matched: sc[i] += LINK_W * math.log10(LINKS.get(ttl[i], 0) + 1)
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
+        # 7) data/ngram.json (build/ngram.py): how often the name is printed in books, 1950-2022. It only lifts:
+        #    a name among the prompt's most-printed glue-guy count is no deeper than glue guy, among the most-printed
+        #    buzzer-beater count no deeper than buzzer-beater. Only names whose Wikipedia page is their own (no "(running back)"
+        #    tag), so a namesake's books don't count.
+        if fresh(pid) and sum(1 for i in matched if names[i] in NGRAM) >= .85 * len(matched):
+            own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0]]
+            for r, i in enumerate(sorted(own, key=lambda i: (-NGRAM[names[i]], names[i]))):
+                if r < c[2]: t[i] = min(t[i], 2)
+                elif r < c[3]: t[i] = min(t[i], 3)
     if ready or pid in REVIEW:
         for i in range(n):
             # only for honored players people still read about (100+ reads a day): an old Hall of Famer or MVP
@@ -1292,7 +1311,7 @@ def rarity(pid, names, old):
             if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
             elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)
     if ready and fresh(pid):
-        for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n))
+        for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n), POP_CAP[(g, key(names[i]))])
     rv = REVIEW.get(pid, {})
     for i in range(n):
         if names[i] in rv: t[i] = max(0, min(4, int(rv[names[i]])))

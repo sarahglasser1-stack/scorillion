@@ -4,7 +4,8 @@ A steadier fame signal than 60 days of reads (Sarah, Dec 8: "let's keep evolving
 reads for a month, but nobody writes a Swahili article about a journeyman because he trended. A star of any era has
 dozens of language editions, a deep cut has one or two. build.py blends this with the reads (see rarity()).
 
-Reads the article titles already pinned down in data/fame.json and writes data/langs.json: {"title": languages}.
+Reads the article titles already pinned down in data/fame.json and writes data/langs.json: {"title": languages}
+and data/links.json: {"title": other English articles that link to it} (Wikipedia's "what links here").
 Only en.wikipedia.org is used (the one Wikimedia host the cloud setup reaches). Titles come in slate order
 (tomorrow first), 50 per request, saved after every request, so a run can stop any time and the next run continues.
 """
@@ -36,15 +37,26 @@ def get(params):
     raise RuntimeError('wikipedia api unreachable')
 
 
-def count(titles):
-    """titles (exact article titles from fame.json) -> {title: number of other-language editions}."""
-    n = {t: 0 for t in titles}; cont = {}
+LINKS_F = os.path.join(ROOT, 'data', 'links.json')
+
+
+def count(titles, langs=True):
+    """titles (exact article titles from fame.json) -> ({title: other-language editions}, {title: articles linking in}).
+    The link count ("what links here", from Wikipedia's search index) rides along in the same request."""
+    n = {t: 0 for t in titles}; li = {}; cont = {}
     while True:
-        d = get(dict(action='query', format='json', formatversion=2, prop='langlinks', lllimit='max', titles='|'.join(titles), **cont))
+        q = dict(action='query', format='json', formatversion=2, prop='langlinks|cirrusdoc' if langs else 'cirrusdoc',
+                 cdincludes='incoming_links', titles='|'.join(titles), **cont)
+        if langs: q['lllimit'] = 'max'
+        d = get(q)
         for p in d.get('query', {}).get('pages', []):
-            if p.get('title') in n: n[p['title']] += len(p.get('langlinks') or [])
+            if p.get('title') in n:
+                n[p['title']] += len(p.get('langlinks') or [])
+                for c in p.get('cirrusdoc') or []:
+                    v = (c.get('source') or {}).get('incoming_links')
+                    if v is not None: li[p['title']] = v
         cont = d.get('continue') or {}
-        if 'llcontinue' not in cont: return n
+        if not langs or 'llcontinue' not in cont: return n, li
         cont = {k: v for k, v in cont.items() if k in ('llcontinue', 'continue')}
 
 
@@ -65,11 +77,21 @@ def main():
     seen, todo = set(have), []
     for t in seq:
         if t not in seen: seen.add(t); todo.append(t)
-    print(f'{len(have)} titles done, {len(todo)} to go', flush=True)
-    for i in range(0, len(todo), 50):
-        have.update(count(todo[i:i + 50]))
-        tmp = OUT + '.tmp'; json.dump(dict(sorted(have.items())), open(tmp, 'w'), ensure_ascii=False, separators=(',', ':')); os.replace(tmp, OUT)
-        print(f"    {time.strftime('%H:%M:%S')} {len(have)} done", flush=True)
+    links = json.load(open(LINKS_F)) if os.path.exists(LINKS_F) else {}
+    # titles whose language count came in before link counts were added: links only
+    back = [t for t in seq if t in have and t not in links]
+    back = list(dict.fromkeys(back))
+    print(f'{len(have)} titles done, {len(todo)} to go, {len(back)} need link counts', flush=True)
+
+    def save():
+        for f, d in ((OUT, have), (LINKS_F, links)):
+            tmp = f + '.tmp'; json.dump(dict(sorted(d.items())), open(tmp, 'w'), ensure_ascii=False, separators=(',', ':')); os.replace(tmp, f)
+    jobs = [(todo[i:i + 50], True) for i in range(0, len(todo), 50)] + [(back[i:i + 50], False) for i in range(0, len(back), 50)]
+    for ch, lg in jobs:
+        n, li = count(ch, lg)
+        if lg: have.update(n)
+        links.update({t: li.get(t, 0) for t in ch})
+        save(); print(f"    {time.strftime('%H:%M:%S')} {len(have)} languages, {len(links)} links", flush=True)
         if stop and time.time() > stop: print('out of time; run again to continue'); return
     print('all titles done')
 

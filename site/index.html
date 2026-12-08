@@ -496,6 +496,35 @@ const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skati
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
 // From MIX2_FROM on (Sarah, Dec 8: "80% US and 20% international, a bit less football, more baseball and soccer"):
 // 2 football, 2 basketball, 1 baseball (2 only when nothing else fits), 1 soccer from an easy list, 1 of everything else.
+// From ORDER_FROM (Dec 9) each game runs from the lowest predicted brick rate to the highest. Prompts don't change, only their order.
+// Sarah, Dec 8: players mostly quit right after a brick, and round 1 is the biggest exit. Base rates come from the Dec 4-8 guess log
+// (brick % on a first try): broad lists ~10%, single-game feats ~14%, team rosters ~19%, debut/draft decades ~27%,
+// career milestones ~26%, one draft class (NFL 2015) 64%. Sport and the variant's answer count nudge it.
+const ORDER_FROM=5;
+const KIND_BASE={open:10,star:12,feat:14,season:20,team:19,career:25,decade:27,niche:30,round:38,year:55};
+const SPORT_MULT={basketball:.85,football:1,mixed:.9,athletes:.9,baseball:1.15,soccer:1.3,olympics:1.3,hockey:1.4};
+function kindOf(p){
+  const f=p.fam;
+  if(/^(nfl_class|nba_class|nfl_round)$/.test(f)) return "year";
+  if(/_(r[2-5]|pk[2-5])$/.test(p.id)) return "round";
+  if(/^(f_pen|h_disc|b_ped|k_pim1000|c_d3|s_red|h_undr|n_undrafted|n_late|n_short)/.test(f)||/_undr$|_late$/.test(p.id)) return "niche";
+  if(/^(mlbyr_season|nhl_season)$/.test(f)) return "season";      // anyone who played that year: easier than a debut decade
+  if(/(_decade|_drdec|_posdec|_ringdec)$|^(oly_games|wc_tour|wc_roster)$/.test(f)) return "decade";
+  if(/(_alltime|_team|college|_draftteam|_ringteam|_nat|_country)$|^(mlb_pos|nfl_r1pos|oly_sport)$/.test(f)) return "team";
+  if(/^(b_c|b_avg|k_g300|k_gp1000|k_p500|k_d300|f_s1000|l_|h_ppg|w_10yr|s_a300|s_g30|s_clubs4|mlb_wins|mlb_hr)/.test(f)) return "career";
+  if(/^(b_|f_s10sk|f_pass300|n_h80|n_w340|k_big|k_g$)/.test(f)) return "season";
+  if(/^(h_(p40|td|r20|a15|t8|b7|s6|p30r15|pr2020|fr7)|f_|k_ht|k_t6|s_ht|s_brace|wc_brace|wc_3)/.test(f)) return "feat";
+  if(/^(teams|venue|animal|brands|mascot|movies|vgames|sports|leagues|balls|clubs|wteams|nick|trophy|suits|action|moment|rivalry|worldclubs|wsoccer)$/.test(f)) return "open";
+  return "star";
+}
+let FAM_MED=null;
+function predBrick(p){
+  if(!FAM_MED){FAM_MED={};const by={};for(const q of allPrompts()) if(q.kind==="fam")(by[q.fam]=by[q.fam]||[]).push(q.n||0);
+    for(const k in by){const a=by[k].sort((x,y)=>x-y);FAM_MED[k]=a[a.length>>1]||1}}
+  let b=KIND_BASE[kindOf(p)]*(SPORT_MULT[p.s]||1.3);
+  if(p.kind==="fam"&&p.n) b*=Math.min(1.25,Math.max(.8,Math.pow(FAM_MED[p.fam]/p.n,.25)));   // a thinner variant of the same template is harder
+  return Math.min(95,b);
+}
 const MIX2_FROM=21, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
 const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
@@ -785,7 +814,9 @@ function slateFor(day){
     }
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
     // easiest first, hardest last, still never the same sport twice in a row
-    const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const rest=s.slice().sort((a,b)=>W(b)-W(a)), ord=[];
+    const W0=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);
+    const W=d>=ORDER_FROM?(p=>-predBrick(p)-W0(p)*1e-9):W0;   // higher W goes first
+    const rest=s.slice().sort((a,b)=>W(b)-W(a)), ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
     const dfs=()=>{if(!rest.length)return true;const last=ord.length?ord[ord.length-1].s:null;
       for(let i=0;i<rest.length;i++){if(rest[i].s===last)continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};

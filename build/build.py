@@ -1238,7 +1238,8 @@ REVIEW = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os
 #    60-day number wherever it's in.
 # 5) data/crowd.json (build/crowd.py): what players really picked. A name that 0.3%+ of players ended on in an
 #    earlier prompt at least as big as this one (same sport) is no sleeper here; 1%+ no deeper than glue guy;
-#    3%+ no deeper than layup. Only for prompts after the last day with crowd data, so a live day never changes.
+#    3%+ no deeper than layup. Only plays from days before the prompt's own day count.
+# 3-5 apply from game day NEW_FROM on; earlier days keep the tiers they were played with.
 # Each signal is used for a prompt only once 85% of its looked-up names have it, so names are judged alike.
 def _load(f): return json.load(open(os.path.join(ROOT, 'data', f))) if os.path.exists(os.path.join(ROOT, 'data', f)) else {}
 LANGS, YEAR, CROWD = _load('langs.json'), _load('fame_year.json'), _load('crowd.json')
@@ -1247,15 +1248,19 @@ SLATES = json.load(open(os.path.join(HERE, 'slates.json'))) if os.path.exists(os
 DAY_OF = {}
 for d_, ps_ in enumerate(SLATES):
     for p_ in ps_: DAY_OF.setdefault(p_, d_)
-CROWD_LAST = max(((datetime.date.fromisoformat(d_) - datetime.date(2026, 12, 4)).days for d_ in CROWD), default=-1)
+NEW_FROM = 5   # first game day (Dec 9) using signals 3-5; days before it keep the tiers they were played with
+def fresh(pid): return DAY_OF.get(pid, 10 ** 6) >= NEW_FROM
 SIZE = {c['id']: len(c['e']) for c in outc} | {f['fam'] + ':' + v['v']: len(v['i']) for f in outf for v in f['v']}
 CROWD_FAM = collections.defaultdict(list)   # (sport group, name key) -> [(share, players, prompt size)]
 for d_, day_ in CROWD.items():
     for p_, x_ in day_.items():
         if not x_.get('n') or p_ not in SIZE: continue
-        for nm_, k_ in x_['a'].items(): CROWD_FAM[(fgroup(p_), key(nm_))].append((k_ / x_['n'], k_, SIZE[p_], p_))
+        dn_ = (datetime.date.fromisoformat(d_) - datetime.date(2026, 12, 4)).days
+        for nm_, k_ in x_['a'].items(): CROWD_FAM[(fgroup(p_), key(nm_))].append((k_ / x_['n'], k_, SIZE[p_], p_, dn_))
 def crowd_cap(pid, g, name, n):
-    best = max((s for s, k, sz, p in CROWD_FAM.get((g, key(name)), ()) if p != pid and k >= 5 and sz >= n), default=0)
+    # only plays from days before this prompt's day, so a day's tiers never move once it's live
+    day = DAY_OF.get(pid, 10 ** 6)
+    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if p != pid and dn < day and k >= 5 and sz >= n), default=0)
     return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
@@ -1268,11 +1273,11 @@ def rarity(pid, names, old):
     ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .85 * len(want) and len(matched) >= .5 * len(want)
     if ready:
         ttl = {i: fam[i][0] for i in matched}
-        if sum(1 for i in matched if ttl[i] in YEAR) >= .85 * len(matched):
+        if fresh(pid) and sum(1 for i in matched if ttl[i] in YEAR) >= .85 * len(matched):
             for i in matched:
                 if ttl[i] in YEAR: v[i] = YEAR[ttl[i]]
         sc = {i: math.log10(v[i] + 1) for i in matched}
-        if sum(1 for i in matched if ttl[i] in LANGS) >= .85 * len(matched):
+        if fresh(pid) and sum(1 for i in matched if ttl[i] in LANGS) >= .85 * len(matched):
             for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
@@ -1286,7 +1291,7 @@ def rarity(pid, names, old):
             k = key(names[i])
             if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
             elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)
-    if ready and DAY_OF.get(pid, 10 ** 6) > CROWD_LAST:
+    if ready and fresh(pid):
         for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n))
     rv = REVIEW.get(pid, {})
     for i in range(n):

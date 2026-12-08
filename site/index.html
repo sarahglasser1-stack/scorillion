@@ -484,13 +484,17 @@ const BIG_TEAMS={
   wc_team:["United States","Brazil","Argentina","England"],
   nhl_alltime:["Toronto Maple Leafs","Montreal Canadiens","New York Rangers","Boston Bruins","Chicago Blackhawks","Detroit Red Wings"],
   nhl_team:[], wnba_alltime:[], wnba_team:[]};
-const mixOK=(p,d)=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v)&&!(d>=MIX2_FROM&&((SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v))||(MIX2_TEAMS[p.fam]||[]).includes(p.v))));
+const mixOK=(p,d)=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v)&&!(d>=MIX2_FROM&&(socFam(p,d)||(MIX2_TEAMS[p.fam]||[]).includes(p.v)||(d>=21&&(MIX21_TEAMS[p.fam]||[]).includes(p.v)))));
 const MIX_CAP={football:3,basketball:3,baseball:1};
 // From EASY_FROM on (Sarah, Dec 6: "Olympic medalist in judo" was too hard): the one non-football/basketball/baseball
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
   "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed"]);
+// From day 21 the "other" slot also takes these, so 100 days pass without an exact repeat (Sarah's goal; hockey kept to a few)
+const OTHER_OK21=new Set(["booth","moment","suits","a_finalcoach","oly_winter","oly_5med","oly_3gold","wteams","f1_pod","k_ht","k_g","k_hof"]);
+const OTHER_FAM21={oly_sport:v=>["alpine skiing","speed skating","diving","wrestling","cycling","fencing"].includes(v), oly_games:()=>true,
+  oly_country:v=>["Great Britain","Australia","Germany","Japan","Norway"].includes(v)};
 const OTHER_FAM={city:()=>true, oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
@@ -500,18 +504,29 @@ const OTHER_FAM={city:()=>true, oly_sport:v=>["swimming","gymnastics","athletics
 // "name someone picked in the 2015 NFL draft (the Jameis Winston draft) and obv jameis wouldn't count").
 const NO1_FROM=5;
 const MIX2_FROM=5, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
+const SOCCER_OK21=new Set(["s_red","s_clubs4"]);   // day 21+
 const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3","pl_deb00"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
   wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",
   epl_team:v=>BIG_TEAMS.epl_team.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United"};
+// From day 21 (Dec 25) the easy soccer slot also takes the biggest clubs all-time and more World Cup nations and tournaments,
+// so 100 days pass without an exact repeat (Sarah's goal). Earlier days keep the lists above.
+const SOCCER_FAM21={club_alltime:v=>["Real Madrid","Barcelona","Juventus","AC Milan","Inter Milan","Bayern Munich","Borussia Dortmund","Paris Saint-Germain",
+    "Atlético Madrid","Ajax","Celtic","LA Galaxy","Inter Miami","Boca Juniors","Roma","Napoli","Benfica","Club América"].includes(v),
+  wc_team:v=>["Mexico","Portugal","Belgium","Croatia","Japan","Uruguay","Colombia","Canada","South Korea","Australia","Sweden","Denmark","Norway"].includes(v),
+  wc_tour:v=>+v.slice(0,4)>=1994, soc_pair:()=>true, pl_city:()=>true};
+const socFam=(p,d)=>!!((SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v))||(d>=21&&SOCCER_FAM21[p.fam]&&SOCCER_FAM21[p.fam](p.v)));
 // more big basketball teams join from MIX2_FROM, since basketball now has 2 slots every game
+// day 21+: more big college football programs
+const MIX21_TEAMS={nfl_college:["Oklahoma","UCLA","Auburn","Washington","Wisconsin","Oregon","Cal","Michigan State","North Carolina",
+  "Arkansas","Ole Miss","South Carolina","Boston College","BYU"]};
 const MIX2_TEAMS={nba_alltime:["Rockets","Pistons","Suns","Bucks","Nets","Nuggets","Thunder (or SuperSonics)"],
   nba_team:["Houston Rockets","Milwaukee Bucks","Phoenix Suns","Dallas Mavericks","San Antonio Spurs","Oklahoma City Thunder","Denver Nuggets"],
   wnba_alltime:["New York Liberty","Indiana Fever","Las Vegas Aces","Los Angeles Sparks"]};
 const capFor=d=>d>=MIX2_FROM?MIX_CAP2:MIX_CAP;
 const easyOK=(p,d)=>{
-  if(d>=MIX2_FROM&&p.s==="soccer") return p.kind==="cat"?SOCCER_OK.has(p.id):!!(SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v));
-  if(MIX_CAP[p.s]==null) return p.kind==="cat"?OTHER_OK.has(p.id):!!(OTHER_FAM[p.fam]&&OTHER_FAM[p.fam](p.v));
+  if(d>=MIX2_FROM&&p.s==="soccer") return p.kind==="cat"?SOCCER_OK.has(p.id)||(d>=21&&SOCCER_OK21.has(p.id)):socFam(p,d);
+  if(MIX_CAP[p.s]==null) return p.kind==="cat"?OTHER_OK.has(p.id)||(d>=21&&OTHER_OK21.has(p.id)):!!((OTHER_FAM[p.fam]&&OTHER_FAM[p.fam](p.v))||(d>=21&&OTHER_FAM21[p.fam]&&OTHER_FAM21[p.fam](p.v)));
   const y=parseInt(String(p.v||""),10);
   if(p.kind==="fam"&&/_decade$/.test(p.fam)&&y&&y<1980) return false;
   if(p.fam==="nfl_posdec"&&/19[5-7]0s/.test(p.v)) return false;
@@ -723,7 +738,7 @@ async function loadPrompt(p){
 const NOTE_FROM=5;
 const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   put("h_td h_r20 h_a15 h_t8 h_b7 h_pr2020 h_s6 h_p30r15 h_a12 h_t7 h_p35","(1983-84 onwards)");
-  put("f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 f_rush100 f_rec100 f_pass300 f_s1000r f_s1000c f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm qb_10td qb_rtd wr_rtd rb_ctd rb_10td te_5td","(1999 onwards)");
+  put("f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 f_rush100 f_rec100 f_pass300 f_s1000r f_s1000c f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd qb_10td qb_rtd wr_rtd rb_ctd rb_10td te_5td","(1999 onwards)");
   put("qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr wr_r2 wr_r3 wr_undr rb_r2 rb_r3 rb_undr te_r2 te_r3 te_undr n_te n_lb n_db n_dl n_undrafted n_top5 n_late n_k n_w340 n_h80 n_short n_saf nfl_r1 nfl_r1pos nfl_round nfl_draftteam","(1974 onwards)");
   put("h_tech h_flag","(2002-03 onwards)"); put("k_susp","(2009-10 onwards)"); put("b_ped","(2005 onwards)"); put("c_d3fb","(2001 onwards)");
   put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
@@ -792,7 +807,7 @@ function slateFor(day){
       if(roster(p)&&lv<3&&s.filter(roster).length>=(mix?1:2)) return false;   // at most two "played for / drafted by" prompts a game
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
-      return p.kind==="cat"||nf<(lv>2?7:5);
+      return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
     while(s.length<ROUNDS){
       let i=-1;

@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 URL = "https://erpedzvregwvjrbhsdes.supabase.co"
 KEY = "sb_publishable_eWPAIdDAMwGxU_uIjakQEQ_2nm0jR0R"  # public anon key, same one the game ships
 LAUNCH = dt.date(2026, 12, 4)  # game #1
+LOG_START = dt.date(2026, 12, 7)  # the guesses log only has a handful of test rows before game #4
 ET = ZoneInfo("America/New_York")
 HERE = os.path.dirname(os.path.abspath(__file__))
 H = {"apikey": KEY, "Content-Type": "application/json"}
@@ -36,7 +37,8 @@ def dash_day(day):
     except urllib.error.HTTPError as e:
         if e.code == 404:  # function not created yet
             return None
-        raise
+        print(f"dash_day({day}) failed: HTTP {e.code} {e.read()[:200]!r}", file=sys.stderr)
+        return {"_error": e.code}  # e.g. a statement timeout on a huge day: fall back for this day only
 
 
 def plays_today(day):
@@ -96,11 +98,18 @@ def main():
     names, fams = prompt_names()
     zones = json.load(open(os.path.join(HERE, "zones.json")))
     days, rpc = [], True
-    d = LAUNCH
+    d = LOG_START
     while d <= today:
         ds = d.isoformat()
         row = dash_day(ds) if rpc else None
-        if row is None:
+        if row is not None and "_error" in row:
+            row = None
+            if ds == today.isoformat():
+                prev = old.get(ds) or {}
+                row = {**prev, **summarize(ds, plays_today(ds)), "src": "plays"}
+            else:
+                row = old.get(ds)
+        elif row is None:
             rpc = False
             if ds == today.isoformat():
                 row = summarize(ds, plays_today(ds))

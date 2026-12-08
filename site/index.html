@@ -484,17 +484,27 @@ const BIG_TEAMS={
   wc_team:["United States","Brazil","Argentina","England"],
   nhl_alltime:["Toronto Maple Leafs","Montreal Canadiens","New York Rangers","Boston Bruins","Chicago Blackhawks","Detroit Red Wings"],
   nhl_team:[], wnba_alltime:[], wnba_team:[]};
-const mixOK=p=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v));
+const mixOK=(p,d)=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v)&&!(d>=MIX2_FROM&&SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v)));
 const MIX_CAP={football:3,basketball:3,baseball:1};
 // From EASY_FROM on (Sarah, Dec 6: "Olympic medalist in judo" was too hard): the one non-football/basketball/baseball
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
-  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc"]);
+  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls"]);
 const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
-const easyOK=p=>{
+// From MIX2_FROM on (Sarah, Dec 8: "80% US and 20% international, a bit less football, more baseball and soccer"):
+// up to 2 football, 2 basketball and 2 baseball (6 of the 7 at most), 1 soccer from an easy list, 1 of everything else.
+// Least-used goes first, so when basketball runs short of fresh prompts baseball takes the slot instead of repeating.
+const MIX2_FROM=21, MIX_CAP2={football:2,basketball:2,baseball:2,soccer:1};
+const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
+const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
+  wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",
+  epl_team:v=>BIG_TEAMS.epl_team.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United"};
+const capFor=d=>d>=MIX2_FROM?MIX_CAP2:MIX_CAP;
+const easyOK=(p,d)=>{
+  if(d>=MIX2_FROM&&p.s==="soccer") return p.kind==="cat"?SOCCER_OK.has(p.id):!!(SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v));
   if(MIX_CAP[p.s]==null) return p.kind==="cat"?OTHER_OK.has(p.id):!!(OTHER_FAM[p.fam]&&OTHER_FAM[p.fam](p.v));
   const y=parseInt(String(p.v||""),10);
   if(p.kind==="fam"&&/_decade$/.test(p.fam)&&y&&y<1980) return false;
@@ -564,10 +574,11 @@ function buildIndex(entries){
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 // prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
 const TEAMNAMES=new Set("teams wteams nbateams nhlteams minors".split(" "));
-const NONPERSON=new Set("teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
+const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
+  if(idx.pid==="balls"&&/^(a|the)?(sports?)?balls?$/.test(k)) return {type:"miss"};   // "ball" alone names no ball
   const toks=norm(input).split(" ").filter(Boolean);
   const pick=list=>{if(!list.length)return null;const l=list.slice().sort((a,b)=>a.t-b.t);
     if(l.length===1||(l[0].t<=1&&l[1].t>=l[0].t+2))return {type:"suggest",e:l[0]};return {type:"ambiguous"}};
@@ -738,17 +749,17 @@ function slateFor(day){
   const lastVr={};
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
-    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p))&&(d<EASY_FROM||easyOK(p)));   // x: deep cuts (D3 All-Americans) play once
+    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;
-    const grp=p=>mix&&MIX_CAP[p.s]&&p.kind==="fam"?p.fam:grp0(p);       // mix days: two different NFL templates may share a game
+    const CAP=capFor(d), grp=p=>mix&&CAP[p.s]&&p.kind==="fam"?p.fam:grp0(p);       // mix days: two different NFL templates may share a game
     const fits=(p,lv)=>{
       const sp=s.map(x=>x.s), n=sp.filter(x=>x===p.s).length, last=sp[sp.length-1];
-      if(p.s===last) return false;                                   // never back-to-back sports
+      if(p.s===last&&d<MIX2_FROM) return false;                      // never back-to-back sports (from MIX2_FROM the ordering below handles it)
       if(mix){                                                       // football and basketball first, some MLB, one of everything else
-        const cap=MIX_CAP[p.s]; if(cap!=null){if(n>=(lv>2&&p.s==="baseball"?2:cap)) return false}
-        else if(sp.filter(x=>MIX_CAP[x]==null).length>=(lv>2?2:1)) return false;
+        const cap=CAP[p.s]; if(cap!=null){if(n>=(lv>2&&p.s==="baseball"?2:cap)) return false; if(d>=MIX2_FROM&&lv<3&&sp.filter(x=>CAP[x]!=null).length>=6) return false}
+        else if(sp.filter(x=>CAP[x]==null).length>=(lv>2?2:1)) return false;
       } else {
       if(n>=(BIG.has(p.s)?(lv>2?3:2):1)) return false;                // a big sport at most twice a day
       if(lv<2&&!BIG.has(p.s)&&sp.filter(x=>!BIG.has(x)).length>=2) return false; // 5+ of 7 from the big five
@@ -909,7 +920,7 @@ async function startRound(){
   $("pill").hidden=true; pending=null;
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
-  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
+  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.pid=p.id; G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
   inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);
   G.t0=performance.now(); G.log=[];

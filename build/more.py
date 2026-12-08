@@ -669,6 +669,42 @@ def add(g):
         for n in ['Pierre Garcon', 'Ali Marpet', 'Cecil Shorts', 'Jerrell Freeman', 'Ben Bartch', 'Andy Studebaker', 'Jason Trusnik', 'Jake Kumerow', 'Nate Kmic']:
             if key(n) in c.e: c.e[key(n)][1] = 0
         c.min = 150; c.known = 5; c.once = 1; new.append(c)
+    # ================= batch 10 (Sarah, Dec 8): easy soccer for the 80/20 mix (one soccer prompt a game from Dec 25) =================
+    # Premier League players by country (as premierleague.com lists each player's national team, data/epl_info.json)
+    if PR and os.path.exists(D + 'epl_info.json'):
+        info = json.load(open(D + 'epl_info.json'))
+        AF = {'Nigeria', 'Senegal', 'Cote D’Ivoire', "Cote D'Ivoire", 'Ghana', 'Cameroon', 'Mali', 'Morocco', 'Algeria', 'Egypt', 'South Africa', 'DR Congo',
+              'Congo DR', 'Congo', 'Guinea', 'Zimbabwe', 'Zambia', 'Burkina Faso', 'Tunisia', 'Gabon', 'Togo', 'Kenya', 'Angola', 'Benin', 'Gambia', 'The Gambia',
+              'Guinea-Bissau', 'Sierra Leone', 'Liberia', 'Cape Verde Islands', 'Cape Verde', 'Equatorial Guinea', 'Mozambique', 'Uganda', 'Libya', 'Madagascar',
+              'Burundi', 'Central African Republic', 'Comoros', 'Mauritania', 'Namibia', 'Tanzania', 'Sudan', 'Ethiopia', 'Rwanda', 'Malawi', 'Chad', 'Niger'}
+        SA = {'Brazil', 'Argentina', 'Uruguay', 'Colombia', 'Chile', 'Ecuador', 'Paraguay', 'Peru', 'Venezuela', 'Bolivia'}
+        SHOW = {'United States': 'the United States', 'Netherlands': 'the Netherlands'}
+        EASY = ['England', 'France', 'Spain', 'Netherlands', 'Brazil', 'Portugal', 'Italy', 'Argentina', 'Germany', 'United States', 'Scotland', 'Ireland', 'Wales', 'Belgium']
+        nat = collections.defaultdict(set); gk = []
+        for f in PR:
+            if f[1] not in ppeople or f[0] not in info: continue
+            c_, pos = info[f[0]]
+            if c_ in EASY: nat[SHOW.get(c_, c_)].add(f[1])
+            if c_ in AF: nat['Africa'].add(f[1])
+            if c_ in SA: nat['South America'].add(f[1])
+            if pos == 'G': gk.append((f[1], ppeople[f[1]]))
+        FAMS.append(dict(fam='epl_nat', label='Premier League passports', q='Name a player from {v} who has played in the Premier League.',
+                         hint='Country as the Premier League lists it. 1992-93 to today, one appearance counts.', people=ppeople, variants=nat, min=45, known=5))
+        cat('s_gk', 'Premier League', 'Name a goalkeeper who has played in the Premier League.', '1992-93 to today. One appearance counts.', gk,
+            warm=['Peter Schmeichel', 'David De Gea', 'Petr Cech', 'Alisson Becker', 'Ederson', 'Edwin van der Sar', 'David Seaman', 'Tim Howard', 'Brad Friedel', 'Joe Hart'])
+    # World Cup winners: every player on a winning squad, men 1930-2026 (Spain 2026), women 1991-2023 (Spain 2023)
+    wint = {r['tournament_id']: r['winner'] for r in csv.DictReader(open(D + 'wc_tournaments.csv'))}
+    ww = [(wname(wpl[r['player_id']]), wtier(r['player_id'])) for r in squads if r['player_id'] in wpl and wint.get(r['tournament_id']) == r['team_name']]
+    for path in [D + 'wwc2023.tsv', D + 'wc2026.tsv']:
+        ww += [(n, g['wpeople'].get(n, 3)) for n, team, _ in wc_extra(path) if team == 'Spain']
+    cat('wc_win', 'World champs', 'Name a player who won a World Cup.', "On the winning squad. Men's 1930-2026, women's 1991-2023.", ww,
+        warm=['Lionel Messi', 'Zinedine Zidane', 'Pele', 'Kylian Mbappe', 'Megan Rapinoe', 'Alex Morgan', 'Diego Maradona', 'Mia Hamm', 'Andres Iniesta', 'Gianluigi Buffon'])
+    # "Name a ball used in any sport" (Sarah, Dec 8): data/balls.json, hand-checked from Wikipedia's List of ball games.
+    # Sports that share one ball are aliases of it, so each answer is a different ball; the sport's name counts.
+    if os.path.exists(D + 'balls.json'):
+        c = Cat('balls', 'Have a ball', 'Name a ball used in any sport.', 'The ball or its sport counts: golf ball, sliotar, bocce...')
+        for row in json.load(open(D + 'balls.json')): c.add(row[0], row[1], row[2:])
+        c.min = 150; new.append(c)
     # stadium former names and nicknames (checked against each venue's naming history)
     VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
            'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
@@ -1138,5 +1174,5 @@ def add(g):
 
 
 SPORT = {'basketball': 'c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
          'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

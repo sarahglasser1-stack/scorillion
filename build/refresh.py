@@ -387,7 +387,26 @@ def fetch_nfl_def():
             'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
-FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
+def fetch_epl_info():
+    """epl_info.json: {player id: [nationality, position G/D/M/F]} for everyone in epl_all.txt, from the same
+    Premier League appearance pages (nationality as the Premier League lists it)."""
+    from concurrent.futures import ThreadPoolExecutor
+    seasons = [int(c['id']) for c in getj(PL + 'competitions/1/compseasons', dict(page=0, pageSize=100))['content'] if re.search(r'(19|20)\d\d', c['label'])]
+    jobs = [(cs, int(t['id'])) for cs in seasons for t in pl_page_all('teams', dict(comps=1, compSeasons=cs))]
+    info = {}
+    def one(job):
+        cs, tm = job
+        return [(int(r['owner']['id']), (r['owner'].get('nationalTeam') or {}).get('country', ''), (r['owner'].get('info') or {}).get('position', ''))
+                for r in pl_page_all('stats/ranked/players/appearances', dict(comps=1, compSeasons=cs, teams=tm), 'stats') if r['value']]
+    with ThreadPoolExecutor(8) as ex:
+        for rows in ex.map(one, jobs):
+            for pid, nat, pos in rows:
+                old = info.get(str(pid), ['', ''])
+                info[str(pid)] = [nat or old[0], pos or old[1]]
+    return {'epl_info.json': jdump(dict(sorted(info.items(), key=lambda kv: int(kv[0]))))}
+
+
+FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def, epl_info=fetch_epl_info,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

@@ -700,10 +700,11 @@ const APP=(()=>{
 })();
 /* ================= PINGS =================
    Browser pings on the web (the app has its own reminder above): a 10 AM ping, plus at most one more
-   (3 PM gem alert or 8 PM streak saver), and none once you've played that day. push/send.mjs sends them every hour from GitHub; supabase/push.sql keeps the sign-ups.
+   (3 PM gem alert or 8 PM streak saver), and none once you've played that day. the "pings" Edge Function sends them every hour (supabase/functions/pings, supabase/push.sql).
    iPhones only allow pings from the home-screen app, so a Safari tab on iPhone gets the add-to-home-screen steps. */
 const PUSH=(()=>{
-  const KEY="BEXIGQoaBOe_AHTX6evdPua_DMbZISUD1XG3N7xcSKYsoBxTKhChT2iLmQvoq9Gec_huFG61SH83Qu7LwkZ6tZU";
+  // the public half of the push keys, made by the "pings" Edge Function and kept in Supabase
+  const pubKey=async()=>{const r=await rpc("push_public",{});if(!r.ok)throw r.status;const k=await r.json();if(!k)throw"no key";return k};
   const hosted=/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname);
   const ok=!APP.native&&hosted&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -728,7 +729,7 @@ const PUSH=(()=>{
       if(!navigator.serviceWorker.controller&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js");
       const p=await Notification.requestPermission();if(p!=="granted")return"blocked";
       try{const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
-        if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(KEY)});
+        if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(await pubKey())});
       }catch(e){return"failed"}
       store.set(ON,1);await api.save();return"on"},
     async turnOff(){store.set(ON,0);try{const s=await current();if(s){await rpc("push_drop",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}},

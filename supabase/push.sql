@@ -1,8 +1,9 @@
--- Browser pings (Sarah OK'd Dec 8, 2026). Run once in Supabase: SQL Editor > New query > paste > Run.
+-- Browser pings (Sarah OK'd Dec 8, 2026). Run in Supabase: SQL Editor > New query > paste > Run (safe to re-run).
 -- One row per browser that tapped TURN ON. No names or emails: just the browser's push address,
 -- its time zone, and the few numbers the morning ping talks about (streak, last score).
--- The game can only add, update or remove its own row through the functions below; nobody can read the table
--- through the API except the hourly sender (.github/workflows/pings.yml), which has to know the sender key.
+-- The game can only add, update or remove its own row through push_save / push_drop. Only the Edge Function
+-- "pings" (supabase/functions/pings, called hourly by pg_cron below) can read the sign-ups, using the
+-- project's own service key. It makes its own push keys on its first run and keeps them in push_config.
 create table if not exists public.push_subs (
   endpoint   text primary key check (endpoint ~ '^https://' and length(endpoint) <= 1000),
   p256dh     text not null check (length(p256dh) <= 200),
@@ -24,9 +25,27 @@ alter table public.push_subs enable row level security;   -- no policies: no dir
 
 create table if not exists public.push_config (name text primary key, v text not null);
 alter table public.push_config enable row level security;
--- sha256 of the sender key (the key itself is only in the repo's GitHub secrets)
-insert into public.push_config values ('sender', '6fc227f80bce0cf67d48d49d7092d9445eb6797373ca0dcbc25ff9bf483a7f19')
-  on conflict (name) do update set v = excluded.v;
+delete from public.push_config where name = 'sender';   -- first draft used a shared sender key; not needed now
+drop function if exists public.push_due(text);
+drop function if exists public.push_extra(text);
+drop function if exists public.push_test(text, int);
+drop function if exists public.push_gone(text, text[]);
+
+-- Push keys: made by the Edge Function on its first run. The game reads the public half.
+create or replace function public.push_vapid()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('pub', (select v from push_config where name = 'vapid_public'),
+                            'priv', (select v from push_config where name = 'vapid_private'))
+  where exists (select 1 from push_config where name = 'vapid_private');
+$$;
+create or replace function public.push_vapid_init(pub text, priv text)
+returns void language sql security definer set search_path = public as $$
+  insert into push_config values ('vapid_public', pub), ('vapid_private', priv) on conflict (name) do nothing;
+$$;
+create or replace function public.push_public()
+returns text language sql stable security definer set search_path = public as $$
+  select v from push_config where name = 'vapid_public';
+$$;
 
 -- The game: save or refresh this browser's row (on TURN ON and after each daily game).
 create or replace function public.push_save(sub jsonb, player text, tz text,
@@ -66,14 +85,11 @@ $$;
 
 -- The sender, once an hour: everyone whose local time is in their ping hour, who hasn't had today's ping
 -- and hasn't already played today's game. Marks them sent as it hands them out.
-create or replace function public.push_due(k text)
+create or replace function public.push_due()
 returns table (endpoint text, p256dh text, auth text, streak int, last_day text, last_score int, last_pct int, tz text)
 language plpgsql security definer set search_path = public as $$
 declare today text := to_char(now() at time zone 'America/New_York', 'YYYY-MM-DD');
 begin
-  if encode(sha256(convert_to(k, 'UTF8')), 'hex') is distinct from (select v from push_config where name = 'sender') then
-    raise exception 'not allowed';
-  end if;
   return query
   update push_subs s set last_sent = (now() at time zone s.tz)::date
   where extract(hour from now() at time zone s.tz) = s.hour
@@ -86,7 +102,7 @@ end $$;
 -- The sender, once an hour: the one extra ping a day, only if you still haven't played today.
 --   8 PM local, streak of 2+ that ends tonight (ET midnight 1 to 5 hours away)  -> 'saver'
 --   3 PM local, everyone else, at most every other day                         -> 'gem' (+ how many found a 100 today)
-create or replace function public.push_extra(k text)
+create or replace function public.push_extra()
 returns table (kind text, endpoint text, p256dh text, auth text, streak int, gems int, players int, tz text)
 language plpgsql security definer set search_path = public as $$
 declare
@@ -95,9 +111,6 @@ declare
   et_hr int  := extract(hour from now() at time zone 'America/New_York');
   g int := 0; n int := 0;
 begin
-  if encode(sha256(convert_to(k, 'UTF8')), 'hex') is distinct from (select v from push_config where name = 'sender') then
-    raise exception 'not allowed';
-  end if;
   if exists (select 1 from push_subs s where extract(hour from now() at time zone s.tz) = 15) then
     select count(distinct g2.player) filter (where g2.tier = 5), count(distinct g2.player) into g, n
     from guesses g2 where g2.day = today and g2.mode = 'daily';
@@ -116,34 +129,37 @@ begin
             s.endpoint, s.p256dh, s.auth, s.streak, g, n, s.tz;
 end $$;
 
--- Test run (Actions > Browser pings > Run workflow, with "test minutes"): browsers that turned pings on or
--- played in the last N minutes (max 120) get their ping right now. Doesn't touch the 10 AM schedule.
-create or replace function public.push_test(k text, minutes int)
+-- Test: POST {"test_endpoint": ...} to the function sends that browser its 10 AM line now, if it turned pings on
+-- (or played) in the last hour. Doesn't touch the 10 AM schedule.
+create or replace function public.push_test(ep text)
 returns table (endpoint text, p256dh text, auth text, streak int, last_day text, last_score int, last_pct int, tz text)
-language plpgsql security definer set search_path = public as $$
-begin
-  if encode(sha256(convert_to(k, 'UTF8')), 'hex') is distinct from (select v from push_config where name = 'sender') then
-    raise exception 'not allowed';
-  end if;
-  return query select s.endpoint, s.p256dh, s.auth, s.streak, s.last_day, s.last_score, s.last_pct, s.tz
-  from push_subs s where s.updated_at > now() - make_interval(mins => least(greatest(minutes, 1), 120));
-end $$;
+language sql security definer set search_path = public as $$
+  select s.endpoint, s.p256dh, s.auth, s.streak, s.last_day, s.last_score, s.last_pct, s.tz
+  from push_subs s where s.endpoint = ep and s.updated_at > now() - interval '1 hour';
+$$;
 
 -- The sender: forget browsers that said they're gone (unsubscribed or uninstalled).
-create or replace function public.push_gone(k text, endpoints text[])
-returns void language plpgsql security definer set search_path = public as $$
-begin
-  if encode(sha256(convert_to(k, 'UTF8')), 'hex') is distinct from (select v from push_config where name = 'sender') then
-    raise exception 'not allowed';
-  end if;
+create or replace function public.push_gone(endpoints text[])
+returns void language sql security definer set search_path = public as $$
   delete from push_subs where endpoint = any(endpoints);
-end $$;
+$$;
 
 revoke all on public.push_subs, public.push_config from anon, authenticated;
+-- the game
 grant execute on function public.push_save(jsonb, text, text, text, int, int, int) to anon;
 grant execute on function public.push_drop(text) to anon;
-grant execute on function public.push_due(text) to anon;
-grant execute on function public.push_gone(text, text[]) to anon;
-grant execute on function public.push_test(text, int) to anon;
-grant execute on function public.push_extra(text) to anon;
-revoke all on function public.push_pct(text, int) from public, anon, authenticated;
+grant execute on function public.push_public() to anon;
+-- only the Edge Function (service key)
+revoke all on function public.push_due(), public.push_extra(), public.push_test(text), public.push_gone(text[]),
+  public.push_vapid(), public.push_vapid_init(text, text), public.push_pct(text, int) from public, anon, authenticated;
+grant execute on function public.push_due(), public.push_extra(), public.push_test(text), public.push_gone(text[]),
+  public.push_vapid(), public.push_vapid_init(text, text), public.push_pct(text, int) to service_role;
+
+-- Every hour at :03, call the Edge Function (it only sends what's due, so an extra call never double-pings).
+create extension if not exists pg_net;
+select cron.unschedule('scorillion-pings') where exists (select 1 from cron.job where jobname = 'scorillion-pings');
+select cron.schedule('scorillion-pings', '3 * * * *', $job$
+  select net.http_post(url := 'https://erpedzvregwvjrbhsdes.supabase.co/functions/v1/pings',
+                       headers := '{"Content-Type": "application/json"}'::jsonb, body := '{}'::jsonb,
+                       timeout_milliseconds := 60000)
+$job$);

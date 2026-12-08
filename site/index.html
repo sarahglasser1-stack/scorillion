@@ -981,7 +981,12 @@ async function crowdDb(){
   const H={apikey:SUPA.key,"Content-Type":"application/json"};
   return{id,
     put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
-    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};
+    // the server hands back at most 1,000 rows per request, so read the day in pages of 1,000 (all at once after the first)
+    day:async(day)=>{const PAGE=1000,q=SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&order=id&day=eq."+encodeURIComponent(day);
+      const get=async(from,count)=>{const r=await fetch(q+"&offset="+from+"&limit="+PAGE,{headers:count?{...H,Prefer:"count=exact"}:H});if(!r.ok)throw r.status;return r};
+      const r0=await get(0,true),first=await r0.json(),tot=+((r0.headers.get("content-range")||"").split("/")[1])||first.length;
+      const rest=[];for(let f=PAGE;f<Math.min(tot,50*PAGE);f+=PAGE)rest.push(get(f).then(r=>r.json()));
+      return first.concat(...await Promise.all(rest))}};
 }
 // Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
 // (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous
@@ -1001,7 +1006,7 @@ async function saveAndFetchCrowd(g){
     if(g.fresh) await c.put({day,num:g.num,score:total(g.results),picks:g.results.map(r=>r.key||""),ids:g.results.map(r=>r.id||"")});
   }catch(e){}
   try{
-    const rows=await Promise.race([c.day(day),new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
+    const rows=await Promise.race([c.day(day),new Promise((_,j)=>setTimeout(()=>j("t"),20000))]);
     const scores=[],picks=g.results.map(()=>new Map());
     rows.forEach(x=>{if(!x||typeof x.score!=="number")return;
       if(x.id!==c.id){scores.push(x.score);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});

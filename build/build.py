@@ -1140,7 +1140,8 @@ print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
 for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
 outf = [famout(f) for f in FAMS]
-QFIX = {'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
+QFIX = {'h_p40':'Name an NBA (since 1983-84) or WNBA player who has scored 40 in a game.','nfl_college':'Name an NFL player who played college football at {v} (1974 onwards).',
+ 'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
  'mascot':'Name a sports mascot.','sports':'Name a sport.','venue':'Name a pro sports stadium, arena, ballpark or track.','animal':'Name an animal that\'s a team nickname.',
  'whoops':"Name a women's pro basketball team, any league or era.",'worldclubs':'Name a pro sports club outside Europe, the U.S. and Canada.',"wsoccer":"Name a women's soccer player.",
  'clubs':'Name a European soccer club.','nhl':'Name an NHL star, All-Star or Hall of Famer.','qb':'Name an NFL quarterback.','oly_multi':'Name an athlete who medaled at two or more Olympics.',

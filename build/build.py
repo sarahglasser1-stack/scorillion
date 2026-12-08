@@ -1295,13 +1295,12 @@ def rarity(pid, names, old):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
         # 7) data/ngram.json (build/ngram.py): how often the name is printed in books, 1950-2022. It only lifts, by one
-        #    step at most: a sleeper among the prompt's most-printed names (the glue-guy count of them) becomes a
-        #    buzzer-beater. Books are full of namesakes (every Ben Heller ever), so only names whose Wikipedia page is their own
-        #    (no "(running back)" tag) and that have pages in 5+ languages count.
+        #    step at most: a sleeper printed 3+ times per billion words of books becomes a buzzer-beater. Books are full of namesakes (every Ben Heller ever), so only names whose Wikipedia page is their own
+        #    (no "(running back)" tag) and that have pages in 10+ languages count.
         if fresh(pid) and sum(1 for i in matched if names[i] in NGRAM) >= .85 * len(matched):
-            own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0] and LANGS.get(ttl[i], 0) >= 5]
-            for r, i in enumerate(sorted(own, key=lambda i: (-NGRAM[names[i]], names[i]))):
-                if r < c[2] and t[i] == 4: t[i] = 3
+            own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0] and LANGS.get(ttl[i], 0) >= 10]
+            for i in own:
+                if NGRAM[names[i]] >= 3 and t[i] == 4: t[i] = 3     # 3+ per billion words: Adam Dunn 6.8, Bob Cousy 13, Pace Mannion 0.1
     if ready or pid in REVIEW:
         for i in range(n):
             # only for honored players people still read about (100+ reads a day): an old Hall of Famer or MVP

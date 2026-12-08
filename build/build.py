@@ -45,7 +45,8 @@ class Cat:
         else: s.e[k] = [name, tier] + [a for a in alts if a and a != name]
     def out(s):
         d = dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
-        if getattr(s, 'vr', 0): d['vr'] = 1   # a variation of a broad prompt: rests 4+ weeks after its parent (slateFor VAR_GAP)
+        if getattr(s, 'vr', 0): d['vr'] = 1
+        if getattr(s, 'once', 0): d['x'] = 1   # deep cut: plays once, never repeats   # a variation of a broad prompt: rests 4+ weeks after its parent (slateFor VAR_GAP)
         return d
 
 CATS = []
@@ -1164,7 +1165,7 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
 for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
-idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) for c in outc],
+idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) | ({'x': 1} if c.get('x') else {}) for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.

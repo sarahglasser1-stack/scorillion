@@ -459,7 +459,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <footer class="admin">
       FOUND A BUG? WRONG ANSWER? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">FIND US @SCORILLION</a> ·
       <button class="linkish" id="privBtn" aria-expanded="false">PRIVACY</button>
-      <span id="privText" hidden><br>Scorillion keeps your streak and results in this browser. we save anonymous answers to make the game better: your score, and every guess you type, are saved with an anonymous player id so the curve and "other players chose this" counts work. No names, no emails, no ads. To wipe it, clear this site's data in your browser.</span><br><span style="opacity:.7">Not affiliated with any league, team or player. Stats from official league sources.</span>
+      <span id="privText" hidden><br>Scorillion keeps your streak and results in this browser. we save anonymous answers to make the game better: your score, every guess you type and your device's time zone (like America/Chicago, never your exact location) are saved with an anonymous player id so the curve and "other players chose this" counts work. No names, no emails, no ads. To wipe it, clear this site's data in your browser.</span><br><span style="opacity:.7">Not affiliated with any league, team or player. Stats from official league sources.</span>
     </footer>
   </div>
 </section>
@@ -991,7 +991,11 @@ function logGuesses(p,entry){
     let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
     const row={player:id,day:G.date||etDate(),num:G.num||null,mode:G.mode||"daily",round:G.round,prompt:p.id,
       guesses:G.log||[],answer:entry?entry.n:null,tier:entry?entry.t:-1,ms:Math.round(performance.now()-(G.t0||performance.now()))};
-    fetch(SUPA.url+"/rest/v1/guesses",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{});
+    // device time zone only (e.g. "America/Chicago"), for the where-people-play map. Never GPS or IP.
+    try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&tz.length<=64)row.tz=tz}catch(e){}
+    const send=r=>fetch(SUPA.url+"/rest/v1/guesses",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(r)});
+    // if the database doesn't have the tz column yet, save the guesses without it rather than lose them
+    send(row).then(res=>{if(res.status===400&&row.tz){delete row.tz;return send(row)}}).catch(()=>{});
   }catch(e){}
 }
 async function saveAndFetchCrowd(g){

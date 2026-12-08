@@ -26,9 +26,7 @@ end $$;
 revoke all on function public.dash_total() from public;
 grant execute on function public.dash_total() to anon;
 
--- Today's dash_day / dash_flow scan the whole day's guesses and now pass 3s at ~22k players.
--- Give the security-definer dashboard functions their own longer limit (only these functions, not anon).
-alter function public.dash_day(text) set statement_timeout = '15s';
-alter function public.dash_flow(text) set statement_timeout = '15s';
-alter function public.dash_geo(text) set statement_timeout = '15s';
-alter function public.dash_total() set statement_timeout = '15s';
+-- Today's dash_day / dash_flow scan the whole day's guesses and now pass the 3s anon limit at ~22k players.
+-- Raise the anon limit to 10s (Supabase's documented way) and tell the API to reload its settings.
+alter role anon set statement_timeout = '10s';
+notify pgrst, 'reload config';

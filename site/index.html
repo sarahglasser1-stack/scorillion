@@ -494,9 +494,9 @@ const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coac
 const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
-// From MIX2_FROM on (Sarah, Dec 8: "80% US and 20% international, a bit less football, more baseball and soccer"):
+// From MIX2_FROM on (Sarah, Dec 8; moved up to Dec 9 = day 5 at her ask the same day: "80% US and 20% international, a bit less football, more baseball and soccer"):
 // 2 football, 2 basketball, 1 baseball (2 only when nothing else fits), 1 soccer from an easy list, 1 of everything else.
-const MIX2_FROM=21, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
+const MIX2_FROM=5, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
 const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
   wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",

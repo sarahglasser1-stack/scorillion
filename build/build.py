@@ -724,8 +724,35 @@ if NB:
     if os.path.exists(D + 'hoops_extra.json'):
         for k, v in json.load(open(D + 'hoops_extra.json')).items():
             for f, ns in v.items():
-                if f != 'games': HX[f].update(ns)
+                if isinstance(ns, list): HX[f].update(ns)
     HXN = {key(n): n for n in list(hrows) + [x for v in ST.values() for x in v.split(';') if x]}
+    # Dec 9 audit: nba.json 'stat' credits feats no ESPN box score shows (Luka Doncic never had 6 steals, Franz Wagner has
+    # no triple-double; summer league or preseason games seem mixed in). A name stays only if ESPN has the feat (regular
+    # season or playoffs), or part of the career falls where ESPN can't tell: before its first season (NBA 2001-02,
+    # WNBA 2002) or in a season where more than 2% of its box scores are blank (NBA 2012-13 to 2017-18, early WNBA).
+    # Hand-added legends (R20_OLD, P40_OLD) are added after this and aren't filtered.
+    if os.path.exists(D + 'hoops_extra.json'):
+        HXS, BLANK, CAR = collections.defaultdict(set), {'00': set(), '10': set()}, {}
+        for k, v in json.load(open(D + 'hoops_extra.json')).items():
+            lg, t, y = k.split('|'); lg = '00' if lg == 'nba' else '10'
+            for f, ns in v.items():
+                if isinstance(ns, list): HXS[f + '_' + lg].update(key(n) for n in ns)
+            if t == 'regular' and v.get('empty', 0) > 0.02 * max(v.get('games', 0), 1): BLANK[lg].add(int(y))
+        first = {'00': 2001, '10': 2002}
+        for blob, lg in ((NB['pi'], '00'), (NB['w'], '10')):
+            for line in blob.split('\n'):
+                f = line.split('|')
+                if len(f) >= 11 and f[-2].isdigit() and f[-1].isdigit():
+                    k, a, b = (lg, key(f[0] + ' ' + f[1])), int(f[-2]), int(f[-1]); o = CAR.get(k)
+                    CAR[k] = (min(o[0], a), max(o[1], b)) if o else (a, b)
+        def unsure(lg, n):
+            a, b = CAR.get((lg, key(n)), (0, 9999))
+            return a < first[lg] or any(y in BLANK[lg] for y in range(a, b + 1))
+        cut = 0
+        for sk, names in list(ST.items()):
+            lg = sk[-2:]; keep = [n for n in names.split(';') if n and (key(n) in HXS[sk] or unsure(lg, n))]
+            cut += names.count(';') + 1 - len(keep); ST[sk] = ';'.join(keep)
+        print(f'  nba.json stat: {cut} feats ESPN box scores don\'t show, dropped')
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
                           ('td', 'Triple-doubles', 'Name an NBA or WNBA player with a triple-double.'),
                           ('r20', 'Glass cleaners', 'Name an NBA or WNBA player with a 20-rebound game.'),

@@ -348,7 +348,9 @@ ESPN_WNBA = 'https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/'
 
 def espn_feats(base, start, end, types):
     """{feat id: sorted names} from every completed ESPN game between two dates whose season type is in types
-    (2 regular season, 3 playoffs, 5 play-in). Same thresholds as nba.json 'stat'."""
+    (2 regular season, 3 playoffs, 5 play-in). Same thresholds as nba.json 'stat'.
+    'empty' counts games whose ESPN box score is blank (every player 0 points): about 1 in 8 NBA games from 2012-13
+    to 2017-18 and most WNBA games of 2002-03. build.py can't confirm or rule out feats from those seasons."""
     import concurrent.futures as cf, datetime as dt
     days, d = [], start
     while d <= end: days.append(d.strftime('%Y%m%d')); d += dt.timedelta(days=1)
@@ -359,7 +361,8 @@ def espn_feats(base, start, end, types):
     def game(eid):
         out = []
         try: box = getj(base + 'summary', dict(event=eid))
-        except requests.HTTPError: return out   # ESPN has no summary for a few games (WNBA 2025 Commissioner's Cup final)
+        except requests.HTTPError: return [('empty', eid)]   # ESPN has no summary for a few games (WNBA 2025 Commissioner's Cup final)
+        pts = 0
         for side in box.get('boxscore', {}).get('players', []):
             for st in side.get('statistics', []):
                 ks = st.get('keys') or []
@@ -371,22 +374,24 @@ def espn_feats(base, start, end, types):
                         try: return int(x.split('-')[0])
                         except ValueError: return 0
                     p, r, a_, b, stl = v('points'), v('rebounds'), v('assists'), v('blocks'), v('steals')
+                    pts += p
                     t3 = v('threePointFieldGoalsMade-threePointFieldGoalsAttempted')
                     f = dict(p35=p >= 35, p40=p >= 40, p50=p >= 50, td=sum(x >= 10 for x in (p, r, a_, b, stl)) >= 3,
                              r20=r >= 20, a12=a_ >= 12, a15=a_ >= 15, t7=t3 >= 7, t8=t3 >= 8, b7=b >= 7, s6=stl >= 6,
                              pr2020=p >= 20 and r >= 20, p30r15=p >= 30 and r >= 15)
                     out += [(k, n) for k, ok in f.items() if ok]
-        return out
+        return out if pts else [('empty', eid)]
     res = collections.defaultdict(set)
     with cf.ThreadPoolExecutor(8) as ex:
         for out in ex.map(game, ids):
             for k, n in out: res[k].add(n)
-    return {k: sorted(v) for k, v in sorted(res.items())} | {'games': len(ids)}
+    empty = len(res.pop('empty', ()))
+    return {k: sorted(v) for k, v in sorted(res.items())} | {'games': len(ids), 'empty': empty}
 
 
 def fetch_hoops_extra():
     """hoops_extra.json: game-log feats nba.json 'stat' leaves out, keyed 'nba|playoffs|2002' etc.
-    nba.json comes from regular-season logs only, so a player whose 40 came in the playoffs (Ayo Dosunmu, 43 in
+    nba.json comes from regular-season logs only (and credits feats ESPN never shows; build.py filters it), so a player whose 40 came in the playoffs (Ayo Dosunmu, 43 in
     April 2026) was missing; it also stops before the current season. ESPN has box scores from 2002 on.
     Seasons already saved are kept; the last two are fetched again."""
     import datetime as dt
@@ -397,9 +402,12 @@ def fetch_hoops_extra():
     for y in range(2002, cur + 1):
         jobs.append((f'nba|playoffs|{y}', ESPN_NBA, dt.date(y + 1, 4, 8), dt.date(y + 1, 6, 30), (3, 5), y))
         jobs.append((f'wnba|playoffs|{y}', ESPN_WNBA, dt.date(y, 8, 10), dt.date(y, 10, 31), (3,), y))
-    for y in range(cur - 1, cur + 1):
-        jobs.append((f'nba|regular|{y}', ESPN_NBA, dt.date(y, 10, 1), dt.date(y + 1, 4, 20), (2,), y))
-        jobs.append((f'wnba|regular|{y}', ESPN_WNBA, dt.date(y, 5, 1), dt.date(y, 9, 30), (2,), y))
+    # every regular season ESPN has (NBA 2001-02 on, WNBA 2002 on), so build.py can check nba.json 'stat' against it.
+    # NBA windows run to Aug 20 for the 2020 bubble and the late 2011-12 and 2020-21 finishes; season type 2 keeps playoffs out.
+    jobs.append(('nba|playoffs|2001', ESPN_NBA, dt.date(2002, 4, 8), dt.date(2002, 6, 30), (3, 5), 2001))
+    for y in range(2001, cur + 1):
+        jobs.append((f'nba|regular|{y}', ESPN_NBA, dt.date(y, 10, 1), dt.date(y + 1, 8, 20), (2,), y))
+        if y >= 2002: jobs.append((f'wnba|regular|{y}', ESPN_WNBA, dt.date(y, 5, 1), dt.date(y, 9, 30), (2,), y))
     for k, base, a, b, types, y in jobs:
         if a > today or (k in old and y < cur - 1): continue
         old[k] = espn_feats(base, a, min(b, today), types); print(f'  [hoops_extra] {k}: {old[k]["games"]} games', flush=True)

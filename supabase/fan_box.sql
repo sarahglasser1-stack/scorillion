@@ -1,7 +1,7 @@
 -- Fan box score (Dec 8). The public page on scorillion.io calls dash_public(), which only reads saved
 -- results, so fans never trigger the heavy counting. dash_day and dash_geo now also save today's running
 -- numbers (keys 'YYYY-MM-DD:live' and ':geo:live') each time the dashboard refresher calls them (~15 min).
--- No player ids, answers, high scores or perfect counts are exposed (every 700 so far was a replay).
+-- No player ids, high scores or perfect counts are exposed (every 700 so far was a replay).
 
 create or replace function public.dash_day(d text)
 returns jsonb
@@ -63,7 +63,7 @@ begin
   select stats into out from dash_cache where day = d || ':geo';
   if out is not null then return out; end if;
   with r as (
-    select distinct on (player, round) player, round, prompt, ms, answer, tz, ref, created_at
+    select distinct on (player, round) player, round, prompt, tier, ms, answer, tz, ref, created_at
     from guesses where day = d and mode = 'daily'
     order by player, round, created_at
   ),
@@ -83,7 +83,22 @@ begin
                 (select prompt, min(round) as round, count(*) as plays,
                         round(avg(ms) filter (where answer is not null)) as ms_avg,
                         round(100.0 * count(*) filter (where answer is null) / count(*), 1) as brick_pct
-                 from r group by prompt) x)
+                 from r group by prompt) x),
+    -- deepest cut per prompt: the right answer the fewest players found, never the gem (tier 5), which
+    -- replayers farm. Ties go to the higher tier, then A-Z.
+    'deep', (select coalesce(jsonb_agg(jsonb_build_object('prompt', prompt, 'answer', answer, 'tier', tier, 'n', n) order by prompt), '[]') from
+                (select distinct on (prompt) prompt, answer, tier, n from
+                   (select prompt, answer, max(tier) as tier, count(*) as n from r
+                    where answer is not null and tier between 0 and 4 group by prompt, answer) a
+                 order by prompt, n, tier desc, answer) x),
+    -- finishers and total score by time zone, for the smartest-area board
+    'tz_score', (select coalesce(jsonb_object_agg(z, jsonb_build_array(n, pts)), '{}') from
+                (select coalesce(tz, '?') as z, count(*) as n, sum(score) as pts from
+                   (select player, max(tz) as tz, count(*) as rounds,
+                           sum(case tier when 0 then 10 when 1 then 15 when 2 then 30 when 3 then 60
+                                         when 4 then 85 when 5 then 100 else 0 end) as score
+                    from r group by player) q
+                 where rounds >= 7 group by 1) x)
   ) into out;
   if d < today and now() at time zone 'America/New_York' > (d::date + 1) + interval '1 hour' then
     insert into dash_cache(day, stats) values (d || ':geo', out) on conflict (day) do nothing;
@@ -101,7 +116,7 @@ returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
   today text := to_char(now() at time zone 'America/New_York', 'YYYY-MM-DD');
-  ds text; s jsonb; g jsonb; days jsonb := '[]'; tz jsonb := '{}';
+  ds text; s jsonb; g jsonb; days jsonb := '[]'; tz jsonb := '{}'; tzs jsonb := '{}'; deep jsonb := '[]';
 begin
   for ds in select to_char(x, 'YYYY-MM-DD') from generate_series('2026-12-07'::date, today::date, interval '1 day') x loop
     s := coalesce((select stats from dash_cache where day = ds and ds < today), (select stats from dash_cache where day = ds || ':live'));
@@ -113,13 +128,19 @@ begin
       'answer_ms_avg', g->'answer_ms_avg', 'brick_pct', g->'brick_pct',
       'prompts', coalesce((select jsonb_agg(jsonb_build_object('prompt', p->'prompt', 'round', p->'round', 'brick_pct', p->'brick_pct'))
                            from jsonb_array_elements(g->'prompts') p), '[]')));
+    deep := deep || coalesce((select jsonb_agg(x || jsonb_build_object('day', ds)) from jsonb_array_elements(g->'deep') x where ds < today), '[]');
+    if g ? 'tz_score' then
+      select coalesce(jsonb_object_agg(k, jsonb_build_array(n, pts)), '{}') into tzs from (
+        select k, sum((v->>0)::bigint) as n, sum((v->>1)::bigint) as pts
+        from (select * from jsonb_each(tzs) union all select * from jsonb_each(g->'tz_score')) e(k, v) group by k) z;
+    end if;
     if g ? 'tz' then
       select coalesce(jsonb_object_agg(k, n), '{}') into tz from (
         select k, sum(v::bigint) as n from (select * from jsonb_each_text(tz) union all select * from jsonb_each_text(g->'tz')) e(k, v)
         group by k) z;
     end if;
   end loop;
-  return jsonb_build_object('updated_at', (select max(computed_at) from dash_cache where day like '%:live'), 'days', days, 'tz', tz);
+  return jsonb_build_object('updated_at', (select max(computed_at) from dash_cache where day like '%:live'), 'days', days, 'tz', tz, 'tz_score', tzs, 'deep', deep);
 end $$;
 revoke all on function public.dash_public() from public;
 grant execute on function public.dash_public() to anon;

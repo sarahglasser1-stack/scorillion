@@ -11,7 +11,7 @@ Data comes from Supabase with the game's public key:
     day, so older days are kept from the previous stats.json instead of being re-read (they would shrink).
 Social view counts come from social.json beside the output (written by hand or by the X scan).
 """
-import argparse, datetime as dt, json, os, statistics, sys, urllib.error, urllib.request
+import argparse, datetime as dt, json, os, time, statistics, sys, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
 
 URL = "https://erpedzvregwvjrbhsdes.supabase.co"
@@ -186,11 +186,21 @@ def main():
         social = json.load(open(os.path.join(os.path.dirname(a.out), "social.json")))
     except (OSError, ValueError):
         pass
-    try:  # different people who ever tried it (guess log + saved scores), each counted once
-        total, _ = req("/rest/v1/rpc/dash_total", {})
-    except urllib.error.HTTPError:
-        _, hd = req("/rest/v1/plays?select=id&limit=1", headers={"Prefer": "count=exact"})
-        total = int((hd.get("Content-Range") or "*/0").split("/")[-1] or 0)  # finishers only
+    prev_total = 0
+    try:
+        prev_total = int(json.load(open(a.out)).get("all_time_players") or 0)
+    except (OSError, ValueError, TypeError):
+        pass
+    total = None
+    for _try in range(2):  # different people who ever tried it (guess log + saved scores), each counted once
+        try:
+            total, _ = req("/rest/v1/rpc/dash_total", {})
+            break
+        except urllib.error.HTTPError:
+            time.sleep(2)
+    if total is None:  # timed out twice: keep the last good number rather than show finishers only
+        total = prev_total
+    total = max(int(total or 0), prev_total)  # never shrinks
     out = {"all_time_players": total, "updated_at": now.isoformat(timespec="minutes"), "rpc": rpc, "days": days, "places": places,
            "social": social}
     os.makedirs(os.path.dirname(a.out), exist_ok=True)

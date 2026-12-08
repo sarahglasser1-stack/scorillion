@@ -187,15 +187,26 @@ function drawMap(){
     `<svg id="mapsvg" viewBox="${MV.x} ${MV.y} ${MV.w} ${MV.h}" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" data-cc="${esc(cc)}" fill="${fill(cc)}" stroke="${SEL===cc?"#f2eedf":"#060a16"}" stroke-width="${SEL===cc?1.6:.6}" vector-effect="non-scaling-stroke"></path>`).join("")+
     pts.slice(0,80).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(1.5+8*Math.sqrt(p.n/pmax)).toFixed(1)}" data-tz="${esc(p.tz)}" data-n="${p.n}" fill="var(--t1)" fill-opacity=".55" stroke="var(--t1)" vector-effect="non-scaling-stroke"></circle>`).join("")+`</svg><div class="tip" id="tip" hidden></div>`;
   if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Each player's time zone is saved from Dec 8, 10:05 AM ET on, and this map lights up as they play.</div>`}else $("mapEmpty").innerHTML="";
-  $("mapSub").textContent=tot?"tap or hover a country, drag to move, + and − to zoom":"waiting on the first players with a time zone";
+  $("mapSub").textContent=tot?"tap or hover a country, drag to move, pinch or scroll to zoom":"waiting on the first players with a time zone";
   const svg=$("mapsvg"),tip=$("tip"),wrap=$("map");
   const show=(e,html)=>{tip.innerHTML=html;tip.hidden=false;const r=wrap.getBoundingClientRect();let x=e.clientX-r.left+12,y=e.clientY-r.top+12;if(x>r.width-180)x-=200;tip.style.left=x+"px";tip.style.top=y+"px"};
   const info=t=>{if(t.dataset.tz){return`<b>${esc(t.dataset.tz.replace(/_/g," "))}</b><br>${fmt(+t.dataset.n)} players · ${Math.round(t.dataset.n/tot*100)}%`}const cc=t.dataset.cc,n=byCc[cc]||0;return`<b>${esc(cname(cc,P))}</b><br>${n?`${fmt(n)} players · ${(n/tot*100).toFixed(n/tot<.01?1:0)}%`:"no players yet"}`};
   svg.addEventListener("pointermove",e=>{const t=e.target;if(drag)return;if(t.dataset&&(t.dataset.cc||t.dataset.tz))show(e,info(t));else tip.hidden=true});
   svg.addEventListener("pointerleave",()=>{tip.hidden=true});
   let drag=null;
-  svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,mv:{...MV},moved:false};svg.setPointerCapture(e.pointerId)});
-  svg.addEventListener("pointermove",e=>{if(!drag)return;const k=MV.w/svg.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;MV.x=drag.mv.x-dx;MV.y=drag.mv.y-dy;svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`)});
+  const setVB=()=>svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`);
+  const zoomAt=(f,cx,cy)=>{const r=svg.getBoundingClientRect(),px=MV.x+(cx-r.left)/r.width*MV.w,py=MV.y+(cy-r.top)/r.height*MV.h,w=Math.min(1000,Math.max(40,MV.w*f)),k=w/MV.w;MV={x:px-(px-MV.x)*k,y:py-(py-MV.y)*k,w,h:w*.46};setVB()};
+  svg.addEventListener("wheel",e=>{e.preventDefault();tip.hidden=true;const k=MV.w/svg.clientWidth;
+    const mouse=e.deltaMode!==0||(e.deltaX===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY));
+    if(e.ctrlKey)zoomAt(Math.exp(e.deltaY*.01),e.clientX,e.clientY);         // trackpad pinch (and ctrl+wheel)
+    else if(mouse)zoomAt(Math.exp(Math.sign(e.deltaY)*.25),e.clientX,e.clientY); // mouse wheel
+    else{MV.x+=e.deltaX*k;MV.y+=e.deltaY*k;setVB()}                          // two-finger scroll pans
+  },{passive:false});
+  const ptrs=new Map();let pinch=null;
+  svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,e);svg.setPointerCapture(e.pointerId);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};drag=null;tip.hidden=true;return}drag={x:e.clientX,y:e.clientY,mv:{...MV},moved:false}});
+  svg.addEventListener("pointermove",e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,e);if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(d>0){zoomAt(pinch.d/d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);pinch.d=d}return}});
+  ["pointerup","pointercancel"].forEach(t=>svg.addEventListener(t,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null}));
+  svg.addEventListener("pointermove",e=>{if(!drag||pinch)return;const k=MV.w/svg.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;MV.x=drag.mv.x-dx;MV.y=drag.mv.y-dy;svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`)});
   svg.addEventListener("pointerup",e=>{const d=drag;drag=null;if(d&&!d.moved){const t=document.elementFromPoint(e.clientX,e.clientY);const cc=t&&t.dataset&&t.dataset.cc;if(cc){SEL=SEL===cc?null:cc;drawMap();drawPlaces();const nt=document.querySelector(`#mapsvg [data-cc="${CSS.escape(cc)}"]`);if(nt)show(e,info(nt))}}});
   $("map").querySelector(".mapctl").addEventListener("click",e=>{const z=e.target.dataset.z;if(!z)return;
     if(z==="in"||z==="out"){const f=z==="in"?.7:1/.7,cx=MV.x+MV.w/2,cy=MV.y+MV.h/2;MV.w=Math.min(1000,Math.max(80,MV.w*f));MV.h=MV.w*.46;MV.x=cx-MV.w/2;MV.y=cy-MV.h/2}

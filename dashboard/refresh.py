@@ -175,11 +175,11 @@ def main():
         countries[cc] = countries.get(cc, 0) + n
         if reg:
             us[reg[0]] = us.get(reg[0], 0) + n
-        points.append({"tz": z, "lat": lat, "lon": lon, "n": n})
+        points.append({"tz": z, "cc": cc, "lat": lat, "lon": lon, "n": n})
     places = {"players": sum(known.values()), "unknown": sum(n for z, n in tzs.items() if z not in known),
               "countries": sorted(({"cc": c, "name": zones["countries"].get(c, c), "n": n} for c, n in countries.items()),
                                   key=lambda x: -x["n"]),
-              "us": us, "points": sorted(points, key=lambda x: -x["n"])[:200]}
+              "us": us, "points": sorted(points, key=lambda x: -x["n"])[:400]}
 
     social = {}
     try:

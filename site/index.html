@@ -598,7 +598,10 @@ function judge(idx,input,noNick){
   // last name right or one letter off, first name close (eric haaland -> Erling Haaland)
   if(toks.length>=2){const t0=toks[0],tl=toks[toks.length-1];const c=[];
     for(const lk of idx.lastKeys){if(Math.abs(lk.length-tl.length)>1)continue;if(lk!==tl&&(tl.length<5||lev(tl,lk,1)>1))continue;
-      for(const e of idx.byLast.get(lk)){const f=e._f;const d=lev(t0,f,3);if(d<=Math.min(2,Math.max(1,Math.floor(f.length/3)))&&sameStart(t0,f))c.push(e)}}
+      for(const e of idx.byLast.get(lk)){const f=e._f;const d=lev(t0,f,3);if(d<=Math.min(2,Math.max(1,Math.floor(f.length/3)))&&sameStart(t0,f))c.push(e)
+        // last name spot on: a first name that sounds the same (shea/shay whitcomb, jon/john) or has one slipped
+        // letter, even the first one (ahay whitcomb), is clearly them. Only ever a suggestion, so it still asks first.
+        else if(lk===tl&&f.length>=3&&((d<=2&&skel(t0)===skel(f))||(d<=1&&f.length>=4&&t0.length>=4)))c.push(e)}}
     const r=pick([...new Set(c)]);if(r)return r}
   if(k.length>=6){ // a typo on the full name
     const core=keyOf(norm(input).replace(/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|garden|bowl|fc|club)\b/g," "))||k;

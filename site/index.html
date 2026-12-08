@@ -589,7 +589,11 @@ function judge(idx,input,noNick){
      if(!idx.core)coreOf(idx,G);const l=idx.core.get(k);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"}}
    if(idx.things&&k2&&k2!==k&&k2.length>=4){
      if(!idx.core)coreOf(idx,G);
-     const l=idx.core.get(k2);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"};
+     const l=idx.core.get(k2);if(l){if(l.length===1)return {type:"hit",e:l[0]};
+       // same core, different venue word (American Airlines Center vs American Airlines Arena): the word typed decides
+       const vw=s=>new Set((norm(s).replace(/\bcentre\b/g,"center").match(G)||[]));G.lastIndex=0;const mine=vw(input);
+       const m=l.filter(e=>[e.n,...e.a].some(x=>{if(keyOf(norm(x).replace(G," "))!==k2)return false;const w=vw(x);return [...mine].some(y=>w.has(y))}));G.lastIndex=0;
+       return m.length===1?{type:"hit",e:m[0]}:{type:"ambiguous"}}
      const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
      for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max)continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
      best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}

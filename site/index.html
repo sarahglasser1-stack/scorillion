@@ -639,8 +639,9 @@ function judge(idx,input,noNick){
   if(toks.length===1&&idx.things&&k.length>=4){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length===1)return {type:"hit",e:l[0]};if(l.length>1)return {type:"ambiguous"}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
-  // last name spot on, first name nowhere close ("darren smythe" for Durham Smythe): no answer given away, but say the first name is off
-  if(toks.length>=2&&!idx.things&&toks[toks.length-1].length>=4&&idx.byLast.has(toks[toks.length-1])) return {type:"first"};
+  // last name spot on, first name way off ("darren smythe"): did you mean Durham Smythe? (Sarah, Dec 7). Several with that last name: check the first name
+  if(toks.length>=2&&!idx.things&&toks[toks.length-1].length>=4&&idx.byLast.has(toks[toks.length-1])){
+    const l=[...new Set(idx.byLast.get(toks[toks.length-1]))];return l.length===1?{type:"suggest",e:l[0]}:{type:"first"}}
   // one word that is a last name with a slip ("brunsin"): still ask for the full name rather than a flat no
   if(toks.length===1&&!idx.things&&k.length>=5){const max=k.length>=9?2:1;
     for(const lk of idx.lastKeys)if(Math.abs(lk.length-k.length)<=max&&lk[0]===k[0]&&lev(k,lk,max)<=max)return {type:"partial"}}
@@ -925,7 +926,7 @@ function onSubmit(ev){
   const r=judge(G.idx,v); note(r.type,r.e);
   if(r.type==="hit") return finish(r.e);
   if(r.type==="suggest"){pending=r.e;$("answer").value=r.e.n;$("answer").select();
-    pill(`“${esc(v)}” → <b>“${esc(r.e.n)}”</b><small>submit again to confirm · or edit</small>`);return}
+    pill(`did you mean <b>“${esc(r.e.n)}”</b>?<small>press enter to lock it in · or edit</small>`);return}
   pending=null;
   if(r.type==="ambiguous") pill(`<b>“${esc(v)}”</b> fits too many answers<small>add more of the name</small>`,true);
   else if(r.type==="first") pill(`<b>“${esc(v)}”</b> isn't on the roster<small>check the first name</small>`,true);

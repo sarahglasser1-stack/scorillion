@@ -1,2 +1,2 @@
-- Bobby Bonds, first player with five 30-30 seasons (1969, 1973, 1975, 1977, 1978): https://www.mlb.com/news/bobby-bonds-redefined-the-leadoff-position-c266982600 ; https://www.baseball-reference.com/bullpen/Bobby_Bonds
-- mlb_hr prompt (Dec 10 game): gem Bobby Bonds, Babe Ruth tier 0 (main after PR 22).
+- Chievo's first Serie A season 2001-02, finished 5th (UEFA Cup): https://en.wikipedia.org/wiki/2001%E2%80%9302_AC_ChievoVerona_season ; https://bleacherreport.com/articles/2672346-juventus-vs-chievo-in-2001-the-start-of-something-special-in-serie-a
+- clubs prompt (Dec 10 game): gem Chievo Verona, Real Madrid tier 0.

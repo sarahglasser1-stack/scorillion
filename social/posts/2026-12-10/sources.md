@@ -1,1 +1,1 @@
-- Dec 10 game has oly_games:Beijing 2008 Summer Games (main after PR 22). No answers named.
+- Dec 10 game has the clubs prompt (branch claude/easy-first-1796745094 = PRs 53/54/56/59, merging 2026-12-08 11:45 PM ET). No answers named.

@@ -70,13 +70,7 @@ begin
     'p90', (select percentile_disc(0.9) within group (order by score) from done),
     'perfect', (select count(*) from done where score >= 700),
     'scores', (select coalesce(jsonb_object_agg(b, n), '{}') from
-                (select (score / 50) * 50 as b, count(*) as n from done group by 1) x),
-    'answer_ms_avg', (select round(avg(ms)) from r where answer is not null),
-    'answer_ms_median', (select percentile_disc(0.5) within group (order by ms) from r where answer is not null),
-    'brick_pct', (select round(100.0 * count(*) filter (where answer is null) / nullif(count(*), 0), 1) from r),
-    'hours_et', (select coalesce(jsonb_object_agg(h, n), '{}') from
-                (select extract(hour from first_at at time zone 'America/New_York')::int as h, count(*) as n
-                 from p group by 1) x)
+                (select (score / 50) * 50 as b, count(*) as n from done group by 1) x)
   ) into out;
 
   if d < today and now() at time zone 'America/New_York' > (d::date + 1) + interval '1 hour' then
@@ -156,8 +150,14 @@ begin
     from guesses where day = d and mode = 'daily'
     order by player, round, created_at
   ),
-  p as (select player, max(tz) as tz, max(ref) as ref from r group by player)
+  p as (select player, max(tz) as tz, max(ref) as ref, min(created_at) as first_at from r group by player)
   select jsonb_build_object(
+    'answer_ms_avg', (select round(avg(ms)) from r where answer is not null),
+    'answer_ms_median', (select percentile_disc(0.5) within group (order by ms) from r where answer is not null),
+    'brick_pct', (select round(100.0 * count(*) filter (where answer is null) / nullif(count(*), 0), 1) from r),
+    'hours_et', (select coalesce(jsonb_object_agg(h, n), '{}') from
+                (select extract(hour from first_at at time zone 'America/New_York')::int as h, count(*) as n
+                 from p group by 1) x),
     'ref', (select coalesce(jsonb_object_agg(z, n), '{}') from
                 (select coalesce(ref, '?') as z, count(*) as n from p group by 1) x),
     'tz', (select coalesce(jsonb_object_agg(z, n), '{}') from

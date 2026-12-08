@@ -92,6 +92,12 @@ footer{color:var(--faint);font-size:13px}
 </div></section>
 
 <section class="band"><div class="card">
+  <h2>Hardest and easiest prompts</h2><p class="sub">by brick rate: the share of players who ran out the 25 seconds without a right answer. Updates with every refresh, and each day keeps its own row</p>
+  <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
+  <div class="scroll"><table class="stack" id="heDays"></table></div>
+</div></section>
+
+<section class="band"><div class="card">
   <h2>Today's prompts</h2><p class="sub">average seconds to answer (25 on the clock) and how often it was a brick</p>
   <div class="scroll"><table class="stack" id="prompts"></table></div><div id="promptsEmpty"></div>
 </div></section>
@@ -135,7 +141,7 @@ function drawBoard(){
   const H=hoursData();let busy="–";if(H){const v=H.vals.map(x=>x||0),m=v.indexOf(Math.max(...v));busy=hr(m)+"–"+hr((m+1)%24)}
   const ms=days.filter(d=>d.answer_ms_avg!=null);const avgMs=t.answer_ms_avg??(ms.length?ms[ms.length-1].answer_ms_avg:null);
   const views=(S.social.posts||[]).reduce((a,p)=>a+(p.views||0),0);
-  const all=days.reduce((a,d)=>a+(d.players||0),0);
+  const all=S.all_time_players;
   const tiles=[
     [fmt(t.players),`players today${t.finished&&t.finished!==t.players?` (<em>${fmt(t.finished)}</em> finished)`:""}${y&&y.players?`, <em>${fmt(y.players)}</em> yesterday`:""}`],
     [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
@@ -143,7 +149,7 @@ function drawBoard(){
     [fmt(t.low),`today's low, median <em>${fmt(t.median)}</em>`],
     [busy,"busiest hour (ET)"],
     [short(views),"social views so far"],
-    [short(all),"games played since launch"]];
+    [short(all),"different players since launch (finished at least one game)"]];
   $("board").innerHTML=tiles.map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
   $("lede").textContent=`game #${t.num} is live. ${fmt(t.players)} players so far and the median is ${fmt(t.median)}.`;
 }
@@ -163,7 +169,7 @@ function drawMap(){
   const pmax=Math.max(1,...pts.map(p=>p.n));
   $("map").innerHTML=`<svg viewBox="0 0 1000 460" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" fill="${fill(cc)}" stroke="#060a16" stroke-width=".6"><title>${esc(cc)}${byCc[cc]?": "+fmt(byCc[cc]):""}</title></path>`).join("")+
     pts.slice(0,60).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(2+10*Math.sqrt(p.n/pmax)).toFixed(1)}" fill="var(--t1)" fill-opacity=".5" stroke="var(--t1)"><title>${esc(p.tz)}: ${fmt(p.n)}</title></circle>`).join("")+`</svg>`;
-  if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. The game doesn't save where anyone plays today. Once the time zone update ships, each player's time zone (like America/Chicago) is saved with their guesses and this map lights up.</div>`;$("mapSub").textContent="waiting on the time zone update";}
+  if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Until now the game never saved where anyone plays, so there's nothing to look back on. Once the time zone update ships, each player's time zone (like America/Chicago) is saved with their guesses and this map lights up from there.</div>`;$("mapSub").textContent="waiting on the time zone update";}
   else{$("mapEmpty").innerHTML="";$("mapSub").textContent=`${fmt(tot)} player-days with a known time zone${P.unknown?`, ${fmt(P.unknown)} from before it was saved`:""}`}
   const rows=(list,el,color)=>{const m=Math.max(1,...list.map(r=>r[1]));$(el).innerHTML=list.length?list.map(([k,n])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${(n/m*100).toFixed(1)}%;background:${color}"></i></span><span class="v">${tot?Math.round(n/tot*100)+"%":"–"} · ${fmt(n)}</span></div>`).join(""):`<p class="note">nothing yet</p>`};
   rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n]),"places","var(--amber)");
@@ -193,12 +199,21 @@ function drawPrompts(){
   $("prompts").innerHTML=`<thead><tr><th>Round</th><th>Prompt</th><th class="n">Avg answer</th><th class="n">Brick %</th><th class="n">Plays</th></tr></thead><tbody>`+
     ps.map(p=>`<tr><td>${(p.round??0)+1}</td><td>${esc(p.q||p.prompt)}</td><td class="n">${secs(p.ms_avg)}</td><td class="n">${esc(p.brick_pct)}%</td><td class="n">${fmt(p.plays)}</td></tr>`).join("")+"</tbody>";
 }
+function drawHE(){
+  const days=S.days.filter(d=>(d.prompts||[]).length);if(!days.length){$("he").innerHTML=`<p class="note">fills in once prompt stats are in</p>`;return}
+  const pick=d=>{const ps=[...d.prompts].sort((a,b)=>b.brick_pct-a.brick_pct);return[ps[0],ps[ps.length-1]]};
+  const t=days.find(d=>d.live)||days[days.length-1];const[h,e]=pick(t);
+  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span>${label}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
+  $("he").innerHTML=tile(h,`hardest today (game #${t.num}), brick rate`,"var(--red)")+tile(e,`easiest today (game #${t.num}), brick rate`,"var(--turf)");
+  $("heDays").innerHTML=`<thead><tr><th>Game</th><th>Hardest</th><th class="n">Brick %</th><th>Easiest</th><th class="n">Brick %</th></tr></thead><tbody>`+
+    [...days].reverse().map(d=>{const[a,b]=pick(d);return`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}</td><td>${esc(a.q||a.prompt)}</td><td class="n">${esc(a.brick_pct)}%</td><td>${esc(b.q||b.prompt)}</td><td class="n">${esc(b.brick_pct)}%</td></tr>`}).join("")+"</tbody>";
+}
 function render(){
   for(const o of ro.splice(0))o.disconnect();
   $("status").textContent="";
   const up=new Date(S.updated_at);const age=(Date.now()-up)/6e4;
   $("live").classList.toggle("off",age>90);$("liveTxt").textContent=(age>90?"last update ":"updated ")+up.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
-  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawDist,drawSocial,drawPrompts]){try{f()}catch(e){console.error(e)}}
+  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawDist,drawSocial,drawHE,drawPrompts]){try{f()}catch(e){console.error(e)}}
 }
 async function load(){
   $("status").className="status";$("status").textContent="pulling the stats file from the project…";

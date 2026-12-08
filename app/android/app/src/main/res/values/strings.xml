@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Scorillion</string>
+    <string name="title_activity_main">Scorillion</string>
+    <string name="package_name">io.scorillion.app</string>
+    <string name="custom_url_scheme">io.scorillion.app</string>
+</resources>

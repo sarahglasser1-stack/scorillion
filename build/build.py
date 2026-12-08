@@ -1083,7 +1083,7 @@ if os.path.exists(D + 'epl_teams_2016.json'):
     winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2016-17 season.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
 mv = collections.defaultdict(set)
 for r in csv.DictReader(open(L + 'Appearances.csv')):
-    if int(r['yearID']) >= WIN:
+    if int(r['yearID']) >= 2010:   # Sarah (Dec 7-8): since 2016 is too few, go back to 2010
         f = franch.get((r['yearID'], r['teamID']))
         if f in active and r['playerID'] in P: mv[active[f]].add(mname(r['playerID']))
 for nick_, names in RT.items():
@@ -1093,7 +1093,7 @@ for nick_, names in RT.items():
 recstar = collections.Counter(line.split('|')[0] for rows_ in REC.values() for line in rows_)
 for n, c_ in recstar.items():
     if c_ >= 2: mpeople[n] = min(mpeople.get(n, 9), 1)
-winfam('mlb_team', 'Name a player who has played for the {v} since 2016.', '2016 to today, any role. One game counts.', mpeople, {k.replace(' (or Expos)', ''): x for k, x in mv.items()})
+winfam('mlb_team', 'Name a player who has played for the {v} since 2010.', '2010 to today, any role. One game counts.', mpeople, {k.replace(' (or Expos)', ''): x for k, x in mv.items()})
 if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
     BT = json.load(open(D + 'nba_teams_2016.json'))
     for lg, fam in (('nba', 'nba_team'), ('wnba', 'wnba_team')):

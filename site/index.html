@@ -288,6 +288,7 @@ body.in-end #altPlate{visibility:hidden}
 .end-btns{display:flex;gap:18px;flex-wrap:wrap}
 .end-btns .btn{flex:1 1 200px}
 .end-btns .btn.ghost{flex:0 1 160px}
+#picBtn.btn.ghost{flex:1 1 100%}
 #nextDay{font-size:18px;color:var(--dim);letter-spacing:.2em;margin:-10px 0 0}#nextDay b{color:var(--t1);font-weight:400}
 
 @media (max-width:520px){
@@ -448,6 +449,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="end-btns">
       <button class="btn go" id="copyBtn">COPY RESULT</button>
+      <button class="btn ghost" id="picBtn" hidden>SHARE PIC</button>
     </div>
     <p id="copied" aria-live="polite"></p>
     <pre id="shareText" hidden></pre>
@@ -465,6 +467,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   </div>
 </section>
 
+<script src="share-card.js" defer></script>
 <script>
 /* ================= CONFIG ================= */
 const DAILY_KEY="scorillion-daily-v2"; // bump to reset everyone's saved daily result
@@ -1118,6 +1121,7 @@ function renderEnd(g){ window._tl=null; tierLines(null);
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
   $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
+  window._endG=g; $("picBtn").hidden=!!APP.native;
   $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
@@ -1154,6 +1158,20 @@ $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){sto
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify({player:id,day:(s&&s.date)||etDate(),num:(s&&s.num)||null})}).catch(()=>{})}catch(e){}}
+// share pic (Sarah, Dec 8): spoiler-free 9:16 story image of the game, on every device (she picked story only).
+// Phones: share sheet with the image + the emoji text. Anywhere that can't share files: download the png.
+async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;logShare();
+  const done=m=>{$("copied").textContent=m},t=total(g.results);
+  const cv=document.createElement("canvas");await ShareCard.ready();
+  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
+    results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
+    tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
+  const blob=await ShareCard.blob(cv),name=`scorillion-${g.num||"game"}.png`,file=new File([blob],name,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:$("shareText").textContent});return done("")}}
+  catch(e){if(e&&e.name==="AbortError")return done("")}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);done("Saved the pic. Post it anywhere.")}
+$("picBtn").onclick=sharePic;
 $("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
   if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand

@@ -1285,23 +1285,23 @@ def rarity(pid, names, old):
             for i in matched:
                 if ttl[i] in YEAR: v[i] = YEAR[ttl[i]]
         sc = {i: math.log10(v[i] + 1) for i in matched}
-        if fresh(pid) and sum(1 for i in matched if ttl[i] in LANGS) >= .85 * len(matched):
+        # every looked-up title needs a count: a star still waiting on his lookup would otherwise drop behind journeymen
+        if fresh(pid) and all(ttl[i] in LANGS for i in matched):
             for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
-        if fresh(pid) and sum(1 for i in matched if ttl[i] in LINKS) >= .85 * len(matched):
+        if fresh(pid) and all(ttl[i] in LINKS for i in matched):
             for i in matched: sc[i] += LINK_W * math.log10(LINKS.get(ttl[i], 0) + 1)
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
-        # 7) data/ngram.json (build/ngram.py): how often the name is printed in books, 1950-2022. It only lifts:
-        #    a name among the prompt's most-printed glue-guy count is no deeper than glue guy, among the most-printed
-        #    buzzer-beater count no deeper than buzzer-beater. Only names whose Wikipedia page is their own (no "(running back)"
-        #    tag), so a namesake's books don't count.
+        # 7) data/ngram.json (build/ngram.py): how often the name is printed in books, 1950-2022. It only lifts, by one
+        #    step at most: a sleeper among the prompt's most-printed names (the glue-guy count of them) becomes a
+        #    buzzer-beater. Books are full of namesakes (every Ben Heller ever), so only names whose Wikipedia page is their own
+        #    (no "(running back)" tag) and that have pages in 5+ languages count.
         if fresh(pid) and sum(1 for i in matched if names[i] in NGRAM) >= .85 * len(matched):
-            own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0]]
+            own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0] and LANGS.get(ttl[i], 0) >= 5]
             for r, i in enumerate(sorted(own, key=lambda i: (-NGRAM[names[i]], names[i]))):
-                if r < c[2]: t[i] = min(t[i], 2)
-                elif r < c[3]: t[i] = min(t[i], 3)
+                if r < c[2] and t[i] == 4: t[i] = 3
     if ready or pid in REVIEW:
         for i in range(n):
             # only for honored players people still read about (100+ reads a day): an old Hall of Famer or MVP

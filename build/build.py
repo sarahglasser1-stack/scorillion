@@ -1189,6 +1189,33 @@ def cutoffs(n):
     c0 = min(10, max(3, round(1.2 * n ** .3))); c1 = min(c0 * 2, n)
     c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5)))
     return c0, c1, c2, c3
+# ---------- guardrails on top of the read counts (2026-12-08) ----------
+# Wikipedia reads swing with news (a burst put Jordan Cameron next to Travis Kelce) and namesakes share a page's reads.
+# 1) Honors ceiling: a Hall of Famer or MVP is never deeper than glue guy, and a player with a major honor is never a sleeper.
+# 2) build/review.json: the nightly familiarity pass (Krillion's "LLM + a manual pass"), {"prompt id": {"name": tier}}.
+#    It is applied last and only to names in that prompt.
+def _honors():
+    A = json.load(open(os.path.join(ROOT, 'data', 'awards.json')))
+    NH = json.load(open(os.path.join(ROOT, 'data', 'nba_honors.json')))
+    top, major = collections.defaultdict(set), collections.defaultdict(set)
+    def nk(n): return key(n)
+    for g, f in (('football', 'hof_nfl'), ('basketball', 'hof_nba'), ('hockey', 'hof_nhl')):
+        for n in json.load(open(os.path.join(ROOT, 'data', f + '.json'))): top[g].add(nk(n))
+    for pid_ in HOF:
+        if pid_ in P: top['baseball'].add(nk(mname(pid_)))
+    for g, ks in (('football', 'nflmvp sb_mvp'), ('basketball', 'nbamvp fmvp'), ('baseball', 'mlbmvp wsmvp'), ('hockey', 'hart smythe')):
+        for k in ks.split():
+            for n in A.get(k, []): top[g].add(nk(n))
+    for g, ks in (('football', 'oroy droy'), ('basketball', 'nbaroy'), ('baseball', 'mlbroy'), ('hockey', 'calder')):
+        for k in ks.split():
+            for n in A.get(k, []): major[g].add(nk(n))
+    for n in NH.get('allnba', []): major['basketball'].add(nk(n))
+    for pid_, a in AS.items():
+        if a >= 3 and pid_ in P: major['baseball'].add(nk(mname(pid_)))
+    for g in top: major[g] |= top[g]
+    return top, major
+HON_TOP, HON_MAJOR = _honors()
+REVIEW = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os.path.join(HERE, 'review.json')) else {}
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
     g = fgroup(pid); n = len(names)
@@ -1203,11 +1230,22 @@ def rarity(pid, names, old):
         for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
+    if ready or pid in REVIEW:
+        for i in range(n):
+            k = key(names[i])
+            if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
+            elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)
+    rv = REVIEW.get(pid, {})
+    for i in range(n):
+        if names[i] in rv: t[i] = max(0, min(4, int(rv[names[i]])))
     gem = None
     if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
     elif ready:
-        deep = sorted((i for i in matched if t[i] == 4), key=lambda i: (-v[i], names[i]))
-        if deep: gem = deep[min(len(deep) - 1, len(deep) // 10)]     # well into the deep end, but a name real fans know
+        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-v[i], names[i]))
+        # the 100 must read as the rarest answer, so it comes from the less-read half of the sleepers (rarer than 60% of
+        # them), while still a player with a real Wikipedia following (10+ reads a day), so a few players do land it
+        known_ = [i for i in deep if v[i] >= 10] or deep
+        if known_: gem = known_[min(len(known_) - 1, int(len(known_) * .6))]
     if gem is not None: t[gem] = 5
     return t
 for c in outc:

@@ -1122,7 +1122,9 @@ def famout(f):
     tiers = {i: f['people'][n] for n, i in idx.items()}
     vs = [v for v in vs if len(v['i']) >= f.get('min', 150) and sum(1 for i in v['i'] if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v['v'])]
     for v in vs: v['e'] = sum(1 for i in v['i'] if tiers[i] <= 1)
-    return dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
+    out = dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
+    if f.get('no1'): out['no1'] = {v['v']: f['no1'][v['v']] for v in vs if v['v'] in f['no1']}
+    return out
 def retier(c):
     es = list(c.e.values()); n = len(es)
     if sum(1 for e in es if e[1] >= 3) >= 0.15 * n: return
@@ -1172,7 +1174,7 @@ for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) | ({'x': 1} if c.get('x') else {}) for c in outc],
-           fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
+           fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} | ({'no1': f['no1']} if f.get('no1') else {}) for f in outf if f['v']])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.
 # build/added.json lists them; check.py refuses any other new prompt.

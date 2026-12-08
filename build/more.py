@@ -212,7 +212,12 @@ def add(g):
     for r in nfl:
         # 1992 on: earlier classes have almost no one who played past 2000
         if r['draft_year'].isdigit() and int(r['draft_year']) >= 1992: cls[r['draft_year']].add(r['display_name'])
-    FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5))
+    # Sarah, Dec 8: name each class by its No. 1 pick ("the 2015 NFL draft (the Jameis Winston draft)"), and that pick doesn't count.
+    # The game adds the name and drops the pick from game NO1_FROM on (site/index.html), so earlier days replay as played.
+    # (value "Shown Name|answer name" where nflverse's display name differs)
+    no1 = {r['draft_year']: {'Mike Vick': 'Michael Vick|Mike Vick'}.get(r['display_name'], r['display_name'])
+           for r in nfl if r['draft_pick'] == '1' and r['draft_round'] == '1'}
+    FAMS.append(dict(fam='nfl_class', label='NFL Draft', q='Name a player from the {v} NFL draft.', hint='Any round, any team.', people=g['people'], variants=cls, known=5, no1=no1))
     yrs = collections.defaultdict(set)
     for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
         # 1988 on: earlier seasons have almost no one who played past 2000
@@ -781,7 +786,8 @@ def add(g):
         for n, y, r, p_ in picks:
             if 2000 <= y <= 2025: cls[str(y)].add(n)
         FAMS.append(dict(fam='nba_class', label='NBA Draft', q='Name a player picked in the {v} NBA draft.', hint='Any round. Picks count even if they never played.',
-                         people={n: htier(n) for n, y, r, p_ in picks}, variants=cls, min=45, known=1))
+                         people={n: htier(n) for n, y, r, p_ in picks}, variants=cls, min=45, known=1,
+                         no1={str(y): n for n, y, r, p_ in picks if r == 1 and p_ == 1}))
     # 50-point games, any era, playoffs included (Sarah, Dec 8). nba.json's game feats start in 1983-84, so this list is
     # read in full: data/p50_all.json (Land of Basketball regular season, Wikipedia playoff list, the four WNBA 50s).
     if NB and os.path.exists(D + 'p50_all.json'):

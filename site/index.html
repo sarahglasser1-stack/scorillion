@@ -496,6 +496,9 @@ const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skati
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
 // From MIX2_FROM on (Sarah, Dec 8; moved up to Dec 9 = day 5 at her ask the same day: "80% US and 20% international, a bit less football, more baseball and soccer"):
 // 2 football, 2 basketball, 1 baseball (2 only when nothing else fits), 1 soccer from an easy list, 1 of everything else.
+// From NO1_FROM (Dec 9) single-year draft prompts name the class by its No. 1 pick, which doesn't count (Sarah, Dec 8:
+// "name someone picked in the 2015 NFL draft (the Jameis Winston draft) and obv jameis wouldn't count").
+const NO1_FROM=5;
 const MIX2_FROM=5, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
 const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
@@ -718,7 +721,9 @@ async function loadPrompt(p){
 function allPrompts(){
   const out=[];
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:c.q,hint:c.hint});
-  for(const f of INDEX.fams) for(const [v,n,e,d] of f.v) out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:f.q.replace("{v}",v),hint:f.hint,id:f.fam+":"+v});
+  const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
+  for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 
@@ -924,6 +929,7 @@ async function startRound(){
   $("pill").hidden=true; pending=null;
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
+  if(p.no1){const nk=p.no1.split("|").map(keyOf); entries=entries.filter(x=>!nk.includes(keyOf(x.n)))}   // the No. 1 pick names the draft, so it doesn't count
   G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.pid=p.id; G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
   inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);

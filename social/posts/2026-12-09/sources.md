@@ -1,2 +1,2 @@
-- All-time unique players: live count of Supabase plays rows via social/playercount.py, run right before publishing (Sarah, 2026-12-08).
+- All-time unique players who started a game (rpc dash_total: guesses ids union plays ids), live via social/playercount.py right before publishing (Sarah, 2026-12-08: starters, unique, not finishers).
 - Replaces the 12,021 olympic gold post at Sarah's request (2026-12-08).

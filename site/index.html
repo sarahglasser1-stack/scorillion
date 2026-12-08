@@ -449,7 +449,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="end-btns">
       <button class="btn go" id="copyBtn">COPY RESULT</button>
-      <button class="btn ghost" id="picBtn" hidden>SHARE PIC</button>
+      <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
     <p id="copied" aria-live="polite"></p>
     <pre id="shareText" hidden></pre>
@@ -1121,7 +1121,7 @@ function renderEnd(g){ window._tl=null; tierLines(null);
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
   $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
-  window._endG=g; $("picBtn").hidden=!!APP.native;
+  window._endG=g; $("picBtn").hidden=false;
   $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
@@ -1166,7 +1166,12 @@ async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;l
   ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
     results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
     tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
-  const blob=await ShareCard.blob(cv),name=`scorillion-${g.num||"game"}.png`,file=new File([blob],name,{type:"image/png"});
+  const name=`scorillion-${g.num||"game"}.png`;
+  // the app: save the png to the phone's cache folder, then hand it to the native share sheet
+  if(APP.native){try{const {uri}=await APP.call("Filesystem","writeFile",{path:name,data:cv.toDataURL("image/png").split(",")[1],directory:"CACHE"});
+      await APP.call("Share","share",{files:[uri],text:$("shareText").textContent,dialogTitle:"share your scorillion"});return done("")}
+    catch(e){return done(/cancel/i.test(String(e&&e.message||e))?"":"Couldn't open the share sheet. Try COPY RESULT.")}}
+  const blob=await ShareCard.blob(cv),file=new File([blob],name,{type:"image/png"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:$("shareText").textContent});return done("")}}
   catch(e){if(e&&e.name==="AbortError")return done("")}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();

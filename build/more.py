@@ -656,7 +656,7 @@ def add(g):
            'Frost Bank Center': ['SBC Center'], 'Smoothie King Center': ['New Orleans Arena'], 'Delta Center': ['EnergySolutions Arena'], 'Moda Center': ['Rose Garden'],
            'State Farm Arena': ['Philips Arena'], 'Capital One Arena': ['MCI Center', 'Verizon Center'], 'Bell Centre': ['Molson Centre'],
            'Enterprise Center': ['Kiel Center', 'Savvis Center', 'Scottrade Center'], 'Bridgestone Arena': ['Nashville Arena', 'Gaylord Entertainment Center', 'Sommet Center'],
-           'PPG Paints Arena': ['Consol Energy Center'], 'Footprint Center': ['America West Arena', 'US Airways Center', 'Phoenix Suns Arena'],
+           'PPG Paints Arena': ['Consol Energy Center'],
            'Climate Pledge Arena': ['Seattle Center Coliseum'], 'Spectrum Center': ['Charlotte Bobcats Arena', 'Time Warner Cable Arena'],
            'Canada Life Centre': ['MTS Centre', 'Bell MTS Place'], 'Canadian Tire Centre': ['Corel Centre', 'Scotiabank Place', 'The Palladium'],
            'Rogers Arena': ['General Motors Place', 'GM Place'], 'Scotiabank Saddledome': ['Olympic Saddledome', 'Pengrowth Saddledome'],
@@ -665,7 +665,8 @@ def add(g):
            'Wrigley Field': ['Wrigley', 'The Friendly Confines'], 'Fenway Park': ['Fenway'], 'Yankee Stadium': ['The Bronx'], 'Lambeau Field': ['Lambeau', 'The Frozen Tundra'],
            'Arthur Ashe Stadium': ['Ashe'], 'Augusta National': ['Augusta National Golf Club', 'Augusta'], 'Old Trafford': ['Theatre of Dreams'],
            # renamed since the list was written (Wikipedia, Dec 2026)
-           'Footprint Center': ['Mortgage Matchup Center'], 'Inter&Co Stadium': ['Inter.co Stadium'], "Children's Mercy Park": ['Sporting Park'],
+           'Footprint Center': ['America West Arena', 'US Airways Center', 'Phoenix Suns Arena', 'PHX Arena', 'Mortgage Matchup Center'],
+           'Xcel Energy Center': ['Grand Casino Arena'], 'Inter&Co Stadium': ['Inter.co Stadium'], "Children's Mercy Park": ['Sporting Park'],
            'Lower.com Field': ['ScottsMiracle-Gro Field']}
     # minor league and other pro teams + their parks and arenas (data/minors.json via build/wiki_minors.py).
     # Sarah (Dec 7): minor league teams are pro sports too; SeatGeek Stadium (Chicago Fire FC II, Chicago Hounds) was missing.

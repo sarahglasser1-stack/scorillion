@@ -711,6 +711,9 @@ if NB:
         if len(f) >= 5 and f[4].strip(): bydr[NICK(f[4].strip())].add(hp(f[0]))
     FAMS.append(dict(fam='nba_draftteam', label='NBA Draft', q='Name a player the {v} drafted.', hint='Any round, any year. Where they went after doesn\'t matter.', people=hpeople,
                      variants={k: v for k, v in bydr.items() if len(v) >= 80}))
+    R20_OLD = [('Wilt Chamberlain', ['Wilt']), ('Bill Russell', []), ('Kareem Abdul-Jabbar', ['Kareem', 'Lew Alcindor']), ('Nate Thurmond', []),
+               ('Jerry Lucas', []), ('Maurice Stokes', []), ('Neil Johnston', []), ('Swen Nater', []), ('Bob Pettit', []), ('Wes Unseld', []),
+               ('Walt Bellamy', []), ('Dave Cowens', []), ('Elgin Baylor', []), ('Willis Reed', []), ('Elvin Hayes', []), ('Dolph Schayes', [])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
@@ -724,6 +727,10 @@ if NB:
         for lg in ('00', '10'):
             for n in ST.get(sid + '_' + lg, '').split(';'):
                 if n: c.add(n, htier(n))
+        if sid == 'r20':
+            # before 1983-84 (no game logs): every player on Wikipedia's single-game list (38+ any era, 30+ since 1976)
+            # plus everyone with a 12+ career rebounding average from Wikipedia's career list. Sarah (Dec 7): Wilt and Russell were missing.
+            for n, al in R20_OLD: c.add(n, htier(n), al)
         CATS.append(c)
 
 # ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------

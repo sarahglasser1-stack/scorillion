@@ -483,7 +483,7 @@ const MIX_CAP={football:3,basketball:3,baseball:1};
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
-  "sports","teams","trophy","venue","vgames","leagues","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc"]);
+  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc"]);
 const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
@@ -544,10 +544,17 @@ function buildIndex(entries){
     (byFirst.get(f)||byFirst.set(f,[]).get(f)).push(e);
     (byLast.get(toks[toks.length-1])||byLast.set(toks[toks.length-1],[]).get(toks[toks.length-1])).push(e);
   }
-  return {exact,fuzzKeys,byFirst,byLast,single,sk,lastKeys:[...byLast.keys()]};
+  // the end of a team name typed as two words or more: "Red Sox", "Maple Leafs", "Jumbo Shrimp", "Iron Pigs" (IronPigs); one word goes through byLast
+  const suf=new Map();
+  for(const e of sorted){const toks=norm(e.n.replace(/\(.*?\)/g,"")).split(" ").filter(Boolean);
+    for(let i=1;i<toks.length;i++){if(/^(city|fc|sc|cf|club|united|valley|bay|county|lake|state|island|coast|de|of)$/.test(toks[i]))continue;
+      const k=toks.slice(i).join("");if(k.length<5||exact.has(k))continue;const l=suf.get(k);if(l){if(!l.includes(e))l.push(e)}else suf.set(k,[e])}}
+  return {exact,fuzzKeys,byFirst,byLast,single,sk,suf,all:sorted,lastKeys:[...byLast.keys()]};
 }
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
-const NONPERSON=new Set("teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams".split(" "));
+// prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
+const TEAMNAMES=new Set("teams wteams nbateams nhlteams minors".split(" "));
+const NONPERSON=new Set("teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
@@ -558,10 +565,20 @@ function judge(idx,input,noNick){
     // a lone first or last name never locks in or autofills: it has to be closer than that
     if(toks.length===1&&e._f&&(k===e._f||k===e._l1)&&keyOf(e.n)!==k&&!idx.things) return {type:"partial"};
     return {type:"hit",e};}
+  // team prompts: a nickname of two words or more is a full answer (Red Sox, Trail Blazers); shared ones (Sox) aren't
+  if(idx.teamNames&&toks.length>=2&&idx.suf.has(k)){const l=idx.suf.get(k);return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"}}
   // "azteca stadium" -> Estadio Azteca: drop generic venue/club words and try again
   {const G=/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|colosseum|garden|gardens|bowl|fc|cf|club)\b/g;
    const k2=keyOf(norm(input).replace(G," "));
-   if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}}
+   if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}
+   // the wrong venue word ("seatgeek arena" -> SeatGeek Stadium), or a typo in the name part ("seatkgeek arena"):
+   // compare names with the venue words taken out on both sides
+   if(idx.things&&k2&&k2!==k&&k2.length>=4){
+     if(!idx.core){idx.core=new Map();for(const e of idx.all){for(const s of [e.n,...e.a]){const c=keyOf(norm(s).replace(G," "));if(c&&c!==keyOf(s)&&c.length>=4){const l=idx.core.get(c);if(l){if(!l.includes(e))l.push(e)}else idx.core.set(c,[e])}}}}
+     const l=idx.core.get(k2);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"};
+     const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
+     for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max)continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
+     best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}
   if(toks.length>=2){
     const t0=toks[0], tl=toks[toks.length-1];
     // full first name + start of the last name (lebron jam), or start of the first + full last (leb james)
@@ -826,7 +843,7 @@ async function startRound(){
   $("pill").hidden=true; pending=null;
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
-  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id);
+  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
   inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);
   G.t0=performance.now(); G.log=[];

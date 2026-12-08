@@ -663,7 +663,30 @@ def add(g):
            'Etihad Stadium': ['City of Manchester Stadium'], 'Metropolitano': ['Civitas Metropolitano', 'Riyadh Air Metropolitano'],
            'Kaseya Center': ['FTX Arena', 'American Airlines Arena', 'AmericanAirlines Arena'], 'Madison Square Garden': ['MSG', 'The Garden'],
            'Wrigley Field': ['Wrigley', 'The Friendly Confines'], 'Fenway Park': ['Fenway'], 'Yankee Stadium': ['The Bronx'], 'Lambeau Field': ['Lambeau', 'The Frozen Tundra'],
-           'Arthur Ashe Stadium': ['Ashe'], 'Augusta National': ['Augusta National Golf Club', 'Augusta'], 'Old Trafford': ['Theatre of Dreams']}
+           'Arthur Ashe Stadium': ['Ashe'], 'Augusta National': ['Augusta National Golf Club', 'Augusta'], 'Old Trafford': ['Theatre of Dreams'],
+           # renamed since the list was written (Wikipedia, Dec 2026)
+           'Footprint Center': ['Mortgage Matchup Center'], 'Inter&Co Stadium': ['Inter.co Stadium'], "Children's Mercy Park": ['Sporting Park'],
+           'Lower.com Field': ['ScottsMiracle-Gro Field']}
+    # minor league and other pro teams + their parks and arenas (data/minors.json via build/wiki_minors.py).
+    # Sarah (Dec 7): minor league teams are pro sports too; SeatGeek Stadium (Chicago Fire FC II, Chicago Hounds) was missing.
+    MN = json.load(open(D + 'minors.json')) if os.path.exists(D + 'minors.json') else None
+    LG = [('MLS Next Pro', 3, ['MLSNP']), ('USL Championship', 3, ['USL']), ('USL League One', 4, []), ('USL Super League', 4, []),
+          ('Minor League Baseball', 2, ['MiLB', 'Minor leagues', 'The minors']), ('Triple-A', 3, ['AAA']), ('Double-A', 3, ['AA']), ('High-A', 4, []), ('Single-A', 4, []),
+          ('International League', 3, []), ('Pacific Coast League', 3, ['PCL']), ('Eastern League', 4, []), ('Southern League', 4, []), ('Texas League', 4, []),
+          ('Midwest League', 4, []), ('Northwest League', 4, []), ('South Atlantic League', 4, ['Sally League']), ('California League', 4, []), ('Carolina League', 4, []),
+          ('Florida State League', 4, ['FSL']), ('Arizona Complex League', 4, []), ('Florida Complex League', 4, []), ('Dominican Summer League', 4, ['DSL']),
+          ('Atlantic League', 4, ['Atlantic League of Professional Baseball']), ('American Association of Professional Baseball', 4, []),
+          ('Pioneer League', 4, ['Pioneer Baseball League']), ('Federal Prospects Hockey League', 4, ['FPHL']), ('SPHL', 4, ['Southern Professional Hockey League']),
+          ('Major Arena Soccer League', 4, ['MASL'])]
+    if MN:
+        mc = Cat('minors', 'Minor league teams', 'Name a minor league team.', 'MiLB, AHL, ECHL, G League, MLS Next Pro or USL. Current teams; the nickname works.')
+        for n, t, lg, *al in MN['teams']: mc.add(n, t, al)
+        new.append(mc)
+    for c in CATS:
+        if c.id == 'venue' and MN:
+            for n, t, *al in MN['venues']: c.add(n, t, al)
+        if c.id == 'leagues':
+            for n, t, al in LG: c.add(n, t, al)
     for c in CATS:
         if c.id == 'venue':
             taken = {key(x): k for k, e in c.e.items() for x in [e[0]] + [a for a in e[2:] if isinstance(a, str)]}

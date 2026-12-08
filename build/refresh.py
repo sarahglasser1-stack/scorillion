@@ -335,6 +335,72 @@ def fetch_nba_disc():
     return {'nba_disc.json': jdump(dict(sorted(old.items())))}
 
 
+# ---------- NBA + WNBA playoff (and recent regular-season) game-log feats: ESPN box scores ----------
+ESPN_WNBA = 'https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/'
+
+
+def espn_feats(base, start, end, types):
+    """{feat id: sorted names} from every completed ESPN game between two dates whose season type is in types
+    (2 regular season, 3 playoffs, 5 play-in). Same thresholds as nba.json 'stat'."""
+    import concurrent.futures as cf, datetime as dt
+    days, d = [], start
+    while d <= end: days.append(d.strftime('%Y%m%d')); d += dt.timedelta(days=1)
+    def evs(day):
+        return [e['id'] for e in getj(base + 'scoreboard', dict(dates=day)).get('events', [])
+                if e.get('status', {}).get('type', {}).get('completed') and e.get('season', {}).get('type') in types]
+    with cf.ThreadPoolExecutor(8) as ex: ids = sorted({i for l in ex.map(evs, days) for i in l})
+    def game(eid):
+        out = []
+        try: box = getj(base + 'summary', dict(event=eid))
+        except requests.HTTPError: return out   # ESPN has no summary for a few games (WNBA 2025 Commissioner's Cup final)
+        for side in box.get('boxscore', {}).get('players', []):
+            for st in side.get('statistics', []):
+                ks = st.get('keys') or []
+                for a in st.get('athletes', []):
+                    n = a.get('athlete', {}).get('displayName'); s = dict(zip(ks, a.get('stats') or []))
+                    if not n or not s: continue
+                    def v(k):
+                        x = s.get(k, '0') or '0'
+                        try: return int(x.split('-')[0])
+                        except ValueError: return 0
+                    p, r, a_, b, stl = v('points'), v('rebounds'), v('assists'), v('blocks'), v('steals')
+                    t3 = v('threePointFieldGoalsMade-threePointFieldGoalsAttempted')
+                    f = dict(p35=p >= 35, p40=p >= 40, p50=p >= 50, td=sum(x >= 10 for x in (p, r, a_, b, stl)) >= 3,
+                             r20=r >= 20, a12=a_ >= 12, a15=a_ >= 15, t7=t3 >= 7, t8=t3 >= 8, b7=b >= 7, s6=stl >= 6,
+                             pr2020=p >= 20 and r >= 20, p30r15=p >= 30 and r >= 15)
+                    out += [(k, n) for k, ok in f.items() if ok]
+        return out
+    res = collections.defaultdict(set)
+    with cf.ThreadPoolExecutor(8) as ex:
+        for out in ex.map(game, ids):
+            for k, n in out: res[k].add(n)
+    return {k: sorted(v) for k, v in sorted(res.items())} | {'games': len(ids)}
+
+
+def fetch_hoops_extra():
+    """hoops_extra.json: game-log feats nba.json 'stat' leaves out, keyed 'nba|playoffs|2002' etc.
+    nba.json comes from regular-season logs only, so a player whose 40 came in the playoffs (Ayo Dosunmu, 43 in
+    April 2026) was missing; it also stops before the current season. ESPN has box scores from 2002 on.
+    Seasons already saved are kept; the last two are fetched again."""
+    import datetime as dt
+    path = D + 'hoops_extra.json'
+    old = json.load(open(path)) if os.path.exists(path) else json.load(open(path + '.partial')) if os.path.exists(path + '.partial') else {}
+    today = dt.date.today(); cur = season_now()
+    jobs = []
+    for y in range(2002, cur + 1):
+        jobs.append((f'nba|playoffs|{y}', ESPN_NBA, dt.date(y + 1, 4, 8), dt.date(y + 1, 6, 30), (3, 5), y))
+        jobs.append((f'wnba|playoffs|{y}', ESPN_WNBA, dt.date(y, 8, 10), dt.date(y, 10, 31), (3,), y))
+    for y in range(cur - 1, cur + 1):
+        jobs.append((f'nba|regular|{y}', ESPN_NBA, dt.date(y, 10, 1), dt.date(y + 1, 4, 20), (2,), y))
+        jobs.append((f'wnba|regular|{y}', ESPN_WNBA, dt.date(y, 5, 1), dt.date(y, 9, 30), (2,), y))
+    for k, base, a, b, types, y in jobs:
+        if a > today or (k in old and y < cur - 1): continue
+        old[k] = espn_feats(base, a, min(b, today), types); print(f'  [hoops_extra] {k}: {old[k]["games"]} games', flush=True)
+        with open(path + '.partial', 'w') as fh: json.dump(old, fh)
+    if os.path.exists(path + '.partial'): os.remove(path + '.partial')
+    return {'hoops_extra.json': jdump(dict(sorted(old.items())))}
+
+
 # ---------- NFL penalties and ejections: nflverse play-by-play, 1999 to this week ----------
 def fetch_nfl_pen():
     """nfl_pen.json: {season: {penalty type: {gsis_id: count}, 'Ejected': {gsis_id: count}}}, regular season and
@@ -387,7 +453,7 @@ def fetch_nfl_def():
             'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
-FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
+FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

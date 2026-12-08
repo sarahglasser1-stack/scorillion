@@ -26,8 +26,11 @@ def add(g):
     if NB:
         ST = NB['stat']
         def feat(sid):
-            return [(n, htier(n)) for lg in ('00', '10') for n in ST.get(sid + '_' + lg, '').split(';') if n]
-        hh = 'NBA games since 1983-84, WNBA since 1997.'
+            base = [n for lg in ('00', '10') for n in ST.get(sid + '_' + lg, '').split(';') if n]
+            have = {key(n) for n in base}; HXN = g.get('HXN', {})   # + playoffs since 2002 and recent seasons (ESPN, hoops_extra.json)
+            extra = [HXN.get(key(n), n) for n in sorted(g.get('HX', {}).get(sid, ()))]
+            return [(n, htier(n)) for n in base + [n for n in extra if key(n) not in have]]
+        hh = 'Regular season or playoffs. NBA since 1983-84, WNBA since 1997.'
         cat('h_p50', 'Big nights', 'Name an NBA or WNBA player who scored 50 in a game.', hh, feat('p50'), fam='h_p40',
             warm=['Kobe Bryant', 'Michael Jordan', 'LeBron James', 'Stephen Curry', 'James Harden', 'Damian Lillard', 'Devin Booker', 'Luka Doncic'])
         cat('h_s6', 'Pickpockets', 'Name an NBA or WNBA player with 6 steals in a game.', hh, feat('s6'))

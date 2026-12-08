@@ -720,6 +720,12 @@ if NB:
                ('Oscar Robertson', []), ('Bob Pettit', []), ('Elvin Hayes', []), ('Earl Monroe', []), ('Nate Archibald', ['Tiny Archibald'])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
+    HX = collections.defaultdict(set)
+    if os.path.exists(D + 'hoops_extra.json'):
+        for k, v in json.load(open(D + 'hoops_extra.json')).items():
+            for f, ns in v.items():
+                if f != 'games': HX[f].update(ns)
+    HXN = {key(n): n for n in list(hrows) + [x for v in ST.values() for x in v.split(';') if x]}
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
                           ('td', 'Triple-doubles', 'Name an NBA or WNBA player with a triple-double.'),
                           ('r20', 'Glass cleaners', 'Name an NBA or WNBA player with a 20-rebound game.'),
@@ -727,16 +733,20 @@ if NB:
                           ('t8', 'From deep', 'Name an NBA or WNBA player who made 8 threes in a game.'),
                           ('b7', 'Rim protectors', 'Name an NBA or WNBA player with 7 blocks in a game.'),
                           ('pr2020', 'Double-doubles', 'Name an NBA or WNBA player with a 20-point, 20-rebound game.')]:
-        c = Cat('h_' + sid, label, q, 'NBA games since 1983-84, WNBA since 1997.')
+        c = Cat('h_' + sid, label, q, 'Regular season or playoffs. NBA since 1983-84, WNBA since 1997.')
         for lg in ('00', '10'):
             for n in ST.get(sid + '_' + lg, '').split(';'):
                 if n: c.add(n, htier(n))
+        # playoffs since 2002 and the last two seasons, from ESPN box scores (Sarah, Dec 8: Ayo Dosunmu's 43 was a playoff game)
+        for n in HX.get(sid, ()):
+            n = HXN.get(key(n), n)
+            if key(n) not in c.e: c.add(n, htier(n))
         if sid == 'r20':
             # before 1983-84 (no game logs): every player on Wikipedia's single-game list (38+ any era, 30+ since 1976)
             # plus everyone with a 12+ career rebounding average from Wikipedia's career list. Sarah (Dec 7): Wilt and Russell were missing.
             for n, al in R20_OLD: c.add(n, htier(n), al)
         if sid == 'p40':
-            c.hint = 'NBA games from the 1983-84 season on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
+            c.hint = 'Regular season or playoffs. NBA from 1983-84 on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
         CATS.append(c)
 
 # ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------

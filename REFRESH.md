@@ -102,6 +102,11 @@ teams, places and things keep their hand tiers; their gems are hand-picked in
 Only `site/data/c_*.json` / `f_*.json` tiers change: `index.json` stays as it
 was, so past daily slates never move.
 
+Wikipedia rate-limits cloud clients hard, so one big prompt (1,000+ names) can
+take longer than a run. `--minutes` is checked after every batch of 50, and the
+lookups for an unfinished prompt are saved in `data/.fame_partial.json`, which
+is committed alongside `data/fame.json` so the next run carries on from there.
+
 ### Batch 7 data (Dec 2026)
 - `nfl_feats` also writes `nfl_season_recent.json` (2025+ season totals from ESPN box scores) and the 100/200-yard, 300/400-yard and 4/5-TD game feats.
 - `nfl_pen` writes `nfl_pen.json`: every flagged player by penalty type from nflverse play-by-play, 1999 on (last two seasons re-pulled each run).

@@ -1,5 +1,5 @@
 *.pyc
 __pycache__/
-data/.fame_partial.json
 data/f1/
 data/fame.json.tmp
+data/.fame_partial.json.tmp

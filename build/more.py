@@ -655,6 +655,20 @@ def add(g):
                 if sc and ly and any(a <= ly <= b for a, b in sc['stints']): d3.append((r['display_name'], g['nfl_tier'](r)))
         cat('c_d3', 'Small school', 'Name an NFL player who played Division III college football.', 'NCAA D3, from 1973 on. Transfers count.', d3,
             warm=['Pierre Garcon', 'London Fletcher', 'Fred Jackson', 'Ali Marpet', 'Cecil Shorts', 'Quinn Meinerz', 'Ben Bartch', 'Sam Mills', 'Ryan Ramczyk', 'Steven Hauschka', 'Matt Turk', 'Pete Metzelaars'])
+    # D3 All-Americans (Sarah, Dec 7): d3hoops.com teams 2001-02 on (men + women, 1st-5th team, no honorable mention),
+    # d3football.com first team 2001 on. Read from the sites by hand (data/d3_aa.json); refresh each spring.
+    if os.path.exists(D + 'd3_aa.json'):
+        aa = json.load(open(D + 'd3_aa.json'))
+        c = Cat('c_d3hoops', 'Small school', "Name a D3 basketball All-American from the last 25 years.", "Men's or women's, D3hoops.com All-America teams, 2001-02 on.")
+        for row in aa['hoops']: c.add(row[0], 4, row[1:])
+        for n in ['Duncan Robinson', 'Aaron Toomey', 'Sydney Moss', 'Kyle Myrick', 'Natalie Bruns', 'Ben Strong', 'Chris Davis', 'Troy Ruths']:
+            if key(n) in c.e: c.e[key(n)][1] = 0
+        c.min = 150; c.known = 5; c.once = 1; new.append(c)
+        c = Cat('c_d3fb', 'Small school', 'Name a D3 football first-team All-American.', 'D3football.com first team, 2001 on.')
+        for n in aa['football_first_team']: c.add(n, nt7(nflname(n)) if nflname(n) in people else 4)
+        for n in ['Pierre Garcon', 'Ali Marpet', 'Cecil Shorts', 'Jerrell Freeman', 'Ben Bartch', 'Andy Studebaker', 'Jason Trusnik', 'Jake Kumerow', 'Nate Kmic']:
+            if key(n) in c.e: c.e[key(n)][1] = 0
+        c.min = 150; c.known = 5; c.once = 1; new.append(c)
     # stadium former names and nicknames (checked against each venue's naming history)
     VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
            'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
@@ -1015,6 +1029,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+SPORT = {'basketball': 'c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'c_d3 qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

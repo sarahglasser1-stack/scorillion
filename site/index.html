@@ -693,7 +693,7 @@ async function loadPrompt(p){
 }
 function allPrompts(){
   const out=[];
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,label:c.label,q:c.q,hint:c.hint});
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:c.q,hint:c.hint});
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v) out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:f.q.replace("{v}",v),hint:f.hint,id:f.fam+":"+v});
   return out;
 }
@@ -728,7 +728,7 @@ function slateFor(day){
   const lastVr={};
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
-    const all=every.filter(p=>p.d<=d&&(!mix||mixOK(p))&&(d<EASY_FROM||easyOK(p)));
+    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p))&&(d<EASY_FROM||easyOK(p)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;

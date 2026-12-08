@@ -490,8 +490,8 @@ const MIX_CAP={football:3,basketball:3,baseball:1};
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
-  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","oly_nomed"]);
-const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
+  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed"]);
+const OTHER_FAM={city:()=>true, oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
 // From MIX2_FROM on (Sarah, Dec 8; moved up to Dec 9 = day 5 at her ask the same day: "80% US and 20% international, a bit less football, more baseball and soccer"):

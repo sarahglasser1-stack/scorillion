@@ -56,11 +56,37 @@ WIKI = {
            'Los Angeles Kiss players', 'Los Angeles Dons players', 'Los Angeles Bulldogs players', 'Los Angeles Buccaneers players',
            'Los Angeles Sharks players', 'Los Angeles Blades players', 'Los Angeles Monarchs players', 'Los Angeles Ice Dogs players',
            'Los Angeles D-Fenders players', 'Los Angeles Stars players', 'Hollywood Stars players', 'Los Angeles Riptide players'],
+    'chi': ['Chicago Bears players', 'Chicago Cardinals players', 'Chicago Bulls players', 'Chicago Cubs players', 'Chicago White Sox players',
+            'Chicago Blackhawks players', 'Chicago Sky players', 'Chicago Fire FC players', 'Chicago Red Stars players', 'Chicago Stars FC players',
+            'Chicago Wolves players', 'Chicago Rush players', 'Chicago Sting players', 'Chicago Stags players', 'Chicago Zephyrs players',
+            'Chicago Packers players', 'Chicago American Giants players', 'Chicago Whales players', 'Chicago Dogs players', 'Chicago Hounds players',
+            'Chicago Bruisers players', 'Chicago Blitz players', 'Chicago Enforcers players', 'Chicago Machine players'],
+    'ny': ['New York Yankees players', 'New York Mets players', 'New York Giants (NL) players', 'Brooklyn Dodgers players', 'Brooklyn Robins players',
+           'Brooklyn Superbas players', 'New York Giants players', 'New York Jets players', 'New York Titans (AFL) players', 'New York Knicks players',
+           'Brooklyn Nets players', 'New York Nets players', 'New York Rangers players', 'New York Islanders players', 'New York Americans players',
+           'New York Liberty players', 'New York City FC players', 'New York Red Bulls players', 'MetroStars players', 'NJ/NY Gotham FC players',
+           'Sky Blue FC players', 'New York Cosmos players', 'New York Cosmos (2010) players', 'New York Lizards players', 'New York Riptide players',
+           'Brooklyn Dodgers (NFL) players', 'New York Yankees (AAFC) players', 'New York Bulldogs players', 'New York Yanks players',
+           'Staten Island Yankees players', 'Brooklyn Cyclones players', 'New York Black Yankees players', 'New York Cubans players',
+           'Brooklyn Eagles players', 'New York Sirens players', 'PWHL New York players'],
+    'bos': ['Boston Red Sox players', 'Boston Braves players', 'Boston Beaneaters players', 'Boston Celtics players', 'Boston Bruins players',
+            'New England Patriots players', 'Boston Patriots players', 'New England Revolution players', 'Boston Breakers players',
+            'Boston Breakers (WUSA) players', 'Boston Pride players', 'Boston Fleet players', 'PWHL Boston players', 'Boston Cannons players',
+            'Boston Yanks players', 'Boston Redskins players', 'Boston Legacy FC players', 'Boston Minutemen players', 'Boston Blazers players'],
+    'phi': ['Philadelphia Phillies players', 'Philadelphia Athletics players', 'Philadelphia Eagles players', 'Philadelphia 76ers players',
+            'Philadelphia Warriors players', 'Philadelphia Flyers players', 'Philadelphia Union players', 'Philadelphia Wings players',
+            'Philadelphia Soul players', 'Philadelphia Stars players', 'Philadelphia Atoms players', 'Philadelphia Phantoms players',
+            'Philadelphia Fury players', 'Philadelphia Independence players', 'Philadelphia Quakers (NHL) players', 'Philadelphia Blazers players',
+            'Philadelphia Bell players', 'Frankford Yellow Jackets players', 'Philadelphia Stars (USFL) players', 'Philadelphia Charge players'],
 }
 # nflverse team codes while the team played in each city: (code, first season, last season)
 NFL = {'lv': [('LV', 2020, THIS_YEAR)],
        'la': [('RAM', 1946, 1994), ('LA', 1946, 1994), ('LA', 2016, THIS_YEAR), ('RAI', 1982, 1994), ('CHR', 1960, 1960),
-              ('LAC', 2017, THIS_YEAR), ('DON', 1946, 1949)]}
+              ('LAC', 2017, THIS_YEAR), ('DON', 1946, 1949)],
+       'chi': [('CHB', 1946, 1959), ('CHI', 1960, THIS_YEAR), ('CHC', 1946, 1959)],
+       'ny': [('NYG', 1946, THIS_YEAR), ('NYJ', 1963, THIS_YEAR), ('NYT', 1960, 1962), ('NYY', 1946, 1951), ('NYB', 1949, 1949), ('NY', 1952, 1959), ('BRK', 1946, 1948)],
+       'bos': [('NE', 1971, THIS_YEAR), ('BOS', 1946, 1970)],
+       'phi': [('PHI', 1946, THIS_YEAR)]}
 
 
 def nfl(city):
@@ -92,10 +118,11 @@ def aces():
 
 
 if __name__ == '__main__':
-    out = {}
-    for city in ('lv', 'la'):
+    only = sys.argv[1:]                    # e.g. chi ny: rebuild just those cities and keep the rest of cities.json
+    out = json.load(open(D + 'cities.json', encoding='utf-8')) if only and os.path.exists(D + 'cities.json') else {}
+    for city in only or WIKI:
         out[city] = {c: category(c) for c in WIKI[city]}
         out[city]['nflverse'] = nfl(city)
         print(city, {k: len(v) for k, v in out[city].items()}, flush=True)
-    out['lv']['espn_aces'] = aces()
+    if not only or 'lv' in only: out['lv']['espn_aces'] = aces()
     json.dump(out, open(D + 'cities.json', 'w'), ensure_ascii=False, indent=0, sort_keys=True)

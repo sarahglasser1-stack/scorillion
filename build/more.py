@@ -1335,6 +1335,56 @@ def add(g):
             'Lakers, Clippers, Dodgers, Angels (as Los Angeles), Rams and Chargers in LA, Raiders 1982-94, Kings, Sparks, Galaxy, LAFC, Angel City, Chivas USA and other LA pro teams.',
             [(n, btier(n)) for n in sorted(la)], fam='city',
             warm=['Kobe Bryant', 'LeBron James', 'Magic Johnson', 'Shohei Ohtani', 'Clayton Kershaw', 'Mike Trout', 'Wayne Gretzky', 'Matthew Stafford', 'Kawhi Leonard', 'Shaquille O\'Neal', 'Mookie Betts', 'Candace Parker'])
+    # More city, conference and division prompts (Sarah, Dec 8: "let's do more of these types of questions"), day 21+
+    def people_of(variants):
+        return {n: btier(n) for v in variants.values() for n in v}
+    if CITY:
+        LAH = {'chi': {('CHN', y) for y in range(1876, 2021)} | {('CHA', y) for y in range(1901, 2021)},
+               'ny': {(t, y) for t in ('NYA', 'NYN', 'BRO', 'NY1') for y in range(1883, 2021)},
+               'bos': {('BOS', y) for y in range(1901, 2021)} | {('BSN', y) for y in range(1876, 1953)},
+               'phi': {('PHI', y) for y in range(1883, 2021)} | {('PHA', y) for y in range(1901, 1955)}}
+        REC = {'chi': [('mlb_team', 'Cubs'), ('mlb_team', 'White Sox'), ('nba_team', 'Chicago Bulls'), ('nhl_alltime', 'Chicago Blackhawks'), ('wnba_alltime', 'Chicago Sky')],
+               'ny': [('mlb_team', 'Yankees'), ('mlb_team', 'Mets'), ('nba_team', 'New York Knicks'), ('nba_team', 'Brooklyn Nets'), ('nhl_alltime', 'New York Rangers'),
+                      ('nhl_alltime', 'New York Islanders'), ('wnba_alltime', 'New York Liberty')],
+               'bos': [('mlb_team', 'Red Sox'), ('nba_team', 'Boston Celtics'), ('nhl_alltime', 'Boston Bruins')],
+               'phi': [('mlb_team', 'Phillies'), ('nba_team', 'Philadelphia 76ers'), ('nhl_alltime', 'Philadelphia Flyers')]}
+        LAB = {'chi': 'Chicago', 'ny': 'New York', 'bos': 'Boston', 'phi': 'Philadelphia'}
+        cv = {}
+        for c, lab in LAB.items():
+            if c in CITY: cv[lab] = set().union(*CITY[c].values()) | lahman(LAH[c]) | set().union(*[fam_v(f, t) for f, t in REC[c]])
+        if cv:
+            FAMS.append(dict(fam='city', label='Cities', q='Name anyone who has played for a {v} pro team (years in that city only).',
+                             hint='Every pro team while it played there: majors, women\'s leagues, minor leagues and old leagues. Boston includes the Patriots and Revolution.',
+                             people=people_of(cv), variants=cv, known=5))
+    NF = json.load(open(D + 'nfl_franchises.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchises.json') else None
+    if NF:
+        DIV = {'AFC East': 'BUF MIA NE NYJ', 'AFC North': 'BAL CIN CLE PIT', 'AFC South': 'HOU IND JAX TEN', 'AFC West': 'DEN KC LV LAC',
+               'NFC East': 'DAL NYG PHI WAS', 'NFC North': 'CHI DET GB MIN', 'NFC South': 'ATL CAR NO TB', 'NFC West': 'ARI LA SF SEA'}
+        dv = {d_: set().union(*[set(NF.get(t, [])) for t in ts.split()]) for d_, ts in DIV.items()}
+        FAMS.append(dict(fam='nfl_div', label='NFL divisions', q='Name anyone who has played for an {v} team (any era).',
+                         hint='Franchise history counts (Baltimore Colts, Houston Oilers, Oakland Raiders, St. Louis Rams...). Played in a game.',
+                         people={**{n: btier(n) for v in dv.values() for n in v}}, variants=dv, known=5))
+    NBF = (g.get('NB') or {}).get('fp', {})
+    if NBF:
+        NBC = {'NBA Eastern Conference': ['Atlanta Hawks', 'Boston Celtics', 'Brooklyn Nets', 'Charlotte Hornets', 'Chicago Bulls', 'Cleveland Cavaliers', 'Detroit Pistons',
+                                          'Indiana Pacers', 'Miami Heat', 'Milwaukee Bucks', 'New York Knicks', 'Orlando Magic', 'Philadelphia 76ers', 'Toronto Raptors', 'Washington Wizards'],
+               'NBA Western Conference': ['Dallas Mavericks', 'Denver Nuggets', 'Golden State Warriors', 'Houston Rockets', 'LA Clippers', 'Los Angeles Lakers', 'Memphis Grizzlies',
+                                          'Minnesota Timberwolves', 'New Orleans Pelicans', 'Oklahoma City Thunder', 'Phoenix Suns', 'Portland Trail Blazers', 'Sacramento Kings',
+                                          'San Antonio Spurs', 'Utah Jazz']}
+        nv = {c: set().union(*[{x for x in NBF.get(t, '').split(';') if x} | fam_v('nba_team', t) for t in ts]) for c, ts in NBC.items()}
+        if all(nv.values()):
+            FAMS.append(dict(fam='nba_conf', label='NBA conferences', q='Name anyone who has played for a current {v} team (any era).',
+                             hint='Franchise history counts (SuperSonics, Vancouver Grizzlies, New Jersey Nets...).', people=people_of(nv), variants=nv, known=5))
+    WEST = ['Chicago Blackhawks', 'Colorado Avalanche', 'Dallas Stars', 'Minnesota Wild', 'Nashville Predators', 'St. Louis Blues', 'Winnipeg Jets',
+            'Anaheim Ducks', 'Calgary Flames', 'Edmonton Oilers', 'Los Angeles Kings', 'San Jose Sharks', 'Vancouver Canucks']
+    N16 = json.load(open(D + 'nhl_teams_2016.json', encoding='utf-8')) if os.path.exists(D + 'nhl_teams_2016.json') else {}
+    if all(fam_v('nhl_alltime', t) for t in WEST) and all(k in N16 for k in ('SEA', 'UTA', 'VGK')):
+        west = set().union(*[fam_v('nhl_alltime', t) | fam_v('nhl_team', t) for t in WEST]) | set().union(*[set(N16[k]) for k in ('SEA', 'UTA', 'VGK')])
+        if CITY: west |= set(CITY['lv'].get('Vegas Golden Knights players', []))
+        cat('conf_nhlw', 'NHL West', 'Name anyone who has played for a current NHL Western Conference team (any era).',
+            'Blackhawks, Avalanche, Stars, Wild, Predators, Blues, Mammoth, Jets, Ducks, Flames, Oilers, Kings, Sharks, Kraken, Canucks, Golden Knights. Franchise history counts.',
+            [(n, btier(n, npeople.get(n, 4))) for n in sorted(west)], fam='conf',
+            warm=['Wayne Gretzky', 'Connor McDavid', 'Nathan MacKinnon', 'Patrick Kane', 'Jonathan Toews', 'Leon Draisaitl', 'Joe Sakic', 'Bobby Hull', 'Teemu Selanne', 'Jarome Iginla'])
     NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
     SAF = {'S', 'SAF', 'FS', 'SS'}
     cat('n_saf', 'Safeties', 'Name an NFL safety.', 'Anyone listed at safety since 1974.',
@@ -1381,6 +1431,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade conf_nhle',
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade conf_nhle conf_nhlw',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

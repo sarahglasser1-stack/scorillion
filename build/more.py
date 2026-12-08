@@ -688,8 +688,81 @@ def add(g):
             for n, t, *al in MN['venues']: c.add(n, t, al)
         if c.id == 'leagues':
             for n, t, al in LG: c.add(n, t, al)
+    # Sarah (Dec 7): old and new names both count for every venue; full pass over NFL/MLB/NBA/NHL/MLS/WNBA homes.
+    # old and new names of the same building (Wikipedia naming histories)
+    VAL2 = {
+     'Oakland Coliseum': ['Oakland-Alameda County Coliseum', 'Network Associates Coliseum', 'McAfee Coliseum', 'Overstock.com Coliseum', 'O.co Coliseum', 'RingCentral Coliseum'],
+     'Gillette Stadium': ['CMGI Field'],
+     'EverBank Stadium': ['Jacksonville Municipal Stadium', 'Alltel Stadium', 'EverBank Field'],
+     'Sutter Health Park': ['Raley Field'],
+     'Wrigley Field': ['Weeghman Park', 'Cubs Park'],
+     'Honda Center': ['Arrowhead Pond of Anaheim', 'Arrowhead Pond', 'The Pond'],
+     'SAP Center': ['San Jose Arena', 'Compaq Center at San Jose', 'HP Pavilion at San Jose', 'HP Pavilion'],
+     'KeyBank Center': ['Marine Midland Arena', 'HSBC Arena', 'First Niagara Center'],
+     'Lenovo Center': ['Raleigh Entertainment and Sports Arena', 'RBC Center'],
+     'Amerant Bank Arena': ['National Car Rental Center', 'Office Depot Center', 'BankAtlantic Center', 'BB&T Center', 'FLA Live Arena'],
+     'Benchmark International Arena': ['Ice Palace', 'St. Pete Times Forum', 'Tampa Bay Times Forum'],
+     'Scotiabank Saddledome': ['Canadian Airlines Saddledome'],
+     'Nassau Coliseum': ['Nassau Veterans Memorial Coliseum', 'NYCB Live'],
+     'Metrodome': ['Hubert H. Humphrey Metrodome', 'Mall of America Field'],
+     'Edward Jones Dome': ['Trans World Dome', "The Dome at America's Center"],
+     'Candlestick Park': ['3Com Park', 'Monster Park'],
+     'Qualcomm Stadium': ['San Diego Stadium', 'SDCCU Stadium'],
+     'Riverfront Stadium': ['Cinergy Field'],
+     'Astrodome': ['Reliant Astrodome', 'NRG Astrodome'],
+     'Kingdome': ['Seattle Kingdome'],
+     'RFK Stadium': ['Robert F. Kennedy Memorial Stadium', 'D.C. Stadium'],
+     'Veterans Stadium': ['The Vet'],
+     'Providence Park': ['Civic Stadium', 'PGE Park', 'Jeld-Wen Field'],
+     'Subaru Park': ['PPL Park'],
+     'Dignity Health Sports Park': ['Home Depot Center'],
+     'Toyota Stadium': ['Pizza Hut Park', 'FC Dallas Stadium'],
+     'Shell Energy Stadium': ['PNC Stadium'],
+     'PayPal Park': ['Avaya Stadium', 'Earthquakes Stadium'],
+     'Inter&Co Stadium': ['Orlando City Stadium'],
+     'Michelob Ultra Arena': ['Mandalay Bay Events Center'],
+     'CareFirst Arena': ['Entertainment and Sports Arena'],
+    }
+    # former pro homes that weren't on the list at all, with every name they had
+    VNEW = [
+     ('Oracle Arena', 2, ['Oakland Arena', 'Oakland-Alameda County Coliseum Arena', 'The Arena in Oakland']),
+     ('ARCO Arena', 3, ['Sleep Train Arena', 'Power Balance Pavilion']),
+     ('Globe Life Park in Arlington', 3, ['The Ballpark in Arlington', 'Ameriquest Field in Arlington', 'Ameriquest Field', 'Rangers Ballpark in Arlington', 'Choctaw Stadium']),
+     ('Arlington Stadium', 4, []),
+     ('The Summit', 3, ['Compaq Center', 'Lakewood Church Central Campus']),
+     ('Reunion Arena', 3, []),
+     ('Market Square Arena', 4, []),
+     ('Brendan Byrne Arena', 3, ['Continental Airlines Arena', 'Izod Center', 'Meadowlands Arena']),
+     ('The Omni', 3, ['Omni Coliseum']),
+     ('Civic Arena', 3, ['Mellon Arena', 'The Igloo', 'Pittsburgh Civic Arena']),
+     ('The Palace of Auburn Hills', 2, ['The Palace']),
+     ('Northlands Coliseum', 3, ['Edmonton Coliseum', 'Skyreach Centre', 'Rexall Place']),
+     ('Hartford Civic Center', 4, ['XL Center']),
+     ('Capital Centre', 4, ['USAir Arena', 'US Airways Arena']),
+     ('Miami Arena', 4, []),
+     ('Orlando Arena', 4, ['Amway Arena', 'TD Waterhouse Centre']),
+     ('Bradley Center', 4, ['BMO Harris Bradley Center']),
+     ('Charlotte Coliseum', 4, []),
+     ('Kemper Arena', 4, []),
+     ('Los Angeles Memorial Sports Arena', 4, ['LA Sports Arena']),
+     ('Pacific Coliseum', 4, []),
+     ('Mohegan Sun Arena', 3, []),
+     ('College Park Center', 4, []),
+     ('Metropolitan Stadium', 4, []),
+     ('Cleveland Stadium', 3, ['Cleveland Municipal Stadium', 'Municipal Stadium']),
+     ('Mile High Stadium', 2, []),
+     ('Tampa Stadium', 4, ["Houlihan's Stadium", 'The Big Sombrero']),
+     ('Shibe Park', 4, ['Connie Mack Stadium']),
+     ('Griffith Stadium', 4, []),
+     ('Exhibition Stadium', 4, []),
+     ('Olympic Stadium (Montreal)', 3, ['Stade olympique', 'The Big O']),
+     ('Jarry Park', 4, ['Jarry Park Stadium']),
+     ('Foxboro Stadium', 3, ['Schaefer Stadium', 'Sullivan Stadium']),
+    ]
+    for vn, al in VAL2.items(): VAL[vn] = VAL.get(vn, []) + [a for a in al if a not in VAL.get(vn, [])]
     for c in CATS:
         if c.id == 'venue':
+            for n, t, al in VNEW: c.add(n, t, al)
             taken = {key(x): k for k, e in c.e.items() for x in [e[0]] + [a for a in e[2:] if isinstance(a, str)]}
             for vn, al in VAL.items():
                 e = c.e.get(key(vn))

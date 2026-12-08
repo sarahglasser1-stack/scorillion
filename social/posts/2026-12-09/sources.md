@@ -1,2 +1,2 @@
-- All-time unique players: from the 'Count today's Scorillion players' thread (17,356 as of 2026-12-08 8 AM ET). REFRESH the number the morning of posting and re-render.
+- All-time unique players: live count of Supabase plays rows via social/playercount.py, run right before publishing (Sarah, 2026-12-08).
 - Replaces the 12,021 olympic gold post at Sarah's request (2026-12-08).

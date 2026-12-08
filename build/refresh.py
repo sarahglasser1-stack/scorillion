@@ -441,6 +441,60 @@ def fetch_nba_rosters10():
     return {'nba_teams_2010.json': jdump({k: sorted(v) for k, v in sorted(res.items())})}
 
 
+def fetch_rosters10():
+    """2010-11 to 2015-16 team rosters for the other "since 2010" team prompts (Sarah, Dec 7-8: since 2016 is too few
+    for every sport). Only those six seasons; 2016 on stays in the *_teams_2016.json files.
+    nhl_teams_2010.json: {team abbrev: [players]} (NHL stats API, regular season, skaters and goalies);
+    epl_teams_2010.json: {club: [players with an appearance]} (Premier League API);
+    wnba_teams_2010.json: {current team name: [players]} (ESPN box scores, 2010-2015, regular season or playoffs)."""
+    import concurrent.futures as cf, datetime as dt
+    out = {}
+    nhl = collections.defaultdict(set)
+    for y in range(2010, 2016):
+        sid = f'gameTypeId=2 and seasonId={y}{y + 1}'
+        for rep, nm in (('skater/summary', 'skaterFullName'), ('goalie/summary', 'goalieFullName')):
+            for r in nhl_rows(rep, sid, [{'property': 'playerId', 'direction': 'ASC'}]):
+                for t in (r.get('teamAbbrevs') or '').split(','):
+                    if t: nhl[t.strip()].add(r[nm])
+    out['nhl_teams_2010.json'] = jdump({k: sorted(v) for k, v in sorted(nhl.items())})
+    club = lambda n: n.replace(' & ', ' and ')
+    epl = collections.defaultdict(set)
+    for c in getj(PL + 'competitions/1/compseasons', dict(page=0, pageSize=100))['content']:
+        y = re.search(r'(19|20)\d\d', c['label'])
+        if not y or not 2010 <= int(y.group(0)) <= 2015: continue
+        for t in pl_page_all('teams', dict(comps=1, compSeasons=int(c['id']))):
+            for r in pl_page_all('stats/ranked/players/appearances', dict(comps=1, compSeasons=int(c['id']), teams=int(t['id'])), 'stats'):
+                if r['value']: epl[club(t['name'])].add(r['owner']['name']['display'])
+    out['epl_teams_2010.json'] = jdump({k: sorted(v) for k, v in sorted(epl.items())})
+    cur = {t['team']['id']: t['team']['displayName'] for t in getj(ESPN_WNBA + 'teams')['sports'][0]['leagues'][0]['teams']}
+    days = []
+    for y in range(2010, 2016):
+        d = dt.date(y, 5, 1)
+        while d <= dt.date(y, 10, 31): days.append(d.strftime('%Y%m%d')); d += dt.timedelta(days=1)
+    def evs(day):
+        return [e['id'] for e in getj(ESPN_WNBA + 'scoreboard', dict(dates=day)).get('events', [])
+                if e.get('status', {}).get('type', {}).get('completed') and e.get('season', {}).get('type') in (2, 3)]
+    with cf.ThreadPoolExecutor(8) as ex: ids = sorted({i for l in ex.map(evs, days) for i in l})
+    def game(eid):
+        try: box = getj(ESPN_WNBA + 'summary', dict(event=eid))
+        except requests.HTTPError: return []
+        res = []
+        for side in box.get('boxscore', {}).get('players', []):
+            tm = cur.get(side.get('team', {}).get('id')) or side.get('team', {}).get('displayName')   # Sun: not in ESPN's current list
+            for st in side.get('statistics', [])[:1]:
+                for a in st.get('athletes', []):
+                    n = a.get('athlete', {}).get('displayName')
+                    if tm and n and not a.get('didNotPlay'): res.append((tm, n))
+        return res
+    w = collections.defaultdict(set)
+    with cf.ThreadPoolExecutor(8) as ex:
+        for res in ex.map(game, ids):
+            for tm, n in res: w[tm].add(n)
+    print(f'  [rosters10] WNBA {len(ids)} games', flush=True)
+    out['wnba_teams_2010.json'] = jdump({k: sorted(v) for k, v in sorted(w.items())})
+    return out
+
+
 # ---------- NFL penalties and ejections: nflverse play-by-play, 1999 to this week ----------
 def fetch_nfl_pen():
     """nfl_pen.json: {season: {penalty type: {gsis_id: count}, 'Ejected': {gsis_id: count}}}, regular season and
@@ -499,7 +553,7 @@ def fetch_nfl_def():
             'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
-FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
+FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, rosters10=fetch_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

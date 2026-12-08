@@ -1075,12 +1075,20 @@ if os.path.exists(D + 'nhl_teams_2016.json'):
     for ab, names in NT.items():
         if ab in FR and FR[ab] not in ('Arizona Coyotes', 'Utah Mammoth'):
             for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
-    winfam('nhl_team', 'Name anyone who has played for the {v} since the 2016-17 season.', 'Regular season, 2016-17 to today.', npeople, v)
+    if os.path.exists(D + 'nhl_teams_2010.json'):   # Sarah (Dec 7-8): since 2016 is too few for every sport, go back to 2010
+        for ab, names in json.load(open(D + 'nhl_teams_2010.json')).items():
+            if ab in FR and FR[ab] in v:
+                for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
+    winfam('nhl_team', 'Name anyone who has played for the {v} since the 2010-11 season.', 'Regular season, 2010-11 to today.', npeople, v)
 if os.path.exists(D + 'epl_teams_2016.json'):
     ET = json.load(open(D + 'epl_teams_2016.json')); v = collections.defaultdict(set)
     for cl, names in ET.items():
         for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
-    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2016-17 season.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
+    if os.path.exists(D + 'epl_teams_2010.json'):
+        for cl, names in json.load(open(D + 'epl_teams_2010.json')).items():
+            if CLUBN.get(cl, cl) in v:
+                for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
+    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2010-11 season.', '2010-11 season to today. One appearance counts.', ppeople, v, 80)
 mv = collections.defaultdict(set)
 for r in csv.DictReader(open(L + 'Appearances.csv')):
     if int(r['yearID']) >= 2010:   # Sarah (Dec 7-8): since 2016 is too few, go back to 2010
@@ -1105,6 +1113,12 @@ if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
                 if tm in v:
                     for n in names: v[tm].add(hp(HXN.get(key(n), n)))
             winfam(fam, 'Name anyone who has played for the {v} since the 2010-11 season.', 'Regular season or playoffs, 2010-11 to today.', hpeople, v, 90)
+            continue
+        if lg == 'wnba' and os.path.exists(D + 'wnba_teams_2010.json'):
+            for tm, names in json.load(open(D + 'wnba_teams_2010.json')).items():
+                if tm in v:
+                    for n in names: v[tm].add(hp(HXN.get(key(n), n)))
+            winfam(fam, 'Name anyone who has played for the {v} since 2010.', 'Regular season or playoffs, 2010 to today.', hpeople, v, 60)
             continue
         winfam(fam, 'Name anyone who has played for the {v} since the 2016-17 season.' if lg == 'nba' else 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
 

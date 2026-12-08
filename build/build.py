@@ -1185,9 +1185,9 @@ FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseb
 def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
 def cutoffs(n):
     """How many answers sit in each tier, by familiarity rank. Like Krillion's sheets: a handful of first-thought
-    answers, a few dozen crowd picks, and most of the list deep."""
+    answers, a few dozen crowd picks, ~15% buzzer-beaters, and most of the list deep."""
     c0 = min(10, max(3, round(1.2 * n ** .3))); c1 = min(c0 * 2, n)
-    c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5)))
+    c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5), c2 + round(.15 * n)))   # buzzer-beaters: ~15% of the list, like Krillion's Rare
     return c0, c1, c2, c3
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""

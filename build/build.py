@@ -1100,6 +1100,12 @@ if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
         v = collections.defaultdict(set)
         for tm, names in BT[lg].items():
             for n in names: v[tm].add(hp(n))
+        if lg == 'nba' and os.path.exists(D + 'nba_teams_2010.json'):   # Sarah (Dec 7-8): "the heat question seems so few. can we say since 2010?"
+            for tm, names in json.load(open(D + 'nba_teams_2010.json')).items():
+                if tm in v:
+                    for n in names: v[tm].add(hp(HXN.get(key(n), n)))
+            winfam(fam, 'Name anyone who has played for the {v} since the 2010-11 season.', 'Regular season or playoffs, 2010-11 to today.', hpeople, v, 90)
+            continue
         winfam(fam, 'Name anyone who has played for the {v} since the 2016-17 season.' if lg == 'nba' else 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
 
 FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']

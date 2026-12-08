@@ -408,6 +408,39 @@ def fetch_hoops_extra():
     return {'hoops_extra.json': jdump(dict(sorted(old.items())))}
 
 
+def fetch_nba_rosters10():
+    """nba_teams_2010.json: {current team name: [everyone who played for that franchise, 2010-11 through 2015-16,
+    regular season or playoffs]}, from ESPN box scores (a player listed as DNP doesn't count). nba_teams_2016.json
+    covers 2016-17 on; Sarah (Dec 7-8) wants NBA team prompts to run "since the 2010-11 season"."""
+    import concurrent.futures as cf, datetime as dt
+    cur = {t['team']['id']: t['team']['displayName'] for t in getj(ESPN_NBA + 'teams')['sports'][0]['leagues'][0]['teams']}
+    days = []
+    for y in range(2010, 2016):
+        d = dt.date(y, 10, 20)
+        while d <= dt.date(y + 1, 6, 25): days.append(d.strftime('%Y%m%d')); d += dt.timedelta(days=1)
+    def evs(day):
+        return [e['id'] for e in getj(ESPN_NBA + 'scoreboard', dict(dates=day)).get('events', [])
+                if e.get('status', {}).get('type', {}).get('completed') and e.get('season', {}).get('type') in (2, 3)]
+    with cf.ThreadPoolExecutor(8) as ex: ids = sorted({i for l in ex.map(evs, days) for i in l})
+    def game(eid):
+        try: box = getj(ESPN_NBA + 'summary', dict(event=eid))
+        except requests.HTTPError: return []
+        out = []
+        for side in box.get('boxscore', {}).get('players', []):
+            tm = cur.get(side.get('team', {}).get('id'))
+            for st in side.get('statistics', [])[:1]:
+                for a in st.get('athletes', []):
+                    n = a.get('athlete', {}).get('displayName')
+                    if tm and n and not a.get('didNotPlay'): out.append((tm, n))
+        return out
+    res = collections.defaultdict(set)
+    with cf.ThreadPoolExecutor(8) as ex:
+        for out in ex.map(game, ids):
+            for tm, n in out: res[tm].add(n)
+    print(f'  [nba_rosters10] {len(ids)} games', flush=True)
+    return {'nba_teams_2010.json': jdump({k: sorted(v) for k, v in sorted(res.items())})}
+
+
 # ---------- NFL penalties and ejections: nflverse play-by-play, 1999 to this week ----------
 def fetch_nfl_pen():
     """nfl_pen.json: {season: {penalty type: {gsis_id: count}, 'Ejected': {gsis_id: count}}}, regular season and
@@ -466,7 +499,7 @@ def fetch_nfl_def():
             'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
-FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
+FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

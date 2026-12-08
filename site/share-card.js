@@ -1,6 +1,6 @@
 /* Shareable result card (Sarah, Dec 8). Draws a spoiler-free summary of a finished game on a canvas:
    score, rank, height, the 7-round climb, tier tally, gem. No prompts, no answers.
-   fmt "wide" = 1920x1080 (16:9), "story" = 1080x1920 (9:16, Instagram/TikTok stories). */
+   fmt "story" = 1080x1920 (9:16, what the game uses), "wide" = 1920x1080 (16:9, kept for later). */
 (function(){
 const C={bg:"#0c1433",deep:"#060a16",chalk:"#f2eedf",dim:"#8d97b5",faint:"#4b5677",amber:"#ffc83a",red:"#ff5a4e",shadow:"#3a0d12",
   tiers:["#93a2c1","#7be0fb","#ec5f59","#987cf7","#c3a8ff","#f8d377"]};

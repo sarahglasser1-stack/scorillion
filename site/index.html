@@ -1158,15 +1158,14 @@ $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){sto
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify({player:id,day:(s&&s.date)||etDate(),num:(s&&s.num)||null})}).catch(()=>{})}catch(e){}}
-// share pic (Sarah, Dec 8): spoiler-free image of the game. 9:16 story on phones, 16:9 on computers.
+// share pic (Sarah, Dec 8): spoiler-free 9:16 story image of the game, on every device (she picked story only).
 // Phones: share sheet with the image + the emoji text. Anywhere that can't share files: download the png.
 async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;logShare();
-  const done=m=>{$("copied").textContent=m},t=total(g.results),phone=matchMedia("(pointer:coarse)").matches&&innerWidth<900;
-  const dt=g.date?new Date(g.date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}).toLowerCase():"";
+  const done=m=>{$("copied").textContent=m},t=total(g.results);
   const cv=document.createElement("canvas");await ShareCard.ready();
-  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}${phone||!dt?"":" · "+dt}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
+  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
     results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
-    tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},phone?"story":"wide");
+    tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
   const blob=await ShareCard.blob(cv),name=`scorillion-${g.num||"game"}.png`,file=new File([blob],name,{type:"image/png"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:$("shareText").textContent});return done("")}}
   catch(e){if(e&&e.name==="AbortError")return done("")}

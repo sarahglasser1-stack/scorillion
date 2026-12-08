@@ -1081,7 +1081,7 @@ def add(g):
      ('Phoenix Raceway', 4, ['Phoenix International Raceway', 'ISM Raceway']),
      ('Las Vegas Motor Speedway', 4, []),
      ('Pocono Raceway', 4, ['Pocono']),
-     ('Michigan International Speedway', 4, []),
+     ('Michigan International Speedway', 4, ['MIS', 'Michigan Speedway', 'Michigan']),
      ('Texas Motor Speedway', 4, []),
      ('Kansas Speedway', 4, []),
      ('EchoPark Speedway', 4, ['Atlanta Motor Speedway']),
@@ -1090,9 +1090,36 @@ def add(g):
      ('Homestead-Miami Speedway', 4, []),
      ('Sonoma Raceway', 4, ['Sears Point', 'Infineon Raceway']),
      ('Road America', 4, []),
-     ('Long Beach Street Circuit', 4, []),
+     ('Long Beach Street Circuit', 4, ['Long Beach', 'Grand Prix of Long Beach']),
+     # NASCAR / IndyCar / sports-car tracks (Sarah, Dec 8: keep every NASCAR venue)
+     ('Nashville Superspeedway', 4, []),
+     ('Nashville Fairgrounds Speedway', 4, ['Fairgrounds Speedway']),
+     ('Chicagoland Speedway', 4, []),
+     ('Chicago Street Course', 4, []),
+     ('Kentucky Speedway', 4, []),
+     ('Iowa Speedway', 4, []),
+     ('World Wide Technology Raceway', 4, ['Gateway Motorsports Park', 'Gateway International Raceway', 'WWT Raceway']),
+     ('New Hampshire Motor Speedway', 4, ['New Hampshire International Speedway', 'Loudon']),
+     ('Auto Club Speedway', 4, ['California Speedway', 'Fontana']),
+     ('North Wilkesboro Speedway', 4, ['North Wilkesboro']),
+     ('Rockingham Speedway', 4, ['North Carolina Speedway', 'Rockingham']),
+     ('Bowman Gray Stadium', 4, ['Bowman Gray']),
+     ('Eldora Speedway', 4, ['Eldora']),
+     ('Knoxville Raceway', 4, []),
+     ('Milwaukee Mile', 4, []),
+     ('Nazareth Speedway', 4, []),
+     ('Mid-Ohio Sports Car Course', 4, ['Mid-Ohio']),
+     ('Barber Motorsports Park', 4, ['Barber']),
+     ('Streets of St. Petersburg', 4, ['St. Petersburg street circuit', 'Grand Prix of St. Petersburg']),
+     ('Exhibition Place', 4, ['Toronto street circuit']),
+     ('Portland International Raceway', 4, []),
+     ('Thompson Speedway', 4, []),
+     ('Sebring International Raceway', 4, ['Sebring']),
+     ('Michelin Raceway Road Atlanta', 4, ['Road Atlanta']),
+     ('Lime Rock Park', 4, ['Lime Rock']),
+     ('Virginia International Raceway', 4, ['VIR']),
     ]
-    VAL4 = {'Arena Corinthians': ['Neo Quimica Arena']}
+    VAL4 = {'Arena Corinthians': ['Neo Quimica Arena'], 'Laguna Seca': ['WeatherTech Raceway Laguna Seca', 'Mazda Raceway Laguna Seca'], 'Charlotte Motor Speedway': ['Charlotte Roval']}
     VAL2.update(VAL4)
     for vn, al in VAL2.items(): VAL[vn] = VAL.get(vn, []) + [a for a in al if a not in VAL.get(vn, [])]
     for c in CATS:

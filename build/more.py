@@ -759,10 +759,49 @@ def add(g):
      ('Jarry Park', 4, ['Jarry Park Stadium']),
      ('Foxboro Stadium', 3, ['Schaefer Stadium', 'Sullivan Stadium']),
     ]
+    # well-known stadiums, grounds, tracks and arenas outside North America (Sarah, Dec 7: "missing tons of foreign stadiums")
+    VINTL = [
+     ('Luzhniki Stadium', 3, ['Luzhniki']), ('Beijing National Stadium', 2, ["Bird's Nest"]),
+     ('Gelora Bung Karno Stadium', 4, ['Gelora Bung Karno']), ('Rungrado 1st of May Stadium', 4, ['Rungrado May Day Stadium']),
+     ('Volksparkstadion', 4, []), ('Deutsche Bank Park', 4, ['Waldstadion', 'Commerzbank-Arena']), ('MHPArena', 4, ['Neckarstadion', 'Gottlieb-Daimler-Stadion']),
+     ('Stade Louis II', 4, []), ('Stade Pierre-Mauroy', 4, []), ('Allianz Riviera', 4, []),
+     ('Estadi Olimpic Lluis Companys', 3, ['Montjuic', 'Estadi Olimpic de Montjuic']), ('Stadio San Nicola', 4, []), ("Stadio Renato Dall'Ara", 4, []),
+     ('King Baudouin Stadium', 3, ['Heysel Stadium', 'Heysel', 'Stade Roi Baudouin']), ('Ataturk Olympic Stadium', 4, []),
+     ('Rams Park', 4, ['Turk Telekom Stadium', 'Turk Telekom Arena']), ('Karaiskakis Stadium', 4, []), ('Parken Stadium', 4, ['Parken']),
+     ('Strawberry Arena', 4, ['Friends Arena']), ('Ullevaal Stadion', 4, []), ('Ullevi', 4, ['Nya Ullevi']),
+     ('Puskas Arena', 4, ['Ferenc Puskas Stadium', 'Nepstadion']), ('PGE Narodowy', 4, ['Stadion Narodowy', 'National Stadium Warsaw']),
+     ('Krestovsky Stadium', 4, ['Gazprom Arena', 'Saint Petersburg Stadium']), ('Lusail Stadium', 3, ['Lusail Iconic Stadium']),
+     ('Khalifa International Stadium', 4, []), ('King Fahd International Stadium', 4, []), ('Azadi Stadium', 4, []),
+     ('Saitama Stadium 2002', 4, ['Saitama Stadium']), ('International Stadium Yokohama', 4, ['Yokohama International Stadium']), ('Seoul World Cup Stadium', 4, []),
+     ('Tokyo Dome', 2, ['Big Egg']), ('Koshien Stadium', 3, ['Hanshin Koshien Stadium', 'Koshien']), ('Jamsil Baseball Stadium', 4, []),
+     ('Estadio Latinoamericano', 4, []), ('Hiram Bithorn Stadium', 4, ['Estadio Hiram Bithorn']),
+     ('M. Chinnaswamy Stadium', 3, ['Chinnaswamy']), ('Arun Jaitley Stadium', 4, ['Feroz Shah Kotla', 'Kotla']), ('Gaddafi Stadium', 4, []),
+     ('Galle International Stadium', 4, []), ('Basin Reserve', 4, []), ('Emirates Old Trafford', 4, ['Old Trafford Cricket Ground']),
+     ('Sharjah Cricket Stadium', 4, []), ('Dubai International Cricket Stadium', 4, []), ('Kensington Oval', 4, []), ('Sabina Park', 4, []), ("Queen's Park Oval", 4, []),
+     ('Stadium Australia', 3, ['Accor Stadium', 'ANZ Stadium', 'Telstra Stadium']), ('Docklands Stadium', 3, ['Marvel Stadium', 'Telstra Dome', 'Colonial Stadium']),
+     ('Suncorp Stadium', 4, ['Lang Park']), ('Sydney Football Stadium', 4, ['Allianz Stadium Sydney']), ('Kings Park Stadium', 4, ['Kings Park']), ('Loftus Versfeld', 4, []),
+     ('McMahon Stadium', 4, []), ('TD Place Stadium', 4, ['Lansdowne Park', 'Frank Clair Stadium']),
+     ('Imola', 3, ['Autodromo Enzo e Dino Ferrari']), ('Hungaroring', 3, []), ('Circuit Zandvoort', 3, ['Zandvoort']), ('Yas Marina Circuit', 3, ['Yas Marina']),
+     ('Marina Bay Street Circuit', 3, ['Marina Bay']), ('Albert Park Circuit', 3, ['Albert Park', 'Melbourne Grand Prix Circuit']), ('Baku City Circuit', 3, ['Baku']),
+     ('Jeddah Corniche Circuit', 4, []), ('Lusail International Circuit', 4, ['Losail International Circuit', 'Losail']), ('Bahrain International Circuit', 3, ['Sakhir']),
+     ('Red Bull Ring', 3, ['Osterreichring', 'A1-Ring']), ('Circuit Gilles Villeneuve', 3, ['Gilles Villeneuve']), ('Circuit de Barcelona-Catalunya', 3, ['Circuit de Catalunya', 'Catalunya']),
+     ('Autodromo Hermanos Rodriguez', 3, ['Hermanos Rodriguez']), ('Las Vegas Strip Circuit', 3, ['Las Vegas Strip']), ('Miami International Autodrome', 3, []),
+     ('Shanghai International Circuit', 3, []), ('Hockenheimring', 3, ['Hockenheim']), ('Circuit Paul Ricard', 4, ['Paul Ricard']), ('Sepang International Circuit', 4, ['Sepang']),
+     ('Istanbul Park', 4, []), ('Mount Panorama Circuit', 4, ['Mount Panorama', 'Bathurst']), ('Brands Hatch', 4, []),
+     ('Louis Armstrong Stadium', 3, []), ('Margaret Court Arena', 4, []), ('Indian Wells Tennis Garden', 3, ['Indian Wells']), ('Court Suzanne Lenglen', 4, ['Suzanne Lenglen']),
+     ('Longchamp Racecourse', 4, ['Longchamp', 'ParisLongchamp']), ('Epsom Downs', 3, ['Epsom']), ('Flemington Racecourse', 3, ['Flemington']), ('Meydan Racecourse', 4, ['Meydan']),
+     ('The O2 Arena', 3, ['O2 Arena', 'The O2', 'Millennium Dome']), ('OVO Arena Wembley', 4, ['Wembley Arena', 'Empire Pool']),
+     ('AO Arena', 4, ['Manchester Arena', 'MEN Arena', 'Manchester Evening News Arena']), ('Accor Arena', 4, ['Bercy', 'Palais Omnisports de Paris-Bercy', 'AccorHotels Arena']),
+     ('Saitama Super Arena', 4, []), ('Palau Sant Jordi', 4, []), ('Uber Arena', 4, ['O2 World']), ('Lanxess Arena', 4, ['Kolnarena']),
+     ('Royal Liverpool', 4, ['Hoylake']), ("Royal St George's", 4, []), ('Royal Portrush', 4, []), ('Le Golf National', 4, []), ('The Belfry', 4, []),
+     ('Crucible Theatre', 3, ['The Crucible']), ('Alexandra Palace', 3, ['Ally Pally']),
+    ]
+    VAL3 = {'F.N.B. Stadium': ['Soccer City'], 'Emirates Stadium': ['Ashburton Grove'], 'Groupama Stadium': ['Parc Olympique Lyonnais'], 'Stade Velodrome': ['Orange Velodrome']}
+    VAL2.update(VAL3)
     for vn, al in VAL2.items(): VAL[vn] = VAL.get(vn, []) + [a for a in al if a not in VAL.get(vn, [])]
     for c in CATS:
         if c.id == 'venue':
-            for n, t, al in VNEW: c.add(n, t, al)
+            for n, t, al in VNEW + VINTL: c.add(n, t, al)
             taken = {key(x): k for k, e in c.e.items() for x in [e[0]] + [a for a in e[2:] if isinstance(a, str)]}
             for vn, al in VAL.items():
                 e = c.e.get(key(vn))

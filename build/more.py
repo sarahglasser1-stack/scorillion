@@ -1306,10 +1306,81 @@ def add(g):
                     if taken.get(key(a), key(vn)) != key(vn): raise SystemExit(f'venue alias {a} already belongs to {taken[key(a)]}')
                     if a not in e: e.append(a); taken[key(a)] = key(vn)
 
+    # ---------- Sarah's Dec 8 edits to the Dec 10-15 games (swapped in by SLATE_EDIT in site/index.html) ----------
+    best = {}                                   # best known tier for a name across every prompt built so far
+    for c_ in CATS + new:
+        for k_, e_ in c_.e.items(): best[k_] = min(best.get(k_, 9), e_[1])
+    btier = lambda n, d=4: min(best.get(key(n), 9), d)
+    def fam_v(fam, name):
+        for f in FAMS:
+            if f['fam'] == fam:
+                for v, names in f['variants'].items():
+                    if v == name or v.startswith(name + ' '): return set(names)
+        return set()
+    def lahman(teams):
+        return {g['mname'](r['playerID']) for r in csv.DictReader(open(g['L'] + 'Appearances.csv'))
+                if (r['teamID'], int(r['yearID'])) in teams and r['playerID'] in g['P']}
+    CITY = json.load(open(D + 'cities.json', encoding='utf-8')) if os.path.exists(D + 'cities.json') else None
+    if CITY:
+        lv = set().union(*CITY['lv'].values()) | fam_v('nhl_team', 'Vegas Golden Knights')
+        cat('city_lv', 'Las Vegas', 'Name anyone who has played for a Las Vegas pro team (Vegas years only).',
+            'Raiders 2020 on, Golden Knights, Aces 2018 on, plus the Aviators/51s/Stars, Silver Knights, Wranglers, Thunder, Lights FC and other Vegas pro teams.',
+            [(n, btier(n)) for n in sorted(lv)], fam='city',
+            warm=['Davante Adams', 'Derek Carr', "A'ja Wilson", 'Marc-Andre Fleury', 'Jack Eichel', 'Josh Jacobs', 'Maxx Crosby', 'Kelsey Plum', 'Mark Stone', 'Brock Bowers'])
+        dodgers = {(t, y) for y in range(1958, 2021) for t in ('LAN',)} | {('LAA', y) for y in list(range(1961, 1966)) + list(range(2005, 2021))}
+        la = (set().union(*CITY['la'].values()) | lahman(dodgers) | fam_v('mlb_team', 'Dodgers') | fam_v('mlb_team', 'Angels')
+              | fam_v('nba_team', 'Los Angeles Lakers') | fam_v('nba_team', 'LA Clippers') | fam_v('nhl_alltime', 'Los Angeles Kings')
+              | fam_v('wnba_alltime', 'Los Angeles Sparks'))
+        cat('city_la', 'Los Angeles', 'Name anyone who has played for an LA pro team (LA years only).',
+            'Lakers, Clippers, Dodgers, Angels (as Los Angeles), Rams and Chargers in LA, Raiders 1982-94, Kings, Sparks, Galaxy, LAFC, Angel City, Chivas USA and other LA pro teams.',
+            [(n, btier(n)) for n in sorted(la)], fam='city',
+            warm=['Kobe Bryant', 'LeBron James', 'Magic Johnson', 'Shohei Ohtani', 'Clayton Kershaw', 'Mike Trout', 'Wayne Gretzky', 'Matthew Stafford', 'Kawhi Leonard', 'Shaquille O\'Neal', 'Mookie Betts', 'Candace Parker'])
+    NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
+    SAF = {'S', 'SAF', 'FS', 'SS'}
+    cat('n_saf', 'Safeties', 'Name an NFL safety.', 'Anyone listed at safety since 1974.',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if SAF & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def',
+        warm=['Ed Reed', 'Troy Polamalu', 'Brian Dawkins', 'Kam Chancellor', 'Earl Thomas', 'Derwin James', 'Kyle Hamilton', 'Minkah Fitzpatrick'])
+    if PR:
+        cat('pl_deb00', 'Premier League', 'Name a player who made his Premier League debut in 2000-01 or later.', 'First Premier League appearance in the 2000-01 season or after.',
+            [(f[1], ppeople.get(f[1], 3)) for f in PR if f[1] in ppeople and f[4].isdigit() and int(f[4]) >= 2000], fam='epl_decade',
+            warm=['Cristiano Ronaldo', 'Wayne Rooney', 'Mohamed Salah', 'Erling Haaland', 'Harry Kane', 'Sergio Aguero', 'Didier Drogba', 'Kevin De Bruyne'])
+    EAST = ['Boston Bruins', 'Buffalo Sabres', 'Detroit Red Wings', 'Florida Panthers', 'Montreal Canadiens', 'Ottawa Senators', 'Tampa Bay Lightning',
+            'Toronto Maple Leafs', 'Carolina Hurricanes', 'Columbus Blue Jackets', 'New Jersey Devils', 'New York Islanders', 'New York Rangers',
+            'Philadelphia Flyers', 'Pittsburgh Penguins', 'Washington Capitals']
+    east = set().union(*[fam_v('nhl_alltime', t) | fam_v('nhl_team', t) for t in EAST])
+    if all(fam_v('nhl_alltime', t) for t in EAST):
+        cat('conf_nhle', 'NHL East', 'Name anyone who has played for a current NHL Eastern Conference team (any era).',
+            'Bruins, Sabres, Red Wings, Panthers, Canadiens, Senators, Lightning, Maple Leafs, Hurricanes, Blue Jackets, Devils, Islanders, Rangers, Flyers, Penguins, Capitals. Franchise history counts.',
+            [(n, btier(n, npeople.get(n, 4))) for n in sorted(east)], fam='conf',
+            warm=['Wayne Gretzky', 'Sidney Crosby', 'Alex Ovechkin', 'Mario Lemieux', 'Bobby Orr', 'Steve Yzerman', 'Gordie Howe', 'Auston Matthews', 'Nikita Kucherov', 'Brad Marchand'])
+    # Olympians who never won a medal: Olympedia through Beijing 2022 (data/oly_nomed.json, build/olympedia_nomed.py; by
+    # athlete id, so namesakes don't matter), then 2018-2026 entrants from Wikipedia's competitor categories
+    # (data/oly_competitors_recent.json, build/wiki_oly_competitors.py). Anyone who medaled at any Games is out.
+    if os.path.exists(D + 'oly_nomed.json') and os.path.exists(D + 'oly_competitors_recent.json'):
+        ON = json.load(open(D + 'oly_nomed.json', encoding='utf-8'))
+        later = {key(r['n']) for r in g['RECENT']}                         # 2018-2026 medalists
+        won = later | {key(n) for n in ON['medaled']}
+        nm = {}
+        for n in ON['nomed']:
+            if key(n) not in later: nm.setdefault(key(n), (n, g['oalts'](n)))
+        junk = re.compile(r'\d{4}|season|team|national|squad|competition|tournament|championship', re.I)
+        for games, names in json.load(open(D + 'oly_competitors_recent.json', encoding='utf-8')).items():
+            for n in names:
+                if not junk.search(n) and key(n) not in won: nm.setdefault(key(n), (n, []))
+        c_ = Cat('oly_nomed', 'Olympians', 'Name an Olympian who never won a medal.', 'Competed at any Summer or Winter Games, 1896 to 2026, and never medaled.', fam='oly_nomed')
+        for k_, (n, al) in sorted(nm.items()): c_.add(n, btier(n), al)
+        for n in ['Eddie Edwards', 'Lolo Jones', 'Tonya Harding', 'Steve Prefontaine', 'Mary Decker-Slaney', 'Yao Ming', 'Dirk Nowitzki', 'Steve Nash',
+                  'Luka Doncic', 'Giannis Antetokounmpo', 'Shai Gilgeous-Alexander', 'Cristiano Ronaldo', 'Mohamed Salah', 'Ryan Giggs', 'Luis Suarez',
+                  'Rory McIlroy', 'Jon Rahm', 'Naomi Osaka', 'Andy Roddick', 'Eric Moussambani', 'Pita Taufatofua', 'Elizabeth Swaney']:
+            if key(n) in c_.e: c_.e[key(n)][1] = 0
+            elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', 'oly_nomed', n)
+        for n, al in {'Eddie Edwards': ['Eddie the Eagle'], 'Mary Decker-Slaney': ['Mary Decker', 'Mary Slaney'], 'Eric Moussambani': ['Eric the Eel']}.items():
+            if key(n) in c_.e: c_.e[key(n)] += [a for a in al if a not in c_.e[key(n)]]
+        new.append(c_)
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade conf_nhle',
+         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

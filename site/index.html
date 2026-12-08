@@ -490,7 +490,7 @@ const MIX_CAP={football:3,basketball:3,baseball:1};
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
-  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls"]);
+  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","oly_nomed"]);
 const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
@@ -500,7 +500,7 @@ const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skati
 // "name someone picked in the 2015 NFL draft (the Jameis Winston draft) and obv jameis wouldn't count").
 const NO1_FROM=5;
 const MIX2_FROM=5, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
-const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
+const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3","pl_deb00"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
   wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",
   epl_team:v=>BIG_TEAMS.epl_team.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United"};
@@ -724,7 +724,7 @@ const NOTE_FROM=5;
 const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   put("h_td h_r20 h_a15 h_t8 h_b7 h_pr2020 h_s6 h_p30r15 h_a12 h_t7 h_p35","(1983-84 onwards)");
   put("f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 f_rush100 f_rec100 f_pass300 f_s1000r f_s1000c f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm qb_10td qb_rtd wr_rtd rb_ctd rb_10td te_5td","(1999 onwards)");
-  put("qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr wr_r2 wr_r3 wr_undr rb_r2 rb_r3 rb_undr te_r2 te_r3 te_undr n_te n_lb n_db n_dl n_undrafted n_top5 n_late n_k n_w340 n_h80 n_short nfl_r1 nfl_r1pos nfl_round nfl_draftteam","(1974 onwards)");
+  put("qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr wr_r2 wr_r3 wr_undr rb_r2 rb_r3 rb_undr te_r2 te_r3 te_undr n_te n_lb n_db n_dl n_undrafted n_top5 n_late n_k n_w340 n_h80 n_short n_saf nfl_r1 nfl_r1pos nfl_round nfl_draftteam","(1974 onwards)");
   put("h_tech h_flag","(2002-03 onwards)"); put("k_susp","(2009-10 onwards)"); put("b_ped","(2005 onwards)"); put("c_d3fb","(2001 onwards)");
   put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
   return m})();
@@ -801,6 +801,7 @@ function slateFor(day){
       const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p);
     }
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
+    for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{})){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
     // easiest first, hardest last, still never the same sport twice in a row
     const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const rest=s.slice().sort((a,b)=>W(b)-W(a)), ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
@@ -809,8 +810,24 @@ function slateFor(day){
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
     out=ord;
   }
-  return out;
+  return editSlate(out,day,every);
 }
+// Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
+// swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
+const SLATE_EDIT={
+  5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},
+  6:{swap:{"wnba_alltime:Las Vegas Aces":"city_lv"}},
+  7:{swap:{"epl_decade:2000s":"pl_deb00"}},
+  8:{swap:{"oly_sport:boxing":"oly_nomed"}},
+  9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle"}},
+  10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la"}},
+  11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf"},order:["wc_3","h_b7","nfl_college:Florida","h_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+};
+function editSlate(s,day,every){const E=SLATE_EDIT[day]; if(!E) return s;
+  const byId=id=>every.find(p=>p.id===id);
+  let o=s.map(p=>{const n=E.swap&&E.swap[p.id]&&byId(E.swap[p.id]);return n||p});
+  if(E.order){const r=E.order.map(id=>o.find(p=>p.id===id)); if(r.every(Boolean)&&r.length===o.length) o=r}
+  return o}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ================= SCENE ================= */

@@ -495,7 +495,7 @@ for pid, pr in P.items():
     if G[pid] > 0 and pr['nameFirst'].strip() and pr['debut'][:4].isdigit():
         deb[pr['debut'][:3] + '0s'].add(mname(pid))
 for r in CHAD:
-    if r['name_first'] and r['mlb_played_first'] and int(r['mlb_played_first']) >= 2022:
+    if r['name_first'] and r['mlb_played_first'] and int(r['mlb_played_first']) >= 2021:   # Lahman 2021.2 stops at the 2020 season
         n = f"{r['name_first']} {r['name_last']}".strip(); deb['2020s'].add(n); mpeople.setdefault(n, 4)
 FAMS.append(dict(fam='mlb_decade', label='MLB by decade', q='Name an MLB player who debuted in the {v}.', hint='Their first big-league game came in that decade.',
                  people=mpeople, variants={d: v for d, v in deb.items() if len(v) >= 150}))
@@ -1192,9 +1192,9 @@ FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseb
 def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
 def cutoffs(n):
     """How many answers sit in each tier, by familiarity rank. Like Krillion's sheets: a handful of first-thought
-    answers, a few dozen crowd picks, and most of the list deep."""
+    answers, a few dozen crowd picks, ~15% buzzer-beaters, and most of the list deep."""
     c0 = min(10, max(3, round(1.2 * n ** .3))); c1 = min(c0 * 2, n)
-    c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5)))
+    c2 = min(n, max(c1 + 6, round(2.2 * n ** .5))); c3 = min(n, max(c2 + 12, round(6 * n ** .5), c2 + round(.15 * n)))   # buzzer-beaters: ~15% of the list, like Krillion's Rare
     return c0, c1, c2, c3
 # ---------- guardrails on top of the read counts (2026-12-08) ----------
 # Wikipedia reads swing with news (a burst put Jordan Cameron next to Travis Kelce) and namesakes share a page's reads.

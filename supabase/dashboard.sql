@@ -10,6 +10,22 @@ alter table public.guesses add column if not exists tz text;
 do $$ begin  -- NOT VALID: checks new rows only, so the busy guesses table isn't scanned or locked for long
   alter table public.guesses add constraint guesses_tz_len check (length(tz) <= 64) not valid;
 exception when duplicate_object then null; end $$;
+-- where the visit came from (x.com, instagram app, direct...) and share-button taps (added Dec 8)
+alter table public.guesses add column if not exists ref text;
+do $$ begin
+  alter table public.guesses add constraint guesses_ref_len check (length(ref) <= 64) not valid;
+exception when duplicate_object then null; end $$;
+create table if not exists public.shares (
+  id bigint generated always as identity primary key,
+  player text not null check (length(player) between 8 and 64),
+  day text not null check (day ~ '^\d{4}-\d{2}-\d{2}$'),
+  num int,
+  created_at timestamptz not null default now()
+);
+create index if not exists shares_day on public.shares (day);
+alter table public.shares enable row level security;
+drop policy if exists "log shares" on public.shares;
+create policy "log shares" on public.shares for insert to anon with check (true);
 
 create table if not exists public.dash_cache (
   day text primary key,
@@ -31,12 +47,12 @@ begin
   if out is not null then return out; end if;
 
   with r as (   -- each player's first try at each round of the daily game
-    select distinct on (player, round) player, round, prompt, tier, ms, answer, tz, created_at
+    select distinct on (player, round) player, round, prompt, tier, ms, answer, tz, ref, created_at
     from guesses where day = d and mode = 'daily'
     order by player, round, created_at
   ),
   p as (        -- one row per player: score (same points as the game), rounds played, first guess time, zone
-    select player, count(*) as rounds, min(created_at) as first_at, max(tz) as tz,
+    select player, count(*) as rounds, min(created_at) as first_at, max(tz) as tz, max(ref) as ref,
            sum(case tier when 0 then 10 when 1 then 15 when 2 then 30 when 3 then 60
                          when 4 then 85 when 5 then 100 else 0 end) as score
     from r group by player
@@ -61,6 +77,8 @@ begin
     'hours_et', (select coalesce(jsonb_object_agg(h, n), '{}') from
                 (select extract(hour from first_at at time zone 'America/New_York')::int as h, count(*) as n
                  from p group by 1) x),
+    'ref', (select coalesce(jsonb_object_agg(z, n), '{}') from
+                (select coalesce(ref, '?') as z, count(*) as n from p group by 1) x),
     'tz', (select coalesce(jsonb_object_agg(z, n), '{}') from
                 (select coalesce(tz, '?') as z, count(*) as n from p group by 1) x),
     'prompts', (select coalesce(jsonb_agg(x order by x.round), '[]') from
@@ -89,3 +107,43 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.dash_total() from public;
 grant execute on function public.dash_total() to anon;
+
+-- Drop-off and return rate for one day (kept separate from dash_day so each call stays quick).
+-- quit: for each number of prompts finished (1-7), how many players stopped there and how often their
+-- last prompt was a brick. returning: players that day who also played the day before.
+create or replace function public.dash_flow(d text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  today text := to_char(now() at time zone 'America/New_York', 'YYYY-MM-DD');
+  prev text;
+  out jsonb;
+begin
+  if d !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
+  select stats into out from dash_cache where day = d || ':flow';
+  if out is not null then return out; end if;
+  prev := to_char(d::date - 1, 'YYYY-MM-DD');
+  with r as (
+    select distinct on (player, round) player, round, (answer is null) as brick
+    from guesses where day = d and mode = 'daily' order by player, round, created_at),
+  l as (select distinct on (player) player, round, brick from r order by player, round desc),
+  b as (select round, avg(brick::int) as rate from r group by 1)
+  select jsonb_build_object(
+    'quit', (select coalesce(jsonb_agg(x order by x.done), '[]') from
+              (select l.round + 1 as done, count(*) as players,
+                      round(100.0 * avg(l.brick::int), 1) as last_brick_pct,
+                      round(100.0 * max(b.rate), 1) as round_brick_pct
+               from l join b using (round) group by l.round) x),
+    'returning', (select count(*) from (select distinct player from guesses where day = d) a
+                  join (select distinct player from guesses where day = prev) p using (player)),
+    'prev_players', (select count(distinct player) from guesses where day = prev),
+    'share_taps', (select count(*) from shares where day = d),
+    'sharers', (select count(distinct player) from shares where day = d)
+  ) into out;
+  if d < today and now() at time zone 'America/New_York' > (d::date + 1) + interval '1 hour' then
+    insert into dash_cache(day, stats) values (d || ':flow', out) on conflict (day) do nothing;
+  end if;
+  return out;
+end $$;
+revoke all on function public.dash_flow(text) from public;
+grant execute on function public.dash_flow(text) to anon;

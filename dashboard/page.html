@@ -85,6 +85,10 @@ footer{color:var(--faint);font-size:13px}
     <h2 style="margin-top:22px">US by time zone</h2><div class="rows" id="us"></div></div>
 </div></section>
 
+<section class="band"><div class="card">
+  <h2>Where players come from</h2><p class="sub" id="refSub">the site or app that sent them to the game</p><div class="rows" id="ref"></div>
+</div></section>
+
 <section class="band"><div class="grid2">
   <div class="card"><h2>Today's scores</h2><p class="sub" id="distSub">how many players landed in each 50-point range</p>
     <div class="fig" id="distFig"><svg id="dist" role="img" aria-label="Score distribution"></svg></div></div>
@@ -92,14 +96,18 @@ footer{color:var(--faint);font-size:13px}
 </div></section>
 
 <section class="band"><div class="card">
-  <h2>Hardest and easiest prompts</h2><p class="sub">by brick rate: the share of players who ran out the 25 seconds without a right answer. Updates with every refresh, and each day keeps its own row</p>
-  <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
-  <div class="scroll"><table class="stack" id="heDays"></table></div>
+  <h2>Follower growth</h2><p class="sub" id="followSub"></p>
+  <div class="fig" id="followFig"><svg id="follow" role="img" aria-label="Followers by day"></svg></div><p class="note" id="followNote"></p>
 </div></section>
 
 <section class="band"><div class="card">
-  <h2>Today's prompts</h2><p class="sub">average seconds to answer (25 on the clock) and how often it was a brick</p>
-  <div class="scroll"><table class="stack" id="prompts"></table></div><div id="promptsEmpty"></div>
+  <h2>Where people stop playing</h2><p class="sub" id="quitSub"></p>
+  <div class="rows" id="quit"></div><div id="quitFig"></div><p class="note" id="quitNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Hardest and easiest prompts</h2><p class="sub">every prompt from finished days, ranked by brick rate: the share of players who ran out the 25 seconds without a right answer. Today joins after midnight.</p>
+  <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
 </div></section>
 
 <section class="band"><footer id="foot">Scores, answer times and play times come from the game's own anonymous log (Supabase). Location is the device time zone only, never GPS or IP. Social views are read off the posts by hand.</footer></section>
@@ -144,9 +152,11 @@ function drawBoard(){
   const all=S.all_time_players;
   const tiles=[
     [fmt(t.players),`players today${y&&y.players?`, <em>${fmt(y.players)}</em> yesterday`:""}`],
+    [fmt(t.finished),`finished today${t.players?`, <em>${Math.round(t.finished/t.players*100)}%</em> of players`:""}`],
+    [y&&y.prev_players!==undefined&&t.returning!=null?fmt(t.returning):"–",t.returning!=null&&y&&y.players?`came back from yesterday, <em>${Math.round(t.returning/y.players*100)}%</em> of yesterday's players`:"came back from yesterday"],
     [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
-    [fmt(t.high),`today's high, <em>${fmt(t.perfect)}</em> perfect 700${t.perfect===1?"":"s"}`],
-    [fmt(t.low),`today's low, median <em>${fmt(t.median)}</em>`],
+    [`${fmt(t.low)}/${fmt(t.high)}`,`today's low/high, median <em>${fmt(t.median)}</em>`],
+    [t.sharers!=null?fmt(t.sharers):"–",t.sharers!=null&&t.finished?`tapped share today, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:"tapped share today (counting from now)"],
     [busy,"busiest hour (ET)"],
     [short(views),"social views so far"],
     [short(all),"different people who have played since launch"]];
@@ -170,7 +180,7 @@ function drawMap(){
   $("map").innerHTML=`<svg viewBox="0 0 1000 460" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" fill="${fill(cc)}" stroke="#060a16" stroke-width=".6"><title>${esc(cc)}${byCc[cc]?": "+fmt(byCc[cc]):""}</title></path>`).join("")+
     pts.slice(0,60).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(2+10*Math.sqrt(p.n/pmax)).toFixed(1)}" fill="var(--t1)" fill-opacity=".5" stroke="var(--t1)"><title>${esc(p.tz)}: ${fmt(p.n)}</title></circle>`).join("")+`</svg>`;
   if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Until now the game never saved where anyone plays, so there's nothing to look back on. Once the time zone update ships, each player's time zone (like America/Chicago) is saved with their guesses and this map lights up from there.</div>`;$("mapSub").textContent="waiting on the time zone update";}
-  else{$("mapEmpty").innerHTML="";$("mapSub").textContent=`${fmt(tot)} player-days with a known time zone${P.unknown?`, ${fmt(P.unknown)} from before it was saved`:""}`}
+  else{$("mapEmpty").innerHTML="";$("mapSub").textContent="by the time zone their phone or laptop is set to"}
   const rows=(list,el,color)=>{const m=Math.max(1,...list.map(r=>r[1]));$(el).innerHTML=list.length?list.map(([k,n])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${(n/m*100).toFixed(1)}%;background:${color}"></i></span><span class="v">${tot?Math.round(n/tot*100)+"%":"–"} · ${fmt(n)}</span></div>`).join(""):`<p class="note">nothing yet</p>`};
   rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n]),"places","var(--amber)");
   rows(["Eastern","Central","Mountain","Pacific","Alaska","Hawaii"].filter(k=>(P.us||{})[k]).map(k=>[k,P.us[k]]),"us","var(--t1)");
@@ -200,20 +210,45 @@ function drawPrompts(){
     ps.map(p=>`<tr><td>${(p.round??0)+1}</td><td>${esc(p.q||p.prompt)}</td><td class="n">${secs(p.ms_avg)}</td><td class="n">${esc(p.brick_pct)}%</td><td class="n">${fmt(p.plays)}</td></tr>`).join("")+"</tbody>";
 }
 function drawHE(){
-  const days=S.days.filter(d=>(d.prompts||[]).length);if(!days.length){$("he").innerHTML=`<p class="note">fills in once prompt stats are in</p>`;return}
-  const pick=d=>{const ps=[...d.prompts].sort((a,b)=>b.brick_pct-a.brick_pct);return[ps[0],ps[ps.length-1]]};
-  const t=days.find(d=>d.live)||days[days.length-1];const[h,e]=pick(t);
-  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span>${label}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
-  $("he").innerHTML=tile(h,`hardest today (game #${t.num}), brick rate`,"var(--red)")+tile(e,`easiest today (game #${t.num}), brick rate`,"var(--turf)");
-  $("heDays").innerHTML=`<thead><tr><th>Game</th><th>Hardest</th><th class="n">Brick %</th><th>Easiest</th><th class="n">Brick %</th></tr></thead><tbody>`+
-    [...days].reverse().map(d=>{const[a,b]=pick(d);return`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}</td><td>${esc(a.q||a.prompt)}</td><td class="n">${esc(a.brick_pct)}%</td><td>${esc(b.q||b.prompt)}</td><td class="n">${esc(b.brick_pct)}%</td></tr>`}).join("")+"</tbody>";
+  const ps=[];for(const d of S.days)if(!d.live)for(const p of d.prompts||[])ps.push({...p,num:d.num,day:d.day});
+  if(!ps.length){$("he").innerHTML=`<p class="note">fills in after the first full day of prompt stats</p>`;return}
+  ps.sort((a,b)=>b.brick_pct-a.brick_pct);const h=ps[0],e=ps[ps.length-1];
+  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span>${label} · game #${p.num}, ${esc(dlabel(p.day))}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
+  $("he").innerHTML=tile(h,"hardest so far","var(--red)")+tile(e,"easiest so far","var(--turf)");
+}
+function drawQuit(){
+  const t=[...S.days].reverse().find(d=>!d.live&&(d.quit||[]).length);
+  if(!t){$("quitFig").hidden=true;$("quitNote").textContent="fills in after the first full day";return}
+  const q=t.quit.filter(x=>x.done<7),fin=(t.quit.find(x=>x.done===7)||{}).players||0,tot=q.reduce((a,x)=>a+x.players,0)+fin;
+  $("quitSub").textContent=`game #${t.num} (${dlabel(t.day)}): ${fmt(tot-fin)} of ${fmt(tot)} players stopped before the end`;
+  const m=Math.max(1,...q.map(x=>x.players));
+  $("quit").innerHTML=q.map(x=>`<div class="row" style="grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto"><span>after round ${x.done}</span><span class="bar"><i style="width:${(x.players/m*100).toFixed(1)}%;background:var(--red)"></i></span><span class="v">${fmt(x.players)} · ${esc(x.last_brick_pct)}% had just bricked</span></div>`).join("");
+  const avgB=q.length?q.reduce((a,x)=>a+x.round_brick_pct*x.players,0)/Math.max(1,q.reduce((a,x)=>a+x.players,0)):0;
+  $("quitNote").textContent=`For comparison, the brick rate on those same rounds was ${avgB.toFixed(0)}% for everyone. People who open the game and leave before answering anything aren't logged.`;
+}
+function drawFollow(){
+  const f=(S.social||{}).followers;if(!f||!(f.days||[]).length){$("follow").innerHTML="";return}
+  const ds=f.days,max=Math.max(...ds.map(x=>x.n)),first=ds[0].n,last=ds[ds.length-1].n;
+  $("followSub").textContent=`${f.account} on ${f.platform}: ${fmt(first)} → ${fmt(last)} followers (+${fmt(last-first)})`;
+  chart($("follow"),(W,H)=>{const p={l:8,r:8,t:24,b:24},bw=(W-p.l-p.r)/ds.length,ch=H-p.t-p.b;
+    $("follow").innerHTML=ds.map((x,i)=>{const h=Math.max(2,x.n/max*ch),xx=p.l+i*bw+bw*.18,y=p.t+ch-h;const [yy,mm,dd]=x.date.split("-").map(Number);
+      return `<rect x="${xx}" y="${y}" width="${bw*.64}" height="${h}" rx="2" fill="${i===ds.length-1?"var(--amber)":"var(--t3)"}"></rect><text x="${xx+bw*.32}" y="${y-6}" fill="var(--chalk)" font-size="18" text-anchor="middle" font-family="VT323">${fmt(x.n)}</text><text x="${xx+bw*.32}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${new Date(yy,mm-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</text>`}).join("")});
+  $("followNote").textContent=(f.source||"")+". The last bar is today so far.";
+}
+function drawRef(){
+  const tot={};let n=0;for(const d of S.days)for(const[k,v]of Object.entries(d.ref||{})){if(k==="?")continue;tot[k]=(tot[k]||0)+v;n+=v}
+  if(!n){$("ref").innerHTML=`<div class="empty">Counting starts now. Each new player's source is saved from here on: a site like x.com or instagram.com, an in-app browser like the Instagram or X app, or direct for typed links and texts.</div>`;return}
+  const name=k=>({"t.co":"X (link)","x app":"X app","instagram app":"Instagram app","l.instagram.com":"Instagram (link)","instagram.com":"Instagram (link)","facebook app":"Facebook app","tiktok app":"TikTok app","direct":"direct, texts and typed links","phone app":"Scorillion app"}[k]||k);
+  const rows=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,10),m=rows[0][1];
+  $("ref").innerHTML=rows.map(([k,v])=>`<div class="row"><span>${esc(name(k))}</span><span class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:var(--t3)"></i></span><span class="v">${Math.round(v/n*100)}% · ${fmt(v)}</span></div>`).join("");
+  $("refSub").textContent=`the site or app that sent them, ${fmt(n)} players since it started counting`;
 }
 function render(){
   for(const o of ro.splice(0))o.disconnect();
   $("status").textContent="";
   const up=new Date(S.updated_at);const age=(Date.now()-up)/6e4;
   $("live").classList.toggle("off",age>90);$("liveTxt").textContent=(age>90?"last update ":"updated ")+up.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
-  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawDist,drawSocial,drawHE,drawPrompts]){try{f()}catch(e){console.error(e)}}
+  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawDist,drawSocial,drawFollow,drawHE,drawQuit,drawRef]){try{f()}catch(e){console.error(e)}}
 }
 async function load(){
   $("status").className="status";$("status").textContent="pulling the stats file from the project…";

@@ -26,8 +26,14 @@ H = {"apikey": KEY, "Content-Type": "application/json"}
 def req(path, body=None, headers=None):
     r = urllib.request.Request(URL + path, data=json.dumps(body).encode() if body is not None else None,
                                headers={**H, **(headers or {})}, method="POST" if body is not None else "GET")
-    with urllib.request.urlopen(r, timeout=60) as f:
-        return json.load(f), f.headers
+    for attempt in range(3):  # busy days can hit the statement timeout (500 / 57014); a retry usually lands
+        try:
+            with urllib.request.urlopen(r, timeout=60) as f:
+                return json.load(f), f.headers
+        except urllib.error.HTTPError as e:
+            if e.code not in (500, 502, 503, 504) or attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def dash_day(day):

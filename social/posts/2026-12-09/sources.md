@@ -1,1 +1,2 @@
-- 12,021 = answer count for oly_gold (Dec 9 game) from social/upcoming.js on main after PR 22. No answers named.
+- All-time unique players: from the 'Count today's Scorillion players' thread (17,356 as of 2026-12-08 8 AM ET). REFRESH the number the morning of posting and re-render.
+- Replaces the 12,021 olympic gold post at Sarah's request (2026-12-08).

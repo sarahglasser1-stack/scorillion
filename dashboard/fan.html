@@ -85,7 +85,7 @@ footer{color:var(--faint);font-size:13px}
 </div></section>
 
 <section class="band"><div class="card">
-  <h2>Smartest areas</h2><p class="sub" id="smartSub">average score of complete games, every game so far</p>
+  <h2>Smartest areas</h2><p class="sub" id="smartSub">who scores highest on average, every game so far</p>
   <div class="rows" id="smart"></div><p class="note" id="smartNote"></p>
 </div></section>
 
@@ -122,14 +122,14 @@ function chart(svg,draw){const o=new ResizeObserver(()=>draw(svg.clientWidth,svg
 
 function drawBoard(){
   const days=S.days,t=days.find(d=>d.live)||days[days.length-1],y=days[days.indexOf(t)-1];
-  const all=days.reduce((a,d)=>a+(d.players||0),0);
+  const all=S.all_time;
   const tiles=[
     [fmt(t.players),`players ${t.live?"today":"on game #"+t.num}${y&&y.players?`, <em>${fmt(y.players)}</em> the day before`:""}`],
     [fmt(t.finished),`finished all 7 rounds${t.players?`, <em>${Math.round(t.finished/t.players*100)}%</em> of players`:""}`],
     [fmt(t.median),`median score${t.p90?`, top 10% hit <em>${fmt(t.p90)}</em>+`:""}`],
     [secs(t.answer_ms_avg),"avg time to answer a prompt"],
     [t.brick_pct==null?"–":t.brick_pct+"%","of answers bricked"],
-    [fmt(all),`games started since game #${days[0].num}`]];
+    [fmt(all),"different people have played since game #1"]];
   $("board").innerHTML=tiles.map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
   $("lede").textContent=t.live?`game #${t.num} is live. ${fmt(t.players)} players so far and the median is ${fmt(t.median)}.`:`every game so far, by the numbers.`;
 }
@@ -205,8 +205,8 @@ function drawSmart(){
   const list=Object.entries(a).filter(([,v])=>v.n>=MIN_AREA).map(([k,v])=>[k,v.pts/v.n,v.n]).sort((x,y)=>y[1]-x[1]).slice(0,10);
   if(!list.length){$("smart").innerHTML=`<p class="note">fills in once a few places have ${MIN_AREA}+ complete games</p>`;return}
   const hi=list[0][1],lo=Math.min(...list.map(r=>r[1]))-20;
-  $("smart").innerHTML=list.map(([k,avg,n],i)=>`<div class="row"><span><span class="rank">${i+1}</span>${esc(k)}</span><span class="bar"><i style="width:${((avg-lo)/(hi-lo)*100).toFixed(1)}%;background:${i===0?"var(--amber)":"var(--t3)"}"></i></span><span class="v">${Math.round(avg)} · ${fmt(n)} games</span></div>`).join("");
-  $("smartNote").textContent=`countries, with the US split by time zone. only places with ${MIN_AREA}+ complete games count.`;
+  $("smart").innerHTML=list.map(([k,avg,n],i)=>`<div class="row"><span><span class="rank">${i+1}</span>${esc(k)}</span><span class="bar"><i style="width:${((avg-lo)/(hi-lo)*100).toFixed(1)}%;background:${i===0?"var(--amber)":"var(--t3)"}"></i></span><span class="v">avg ${Math.round(avg)}</span></div>`).join("");
+  $("smartNote").textContent=`ranked by average score out of 700. countries, with the US split by time zone. a place needs ${MIN_AREA}+ complete games to count.`;
 }
 function drawDeep(){
   const days=[...new Set((S.deep||[]).map(d=>d.day))].sort();const last=days[days.length-1];
@@ -240,7 +240,7 @@ async function load(){
     for(const c of r.deep||[])c.q=qn(c.prompt);
     for(const d of r.days){const [y,m,dd]=d.day.split("-").map(Number);d.num=Math.round((Date.UTC(y,m-1,dd)-LAUNCH)/864e5)+1;for(const p of d.prompts||[])p.q=qn(p.prompt)}
     if(!r.days.length){$("status").textContent="the first numbers land after a few minutes of play. check back soon.";return}
-    S={updated_at:r.updated_at,days:r.days,places:places(r.tz||{}),tz_score:r.tz_score||{},deep:r.deep||[]};render();
+    S={updated_at:r.updated_at,days:r.days,places:places(r.tz||{}),tz_score:r.tz_score||{},deep:r.deep||[],all_time:r.all_time};render();
   }catch(e){$("status").className="status err";$("status").textContent="couldn't reach the scoreboard. try again in a minute."}
 }
 load();setInterval(load,5*60e3);

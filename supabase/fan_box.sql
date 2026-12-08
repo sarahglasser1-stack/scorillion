@@ -140,12 +140,11 @@ begin
         group by k) z;
     end if;
   end loop;
-  return jsonb_build_object('updated_at', (select max(computed_at) from dash_cache where day like '%:live'), 'days', days, 'tz', tz, 'tz_score', tzs, 'deep', deep);
+  return jsonb_build_object('updated_at', (select max(computed_at) from dash_cache where day like '%:live'), 'days', days, 'tz', tz, 'tz_score', tzs, 'deep', deep,
+    'all_time', (select count(*) from dash_seen));  -- unique people since game #1 (see dash_total_fast.sql)
 end $$;
 revoke all on function public.dash_public() from public;
 grant execute on function public.dash_public() to anon;
 
--- Recount Dec 7's saved prompt stats with the new tie-break.
-delete from public.dash_cache where day = '2026-12-07:geo';
 -- Save Dec 7's prompt stats once (it timed out under the old 3s limit); run as the owner.
 select public.dash_geo('2026-12-07') is not null as dec7_geo_saved;

@@ -66,8 +66,21 @@ footer{color:var(--dim);font-size:13px}
 footer{color:var(--faint);font-size:13px}
 @media(max-width:600px){table{font-size:13px}td.n{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #1a2546}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim);font:13px var(--txt)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.glow{animation:flick 2.4s ease-in-out infinite alternate}@keyframes flick{to{opacity:.55}}}
+
+/* the game's own three-line menu */
+.hudbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:max(16px,env(safe-area-inset-left,0px));z-index:7;width:42px;height:38px;border:0;padding:0;min-height:0;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:rgba(16,26,49,.94);border-radius:0;box-shadow:0 0 0 2px #03050c,0 0 0 4px #2a3760,0 4px 0 4px #141c33}
+.hudbtn i{display:block;width:20px;height:4px;background:var(--amber);box-shadow:0 2px 0 #6a4a07}
+.hudbtn:hover,.hudbtn[aria-expanded="true"]{box-shadow:0 0 0 2px #03050c,0 0 0 4px var(--amber),0 4px 0 4px #6a4a07}
+#menu{position:fixed;z-index:8;top:calc(env(safe-area-inset-top,0px) + 66px);left:max(16px,env(safe-area-inset-left,0px));min-width:150px;display:flex;flex-direction:column;padding:6px 0;background:var(--panel);box-shadow:0 0 0 3px #03050c,0 0 0 5px #2a3760,0 5px 0 5px #141c33}
+#menu[hidden]{display:none}
+#menu a{padding:10px 18px;font:22px var(--px);letter-spacing:.2em;color:var(--chalk);text-decoration:none}
+#menu a:hover,#menu a:focus-visible,#menu a[aria-current]{background:var(--panel2);color:var(--amber)}
+#menu a::before{content:"► ";color:var(--amber)}
+body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
+<button class="hudbtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+<nav id="menu" hidden><a href="./">HOME</a><a href="box.html" aria-current="page">BOX SCORE</a><a href="./#about">ABOUT</a></nav>
 <section class="band">
   <div class="top">
     <div><h1>scorillion box score</h1><p class="sub" id="lede">every game so far, by the numbers.</p></div>
@@ -241,6 +254,10 @@ async function load(){
   }catch(e){$("status").className="status err";$("status").textContent="couldn't reach the scoreboard. try again in a minute."}
 }
 load();setInterval(load,5*60e3);
+const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
+$("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
+document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menuOpen(false)});
 }
 </script>
 </body></html>

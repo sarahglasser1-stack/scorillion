@@ -1131,6 +1131,7 @@ $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
 $("mHome").onclick=()=>{menuOpen(false);$("about").hidden=true;clearInterval(timer);initLobby()};
 $("mAbout").onclick=()=>{menuOpen(false);$("about").hidden=false;$("aboutClose").focus()};
+if(location.hash==="#about"){$("about").hidden=false;history.replaceState(null,"",location.pathname)}  // ABOUT from the box score page
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 $("aboutClose").onclick=()=>{$("about").hidden=true};
 $("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};

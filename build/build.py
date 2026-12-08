@@ -495,7 +495,7 @@ for pid, pr in P.items():
     if G[pid] > 0 and pr['nameFirst'].strip() and pr['debut'][:4].isdigit():
         deb[pr['debut'][:3] + '0s'].add(mname(pid))
 for r in CHAD:
-    if r['name_first'] and r['mlb_played_first'] and int(r['mlb_played_first']) >= 2022:
+    if r['name_first'] and r['mlb_played_first'] and int(r['mlb_played_first']) >= 2021:   # Lahman 2021.2 stops at the 2020 season
         n = f"{r['name_first']} {r['name_last']}".strip(); deb['2020s'].add(n); mpeople.setdefault(n, 4)
 FAMS.append(dict(fam='mlb_decade', label='MLB by decade', q='Name an MLB player who debuted in the {v}.', hint='Their first big-league game came in that decade.',
                  people=mpeople, variants={d: v for d, v in deb.items() if len(v) >= 150}))

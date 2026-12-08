@@ -95,7 +95,7 @@ footer{color:var(--faint);font-size:13px}
 </div></section>
 
 <section class="band"><div class="card">
-  <h2>Hardest and easiest prompts</h2><p class="sub">every prompt from finished days, ranked by brick rate: the share of players who ran out the 25 seconds without a right answer. Today joins after midnight.</p>
+  <h2>Hardest and easiest prompts</h2><p class="sub">the share of players who bricked each prompt (no right answer in 25 seconds). finished days only.</p>
   <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
 </div></section>
 
@@ -191,7 +191,7 @@ function drawHE(){
   const ps=[];for(const d of S.days)if(!d.live)for(const p of d.prompts||[])ps.push({...p,num:d.num,day:d.day});
   if(!ps.length){$("he").innerHTML=`<p class="note">fills in after the first full day of prompt stats</p>`;return}
   ps.sort((a,b)=>b.brick_pct-a.brick_pct);const h=ps[0],e=ps[ps.length-1];
-  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span>${label} · game #${p.num}, ${esc(dlabel(p.day))}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
+  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span><em>bricked</em> · ${label} · game #${p.num}, ${esc(dlabel(p.day))}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
   $("he").innerHTML=tile(h,"hardest so far","var(--red)")+tile(e,"easiest so far","var(--turf)");
 }
 const TIERS=[["WARM-UP","var(--t0)"],["LAYUP","var(--t1)"],["GLUE GUY","var(--t2)"],["BUZZER-BEATER","var(--t3)"],["SLEEPER","var(--t4)"],["ONE IN A SCORILLION","var(--t5)"]];

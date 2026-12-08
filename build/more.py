@@ -782,6 +782,16 @@ def add(g):
             if 2000 <= y <= 2025: cls[str(y)].add(n)
         FAMS.append(dict(fam='nba_class', label='NBA Draft', q='Name a player picked in the {v} NBA draft.', hint='Any round. Picks count even if they never played.',
                          people={n: htier(n) for n, y, r, p_ in picks}, variants=cls, min=45, known=1))
+    # 50-point games, any era, playoffs included (Sarah, Dec 8). nba.json's game feats start in 1983-84, so this list is
+    # read in full: data/p50_all.json (Land of Basketball regular season, Wikipedia playoff list, the four WNBA 50s).
+    if NB and os.path.exists(D + 'p50_all.json'):
+        P5 = json.load(open(D + 'p50_all.json'))
+        hk5 = {key(n): n for n in hrows}
+        names5 = list(dict.fromkeys(hk5.get(key(n), n) for n in P5['nba_rs'] + P5['nba_po'] + P5['wnba']))
+        new[:] = [c_ for c_ in new if c_.id != 'h_p50']
+        cat('h_p50', 'Big nights', 'Name an NBA or WNBA player who scored 50 in a game.', 'Any era, regular season or playoffs.',
+            [(n, htier(n) if n in hrows else 2) for n in names5], fam='h_p40',
+            warm=['Kobe Bryant', 'Michael Jordan', 'Wilt Chamberlain', 'LeBron James', 'Stephen Curry', 'James Harden', 'Damian Lillard', "A'ja Wilson"])
     # Olympic basketball: oly.csv 1936-2016 plus the 2020 and 2024 medal rosters (data/oly_hoops_recent.json, from Wikipedia)
     if NB and os.path.exists(D + 'oly_hoops_recent.json'):
         om, og = {}, {}

@@ -125,13 +125,15 @@ POS = {
  'nfl_st':('Special teams','Name an NFL kicker, punter or long snapper.','The most niche prompt in the building.',{'K','P','LS'}),
  'nfl_ol':('O-line','Name an NFL offensive lineman.','Tackles, guards and centers. Respect the big guys.',{'OT','G','C','OL','T'}),
 }
+# every position nflverse seasonal rosters list: two-way players (Travis Hunter) and 3-4 OLBs count at each
+NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
 for cid,(lab,q,h,ps) in POS.items():
     c = Cat(cid, lab, q, h)
     if cid == 'qb':
         for e in hand_entries('qb'): c.add(e[0], e[1], e[2:])
     for n, t in starfame.items(): pass
     for r in nfl:
-        if r['position'] in ps: c.add(r['display_name'], nfl_tier(r))
+        if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], []))): c.add(r['display_name'], nfl_tier(r))
     if cid == 'nfl_rb':
         for n in star[1].split(';'):
             pass
@@ -508,8 +510,6 @@ for pid, pr in P.items():
 FAMS.append(dict(fam='mlb_state', label='MLB hometowns', q='Name an MLB player born in {v}.', hint='Any era. Their birthplace, not where they played.',
                  people=mpeople, variants={st: v for st, v in bst.items() if len(v) >= 60}))
 # NFL by rookie decade, and position group by decade
-# every position nflverse seasonal rosters list (3-4 OLBs that players.csv calls DE count as linebackers)
-NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
 rdec = collections.defaultdict(set); pdec = collections.defaultdict(set)
 GROUP = {'QB':'quarterback','WR':'wide receiver','TE':'tight end','RB':'running back','LB':'linebacker','OLB':'linebacker','ILB':'linebacker','MLB':'linebacker','CB':'cornerback','DB':'defensive back','S':'safety','SAF':'safety','FS':'safety','DE':'defensive end','DT':'defensive tackle','NT':'defensive tackle','K':'kicker','P':'punter'}
 for r in nfl:

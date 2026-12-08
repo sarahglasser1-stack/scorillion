@@ -640,6 +640,21 @@ def add(g):
              ['Dirk Nowitzki', 'Nikola Jokic', 'Luka Doncic', 'Giannis Antetokounmpo', 'Tony Parker', 'Pau Gasol', 'Victor Wembanyama'], mn=150)
         cat('h_no1', 'NBA Draft', 'Name a No. 1 overall pick in the NBA draft.', 'Any year since 1947.', [(n, htier(n)) for n, y, r, p_ in picks if r == 1 and p_ == 1], fam='h_r1',
             warm=['LeBron James', 'Shaquille O\'Neal', 'Victor Wembanyama', 'Kareem Abdul-Jabbar', 'Tim Duncan', 'Allen Iverson', 'Anthony Davis']).min = 60
+    # D3 (Sarah, Dec 7): NFL players who played NCAA Division III college football, only seasons the school was D3
+    if os.path.exists(D + 'd3_football.json'):
+        n3 = lambda s_: re.sub(r'[^a-z]', '', s_.lower().replace('&', 'and').replace('st.', 'saint'))
+        K3 = {}
+        for sc in json.load(open(D + 'd3_football.json'))['schools']:
+            for x in sc['names']: K3.setdefault(n3(x), sc)
+        d3 = []
+        for r in g['nfl']:
+            # last college season: draft year - 1, else rookie year - 1 (rookie years stop at 1974 in this data, so older undrafted players can't be dated)
+            ly = int(r['draft_year']) - 1 if r['draft_year'].isdigit() else int(r['rookie_season']) - 1 if r['rookie_season'].isdigit() and int(r['rookie_season']) > 1974 else None
+            for col in (r['college_name'] or '').split(';'):
+                sc = K3.get(n3(col.strip()))
+                if sc and ly and any(a <= ly <= b for a, b in sc['stints']): d3.append((r['display_name'], g['nfl_tier'](r)))
+        cat('c_d3', 'Small school', 'Name an NFL player who played Division III college football.', 'NCAA D3, from 1973 on. Transfers count.', d3,
+            warm=['Pierre Garcon', 'London Fletcher', 'Fred Jackson', 'Ali Marpet', 'Cecil Shorts', 'Quinn Meinerz', 'Ben Bartch', 'Sam Mills', 'Ryan Ramczyk', 'Steven Hauschka', 'Matt Turk', 'Pete Metzelaars'])
     # stadium former names and nicknames (checked against each venue's naming history)
     VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
            'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
@@ -1002,4 +1017,4 @@ def add(g):
 
 SPORT = {'basketball': 'h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}
+         'football': 'c_d3 qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

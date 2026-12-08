@@ -6,7 +6,10 @@
 --      readable with the game's public key, so the dashboard can show them.
 --   3) adds dash_cache, where finished days are saved so each is only counted once.
 
-alter table public.guesses add column if not exists tz text check (tz is null or length(tz) <= 64);
+alter table public.guesses add column if not exists tz text;
+do $$ begin  -- NOT VALID: checks new rows only, so the busy guesses table isn't scanned or locked for long
+  alter table public.guesses add constraint guesses_tz_len check (length(tz) <= 64) not valid;
+exception when duplicate_object then null; end $$;
 
 create table if not exists public.dash_cache (
   day text primary key,

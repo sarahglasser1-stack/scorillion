@@ -17,6 +17,7 @@ def add(g):
             c.add(n, t)
         for n in warm:
             if key(n) in c.e: c.e[key(n)][1] = 0
+            elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', cid, n)
         new.append(c)
         return c
 
@@ -439,11 +440,267 @@ def add(g):
         cat('b_ped', 'Suspended', 'Name an MLB player who was suspended for PEDs.', "Under MLB's drug policy, 2005 to now. Big leaguers only.",
             [(n, mk.get(key(n), 3)) for n in json.load(open(D + 'susp_mlb_ped.json'))['players']],
             warm=['Alex Rodriguez', 'Ryan Braun', 'Manny Ramirez', 'Robinson Cano', 'Fernando Tatis Jr.', 'Rafael Palmeiro', 'Melky Cabrera', 'Nelson Cruz'])
+    # ================= batch 7 (from Dec 25): NFL ladders, NFL penalties, coaches, NBA ladders =================
+    people = g['people']; pkey = {key(n): n for n in people}
+    def nflname(n):
+        k = key(re.sub(r'\s+(Jr\.?|Sr\.?|II|III|IV|V)$', '', n))
+        return pkey.get(key(n)) or pkey.get(k) or n
+    nt7 = lambda n: people.get(n, 3)
+    if os.path.exists(D + 'player_stats.csv'):
+        gf = collections.defaultdict(set); seas = collections.defaultdict(lambda: [0, 0, 0, 0])
+        for r in csv.DictReader(open(D + 'player_stats.csv')):
+            if r.get('season_type', 'REG') != 'REG': continue
+            n = r['player_display_name']; f = lambda k: float(r[k] or 0)
+            ry, cy, py, ptd = f('rushing_yards'), f('receiving_yards'), f('passing_yards'), f('passing_tds')
+            for sid, ok in (('rush100', ry >= 100), ('rush200', ry >= 200), ('rec100', cy >= 100), ('rec200', cy >= 200),
+                            ('pass300', py >= 300), ('pass400', py >= 400), ('ptd4', ptd >= 4), ('ptd5', ptd >= 5)):
+                if ok: gf[sid].add(n)
+            t = seas[(n, r['season'])]; t[0] += ry; t[1] += cy; t[2] += py; t[3] += f('receiving_tds')
+        if os.path.exists(D + 'nfl_feats_recent.txt'):
+            for line in open(D + 'nfl_feats_recent.txt').read().split('\n'):
+                x = line.split('|')
+                if len(x) == 4:
+                    for sid in x[3].split(','): gf[sid].add(nflname(x[0]))
+        if os.path.exists(D + 'nfl_season_recent.json'):
+            for y, rows_ in json.load(open(D + 'nfl_season_recent.json')).items():
+                for n, t in rows_.items(): seas[(nflname(n), y)] = t
+        hg = 'Regular-season games, 1999 to this week.'
+        for sid, fam, lab, q, warm in [
+                ('rush100', 'f_rush150', 'Ground game', 'Name an NFL player who ran for 100 yards in a game.', ['Derrick Henry', 'Adrian Peterson', 'Saquon Barkley', 'LaDainian Tomlinson', 'Christian McCaffrey']),
+                ('rush200', 'f_rush150', 'Ground game', 'Name an NFL player who ran for 200 yards in a game.', ['Adrian Peterson', 'Derrick Henry', 'Jamal Lewis', 'Chris Johnson', 'Saquon Barkley']),
+                ('rec100', 'f_rec150', 'Big plays', 'Name an NFL player with a 100-yard receiving game.', ['Jerry Rice', 'Randy Moss', 'Calvin Johnson', 'Justin Jefferson', "Ja'Marr Chase", 'Travis Kelce']),
+                ('rec200', 'f_rec150', 'Big plays', 'Name an NFL player with a 200-yard receiving game.', ['Calvin Johnson', 'Julio Jones', 'Tyreek Hill', 'Justin Jefferson']),
+                ('pass300', 'f_pass300', 'Air raid', 'Name an NFL quarterback who threw for 300 yards in a game.', ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Patrick Mahomes', 'Aaron Rodgers', 'Josh Allen']),
+                ('pass400', 'f_pass300', 'Air raid', 'Name an NFL quarterback who threw for 400 yards in a game.', ['Drew Brees', 'Tom Brady', 'Peyton Manning', 'Patrick Mahomes', 'Matthew Stafford']),
+                ('ptd4', 'f_ptd3', 'Air raid', 'Name an NFL quarterback who threw 4 TD passes in a game.', ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Patrick Mahomes', 'Aaron Rodgers', 'Lamar Jackson']),
+                ('ptd5', 'f_ptd3', 'Air raid', 'Name an NFL quarterback who threw 5 TD passes in a game.', ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Patrick Mahomes', 'Aaron Rodgers'])]:
+            cat('f_' + sid, lab, q, hg, [(n, nt7(n)) for n in gf[sid]], fam=fam, warm=warm)
+        hs = 'Regular season, 1999 to now.'
+        for cid, i, n0, lab, q, warm in [
+                ('f_s1000r', 0, 1000, 'Workhorses', 'Name an NFL player with a 1,000-yard rushing season.', ['Derrick Henry', 'Adrian Peterson', 'LaDainian Tomlinson', 'Saquon Barkley', 'Frank Gore']),
+                ('f_s1000c', 1, 1000, 'Go-to guys', 'Name an NFL player with a 1,000-yard receiving season.', ['Randy Moss', 'Calvin Johnson', 'Justin Jefferson', 'Travis Kelce', 'Tyreek Hill', 'Davante Adams']),
+                ('f_s4000p', 2, 4000, 'Gunslingers', 'Name an NFL quarterback with a 4,000-yard passing season.', ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Patrick Mahomes', 'Joe Burrow', 'Josh Allen'])]:
+            cat(cid, lab, q, hs, [(n, nt7(n)) for (n, y), t in seas.items() if t[i] >= n0], warm=warm)
+    # NFL penalties (nflverse play-by-play: the flagged player on every accepted or declined flag)
+    if os.path.exists(D + 'nfl_pen.json'):
+        gs = {r['gsis_id']: r['display_name'] for r in nfl if r.get('gsis_id')}
+        tot = collections.defaultdict(set)
+        for y, v in json.load(open(D + 'nfl_pen.json')).items():
+            for t, c in v.items():
+                for pid in c:
+                    if pid in gs: tot[t].add(gs[pid])
+        hp_ = 'Flagged in a game, 1999 to this week.'
+        for cid, types, lab, q, warm in [
+                ('f_pen_rtp', ['Roughing the Passer'], 'Flags', 'Name an NFL player flagged for roughing the passer.', ['Joey Bosa', 'J.J. Watt', 'Von Miller', 'Myles Garrett', 'Aaron Donald', 'Ndamukong Suh']),
+                ('f_pen_ur', ['Unnecessary Roughness'], 'Flags', 'Name an NFL player flagged for unnecessary roughness.', ['Vontaze Burfict', 'Ndamukong Suh', 'Richard Sherman', 'James Harrison', 'Jalen Ramsey']),
+                ('f_pen_pi', ['Defensive Pass Interference'], 'Flags', 'Name an NFL player flagged for pass interference on defense.', ['Darrelle Revis', 'Richard Sherman', 'Stephon Gilmore', 'Jalen Ramsey', 'Charles Woodson']),
+                ('f_pen_taunt', ['Taunting'], 'Flags', 'Name an NFL player flagged for taunting.', ['DK Metcalf', 'Jarvis Landry', 'Odell Beckham Jr.', 'Terrell Owens', 'Chad Johnson']),
+                ('f_pen_fm', ['Face Mask', 'Face Mask (15 Yards)'], 'Flags', 'Name an NFL player flagged for a face mask.', ['Aaron Donald', 'J.J. Watt', 'Ray Lewis', 'Derrick Henry'])]:
+            cat(cid, lab, q, hp_, [(n, nt7(n)) for t in types for n in tot.get(t, ())], fam='f_pen', warm=warm)
+    # leadership: NFL head coaches (Wikipedia list), MLB managers (Lahman through 2020 + current list)
+    if os.path.exists(D + 'nfl_coaches.json'):
+        cat('n_coach', 'Head coaches', 'Name an NFL head coach.', 'Any era, interim coaches count.',
+            [(n, min(people.get(n, 2), 2)) for n in json.load(open(D + 'nfl_coaches.json'))['coaches']],
+            warm=['Bill Belichick', 'Andy Reid', 'Vince Lombardi', 'Don Shula', 'Sean McVay', 'Mike Tomlin', 'John Madden', 'Bill Parcells', 'Pete Carroll'])
+    mg = {mname(r['playerID']) for r in csv.DictReader(open(g['L'] + 'Managers.csv')) if r['playerID'] in P}
+    if os.path.exists(D + 'mlb_managers_recent.json'): mg |= set(json.load(open(D + 'mlb_managers_recent.json'))['managers'])
+    cat('b_mgr', 'Managers', 'Name an MLB manager.', 'Any era, interim managers count.', [(n, min(mpeople.get(n, 2), 2)) for n in mg],
+        warm=['Joe Torre', 'Tony La Russa', 'Bobby Cox', 'Dave Roberts', 'Terry Francona', 'Aaron Boone', 'Casey Stengel', 'Connie Mack'])
+    # NBA career scoring ladder (same NBA.com averages as h_ppg15)
+    if NB:
+        for cid, x, warm in [('h_ppg10', 10, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan']),
+                             ('h_ppg20', 20, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Allen Iverson', 'Luka Doncic'])]:
+            cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
+                [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= x], fam='h_ppg15', warm=warm)
+        # NBA technicals, flagrants, ejections (ESPN play-by-play)
+        if os.path.exists(D + 'nba_disc.json'):
+            dk = collections.defaultdict(set)
+            for y, v in json.load(open(D + 'nba_disc.json')).items():
+                for k in ('tech', 'flag', 'eject'):
+                    if k == 'eject' and int(y) < 2020: continue  # ESPN logs ejections as plays only from 2020-21 on
+                    for n in v.get(k, {}): dk[k].add(n)
+            y0 = min(json.load(open(D + 'nba_disc.json')))
+            hd = f'NBA games since {y0}-{str(int(y0) + 1)[2:]}, playoffs included.'
+            for cid, k, lab, q, warm in [('h_tech', 'tech', 'Technicals', 'Name an NBA player who got a technical foul.', ['Rasheed Wallace', 'Draymond Green', 'Russell Westbrook', 'Dwight Howard', 'Kevin Durant', 'DeMarcus Cousins']),
+                                         ('h_flag', 'flag', 'Flagrants', 'Name an NBA player called for a flagrant foul.', ['Draymond Green', 'Metta World Peace', 'Dillon Brooks', 'Marcus Smart', 'Zaza Pachulia']),
+                                         ('h_eject', 'eject', 'Tossed', 'Name an NBA player who was ejected from a game since 2020.', ['Draymond Green', 'Dillon Brooks', 'Jayson Tatum', 'Donovan Mitchell', 'Russell Westbrook'])]:
+                cat(cid, lab, q, 'NBA games since 2020-21, playoffs included.' if k == 'eject' else hd, [(n, htier(n)) for n in dk[k]], fam='h_disc', warm=warm)
+    # basketball by college: only the blue bloods (Sarah: biggest teams only), 80+ answers like team prompts
+    BLUE = ['Duke', 'Kentucky', 'North Carolina', 'Kansas', 'UCLA', 'UConn', 'Michigan State', 'Arizona', 'Syracuse', 'Indiana', 'Louisville', 'Villanova']
+    for f in FAMS:
+        if f['fam'] == 'hoops_college':
+            f['variants'] = {k: v for k, v in f['variants'].items() if k in BLUE}; f['min'] = 80; f['known'] = 2
+    if NB:
+        for f in FAMS:
+            if f['fam'] == 'nba_draftteam':
+                f['variants'] = {k: v for k, v in f['variants'].items() if k in ('Lakers', 'Celtics', 'Knicks', 'Bulls', 'Warriors', '76ers', 'Spurs', 'Cavaliers')}; f['known'] = 3
+        cat('h_10yr', 'Lifers', 'Name an NBA player who played 10+ seasons.', 'Seasons in the league, any teams, any era.',
+            [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['yrs'] >= 10], fam='l_hoops',
+            warm=['LeBron James', 'Kobe Bryant', 'Tim Duncan', 'Dirk Nowitzki', 'Vince Carter', 'Chris Paul', 'Stephen Curry'])
+        cat('h_top10', 'NBA Draft', 'Name a top-10 pick in the NBA draft.', 'Picks 1 through 10, any year since 1947.',
+            [(n, htier(n)) for n, y, r, p_ in picks if r == 1 and p_ <= 10], fam='h_r1',
+            warm=['LeBron James', 'Kobe Bryant', 'Michael Jordan', 'Stephen Curry', 'Kevin Durant', 'Victor Wembanyama'])
+    # ================= batch 8 (from Dec 7 build): NFL defense, NBA honors, College Football Hall of Fame =================
+    if os.path.exists(D + 'nfl_def.json'):
+        nd = json.load(open(D + 'nfl_def.json'))
+        gsn = {r['gsis_id']: r['display_name'] for r in g.get('nfl', []) if r.get('gsis_id')} if g.get('nfl') else {}
+        dn = lambda pid: nflname(gsn.get(pid) or nd['names'].get(pid, pid))
+        ds = collections.defaultdict(set)
+        for y, v in nd['seasons'].items():
+            for pid, (sk, it, td, bsk, bit) in v.items():
+                n = dn(pid)
+                if bsk >= 3: ds['sack3'].add(n)
+                if bsk >= 2: ds['sack2'].add(n)
+                if bit >= 2: ds['int2'].add(n)
+                if td >= 1: ds['dtd'].add(n)
+                if sk >= 10: ds['s10sk'].add(n)
+        hg8 = 'Regular-season games, 1999 to this week.'; hs8 = 'Regular season, 1999 to now.'
+        for cid, k, fam, lab, q, h, warm in [
+                ('f_sack3', 'sack3', 'f_sack', 'Sack masters', 'Name an NFL player with a 3-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Khalil Mack']),
+                ('f_sack2', 'sack2', 'f_sack', 'Sack masters', 'Name an NFL player with a 2-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Micah Parsons']),
+                ('f_s10sk', 's10sk', 'f_sack', 'Sack masters', 'Name an NFL player with a 10-sack season.', hs8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Michael Strahan', 'Jared Allen']),
+                ('f_int2', 'int2', 'f_int', 'Ball hawks', 'Name an NFL player with a 2-interception game.', hg8, ['Ed Reed', 'Charles Woodson', 'Darrelle Revis', 'Richard Sherman', 'Troy Polamalu', 'Ty Law']),
+                ('f_dtd', 'dtd', 'f_int', 'Defense scores', 'Name an NFL player who scored a touchdown on defense.', hg8 + ' Interception or fumble returns.', ['Ed Reed', 'Charles Woodson', 'Rod Woodson', 'Deion Sanders', 'Champ Bailey', 'Aaron Donald'])]:
+            cat(cid, lab, q, h, [(n, nt7(n)) for n in ds[k]], fam=fam, warm=warm)
+    if NB and os.path.exists(D + 'nba_honors.json'):
+        hn = json.load(open(D + 'nba_honors.json'))
+        for cid, k, fam, lab, q, h, warm in [
+                ('h_allnba', 'allnba', 'h_honor', 'All-NBA', 'Name a player who made an All-NBA team.', 'First, second or third team, any season since 1946-47.', ['LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Stephen Curry', 'Nikola Jokic', 'Giannis Antetokounmpo']),
+                ('h_alldef', 'alldef', 'h_honor', 'Lockdown', 'Name a player who made an NBA All-Defensive team.', 'First or second team, any season since 1968-69.', ['Michael Jordan', 'Kawhi Leonard', 'Draymond Green', 'Rudy Gobert', 'Ben Wallace', 'Dennis Rodman', 'Gary Payton']),
+                ('h_rookie', 'rookie', 'h_honor', 'Rookies', 'Name a player who made the NBA All-Rookie team.', 'First or second team, any season since 1962-63.', ['LeBron James', 'Victor Wembanyama', 'Luka Doncic', 'Tim Duncan', 'Shaquille O\'Neal', 'Larry Bird']),
+                ('h_three', 'three', 'h_contest', 'From deep', 'Name a player who was in the NBA Three-Point Contest.', 'Any year, 1986 on. Winning not required.', ['Stephen Curry', 'Larry Bird', 'Klay Thompson', 'Damian Lillard', 'Ray Allen', 'Reggie Miller', 'Dirk Nowitzki'])]:
+            cat(cid, lab, q, h, [(n, htier(n)) for n in hn[k]], fam=fam, warm=warm)
+    if os.path.exists(D + 'cfb_hof.json'):
+        cat('c_hof', 'College legends', 'Name a player in the College Football Hall of Fame.', 'Players only, any era, through the latest class.',
+            [(n, nt7(nflname(n))) for n in json.load(open(D + 'cfb_hof.json'))['players']],
+            warm=['Tim Tebow', 'Herschel Walker', 'Barry Sanders', 'Bo Jackson', 'Peyton Manning', 'Reggie Bush', 'Archie Griffin', 'Doug Flutie'])
+    # ================= batch 9 (Sarah, Dec 7): broad prompts come back as slight variations, 4+ weeks apart =================
+    # Each variation sits in its parent's family (qb, nfl_wr, nfl_rb) with vr=1; slateFor keeps parent and variation
+    # VAR_GAP (28) days apart and two variations of one parent LADDER_GAP (14) apart.
+    def vcat(cid, parent, lab, q, h, items, warm, mn=45):
+        c = cat(cid, lab, q, h, items, fam=parent, warm=warm); c.vr = 1; c.min = mn; c.known = 5; return c
+    nfl_, ntier = g['nfl'], g['nfl_tier']
+    def P(pos, f): return [(r['display_name'], ntier(r)) for r in nfl_ if r['position'] in pos and r['rookie_season'] and f(r)]
+    rd = lambda r: int(r['draft_round']) if r['draft_round'].isdigit() else 0
+    yrs = lambda r: int(r['last_season'] or 0) - int(r['rookie_season'] or 0) + 1
+    hd9 = 'Any NFL draft since 1974.'; hu9 = 'Anyone who went undrafted and still played, 1974 on.'; hy9 = 'Seasons from first to last, 1974 on.'
+    RN = {2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth'}
+    for x in (2, 3, 4):
+        vcat(f'qb_r{x}', 'qb', 'Quarterbacks', f'Name an NFL quarterback drafted in the {RN[x]} round.', hd9, P({'QB'}, lambda r, x=x: rd(r) == x),
+             {2: ['Drew Brees', 'Brett Favre', 'Derek Carr', 'Jalen Hurts', 'Colin Kaepernick', 'Andy Dalton', 'Jimmy Garoppolo', 'Geno Smith', 'Randall Cunningham', 'Boomer Esiason'], 3: ['Joe Montana', 'Russell Wilson', 'Matt Schaub', 'Jacoby Brissett', 'Nick Foles', 'Mason Rudolph', 'Jeff Hostetler'],
+              4: ['Dak Prescott', 'Kirk Cousins', 'Rich Gannon', 'Kyle Orton', 'David Garrard', 'Aaron Brooks']}[x])
+    vcat('qb_late', 'qb', 'Quarterbacks', 'Name an NFL quarterback drafted in the sixth round or later.', hd9, P({'QB'}, lambda r: rd(r) >= 6),
+         ['Tom Brady', 'Brock Purdy', 'Matt Hasselbeck', 'Marc Bulger', 'Ryan Fitzpatrick', 'Gardner Minshew', 'Mark Rypien', 'Matt Cassel', 'Trent Green', 'Brad Johnson'])
+    vcat('qb_undr', 'qb', 'Quarterbacks', 'Name an NFL quarterback who went undrafted.', hu9, P({'QB'}, lambda r: not r['draft_round']),
+         ['Kurt Warner', 'Tony Romo', 'Warren Moon', 'Jake Delhomme', 'Jeff Garcia', 'Case Keenum'])
+    vcat('qb_10yr', 'qb', 'Quarterbacks', 'Name an NFL quarterback who played 10+ seasons.', hy9, P({'QB'}, lambda r: yrs(r) >= 10),
+         ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Aaron Rodgers', 'Brett Favre', 'Ben Roethlisberger'])
+    for pos, par, nm, lab in (({'WR'}, 'nfl_wr', 'wide receiver', 'Receivers'), ({'RB', 'FB'}, 'nfl_rb', 'running back', 'Running backs'), ({'TE'}, 'nfl_wr', 'tight end', 'Receivers')):
+        tag = {'wide receiver': 'wr', 'running back': 'rb', 'tight end': 'te'}[nm]
+        W = {'wr': (['DK Metcalf', 'Chad Johnson', 'Deebo Samuel', 'A.J. Brown', 'Davante Adams', 'DeSean Jackson', 'Michael Thomas', 'Anquan Boldin'], ['Cooper Kupp', 'T.Y. Hilton', 'Terrell Owens', 'Hines Ward', 'Keenan Allen', 'Steve Smith', 'Chris Godwin', 'Terry McLaurin'],
+                    ['Wes Welker', 'Victor Cruz', 'Rod Smith', 'Adam Thielen', 'Doug Baldwin']),
+             'rb': (['Jonathan Taylor', 'LeSean McCoy', 'Ray Rice', 'Maurice Jones-Drew', 'Matt Forte'], ['Alvin Kamara', 'Kareem Hunt', 'Frank Gore', 'Brian Westbrook', 'David Johnson'],
+                    ['Arian Foster', 'Priest Holmes', 'Austin Ekeler', 'Phillip Lindsay', 'Chris Ivory']),
+             'te': (['Rob Gronkowski', 'Zach Ertz', 'Sam LaPorta', 'Kyle Rudolph', 'Pat Freiermuth', 'Hunter Henry', 'Dallas Goedert'], ['Travis Kelce', 'Jason Witten', 'Jimmy Graham', 'Mark Andrews', 'Chris Cooley', 'Jordan Reed', 'Austin Hooper'],
+                    ['Antonio Gates'])}[tag]
+        vcat(f'{tag}_r2', par, lab, f'Name an NFL {nm} drafted in the second round.', hd9, P(pos, lambda r: rd(r) == 2), W[0])
+        vcat(f'{tag}_r3', par, lab, f'Name an NFL {nm} drafted in the third round.', hd9, P(pos, lambda r: rd(r) == 3), W[1])
+        vcat(f'{tag}_undr', par, lab, f'Name an NFL {nm} who went undrafted.', hu9, P(pos, lambda r: not r['draft_round']), W[2])
+    # stat variations, regular season 1999 on (nflverse player_stats.csv + nfl_off_recent.json)
+    if os.path.exists(D + 'player_stats.csv'):
+        so = collections.defaultdict(lambda: [None, 0, 0, 0]); gs9 = {r['gsis_id']: r['display_name'] for r in nfl_ if r.get('gsis_id')}
+        for r in csv.DictReader(open(D + 'player_stats.csv')):
+            if r.get('season_type', 'REG') != 'REG': continue
+            v = so[(gs9.get(r['player_id']) or r['player_display_name'], r['season'])]; v[0] = r['position']
+            for i, k in enumerate(('passing_tds', 'rushing_tds', 'receiving_tds')): v[i + 1] += int(float(r[k] or 0))
+        if os.path.exists(D + 'nfl_off_recent.json'):
+            for y, d_ in json.load(open(D + 'nfl_off_recent.json')).items():
+                for n, v in d_.items(): so[(n, y)] = list(v)
+        def S(f): return [(nflname(n), nt7(nflname(n))) for (n, y), v in so.items() if f(v)]
+        hs9 = 'Regular season, 1999 to now.'
+        vcat('qb_10td', 'qb', 'Quarterbacks', 'Name an NFL quarterback with a 10-touchdown-pass season.', hs9, S(lambda v: v[0] == 'QB' and v[1] >= 10),
+             ['Tom Brady', 'Peyton Manning', 'Patrick Mahomes', 'Josh Allen', 'Joe Burrow', 'Lamar Jackson'])
+        vcat('qb_rtd', 'qb', 'Quarterbacks', 'Name an NFL quarterback who ran for a touchdown.', hs9, S(lambda v: v[0] == 'QB' and v[2] >= 1),
+             ['Jalen Hurts', 'Lamar Jackson', 'Cam Newton', 'Josh Allen', 'Michael Vick', 'Tom Brady'])
+        vcat('wr_rtd', 'nfl_wr', 'Receivers', 'Name an NFL wide receiver who ran for a touchdown.', hs9, S(lambda v: v[0] == 'WR' and v[2] >= 1),
+             ['Deebo Samuel', 'Tyreek Hill', 'Percy Harvin', 'Jaylen Waddle', 'Rondale Moore'])
+        vcat('rb_ctd', 'nfl_rb', 'Running backs', 'Name an NFL running back who caught a touchdown pass.', hs9, S(lambda v: v[0] in ('RB', 'FB') and v[3] >= 1),
+             ['Christian McCaffrey', 'Alvin Kamara', 'Marshall Faulk', 'LaDainian Tomlinson', 'Austin Ekeler', 'Brian Westbrook'])
+        vcat('rb_10td', 'nfl_rb', 'Running backs', 'Name an NFL running back with a 10-rushing-touchdown season.', hs9, S(lambda v: v[0] in ('RB', 'FB') and v[2] >= 10),
+             ['LaDainian Tomlinson', 'Derrick Henry', 'Shaun Alexander', 'Adrian Peterson', 'Priest Holmes', 'Jonathan Taylor'])
+        vcat('te_5td', 'nfl_wr', 'Receivers', 'Name an NFL tight end with a 5-touchdown-catch season.', hs9, S(lambda v: v[0] == 'TE' and v[3] >= 5),
+             ['Rob Gronkowski', 'Travis Kelce', 'Antonio Gates', 'Tony Gonzalez', 'Jimmy Graham', 'George Kittle'])
+    if NB:
+        EU = {'France', 'Serbia', 'Croatia', 'Spain', 'Germany', 'Lithuania', 'Turkey', 'Greece', 'Russia', 'Ukraine', 'Slovenia', 'Italy', 'United Kingdom', 'England',
+              'Netherlands', 'Latvia', 'Bosnia and Herzegovina', 'Georgia', 'Montenegro', 'Poland', 'Czech Republic', 'Czechia', 'Belgium', 'Sweden', 'Finland', 'Switzerland',
+              'Austria', 'Hungary', 'Bulgaria', 'Romania', 'Denmark', 'Norway', 'Portugal', 'Ireland', 'Scotland', 'Israel', 'North Macedonia', 'Macedonia', 'Slovakia',
+              'Estonia', 'Belarus', 'Iceland', 'Yugoslavia', 'Serbia and Montenegro', 'U.S.S.R.', 'Soviet Union', 'Luxembourg'}
+        eu = [((f[0] + ' ' + f[1]).strip(), htier((f[0] + ' ' + f[1]).strip())) for f in (l.split('|') for l in NB['pi'].split('\n')) if len(f) >= 11 and f[4].strip() in EU]
+        vcat('h_euro', 'h_intl', 'Global game', 'Name an NBA player from Europe.', 'Country as NBA.com lists it.', eu,
+             ['Dirk Nowitzki', 'Nikola Jokic', 'Luka Doncic', 'Giannis Antetokounmpo', 'Tony Parker', 'Pau Gasol', 'Victor Wembanyama'], mn=150)
+        cat('h_no1', 'NBA Draft', 'Name a No. 1 overall pick in the NBA draft.', 'Any year since 1947.', [(n, htier(n)) for n, y, r, p_ in picks if r == 1 and p_ == 1], fam='h_r1',
+            warm=['LeBron James', 'Shaquille O\'Neal', 'Victor Wembanyama', 'Kareem Abdul-Jabbar', 'Tim Duncan', 'Allen Iverson', 'Anthony Davis']).min = 60
+    # stadium former names and nicknames (checked against each venue's naming history)
+    VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
+           'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
+           'MetLife Stadium': ['New Meadowlands Stadium'], 'Lumen Field': ['Qwest Field', 'Seahawks Stadium'], 'NRG Stadium': ['Reliant Stadium'],
+           'State Farm Stadium': ['University of Phoenix Stadium', 'Cardinals Stadium'], 'Bank of America Stadium': ['Ericsson Stadium', 'Carolinas Stadium'],
+           'M&T Bank Stadium': ['PSINet Stadium', 'Ravens Stadium'], 'Nissan Stadium': ['Adelphia Coliseum', 'LP Field'],
+           'Caesars Superdome': ['Mercedes-Benz Superdome'], 'Empower Field at Mile High': ['Invesco Field at Mile High', 'Broncos Stadium at Mile High'],
+           'Northwest Stadium': ['Jack Kent Cooke Stadium'], 'Oracle Park': ['Pacific Bell Park', 'Pac Bell Park', 'SBC Park'], 'Truist Park': ['SunTrust Park'],
+           'Rate Field': ['New Comiskey Park', 'U.S. Cellular Field'], 'Angel Stadium': ['Anaheim Stadium', 'Edison International Field', 'Angel Stadium of Anaheim', 'The Big A'],
+           'Chase Field': ['Bank One Ballpark', 'BOB'], 'Tropicana Field': ['ThunderDome', 'Florida Suncoast Dome'], 'Daikin Park': ['Enron Field', 'Astros Field'],
+           'Kauffman Stadium': ['Royals Stadium'], 'Dodger Stadium': ['Chavez Ravine'], 'TD Garden': ['FleetCenter', 'Fleet Center', 'Shawmut Center', 'TD Banknorth Garden'],
+           'Xfinity Mobile Arena': ['CoreStates Center', 'First Union Center', 'Wachovia Center'], 'Rocket Arena': ['Gund Arena'],
+           'Gainbridge Fieldhouse': ['Conseco Fieldhouse', 'Bankers Life Fieldhouse'], 'Paycom Center': ['Ford Center', 'Chesapeake Energy Arena', 'Oklahoma City Arena'],
+           'Frost Bank Center': ['SBC Center'], 'Smoothie King Center': ['New Orleans Arena'], 'Delta Center': ['EnergySolutions Arena'], 'Moda Center': ['Rose Garden'],
+           'State Farm Arena': ['Philips Arena'], 'Capital One Arena': ['MCI Center', 'Verizon Center'], 'Bell Centre': ['Molson Centre'],
+           'Enterprise Center': ['Kiel Center', 'Savvis Center', 'Scottrade Center'], 'Bridgestone Arena': ['Nashville Arena', 'Gaylord Entertainment Center', 'Sommet Center'],
+           'PPG Paints Arena': ['Consol Energy Center'], 'Footprint Center': ['America West Arena', 'US Airways Center', 'Phoenix Suns Arena'],
+           'Climate Pledge Arena': ['Seattle Center Coliseum'], 'Spectrum Center': ['Charlotte Bobcats Arena', 'Time Warner Cable Arena'],
+           'Canada Life Centre': ['MTS Centre', 'Bell MTS Place'], 'Canadian Tire Centre': ['Corel Centre', 'Scotiabank Place', 'The Palladium'],
+           'Rogers Arena': ['General Motors Place', 'GM Place'], 'Scotiabank Saddledome': ['Olympic Saddledome', 'Pengrowth Saddledome'],
+           'Etihad Stadium': ['City of Manchester Stadium'], 'Metropolitano': ['Civitas Metropolitano', 'Riyadh Air Metropolitano'],
+           'Kaseya Center': ['FTX Arena', 'American Airlines Arena', 'AmericanAirlines Arena'], 'Madison Square Garden': ['MSG', 'The Garden'],
+           'Wrigley Field': ['Wrigley', 'The Friendly Confines'], 'Fenway Park': ['Fenway'], 'Yankee Stadium': ['The Bronx'], 'Lambeau Field': ['Lambeau', 'The Frozen Tundra'],
+           'Arthur Ashe Stadium': ['Ashe'], 'Augusta National': ['Augusta National Golf Club', 'Augusta'], 'Old Trafford': ['Theatre of Dreams'],
+           # renamed since the list was written (Wikipedia, Dec 2026)
+           'Footprint Center': ['Mortgage Matchup Center'], 'Inter&Co Stadium': ['Inter.co Stadium'], "Children's Mercy Park": ['Sporting Park'],
+           'Lower.com Field': ['ScottsMiracle-Gro Field']}
+    # minor league and other pro teams + their parks and arenas (data/minors.json via build/wiki_minors.py).
+    # Sarah (Dec 7): minor league teams are pro sports too; SeatGeek Stadium (Chicago Fire FC II, Chicago Hounds) was missing.
+    MN = json.load(open(D + 'minors.json')) if os.path.exists(D + 'minors.json') else None
+    LG = [('MLS Next Pro', 3, ['MLSNP']), ('USL Championship', 3, ['USL']), ('USL League One', 4, []), ('USL Super League', 4, []),
+          ('Minor League Baseball', 2, ['MiLB', 'Minor leagues', 'The minors']), ('Triple-A', 3, ['AAA']), ('Double-A', 3, ['AA']), ('High-A', 4, []), ('Single-A', 4, []),
+          ('International League', 3, []), ('Pacific Coast League', 3, ['PCL']), ('Eastern League', 4, []), ('Southern League', 4, []), ('Texas League', 4, []),
+          ('Midwest League', 4, []), ('Northwest League', 4, []), ('South Atlantic League', 4, ['Sally League']), ('California League', 4, []), ('Carolina League', 4, []),
+          ('Florida State League', 4, ['FSL']), ('Arizona Complex League', 4, []), ('Florida Complex League', 4, []), ('Dominican Summer League', 4, ['DSL']),
+          ('Atlantic League', 4, ['Atlantic League of Professional Baseball']), ('American Association of Professional Baseball', 4, []),
+          ('Pioneer League', 4, ['Pioneer Baseball League']), ('Federal Prospects Hockey League', 4, ['FPHL']), ('SPHL', 4, ['Southern Professional Hockey League']),
+          ('Major Arena Soccer League', 4, ['MASL'])]
+    if MN:
+        mc = Cat('minors', 'Minor league teams', 'Name a minor league team.', 'MiLB, AHL, ECHL, G League, MLS Next Pro or USL. Current teams; the nickname works.')
+        for n, t, lg, *al in MN['teams']: mc.add(n, t, al)
+        new.append(mc)
+    for c in CATS:
+        if c.id == 'venue' and MN:
+            for n, t, *al in MN['venues']: c.add(n, t, al)
+        if c.id == 'leagues':
+            for n, t, al in LG: c.add(n, t, al)
+    for c in CATS:
+        if c.id == 'venue':
+            taken = {key(x): k for k, e in c.e.items() for x in [e[0]] + [a for a in e[2:] if isinstance(a, str)]}
+            for vn, al in VAL.items():
+                e = c.e.get(key(vn))
+                if not e: raise SystemExit('venue alias target missing: ' + vn)
+                for a in al:
+                    if taken.get(key(a), key(vn)) != key(vn): raise SystemExit(f'venue alias {a} already belongs to {taken[key(a)]}')
+                    if a not in e: e.append(a); taken[key(a)] = key(vn)
 
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
-         'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
-         'football': 'nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}
+SPORT = {'basketball': 'h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+         'soccer': 's_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
+         'football': 'qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

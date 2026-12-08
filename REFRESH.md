@@ -106,3 +106,9 @@ Wikipedia rate-limits cloud clients hard, so one big prompt (1,000+ names) can
 take longer than a run. `--minutes` is checked after every batch of 50, and the
 lookups for an unfinished prompt are saved in `data/.fame_partial.json`, which
 is committed alongside `data/fame.json` so the next run carries on from there.
+
+### Batch 7 data (Dec 2026)
+- `nfl_feats` also writes `nfl_season_recent.json` (2025+ season totals from ESPN box scores) and the 100/200-yard, 300/400-yard and 4/5-TD game feats.
+- `nfl_pen` writes `nfl_pen.json`: every flagged player by penalty type from nflverse play-by-play, 1999 on (last two seasons re-pulled each run).
+- `nba_disc` writes `nba_disc.json`: technicals, flagrants and ejections per player from ESPN play-by-play, 2002-03 on (last two seasons re-pulled). ESPN only logs ejections as plays from 2020-21 on, so the ejection prompt says "since 2020".
+- `nfl_coaches.json` and `mlb_managers_recent.json` are from Wikipedia lists and are updated by hand when coaches or managers are hired.

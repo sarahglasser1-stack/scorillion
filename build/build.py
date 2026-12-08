@@ -44,7 +44,9 @@ class Cat:
                 if a and a not in cur[2:] and a != cur[0]: cur.append(a)
         else: s.e[k] = [name, tier] + [a for a in alts if a and a != name]
     def out(s):
-        return dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
+        d = dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
+        if getattr(s, 'vr', 0): d['vr'] = 1   # a variation of a broad prompt: rests 4+ weeks after its parent (slateFor VAR_GAP)
+        return d
 
 CATS = []
 old = json.load(open(os.path.join(HERE, 'old_cats.json')))
@@ -150,12 +152,18 @@ for c in CATS:
 # NFL college template
 fam_rows = collections.defaultdict(set)
 for r in nfl:
-    if r['college_name']: fam_rows[r['college_name']].add(r['display_name'])
+    # transfers list every school ("Florida State; Oregon State; Clemson"): count the player at each one
+    for c in r['college_name'].split(';'):
+        if c.strip(): fam_rows[c.strip()].add(r['display_name'])
+# the schools (and their order) stay exactly as they were before transfers were split, so no prompt is added
+# and played days never reshuffle
+NFL_COLLEGES = ['Pittsburgh', 'Nebraska', 'Clemson', 'Tennessee', 'Notre Dame', 'Florida State', 'Syracuse', 'Michigan', 'Texas A&M', 'USC',
+                'Texas', 'Penn State', 'Ohio State', 'LSU', 'Georgia', 'Oklahoma State', 'Stanford', 'Miami', 'Alabama', 'Florida']
 people = {}
 for r in nfl:
     people[r['display_name']] = min(people.get(r['display_name'], 9), nfl_tier(r))
 FAMS.append(dict(fam='nfl_college', label='NFL by college', q='Name an NFL player who played college football at {v}.', hint='Any position, any NFL era since 1974.',
-                 people=people, variants={v: s for v, s in fam_rows.items() if len(s) >= 150 and v != 'NA'}, known=5))
+                 people=people, variants={v: fam_rows[v] for v in NFL_COLLEGES}, known=5))
 
 # ---------- MLB (Lahman 1871-2021) ----------
 P = {r['playerID']: r for r in csv.DictReader(open(L + 'People.csv'))}
@@ -1118,8 +1126,9 @@ for c in CATS:
 for c in CATS: retier(c)
 MIN_ANS, MIN_KNOWN = 150, 8
 def known(es): return sum(1 for e in es if e[1] <= 1)
-outc = [c.out() for c in CATS if len(c.e) >= MIN_ANS and known(c.e.values()) >= MIN_KNOWN]
-print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not (len(c.e) >= MIN_ANS and known(c.e.values()) >= MIN_KNOWN)))
+keep = lambda c: len(c.e) >= getattr(c, 'min', MIN_ANS) and known(c.e.values()) >= getattr(c, 'known', MIN_KNOWN)
+outc = [c.out() for c in CATS if keep(c)]
+print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not keep(c)))
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
 for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
 outf = [famout(f) for f in FAMS]
@@ -1148,7 +1157,7 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
 for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
-idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} for c in outc],
+idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.
@@ -1171,7 +1180,7 @@ for f in idx['fams']:
 FAME_F = os.path.join(ROOT, 'data', 'fame.json')
 FAME = json.load(open(FAME_F)) if os.path.exists(FAME_F) else {}
 GEMS = json.load(open(os.path.join(HERE, 'gems.json'))) if os.path.exists(os.path.join(HERE, 'gems.json')) else {}  # hand-picked gems: {"prompt id": "Name"}
-NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams'.split())
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors'.split())
 FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer', 'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
 def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
 def cutoffs(n):
@@ -1188,7 +1197,7 @@ def rarity(pid, names, old):
     fam = [FAME.get(nm + '|' + g) for nm in names]
     v = [f[1] if f and f[0] else None for f in fam]
     matched = [i for i in want if v[i] is not None]
-    ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .95 * len(want) and len(matched) >= .5 * len(want)
+    ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .85 * len(want) and len(matched) >= .5 * len(want)
     if ready:
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):

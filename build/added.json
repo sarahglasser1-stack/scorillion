@@ -578,5 +578,7 @@
 "wr_r2": 21,
 "wr_r3": 21,
 "wr_rtd": 21,
-"wr_undr": 21
+"wr_undr": 21,
+"h_prow": 21,
+"h_prom": 21
 }

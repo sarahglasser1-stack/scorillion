@@ -817,15 +817,17 @@ def add(g):
                 w = base.split(); n3 = (nick[0] if nick else w[0]) + ' ' + w[-2]
                 return g['OFIX'].get(n3, n3), [w[0] + ' ' + x for x in w[1:]]
             return g['oclean'](raw), []
-        oal = {}
+        oal, osex = {}, {}
         for r in csv.DictReader(open(D + 'oly.csv')):
             if r['Sport'] == 'Basketball' and r['Medal'] != 'NA':
                 n, al = oname(r['Name'], r['Team']); om[n] = 2 if n in om else 3; oal.setdefault(n, al)
+                osex[n] = r['Sex']
                 if r['Medal'] == 'Gold': og[n] = om[n]
         for y, rows in json.load(open(D + 'oly_hoops_recent.json')).items():
             for sex, medal, noc, names in rows:
                 for n in names:
                     om[n] = min(om.get(n, 9), 3)
+                    osex[n] = 'F' if sex == 'Women' else 'M'
                     if medal == 'gold': og[n] = om[n]
         ot = lambda n, t: min(t, htier(n)) if n in hrows else t
         hh_ = "Men's or women's, 1936 to 2024 (not 3x3)."
@@ -836,6 +838,24 @@ def add(g):
                 if al and key(n) in c_.e: c_.e[key(n)] += [a for a in al if a not in c_.e[key(n)]]
         vcat('h_olyg', 'h_oly', 'Olympic hoops', 'Name an Olympic gold medalist in basketball.', hh_, [(n, ot(n, t)) for n, t in og.items()],
              ['LeBron James', 'Michael Jordan', 'Kevin Durant', 'Stephen Curry', 'Kobe Bryant', 'Diana Taurasi', 'Lisa Leslie', 'Magic Johnson'], mn=150)
+        # pro basketball anywhere (Sarah, Dec 8: "name a professional women's basketball player ... incorporate all leagues? same with men").
+        # NBA / WNBA from NBA.com, Olympic medalists, plus everyone in Wikipedia's player categories for pro leagues, clubs and
+        # national teams worldwide (data/hoops_pro.json, build/wiki_hoops_pro.py; rerun each offseason).
+        if os.path.exists(D + 'hoops_pro.json'):
+            HP = json.load(open(D + 'hoops_pro.json'))
+            def rows(blob): return [f[0] + ' ' + f[1] for f in (l.split('|') for l in blob.split('\n')) if len(f) >= 2 and f[0] and f[1]]
+            pro = {'F': rows(NB['w']) + [n for n, x in osex.items() if x == 'F'] + HP['women'],
+                   'M': rows(NB['pi']) + [n for n, x in osex.items() if x == 'M'] + HP['men']}
+            canon = {key(n): n for n in hrows}
+            for sx, cid, q, warm in (('F', 'h_prow', "Name a professional women's basketball player.",
+                                       ['Caitlin Clark', "A'ja Wilson", 'Diana Taurasi', 'Sue Bird', 'Candace Parker', 'Lisa Leslie', 'Breanna Stewart', 'Maya Moore']),
+                                      ('M', 'h_prom', "Name a professional men's basketball player.",
+                                       ['LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Stephen Curry', 'Luka Dončić', 'Giannis Antetokounmpo', 'Nikola Jokić', 'Victor Wembanyama'])):
+                seen = {}
+                for n in pro[sx]:
+                    seen.setdefault(key(n), canon.get(key(n), n))
+                cat(cid, 'Pro hoops', q, 'Any era, any pro league or national team.',
+                    [(n, htier(n) if n in hrows else 4) for n in seen.values()], fam='h_pro', warm=warm)
     # stadium former names and nicknames (checked against each venue's naming history)
     VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
            'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
@@ -1304,6 +1324,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+SPORT = {'basketball': 'h_prow h_prom h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
          'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

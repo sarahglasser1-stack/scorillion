@@ -100,6 +100,13 @@ def fetch_nhl():
             'nhl_seasons.json': jdump({k: sorted(v) for k, v in sorted(byseason.items())}), 'nhl_pim.json': jdump(dict(sorted(pim.items())))}
 
 
+def fetch_nhl_po():
+    """nhl_playoff_ht.json: [[playerId, name, game date]] for every Stanley Cup playoff hat trick, 1917-18 on
+    (nhl_all.txt counts regular-season hat tricks only; Sarah, Dec 8: playoffs count everywhere)."""
+    r = nhl_rows('skater/summary', 'gameTypeId=3 and seasonId>=19171918 and goals>=3', [{'property': 'gameDate', 'direction': 'ASC'}, {'property': 'playerId', 'direction': 'ASC'}], game=True)
+    return {'nhl_playoff_ht.json': jdump([[x['playerId'], x['skaterFullName'], x['gameDate']] for x in r])}
+
+
 # ---------- Premier League: footballapi.pulselive.com (the premierleague.com data API), 1992-93 to today ----------
 PL = 'https://footballapi.pulselive.com/football/'
 
@@ -221,14 +228,14 @@ FEATS = ('rush150', 'rec150', 'td3', 'ptd3', 'scrim200', 'rec12', 'rush100', 'ru
 
 
 def fetch_nfl_feats():
-    """nfl_feats_recent.txt: name|season|week|feat,feat  (regular season, 2025 to this week; nflverse
+    """nfl_feats_recent.txt: name|season|week|feat,feat  (regular season and playoffs (week P1-P5), 2025 to this week; nflverse
     player_stats.csv covers 1999-2024). Feats: see FEATS. nfl_season_recent.json: {season: {name: [rush yds, rec yds,
     pass yds, rec TDs]}} regular-season totals from the same box scores."""
     t = time.gmtime(); last = t.tm_year if t.tm_mon >= 9 else t.tm_year - 1
     lines = []; tot = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0, 0]))
     for season in range(2025, last + 1):
-        for week in range(1, 19):
-            evs = getj(ESPN + 'scoreboard', dict(seasontype=2, week=week, dates=season)).get('events', [])
+        for stype, week in [(2, w) for w in range(1, 19)] + [(3, w) for w in range(1, 6)]:   # playoffs too (Sarah, Dec 8)
+            evs = getj(ESPN + 'scoreboard', dict(seasontype=stype, week=week, dates=season)).get('events', [])
             for ev in sorted(evs, key=lambda e: (e['date'], e['id'])):
                 if not ev['status']['type'].get('completed'): continue
                 st = collections.defaultdict(lambda: collections.Counter()); order = []
@@ -248,9 +255,9 @@ def fetch_nfl_feats():
                     ok = dict(rush150=s['ry'] >= 150, rec150=s['cy'] >= 150, td3=s['td'] >= 3, ptd3=s['ptd'] >= 3, scrim200=s['ry'] + s['cy'] >= 200, rec12=s['rec'] >= 12,
                               rush100=s['ry'] >= 100, rush200=s['ry'] >= 200, rec100=s['cy'] >= 100, rec200=s['cy'] >= 200,
                               pass300=s['py'] >= 300, pass400=s['py'] >= 400, ptd4=s['ptd'] >= 4, ptd5=s['ptd'] >= 5)
-                    t_ = tot[str(season)][n]; t_[0] += s['ry']; t_[1] += s['cy']; t_[2] += s['py']; t_[3] += s['ctd']
+                    if stype == 2: t_ = tot[str(season)][n]; t_[0] += s['ry']; t_[1] += s['cy']; t_[2] += s['py']; t_[3] += s['ctd']
                     fs = [f for f in FEATS if ok[f]]
-                    if fs: lines.append(f'{n}|{season}|{week}|{",".join(fs)}')
+                    if fs: lines.append(f'{n}|{season}|{week if stype == 2 else "P" + str(week)}|{",".join(fs)}')
     return {'nfl_feats_recent.txt': '\n'.join(lines).encode(), 'nfl_season_recent.json': jdump({y: dict(sorted(v.items())) for y, v in tot.items()})}
 
 
@@ -439,21 +446,27 @@ def fetch_nfl_def():
             if not any(t): continue
             v = off[r['season']].setdefault(r['player_display_name'], [r['position'], 0, 0, 0])
             for i in range(3): v[i + 1] += t[i]
+    post = {}   # playoff games (Sarah, Dec 8): {gsis_id: [best sacks in a game, best INTs in a game, defensive TDs]}
     for raw in srcs:
         for r in csv.DictReader(io.StringIO(raw)):
-            if r.get('season_type') != 'REG' or not r.get('player_id'): continue
+            if not r.get('player_id'): continue
             f = lambda k: float(r.get(k) or 0)
             sk, it, td = f('def_sacks'), f('def_interceptions'), f('def_tds')
             if not (sk or it or td): continue
             pid = r['player_id']; names[pid] = r['player_display_name']
+            if r.get('season_type') == 'POST':
+                p_ = post.setdefault(pid, [0, 0, 0]); p_[0] = max(p_[0], sk); p_[1] = max(p_[1], it); p_[2] += td
+                continue
+            if r.get('season_type') != 'REG': continue
             v = out[r['season']].setdefault(pid, [0, 0, 0, 0, 0])
             v[0] += sk; v[1] += it; v[2] += td; v[3] = max(v[3], sk); v[4] = max(v[4], it)
     seasons = {y: {k: [round(x, 1) if x % 1 else int(x) for x in v] for k, v in sorted(d.items())} for y, d in sorted(out.items())}
-    return {'nfl_def.json': jdump(dict(seasons=seasons, names=dict(sorted(names.items())))),
+    post = {k: [round(x, 1) if x % 1 else int(x) for x in v] for k, v in sorted(post.items())}
+    return {'nfl_def.json': jdump(dict(seasons=seasons, names=dict(sorted(names.items())), post=post)),
             'nfl_off_recent.json': jdump({y: dict(sorted(v.items())) for y, v in sorted(off.items())})}
 
 
-FETCHERS = dict(nhl=fetch_nhl, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
+FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
 
 

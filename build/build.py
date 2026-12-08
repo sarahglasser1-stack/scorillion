@@ -779,7 +779,7 @@ if os.path.exists(D + 'player_stats.csv'):
                           ('ptd3', 'Air raid', 'Name an NFL quarterback who threw 3 TD passes in a game.'),
                           ('scrim200', 'Big plays', 'Name an NFL player with 200 scrimmage yards in a game.'),
                           ('rec12', 'Volume', 'Name an NFL player who caught 12 passes in a game.')]:
-        c = Cat('f_' + sid, label, q, 'Regular-season games, 1999 to this week.')
+        c = Cat('f_' + sid, label, q, 'Regular season or playoffs, 1999 to this week.')
         for n in feats[sid]: c.add(n, people.get(n, 3))
         CATS.append(c)
 
@@ -930,11 +930,16 @@ if os.path.exists(D + 'nhl_all.txt'):
         for ab in f[8 if f[2] == 'G' else 9].split(','):  # goalie lines have one less stat field
             if ab in FR: nteam[FRV.get(FR[ab], FR[ab])].add(f[1])
     FAMS.append(dict(fam='nhl_team', label='NHL by team', q='Name anyone who has played for the {v}.', hint='Regular season, any era. Franchise history counts.', people=npeople, variants=nteam))
-    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season, 1917 to this week.')
+    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season or playoffs, 1917 to this week.')
     k2 = Cat('k_big', 'Big seasons', 'Name an NHL player with a 50-goal or 100-point season.', 'Regular season, any era.')
     for f in NR:
         if int(f[9 if f[2] == 'G' else 10] or 0) > 0: k1.add(f[1], npeople[f[1]])
         if f[2] != 'G' and (f[11] == '1' or f[12] == '1'): k2.add(f[1], npeople[f[1]])  # goalie field 13 is a 40-win flag, not 50 goals/100 points
+    if os.path.exists(D + 'nhl_playoff_ht.json'):   # playoff hat tricks count too (Sarah, Dec 8)
+        nid = {f[0]: f[1] for f in NR}
+        for pid, n, _ in json.load(open(D + 'nhl_playoff_ht.json')):
+            n = nid.get(str(pid), n)
+            k1.add(n, npeople.get(n, 4))
     for n in ['Wayne Gretzky','Mario Lemieux','Alex Ovechkin','Sidney Crosby','Connor McDavid','Brett Hull','Mike Bossy','Auston Matthews','Leon Draisaitl','Jaromir Jagr','Steven Stamkos','Patrick Kane']:
         for c in (k1, k2):
             if key(n) in c.e: c.e[key(n)][1] = 0

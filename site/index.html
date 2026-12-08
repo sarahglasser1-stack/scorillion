@@ -570,7 +570,7 @@ function judge(idx,input,noNick){
     if(l.length===1||(l[0].t<=1&&l[1].t>=l[0].t+2))return {type:"suggest",e:l[0]};return {type:"ambiguous"}};
   if(idx.exact.has(k)){const e=idx.exact.get(k);
     // a lone first or last name never locks in or autofills: it has to be closer than that
-    if(toks.length===1&&e._f&&(k===e._f||k===e._l1)&&keyOf(e.n)!==k&&!idx.things) return {type:"partial"};
+    if(toks.length===1&&e._f&&(k===e._f||k===e._l1)&&keyOf(e.n)!==k&&!idx.things) return lastOnly(idx,k)||{type:"partial"};
     return {type:"hit",e};}
   // team prompts: a nickname of two words or more is a full answer (Red Sox, Trail Blazers); shared ones (Sox) aren't
   if(idx.teamNames&&toks.length>=2&&idx.suf.has(k)){const l=idx.suf.get(k);return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"}}
@@ -580,8 +580,11 @@ function judge(idx,input,noNick){
    if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}
    // the wrong venue word ("seatgeek arena" -> SeatGeek Stadium), or a typo in the name part ("seatkgeek arena"):
    // compare names with the venue words taken out on both sides
+   // the name without its venue word ("smoothie king", "frost bank", "climate pledge") is a full answer
+   if(idx.things&&k2===k&&k.length>=5){
+     if(!idx.core)coreOf(idx,G);const l=idx.core.get(k);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"}}
    if(idx.things&&k2&&k2!==k&&k2.length>=4){
-     if(!idx.core){idx.core=new Map();for(const e of idx.all){for(const s of [e.n,...e.a]){const c=keyOf(norm(s).replace(G," "));if(c&&c!==keyOf(s)&&c.length>=4){const l=idx.core.get(c);if(l){if(!l.includes(e))l.push(e)}else idx.core.set(c,[e])}}}}
+     if(!idx.core)coreOf(idx,G);
      const l=idx.core.get(k2);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"};
      const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
      for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max)continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
@@ -627,9 +630,15 @@ function judge(idx,input,noNick){
   }
   if(toks.length===1&&idx.things&&k.length>=4){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length===1)return {type:"hit",e:l[0]};if(l.length>1)return {type:"ambiguous"}}
-  if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
+  if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return lastOnly(idx,k)||{type:"partial"};
   return {type:"miss"};
 }
+// thing prompts: every answer's name with the venue/club words taken out (Smoothie King Center -> smoothieking)
+function coreOf(idx,G){idx.core=new Map();for(const e of idx.all){for(const s of [e.n,...e.a]){const c=keyOf(norm(s).replace(G," "));if(c&&c!==keyOf(s)&&c.length>=4){const l=idx.core.get(c);if(l){if(!l.includes(e))l.push(e)}else idx.core.set(c,[e])}}}}
+// just a last name ("jokic", "drummond"): if only one answer has it, offer the full name to confirm (never a
+// straight hit, so it still asks first); if a few do ("davis"), say it fits too many. A first name alone still needs more.
+function lastOnly(idx,k){const l=idx.byLast.get(k);if(!l||k.length<4||idx.byFirst.has(k))return null;
+  const u=[...new Set(l)];return u.length===1?{type:"suggest",e:u[0]}:{type:"ambiguous"}}
 
 /* ================= APP =================
    scorillion.io is also an installable home-screen app (manifest.webmanifest + sw.js) and, through app/ (Capacitor),

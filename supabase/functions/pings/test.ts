@@ -1,5 +1,6 @@
 // deno run test.ts  -> prints sample lines
-import { line, extraLine } from "./index.ts";
+(globalThis as { PINGS_TEST?: boolean }).PINGS_TEST = true;
+const { line, extraLine } = await import("./index.ts");
 const T = "2026-12-09";
 for (const c of [{ last_day: "2026-12-08", streak: 4, last_pct: 97 }, { last_day: "2026-12-08", streak: 1, last_pct: 97 },
   { last_day: "2026-12-08", streak: 1, last_pct: 80 }, { last_day: "2026-12-08", streak: 1, last_pct: 40 },

@@ -156,10 +156,12 @@ grant execute on function public.push_due(), public.push_extra(), public.push_te
   public.push_vapid(), public.push_vapid_init(text, text), public.push_pct(text, int) to service_role;
 
 -- Every hour at :03, call the Edge Function (it only sends what's due, so an extra call never double-pings).
+-- The function keeps Supabase's JWT check on; the game's public publishable key gets it through.
 create extension if not exists pg_net;
 select cron.unschedule('scorillion-pings') where exists (select 1 from cron.job where jobname = 'scorillion-pings');
 select cron.schedule('scorillion-pings', '3 * * * *', $job$
   select net.http_post(url := 'https://erpedzvregwvjrbhsdes.supabase.co/functions/v1/pings',
-                       headers := '{"Content-Type": "application/json"}'::jsonb, body := '{}'::jsonb,
+                       headers := '{"Content-Type": "application/json", "apikey": "sb_publishable_eWPAIdDAMwGxU_uIjakQEQ_2nm0jR0R"}'::jsonb,
+                       body := '{}'::jsonb,
                        timeout_milliseconds := 60000)
 $job$);

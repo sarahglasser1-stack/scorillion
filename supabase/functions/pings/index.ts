@@ -64,7 +64,10 @@ export function extraLine(x: { kind: string; streak?: number; gems?: number; pla
 }
 
 // ---------- sending ----------
-const URL_ = Deno.env.get("SUPABASE_URL") || "", KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const URL_ = Deno.env.get("SUPABASE_URL") || "";
+// the project's own service key, which Supabase gives every function (newer projects also list sb_secret_ keys)
+const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+  (() => { try { return Object.values(JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"))[0] as string || ""; } catch { return ""; } })();
 const H: Record<string, string> = { apikey: KEY, "Content-Type": "application/json" };
 if (!KEY.startsWith("sb_")) H.Authorization = `Bearer ${KEY}`;
 
@@ -80,7 +83,7 @@ async function keys(): Promise<{ pub: string; priv: string }> {
   return k;
 }
 
-if (import.meta.main) Deno.serve(async req => {
+if (!(globalThis as { PINGS_TEST?: boolean }).PINGS_TEST) Deno.serve(async req => {
   try {
     const body = await req.json().catch(() => ({}));
     const k = await keys();

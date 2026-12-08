@@ -968,7 +968,7 @@ function rankOf(t){let r=RANKS[0][1];for(const [m,n] of RANKS)if(t>=m)r=n;return
 const BANDS=[[0,150,"🥱","Preseason form. Back tomorrow."],[151,250,"📈","Solid starter. You know more than the box score."],
  [251,350,"🫟","Certified ball knower."],[351,449,"🔥","The scouts want your notes."],[450,99999,"🐐","First-ballot hall of famer."]];
 const PRIOR={mu:230,sd:85};
-let CROWD=null; // {scores:[], picks:[Map key->count] , n}
+let CROWD=null; // {hist:[[score,count]], others, picks:[Map key->count], n}
 // Shared scores: the claude.ai artifact uses its built-in db; scorillion.io uses Supabase.
 // SUPA.url and SUPA.key are the project's public URL and publishable (anon) key, safe to ship.
 const SUPA={url:"https://erpedzvregwvjrbhsdes.supabase.co",key:"sb_publishable_eWPAIdDAMwGxU_uIjakQEQ_2nm0jR0R"};
@@ -982,7 +982,9 @@ async function crowdDb(){
   const H={apikey:SUPA.key,"Content-Type":"application/json"};
   return{id,
     put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
-    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};
+    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()},
+    // live summary computed in the database (supabase/score_curve.sql): ~2 KB instead of ~75 KB of rows
+    sum:async(day,pids,mine)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/score_curve",{method:"POST",headers:H,body:JSON.stringify({d:day,me:id,pids,mine})});if(!r.ok)throw r.status;return r.json()}};
 }
 // Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
 // (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous
@@ -1016,21 +1018,30 @@ async function saveAndFetchCrowd(g){
     if(g.fresh) await c.put({day,num:g.num,score:total(g.results),picks:g.results.map(r=>r.key||""),ids:g.results.map(r=>r.id||"")});
   }catch(e){}
   try{
-    const rows=await Promise.race([c.day(day),new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
-    const scores=[],picks=g.results.map(()=>new Map());
+    const race=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
+    const picks=g.results.map(()=>new Map());
+    if(c.sum){try{
+      const s=await race(c.sum(day,g.results.map(r=>r.id||""),g.results.map(r=>r.key||"")));
+      if(s&&Array.isArray(s.h)){(s.k||[]).forEach(([i,k,n])=>{if(picks[i])picks[i].set(k,n)});
+        const hist=s.h.map(([v,n])=>[+v,+n]),others=hist.reduce((a,x)=>a+x[1],0);return {hist,others,picks,n:others+1}}
+    }catch(e){}} // function not set up yet: fall back to downloading the rows
+    const rows=await race(c.day(day));
+    const cnt=new Map();let others=0;
     rows.forEach(x=>{if(!x||typeof x.score!=="number")return;
-      if(x.id!==c.id){scores.push(x.score);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});
-    return {scores,picks,n:scores.length+1};
+      if(x.id!==c.id){others++;cnt.set(x.score,(cnt.get(x.score)||0)+1);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});
+    return {hist:[...cnt],others,picks,n:others+1};
   }catch(e){return null}
 }
 function drawCurve(score,crowd){
   const svg=$("curve"),W=720,H=230,L=10,R=710,base=180,top=20;
-  const all=crowd&&crowd.n>=25?crowd.scores.concat([score]):null;
-  const xmax=Math.max(700,Math.ceil(Math.max(score,...(all||[0]))/100)*100+100);
+  // all = [score, how many players] for everyone today plus you; the curve is the same smoothed shape as before
+  const all=crowd&&crowd.n>=25?crowd.hist.concat([[score,1]]):null;
+  const xmax=Math.max(700,Math.ceil(Math.max(score,...(all||[[0]]).map(x=>x[0]))/100)*100+100);
   const X=v=>L+(R-L)*Math.min(v,xmax)/xmax;
   let dens;
-  if(all){const n=all.length,sd=Math.max(30,1.06*Math.sqrt(all.reduce((a,v)=>a+(v-all.reduce((x,y)=>x+y,0)/n)**2,0)/n)*(n**-0.2));
-    dens=x=>all.reduce((a,v)=>a+Math.exp(-(((x-v)/sd)**2)/2),0);}
+  if(all){const n=all.reduce((a,x)=>a+x[1],0),mean=all.reduce((a,x)=>a+x[0]*x[1],0)/n,
+      sd=Math.max(30,1.06*Math.sqrt(all.reduce((a,x)=>a+x[1]*(x[0]-mean)**2,0)/n)*(n**-0.2));
+    dens=x=>all.reduce((a,v)=>a+v[1]*Math.exp(-(((x-v[0])/sd)**2)/2),0);}
   else dens=x=>Math.exp(-(((x-PRIOR.mu)/PRIOR.sd)**2)/2);
   const pts=[];let mx=0;for(let i=0;i<=120;i++){const x=xmax*i/120,y=dens(x);pts.push([x,y]);mx=Math.max(mx,y)}
   const Y=y=>base-(base-top)*y/mx;
@@ -1044,7 +1055,7 @@ function drawCurve(score,crowd){
    <line x1="${X(score)}" x2="${X(score)}" y1="${ys}" y2="${base}" stroke="#f2eedf" stroke-width="3"/>
    <rect x="${X(score)-7}" y="${ys-7}" width="14" height="14" fill="#ff5a4e" stroke="#f2eedf" stroke-width="2"/>
    <text x="${X(score)}" y="${base+28}" fill="#f2eedf" font-size="17" text-anchor="middle" letter-spacing="2">YOU</text>`;
-  if(all){const below=crowd.scores.filter(v=>v<score).length;$("endVs").textContent=`YOU DID BETTER THAN ${Math.round(100*below/crowd.scores.length)}% OF PLAYERS`}
+  if(all){const below=crowd.hist.reduce((a,x)=>a+(x[0]<score?x[1]:0),0);$("endVs").textContent=`YOU DID BETTER THAN ${Math.round(100*below/crowd.others)}% OF PLAYERS`}
   else $("endVs").textContent="";
 }
 function drawClimb(rs){

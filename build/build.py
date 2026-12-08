@@ -45,7 +45,8 @@ class Cat:
         else: s.e[k] = [name, tier] + [a for a in alts if a and a != name]
     def out(s):
         d = dict(id=s.id, fam=s.fam, label=s.label, q=s.q, hint=s.hint, e=list(s.e.values()))
-        if getattr(s, 'vr', 0): d['vr'] = 1   # a variation of a broad prompt: rests 4+ weeks after its parent (slateFor VAR_GAP)
+        if getattr(s, 'vr', 0): d['vr'] = 1
+        if getattr(s, 'once', 0): d['x'] = 1   # deep cut: plays once, never repeats   # a variation of a broad prompt: rests 4+ weeks after its parent (slateFor VAR_GAP)
         return d
 
 CATS = []
@@ -714,6 +715,9 @@ if NB:
     R20_OLD = [('Wilt Chamberlain', ['Wilt']), ('Bill Russell', []), ('Kareem Abdul-Jabbar', ['Kareem', 'Lew Alcindor']), ('Nate Thurmond', []),
                ('Jerry Lucas', []), ('Maurice Stokes', []), ('Neil Johnston', []), ('Swen Nater', []), ('Bob Pettit', []), ('Wes Unseld', []),
                ('Walt Bellamy', []), ('Dave Cowens', []), ('Elgin Baylor', []), ('Willis Reed', []), ('Elvin Hayes', []), ('Dolph Schayes', [])]
+    P40_OLD = [('Joe Fulks', []), ('George Mikan', []), ('Elgin Baylor', []), ('Wilt Chamberlain', ['Wilt']), ('Jerry West', []),
+               ('Rick Barry', []), ('Pete Maravich', ['Pistol Pete', 'Pistol Pete Maravich']), ('David Thompson', []), ('George Gervin', []),
+               ('Oscar Robertson', []), ('Bob Pettit', []), ('Elvin Hayes', []), ('Earl Monroe', []), ('Nate Archibald', ['Tiny Archibald'])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
@@ -731,6 +735,8 @@ if NB:
             # before 1983-84 (no game logs): every player on Wikipedia's single-game list (38+ any era, 30+ since 1976)
             # plus everyone with a 12+ career rebounding average from Wikipedia's career list. Sarah (Dec 7): Wilt and Russell were missing.
             for n, al in R20_OLD: c.add(n, htier(n), al)
+        if sid == 'p40':
+            c.hint = 'NBA games from the 1983-84 season on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
         CATS.append(c)
 
 # ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------
@@ -1054,12 +1060,12 @@ if os.path.exists(D + 'nhl_teams_2016.json'):
     for ab, names in NT.items():
         if ab in FR and FR[ab] not in ('Arizona Coyotes', 'Utah Mammoth'):
             for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
-    winfam('nhl_team', 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.', npeople, v)
+    winfam('nhl_team', 'Name anyone who has played for the {v} since the 2016-17 season.', 'Regular season, 2016-17 to today.', npeople, v)
 if os.path.exists(D + 'epl_teams_2016.json'):
     ET = json.load(open(D + 'epl_teams_2016.json')); v = collections.defaultdict(set)
     for cl, names in ET.items():
         for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
-    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since 2016.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
+    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2016-17 season.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
 mv = collections.defaultdict(set)
 for r in csv.DictReader(open(L + 'Appearances.csv')):
     if int(r['yearID']) >= WIN:
@@ -1079,7 +1085,7 @@ if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
         v = collections.defaultdict(set)
         for tm, names in BT[lg].items():
             for n in names: v[tm].add(hp(n))
-        winfam(fam, 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
+        winfam(fam, 'Name anyone who has played for the {v} since the 2016-17 season.' if lg == 'nba' else 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
 
 FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']
 # fewer location-specific prompts: only the biggest countries, recent Games, no birthplace/nationality templates
@@ -1139,7 +1145,8 @@ print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
 for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
 outf = [famout(f) for f in FAMS]
-QFIX = {'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
+QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84 onwards).','nfl_college':'Name an NFL player who played college football at {v} (1974 onwards).',
+ 'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
  'mascot':'Name a sports mascot.','sports':'Name a sport.','venue':'Name a pro sports stadium, arena, ballpark or track.','animal':'Name an animal that\'s a team nickname.',
  'whoops':"Name a women's pro basketball team, any league or era.",'worldclubs':'Name a pro sports club outside Europe, the U.S. and Canada.',"wsoccer":"Name a women's soccer player.",
  'clubs':'Name a European soccer club.','nhl':'Name an NHL star, All-Star or Hall of Famer.','qb':'Name an NFL quarterback.','oly_multi':'Name an athlete who medaled at two or more Olympics.',
@@ -1164,7 +1171,7 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
 for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
-idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) for c in outc],
+idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) | ({'x': 1} if c.get('x') else {}) for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.
@@ -1267,6 +1274,12 @@ for f in outf:
     for v in f['v']:
         v['t'] = rarity(f['fam'] + ':' + v['v'], [f['p'][i][0] for i in v['i']], [f['p'][i][1] for i in v['i']])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+# old names that players still type (Sarah, Dec 8 edge-case pass)
+NAME_ALIAS = {"Metta World Peace": ["Ron Artest"], "Kareem Abdul-Jabbar": ["Lew Alcindor"], "World B. Free": ["Lloyd Free"], "Enes Freedom": ["Enes Kanter"]}
+for c in outc:
+    for e in c['e']:
+        for a_ in NAME_ALIAS.get(e[0], []):
+            if a_ not in e[2:]: e.append(a_)
 for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for f in outf:
     if not f['v']: continue

@@ -64,11 +64,19 @@ def summarize(day, scores):
 
 
 def prompt_names():
-    try:
-        idx = json.load(open(os.path.join(HERE, "..", "site", "data", "index.json")))
-    except OSError:
-        with urllib.request.urlopen("https://scorillion.io/data/index.json", timeout=30) as f:
-            idx = json.load(f)
+    idx = {}
+    for src in [os.path.join(HERE, "..", "site", "data", "index.json"), "/home/user/scorillion/site/data/index.json",
+                "https://raw.githubusercontent.com/sarahglasser1-stack/scorillion/main/site/data/index.json",
+                "https://scorillion.io/data/index.json"]:
+        try:
+            if src.startswith("https://"):
+                with urllib.request.urlopen(src, timeout=30) as f:
+                    idx = json.load(f)
+            else:
+                idx = json.load(open(src))
+            break
+        except (OSError, ValueError):
+            continue  # prompt names are nice to have; ids still show
     names = {c["id"]: c["q"] for c in idx.get("cats", [])}
     fams = {f["fam"]: f["q"] for f in idx.get("fams", [])}
     return names, fams

@@ -87,12 +87,12 @@ footer{color:var(--faint);font-size:13px}
   <div class="card"><h2>Where people play from</h2><p class="sub" id="mapSub">by the time zone their phone or laptop is set to</p>
     <div class="map" id="map"></div><div id="mapEmpty"></div></div>
   <div class="card"><h2 id="placesHead">Top places</h2><p class="sub">share of players. Tap one to see its time zones</p><div class="rows" id="places"></div>
-    <h2 style="margin-top:22px">US by time zone</h2><div class="rows" id="us"></div></div>
+    <div hidden><h2>US by time zone</h2><div class="rows" id="us"></div></div></div>
 </div></section>
 
 <section class="band"><div class="card"><h2>Where players come from</h2><p class="sub" id="refSub">the site or app that sent them to the game</p><div class="rows" id="ref"></div></div></section>
 
-<section class="band"><div class="card">
+<section class="band" hidden><div class="card">
   <h2>Growth</h2><p class="sub" id="growSub">views, followers and shares</p>
   <div class="board" id="growTiles" style="margin-top:14px"></div>
   <div class="grid2" style="margin-top:16px">
@@ -126,7 +126,7 @@ footer{color:var(--faint);font-size:13px}
   <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
 </div></section>
 
-<section class="band"><footer id="foot">Scores, answer times and play times come from the game's own anonymous log (Supabase). Location is the device time zone only, never GPS or IP. Social views are read off the posts by hand.</footer></section>
+<section class="band"><footer id="foot">Scores, answer times and play times come from the game's own anonymous log (Supabase). Location is the device time zone only, never GPS or IP.</footer></section>
 
 <script>
 {

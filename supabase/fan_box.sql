@@ -85,12 +85,12 @@ begin
                         round(100.0 * count(*) filter (where answer is null) / count(*), 1) as brick_pct
                  from r group by prompt) x),
     -- deepest cut per prompt: the right answer the fewest players found, never the gem (tier 5), which
-    -- replayers farm. Ties go to the higher tier, then A-Z.
+    -- replayers farm. Ties go to the higher tier, then a fixed shuffle (md5) so it is not always an A name.
     'deep', (select coalesce(jsonb_agg(jsonb_build_object('prompt', prompt, 'answer', answer, 'tier', tier, 'n', n) order by prompt), '[]') from
                 (select distinct on (prompt) prompt, answer, tier, n from
                    (select prompt, answer, max(tier) as tier, count(*) as n from r
                     where answer is not null and tier between 0 and 4 group by prompt, answer) a
-                 order by prompt, n, tier desc, answer) x),
+                 order by prompt, n, tier desc, md5(answer)) x),
     -- finishers and total score by time zone, for the smartest-area board
     'tz_score', (select coalesce(jsonb_object_agg(z, jsonb_build_array(n, pts)), '{}') from
                 (select coalesce(tz, '?') as z, count(*) as n, sum(score) as pts from
@@ -145,5 +145,7 @@ end $$;
 revoke all on function public.dash_public() from public;
 grant execute on function public.dash_public() to anon;
 
+-- Recount Dec 7's saved prompt stats with the new tie-break.
+delete from public.dash_cache where day = '2026-12-07:geo';
 -- Save Dec 7's prompt stats once (it timed out under the old 3s limit); run as the owner.
 select public.dash_geo('2026-12-07') is not null as dec7_geo_saved;

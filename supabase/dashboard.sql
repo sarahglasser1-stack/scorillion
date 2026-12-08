@@ -79,3 +79,13 @@ revoke all on function public.dash_day(text) from public;
 grant execute on function public.dash_day(text) to anon;
 
 -- To recount a saved day (e.g. after fixing something): delete from public.dash_cache where day = '2026-12-07';
+
+-- Everyone who has ever tried the game: any player id with a logged guess, or a saved score from before
+-- the guess log started (Dec 4-6). One number, no ids.
+create or replace function public.dash_total()
+returns bigint
+language sql stable security definer set search_path = public as $$
+  select count(*) from (select player from guesses union select id from plays) x
+$$;
+revoke all on function public.dash_total() from public;
+grant execute on function public.dash_total() to anon;

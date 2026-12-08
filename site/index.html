@@ -699,8 +699,8 @@ const APP=(()=>{
   return api;
 })();
 /* ================= PINGS =================
-   Browser pings on the web (the app has its own reminder above): one ping at 10 AM local, only on days you
-   haven't played yet. push/send.mjs sends them every hour from GitHub; supabase/push.sql keeps the sign-ups.
+   Browser pings on the web (the app has its own reminder above): a 10 AM ping, plus at most one more
+   (3 PM gem alert or 8 PM streak saver), and none once you've played that day. push/send.mjs sends them every hour from GitHub; supabase/push.sql keeps the sign-ups.
    iPhones only allow pings from the home-screen app, so a Safari tab on iPhone gets the add-to-home-screen steps. */
 const PUSH=(()=>{
   const KEY="BEXIGQoaBOe_AHTX6evdPua_DMbZISUD1XG3N7xcSKYsoBxTKhChT2iLmQvoq9Gec_huFG61SH83Qu7LwkZ6tZU";
@@ -751,9 +751,9 @@ const PUSH=(()=>{
           <div class="row"><button class="sm" id="pingNah">OK</button></div>`;
       }else{
         el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>WANT A PING?</h3>
-          <p>we'll buzz you at 10 am when the next 7 prompts drop. once a day, nothing else.</p>
+          <p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
           <div class="row"><button class="btn" id="pingOn">TURN ON</button><button class="sm" id="pingNah">NAH</button></div>
-          <p class="dim">skips days you've already played. turn it off anytime in the menu.</p>`;
+          <p class="dim">no pings once you've played that day. turn it off anytime in the menu.</p>`;
         $("pingOn").onclick=async()=>{$("pingOn").textContent="…";const r=await api.turnOn();label();
           if(r==="on"){el.className="ring quiet ping on";el.dataset.state="on";
             el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>PINGS ON</h3><p>see you at 10 am. keep the streak alive.</p>`}

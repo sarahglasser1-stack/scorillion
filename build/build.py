@@ -720,6 +720,39 @@ if NB:
                ('Oscar Robertson', []), ('Bob Pettit', []), ('Elvin Hayes', []), ('Earl Monroe', []), ('Nate Archibald', ['Tiny Archibald'])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
+    HX = collections.defaultdict(set)
+    if os.path.exists(D + 'hoops_extra.json'):
+        for k, v in json.load(open(D + 'hoops_extra.json')).items():
+            for f, ns in v.items():
+                if isinstance(ns, list): HX[f].update(ns)
+    HXN = {key(n): n for n in list(hrows) + [x for v in ST.values() for x in v.split(';') if x]}
+    # Dec 9 audit: nba.json 'stat' credits feats no ESPN box score shows (Luka Doncic never had 6 steals, Franz Wagner has
+    # no triple-double; summer league or preseason games seem mixed in). A name stays only if ESPN has the feat (regular
+    # season or playoffs), or part of the career falls where ESPN can't tell: before its first season (NBA 2001-02,
+    # WNBA 2002) or in a season where more than 2% of its box scores are blank (NBA 2012-13 to 2017-18, early WNBA).
+    # Hand-added legends (R20_OLD, P40_OLD) are added after this and aren't filtered.
+    if os.path.exists(D + 'hoops_extra.json'):
+        HXS, BLANK, CAR = collections.defaultdict(set), {'00': set(), '10': set()}, {}
+        for k, v in json.load(open(D + 'hoops_extra.json')).items():
+            lg, t, y = k.split('|'); lg = '00' if lg == 'nba' else '10'
+            for f, ns in v.items():
+                if isinstance(ns, list): HXS[f + '_' + lg].update(key(n) for n in ns)
+            if t == 'regular' and v.get('empty', 0) > 0.02 * max(v.get('games', 0), 1): BLANK[lg].add(int(y))
+        first = {'00': 2001, '10': 2002}
+        for blob, lg in ((NB['pi'], '00'), (NB['w'], '10')):
+            for line in blob.split('\n'):
+                f = line.split('|')
+                if len(f) >= 11 and f[-2].isdigit() and f[-1].isdigit():
+                    k, a, b = (lg, key(f[0] + ' ' + f[1])), int(f[-2]), int(f[-1]); o = CAR.get(k)
+                    CAR[k] = (min(o[0], a), max(o[1], b)) if o else (a, b)
+        def unsure(lg, n):
+            a, b = CAR.get((lg, key(n)), (0, 9999))
+            return a < first[lg] or any(y in BLANK[lg] for y in range(a, b + 1))
+        cut = 0
+        for sk, names in list(ST.items()):
+            lg = sk[-2:]; keep = [n for n in names.split(';') if n and (key(n) in HXS[sk] or unsure(lg, n))]
+            cut += names.count(';') + 1 - len(keep); ST[sk] = ';'.join(keep)
+        print(f'  nba.json stat: {cut} feats ESPN box scores don\'t show, dropped')
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
                           ('td', 'Triple-doubles', 'Name an NBA or WNBA player with a triple-double.'),
                           ('r20', 'Glass cleaners', 'Name an NBA or WNBA player with a 20-rebound game.'),
@@ -727,16 +760,20 @@ if NB:
                           ('t8', 'From deep', 'Name an NBA or WNBA player who made 8 threes in a game.'),
                           ('b7', 'Rim protectors', 'Name an NBA or WNBA player with 7 blocks in a game.'),
                           ('pr2020', 'Double-doubles', 'Name an NBA or WNBA player with a 20-point, 20-rebound game.')]:
-        c = Cat('h_' + sid, label, q, 'NBA games since 1983-84, WNBA since 1997.')
+        c = Cat('h_' + sid, label, q, 'Regular season or playoffs. NBA since 1983-84, WNBA since 1997.')
         for lg in ('00', '10'):
             for n in ST.get(sid + '_' + lg, '').split(';'):
                 if n: c.add(n, htier(n))
+        # playoffs since 2002 and the last two seasons, from ESPN box scores (Sarah, Dec 8: Ayo Dosunmu's 43 was a playoff game)
+        for n in HX.get(sid, ()):
+            n = HXN.get(key(n), n)
+            if key(n) not in c.e: c.add(n, htier(n))
         if sid == 'r20':
             # before 1983-84 (no game logs): every player on Wikipedia's single-game list (38+ any era, 30+ since 1976)
             # plus everyone with a 12+ career rebounding average from Wikipedia's career list. Sarah (Dec 7): Wilt and Russell were missing.
             for n, al in R20_OLD: c.add(n, htier(n), al)
         if sid == 'p40':
-            c.hint = 'NBA games from the 1983-84 season on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
+            c.hint = 'Regular season or playoffs. NBA from 1983-84 on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
         CATS.append(c)
 
 # ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------
@@ -769,7 +806,7 @@ if os.path.exists(D + 'player_stats.csv'):
                           ('ptd3', 'Air raid', 'Name an NFL quarterback who threw 3 TD passes in a game.'),
                           ('scrim200', 'Big plays', 'Name an NFL player with 200 scrimmage yards in a game.'),
                           ('rec12', 'Volume', 'Name an NFL player who caught 12 passes in a game.')]:
-        c = Cat('f_' + sid, label, q, 'Regular-season games, 1999 to this week.')
+        c = Cat('f_' + sid, label, q, 'Regular season or playoffs, 1999 to this week.')
         for n in feats[sid]: c.add(n, people.get(n, 3))
         CATS.append(c)
 
@@ -920,11 +957,16 @@ if os.path.exists(D + 'nhl_all.txt'):
         for ab in f[8 if f[2] == 'G' else 9].split(','):  # goalie lines have one less stat field
             if ab in FR: nteam[FRV.get(FR[ab], FR[ab])].add(f[1])
     FAMS.append(dict(fam='nhl_team', label='NHL by team', q='Name anyone who has played for the {v}.', hint='Regular season, any era. Franchise history counts.', people=npeople, variants=nteam))
-    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season, 1917 to this week.')
+    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season or playoffs, 1917 to this week.')
     k2 = Cat('k_big', 'Big seasons', 'Name an NHL player with a 50-goal or 100-point season.', 'Regular season, any era.')
     for f in NR:
         if int(f[9 if f[2] == 'G' else 10] or 0) > 0: k1.add(f[1], npeople[f[1]])
         if f[2] != 'G' and (f[11] == '1' or f[12] == '1'): k2.add(f[1], npeople[f[1]])  # goalie field 13 is a 40-win flag, not 50 goals/100 points
+    if os.path.exists(D + 'nhl_playoff_ht.json'):   # playoff hat tricks count too (Sarah, Dec 8)
+        nid = {f[0]: f[1] for f in NR}
+        for pid, n, _ in json.load(open(D + 'nhl_playoff_ht.json')):
+            n = nid.get(str(pid), n)
+            k1.add(n, npeople.get(n, 4))
     for n in ['Wayne Gretzky','Mario Lemieux','Alex Ovechkin','Sidney Crosby','Connor McDavid','Brett Hull','Mike Bossy','Auston Matthews','Leon Draisaitl','Jaromir Jagr','Steven Stamkos','Patrick Kane']:
         for c in (k1, k2):
             if key(n) in c.e: c.e[key(n)][1] = 0

@@ -396,6 +396,30 @@ Ray Davis|2025|18|rush150,rush100
 Lamar Jackson|2025|18|ptd3
 Derrick Henry|2025|18|rush100
 Zay Flowers|2025|18|rec100
+Matthew Stafford|2025|P1|ptd3,pass300
+Puka Nacua|2025|P1|rec100
+Jalen Coker|2025|P1|rec100
+Jordan Love|2025|P1|ptd3,pass300,ptd4
+Romeo Doubs|2025|P1|rec100
+Caleb Williams|2025|P1|pass300
+Colston Loveland|2025|P1|rec100
+Khalil Shakir|2025|P1|rec12
+Trevor Lawrence|2025|P1|ptd3
+Parker Washington|2025|P1|rec100
+Demarcus Robinson|2025|P1|rec100
+Saquon Barkley|2025|P1|rush100
+Woody Marks|2025|P1|rush100
+Christian Kirk|2025|P1|rec100
+Josh Allen|2025|P2|ptd3
+James Cook III|2025|P2|rush100
+Bo Nix|2025|P2|ptd3
+Kenneth Walker III|2025|P2|td3,rush100
+Drake Maye|2025|P2|ptd3
+Matthew Stafford|2025|P3|ptd3,pass300
+Puka Nacua|2025|P3|rec150,rec100
+Sam Darnold|2025|P3|ptd3,pass300
+Jaxon Smith-Njigba|2025|P3|rec150,rec100
+Kenneth Walker III|2025|P5|rush100
 Jaxon Smith-Njigba|2026|1|rec100
 Brock Purdy|2026|1|ptd3
 Lamar Jackson|2026|1|pass300
@@ -714,3 +738,4 @@ Reggie Virgil|2026|13|rec100
 Harrison Wallace III|2026|13|rec100
 Kirk Cousins|2026|13|pass300
 Justin Jefferson|2026|13|rec150,scrim200,rec12,rec100,rec200
+Zach Charbonnet|2026|13|rush100

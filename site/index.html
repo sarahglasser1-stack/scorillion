@@ -960,7 +960,14 @@ async function crowdDb(){
   const H={apikey:SUPA.key,"Content-Type":"application/json"};
   return{id,
     put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
-    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};
+    // Supabase returns at most 1000 rows per request, so read the first page with an exact count, then fetch
+    // every other page at once, so the curve and "% of players" compare against everyone who played today.
+    day:async(day)=>{const q=SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&order=id&limit=1000&day=eq."+encodeURIComponent(day);
+      const page=o=>fetch(q+"&offset="+o,{headers:o?H:{...H,Prefer:"count=exact"}});
+      const r=await page(0);if(!r.ok)throw r.status;const first=await r.json();
+      const n=Math.min(parseInt((r.headers.get("content-range")||"").split("/")[1])||0,50000),rest=[];
+      for(let o=1000;o<n;o+=1000)rest.push(page(o).then(x=>x.ok?x.json():[]).catch(()=>[]));
+      return first.concat(...(await Promise.all(rest)))}};
 }
 // Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
 // (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous

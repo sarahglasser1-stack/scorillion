@@ -111,11 +111,13 @@ footer{color:var(--faint);font-size:13px}
   <h2>Retention by round, by day</h2><p class="sub">share of each day's players still playing at every round, one line per day</p>
   <div class="fig" id="curveFig" style="min-height:300px"><svg id="curve" role="img" aria-label="Share of players still playing by round, one line per day"></svg></div>
   <div class="rows" id="curveKey"></div>
+  <p class="note">Dotted line: projection for today, based on how finished days ended. Players still mid-game pull today's line down until they finish.</p>
 </div></section>
 
 <section class="band"><div class="card">
   <h2>Website retention</h2><p class="sub">people coming back: the share of each day's players who played again the next day</p>
   <div class="board" id="webTiles" style="margin-top:14px"></div>
+  <div class="fig" id="webFig" style="min-height:280px"><svg id="webCurve" role="img" aria-label="Share of players who come back, by days since their first game"></svg></div>
   <div class="rows" id="web" style="margin-top:14px"></div><p class="note" id="webNote"></p>
 </div></section>
 
@@ -282,6 +284,9 @@ function drawCurve(){
     for(let r=1;r<=7;r++)g+=`<text x="${x(r)}" y="${H-8}" fill="var(--dim)" font-size="12" text-anchor="middle" font-family="Inter">${W<480?"r":"round "}${r}</text>`;
     for(const L of lines){g+=`<polyline points="${L.pts.map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="${L.c}" stroke-width="${L.d.live?3:2}" stroke-linejoin="round"></polyline>`+
       L.pts.map((v,i)=>`<circle cx="${x(i+1)}" cy="${y(v)}" r="3.5" fill="${L.c}"><title>game #${L.d.num}, round ${i+1}: ${Math.round(v*100)}% still playing</title></circle>`).join("")}
+    const fin=lines.filter(L=>!L.d.live);if(fin.length&&lines.some(L=>L.d.live)){const avg=[0,1,2,3,4,5,6].map(i=>fin.reduce((a,L)=>a+L.pts[i],0)/fin.length);
+      g+=`<polyline points="${avg.map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 6" opacity=".55"><title>projection for today: where finished days ended up</title></polyline>`+
+        `<text x="${x(7)-4}" y="${y(avg[6])-10}" fill="var(--amber)" opacity=".7" font-size="12" text-anchor="end" font-family="Inter">projected ${Math.round(avg[6]*100)}%</text>`}
     $("curve").innerHTML=g});
   $("curveKey").innerHTML=lines.map(L=>`<div class="row" style="grid-template-columns:18px minmax(0,1fr)"><span style="display:block;width:14px;height:4px;background:${L.c}"></span><span>game #${L.d.num} · ${esc(dlabel(L.d.day))}${L.d.live?" (live)":""}: <em>${Math.round(L.end*100)}%</em> finished${L.d.returning!=null&&L.d.prev_players>50?`, <em>${Math.round(L.d.returning/L.d.prev_players*100)}%</em> of the day before came back`:""}</span></div>`).join("");
 }
@@ -291,7 +296,19 @@ function drawWeb(){
   $("webTiles").innerHTML=[[fmt(back),`players today who also played yesterday`],[t.players?Math.round(back/t.players*100)+"%":"–","of today's players are returning"],[pairs.length?Math.round(pairs[pairs.length-1].pct*100)+"%":"–","of yesterday's players came back today"]].map(([b,x])=>`<div class="tile"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
   if(!pairs.length){$("web").innerHTML=`<p class="note">fills in after the first full day</p>`;return}
   $("web").innerHTML=pairs.map(p=>`<div class="row" style="grid-template-columns:minmax(0,12em) minmax(0,1fr) auto"><span>game #${p.from.num} → #${p.to.num}${p.to.live?" (so far)":""}</span><span class="bar"><i style="width:${(p.pct*100).toFixed(1)}%;background:var(--turf)"></i></span><span class="v">${Math.round(p.pct*100)}% · ${fmt(p.n)} of ${fmt(p.from.players)}</span></div>`).join("");
-  $("webNote").textContent="Counted by anonymous device id, so the same person on a new phone or a private window counts as new. Today's number keeps growing until midnight.";
+  const m=pairs.filter(p=>!p.to.live),use=m.length?m:pairs,d1=use.reduce((a,p)=>a+p.pct,0)/use.length;
+  const proj=[1,d1];for(let t=2;t<=7;t++)proj.push(d1*Math.pow(t,-0.5));
+  chart($("webCurve"),(W,H)=>{const p={l:44,r:34,t:16,b:30},cw=W-p.l-p.r,ch=H-p.t-p.b,x=t=>p.l+t/7*cw,y=v=>p.t+(1-v)*ch;
+    let g="";for(const v of [0,.25,.5,.75,1])g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1d2a4c"></line><text x="${p.l-8}" y="${y(v)+4}" fill="var(--dim)" font-size="12" text-anchor="end" font-family="Inter">${v*100}%</text>`;
+    for(let t=0;t<=7;t++)g+=`<text x="${x(t)}" y="${H-8}" fill="var(--dim)" font-size="12" text-anchor="middle" font-family="Inter">${t===0?"first game":(W<480?"d":"day ")+t}</text>`;
+    g+=`<defs><linearGradient id="fadeW" x1="0" x2="1"><stop offset="0" stop-color="#4fd36a" stop-opacity=".22"></stop><stop offset="1" stop-color="#4fd36a" stop-opacity="0"></stop></linearGradient></defs>`;
+    g+=`<polygon points="${proj.slice(1).map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")} ${x(7)},${y(0)} ${x(1)},${y(0)}" fill="url(#fadeW)"></polygon>`;
+    g+=`<polyline points="${proj.slice(1).map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="var(--turf)" stroke-width="2" stroke-dasharray="6 6" opacity=".6"></polyline>`;
+    g+=`<polyline points="${x(0)},${y(1)} ${x(1)},${y(d1)}" fill="none" stroke="var(--turf)" stroke-width="3"></polyline>`;
+    g+=`<circle cx="${x(0)}" cy="${y(1)}" r="4" fill="var(--turf)"></circle><circle cx="${x(1)}" cy="${y(d1)}" r="4" fill="var(--turf)"><title>measured: ${Math.round(d1*100)}% came back the next day</title></circle>`;
+    g+=`<text x="${x(1)+8}" y="${y(d1)-8}" fill="var(--chalk)" font-size="13" font-family="Inter">${Math.round(d1*100)}% next day</text><text x="${x(7)-4}" y="${y(proj[7])-10}" fill="var(--turf)" opacity=".75" font-size="12" text-anchor="end" font-family="Inter">projected ${Math.round(proj[7]*100)}% by day 7</text>`;
+    $("webCurve").innerHTML=g});
+  $("webNote").textContent="Solid = measured. Dotted and faded = projection, assuming the usual daily-game fade (return rate falls with the square root of days), replaced by real numbers as days pass. Counted by anonymous device id, so the same person on a new phone or a private window counts as new. Today's number keeps growing until midnight.";
 }
 function drawQuit(){
   const t=[...S.days].reverse().find(d=>!d.live&&(d.quit||[]).length);

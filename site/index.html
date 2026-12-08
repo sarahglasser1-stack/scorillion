@@ -718,12 +718,24 @@ async function loadPrompt(p){
   // exactly one gem, One in a Scorillion (100), set in the data at build time. Nothing here is random.
   return entries;
 }
+// From NOTE_FROM (Dec 9) the question itself states the rule the answer list uses, since the hint is never shown
+// (Sarah, Dec 8: "clarify any weird stipulations like that"). Keyed by cat id or fam; today's game keeps its wording.
+const NOTE_FROM=5;
+const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
+  put("h_td h_r20 h_a15 h_t8 h_b7 h_pr2020 h_s6 h_p30r15 h_a12 h_t7 h_p35","(1983-84 onwards)");
+  put("f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 f_rush100 f_rec100 f_pass300 f_s1000r f_s1000c f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm qb_10td qb_rtd wr_rtd rb_ctd rb_10td te_5td","(1999 onwards)");
+  put("qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr wr_r2 wr_r3 wr_undr rb_r2 rb_r3 rb_undr te_r2 te_r3 te_undr n_te n_lb n_db n_dl n_undrafted n_top5 n_late n_k n_w340 n_h80 n_short nfl_r1 nfl_r1pos nfl_round nfl_draftteam","(1974 onwards)");
+  put("h_tech h_flag","(2002-03 onwards)"); put("k_susp","(2009-10 onwards)"); put("b_ped","(2005 onwards)"); put("c_d3fb","(2001 onwards)");
+  put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
+  return m})();
+function noteQ(q,key){if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");
+  const t=QNOTE[key];return t&&!q.includes("(")?q.replace(/\.$/," "+t+"."):q}
 function allPrompts(){
-  const out=[];
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:c.q,hint:c.hint});
+  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, nq=(q,k)=>noteOn?noteQ(q,k):q;
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 

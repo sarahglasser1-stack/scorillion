@@ -104,11 +104,14 @@ def main():
         row = dash_day(ds) if rpc else None
         if row is not None and "_error" in row:
             row = None
-            if ds == today.isoformat():
-                prev = old.get(ds) or {}
-                row = {**prev, **summarize(ds, plays_today(ds)), "src": "plays"}
+            prev = old.get(ds) or {}
+            if ds == today.isoformat() and prev:
+                # keep the last good counts; refresh only the score stats from today's saved scores
+                sc = summarize(ds, plays_today(ds))
+                row = {**prev, **{k: sc[k] for k in ("high", "low", "avg", "median", "p10", "p90", "perfect", "scores") if k in sc},
+                       "finished": max(prev.get("finished") or 0, sc.get("finished") or 0)}
             else:
-                row = old.get(ds)
+                row = prev or None
         elif row is None:
             rpc = False
             if ds == today.isoformat():
@@ -131,6 +134,15 @@ def main():
             ticks = ticks + [[now.strftime("%H:%M"), row.get("players", 0)]]
             row["ticks"] = ticks[-200:]
         if row and rpc:
+            try:
+                geo, _ = req("/rest/v1/rpc/dash_geo", {"d": ds})
+                row.update(geo or {})
+            except urllib.error.HTTPError as e:  # older functions, or a timeout: keep what we had
+                prev = old.get(ds) or {}
+                for k in ("tz", "ref", "prompts"):
+                    if k in prev and k not in row:
+                        row[k] = prev[k]
+                print(f"dash_geo({ds}) failed: HTTP {e.code}", file=sys.stderr)
             try:
                 flow, _ = req("/rest/v1/rpc/dash_flow", {"d": ds})
                 row.update(flow or {})

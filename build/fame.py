@@ -31,7 +31,7 @@ S = requests.Session()
 S.headers['User-Agent'] = 'scorillion-build/1.0 (daily sports trivia game; familiarity scores)'
 
 # prompts whose answers are teams, places or things (same list as NONPERSON in site/index.html)
-NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams'.split())
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors'.split())
 GROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer',
          'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
 ANYSPORT = (r'athlete|player|swimmer|gymnast|sprinter|runner|skier|skater|cyclist|boxer|wrestler|fencer|rower|jumper|thrower|hurdler|'

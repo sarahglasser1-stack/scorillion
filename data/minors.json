@@ -1,0 +1,2739 @@
+{
+"source": "Wikipedia team/stadium lists, fetched 2026-12-08",
+"teams": [
+[
+"Memphis Redbirds",
+1,
+"MiLB"
+],
+[
+"St. Paul Saints",
+1,
+"MiLB",
+"Paul Saints"
+],
+[
+"Lehigh Valley IronPigs",
+0,
+"MiLB"
+],
+[
+"Durham Bulls",
+0,
+"MiLB"
+],
+[
+"Rochester Red Wings",
+1,
+"MiLB",
+"Red Wings"
+],
+[
+"Toledo Mud Hens",
+0,
+"MiLB",
+"Mud Hens"
+],
+[
+"Nashville Sounds",
+1,
+"MiLB"
+],
+[
+"Gwinnett Stripers",
+1,
+"MiLB",
+"Gwinnett Braves"
+],
+[
+"Norfolk Tides",
+1,
+"MiLB"
+],
+[
+"Columbus Clippers",
+1,
+"MiLB"
+],
+[
+"Louisville Bats",
+1,
+"MiLB"
+],
+[
+"Syracuse Mets",
+1,
+"MiLB"
+],
+[
+"Scranton/Wilkes-Barre Highlanders",
+1,
+"MiLB",
+"Scranton/Wilkes-Barre RailRiders",
+"RailRiders"
+],
+[
+"Worcester Red Sox",
+1,
+"MiLB",
+"Red Sox"
+],
+[
+"Iowa Cubs",
+1,
+"MiLB"
+],
+[
+"Buffalo Bisons",
+0,
+"MiLB"
+],
+[
+"Charlotte Knights",
+1,
+"MiLB"
+],
+[
+"Indianapolis Indians",
+1,
+"MiLB"
+],
+[
+"Jacksonville Jumbo Shrimp",
+0,
+"MiLB",
+"Jumbo Shrimp"
+],
+[
+"Omaha Storm Chasers",
+1,
+"MiLB",
+"Storm Chasers"
+],
+[
+"Tacoma Rainiers",
+1,
+"MiLB"
+],
+[
+"Oklahoma City Comets",
+1,
+"MiLB",
+"Oklahoma City Dodgers"
+],
+[
+"Sugar Land Space Cowboys",
+1,
+"MiLB",
+"Space Cowboys"
+],
+[
+"Salt Lake Bees",
+1,
+"MiLB"
+],
+[
+"Round Rock Express",
+1,
+"MiLB",
+"Rock Express"
+],
+[
+"Reno Aces",
+1,
+"MiLB"
+],
+[
+"Las Vegas Aviators",
+1,
+"MiLB",
+"Vegas Aviators"
+],
+[
+"Albuquerque Isotopes",
+1,
+"MiLB"
+],
+[
+"El Paso Chihuahuas",
+1,
+"MiLB",
+"Paso Chihuahuas"
+],
+[
+"Sacramento River Cats",
+1,
+"MiLB",
+"River Cats"
+],
+[
+"Akron RubberDucks",
+1,
+"MiLB"
+],
+[
+"Richmond Flying Squirrels",
+1,
+"MiLB",
+"Flying Squirrels"
+],
+[
+"Hartford Yard Goats",
+1,
+"MiLB",
+"Yard Goats"
+],
+[
+"Reading Fightin Phils",
+1,
+"MiLB",
+"Fightin Phils"
+],
+[
+"Harrisburg Senators",
+2,
+"MiLB"
+],
+[
+"Portland Sea Dogs",
+1,
+"MiLB",
+"Sea Dogs"
+],
+[
+"Binghamton Rumble Ponies",
+1,
+"MiLB",
+"Rumble Ponies"
+],
+[
+"New Hampshire Fisher Cats",
+2,
+"MiLB",
+"Fisher Cats"
+],
+[
+"Altoona Curve",
+2,
+"MiLB"
+],
+[
+"Chesapeake Baysox",
+2,
+"MiLB"
+],
+[
+"Somerset Patriots",
+2,
+"MiLB"
+],
+[
+"Erie SeaWolves",
+2,
+"MiLB"
+],
+[
+"Chattanooga Lookouts",
+2,
+"MiLB"
+],
+[
+"Pensacola Blue Wahoos",
+2,
+"MiLB",
+"Blue Wahoos"
+],
+[
+"Knoxville Smokies",
+2,
+"MiLB",
+"Tennessee Smokies"
+],
+[
+"Biloxi Shuckers",
+2,
+"MiLB"
+],
+[
+"Montgomery Biscuits",
+1,
+"MiLB"
+],
+[
+"Birmingham Barons",
+1,
+"MiLB"
+],
+[
+"Columbus Clingstones",
+3,
+"MiLB"
+],
+[
+"Rocket City Trash Pandas",
+0,
+"MiLB",
+"Trash Pandas"
+],
+[
+"Northwest Arkansas Naturals",
+2,
+"MiLB",
+"Arkansas Naturals"
+],
+[
+"Arkansas Travelers",
+2,
+"MiLB"
+],
+[
+"Ozarks Springbirds",
+3,
+"MiLB",
+"Springfield Cardinals"
+],
+[
+"Amarillo Sod Poodles",
+0,
+"MiLB",
+"Sod Poodles"
+],
+[
+"Midland RockHounds",
+2,
+"MiLB"
+],
+[
+"San Antonio Missions",
+2,
+"MiLB",
+"Antonio Missions"
+],
+[
+"Tulsa Drillers",
+1,
+"MiLB"
+],
+[
+"Frisco RoughRiders",
+1,
+"MiLB"
+],
+[
+"Wichita Turbo Tubs",
+3,
+"MiLB",
+"Turbo Tubs",
+"Wichita Wind Surge",
+"Wind Surge"
+],
+[
+"Corpus Christi Hooks",
+2,
+"MiLB",
+"Christi Hooks"
+],
+[
+"Dayton Dragons",
+1,
+"MiLB"
+],
+[
+"Fort Wayne TinCaps",
+1,
+"MiLB",
+"Wayne TinCaps"
+],
+[
+"Great Lakes Loons",
+2,
+"MiLB"
+],
+[
+"Lake County Captains",
+2,
+"MiLB"
+],
+[
+"Lansing Lugnuts",
+1,
+"MiLB"
+],
+[
+"West Michigan Whitecaps",
+2,
+"MiLB",
+"Michigan Whitecaps"
+],
+[
+"Beloit Sky Carp",
+2,
+"MiLB",
+"Sky Carp"
+],
+[
+"Cedar Rapids Kernels",
+2,
+"MiLB",
+"Rapids Kernels"
+],
+[
+"Peoria Chiefs",
+2,
+"MiLB"
+],
+[
+"Quad Cities River Bandits",
+2,
+"MiLB",
+"River Bandits"
+],
+[
+"South Bend Cubs",
+2,
+"MiLB",
+"Bend Cubs"
+],
+[
+"Wisconsin Timber Rattlers",
+2,
+"MiLB",
+"Timber Rattlers"
+],
+[
+"Eugene Emeralds",
+2,
+"MiLB"
+],
+[
+"Everett AquaSox",
+2,
+"MiLB"
+],
+[
+"Hillsboro Hops",
+2,
+"MiLB"
+],
+[
+"Spokane Indians",
+2,
+"MiLB"
+],
+[
+"Tri-City Dust Devils",
+3,
+"MiLB",
+"Dust Devils"
+],
+[
+"Vancouver Canadians",
+2,
+"MiLB"
+],
+[
+"Frederick Keys",
+2,
+"MiLB"
+],
+[
+"Brooklyn Cyclones",
+0,
+"MiLB"
+],
+[
+"Hudson Valley Renegades",
+2,
+"MiLB"
+],
+[
+"Jersey Shore BlueClaws",
+2,
+"MiLB",
+"Shore BlueClaws"
+],
+[
+"Wilmington Blue Rocks",
+2,
+"MiLB",
+"Blue Rocks"
+],
+[
+"Asheville Tourists",
+2,
+"MiLB"
+],
+[
+"Bowling Green Hot Rods",
+2,
+"MiLB",
+"Hot Rods"
+],
+[
+"Greensboro Grasshoppers",
+2,
+"MiLB"
+],
+[
+"Greenville Drive",
+1,
+"MiLB"
+],
+[
+"Hub City Spartanburgers",
+3,
+"MiLB"
+],
+[
+"Rome Emperors",
+3,
+"MiLB",
+"Rome Braves"
+],
+[
+"Winston-Salem Dash",
+2,
+"MiLB"
+],
+[
+"Fresno Grizzlies",
+2,
+"MiLB"
+],
+[
+"Ontario Tower Buzzers",
+3,
+"MiLB",
+"Tower Buzzers"
+],
+[
+"San Jose Giants",
+2,
+"MiLB",
+"Jose Giants"
+],
+[
+"Stockton Ports",
+3,
+"MiLB"
+],
+[
+"Inland Empire 66ers",
+3,
+"MiLB",
+"Empire 66ers"
+],
+[
+"Lake Elsinore Storm",
+3,
+"MiLB",
+"Elsinore Storm"
+],
+[
+"Rancho Cucamonga Quakes",
+3,
+"MiLB",
+"Cucamonga Quakes"
+],
+[
+"Visalia Rawhide",
+3,
+"MiLB"
+],
+[
+"Delmarva Shorebirds",
+2,
+"MiLB"
+],
+[
+"Fredericksburg Nationals",
+3,
+"MiLB"
+],
+[
+"Hill City Howlers",
+3,
+"MiLB",
+"Lynchburg Hillcats"
+],
+[
+"Salem RidgeYaks",
+3,
+"MiLB",
+"Salem Red Sox"
+],
+[
+"Wilson Warbirds",
+3,
+"MiLB"
+],
+[
+"Hickory Crawdads",
+2,
+"MiLB"
+],
+[
+"Fayetteville Woodpeckers",
+3,
+"MiLB"
+],
+[
+"Kannapolis Cannon Ballers",
+3,
+"MiLB",
+"Cannon Ballers"
+],
+[
+"Augusta GreenJackets",
+2,
+"MiLB"
+],
+[
+"Charleston RiverDogs",
+1,
+"MiLB"
+],
+[
+"Columbia Fireflies",
+3,
+"MiLB"
+],
+[
+"Myrtle Beach Pelicans",
+2,
+"MiLB",
+"Beach Pelicans"
+],
+[
+"Daytona Tortugas",
+3,
+"MiLB"
+],
+[
+"Jupiter Hammerheads",
+3,
+"MiLB"
+],
+[
+"Palm Beach Cardinals",
+3,
+"MiLB",
+"Beach Cardinals"
+],
+[
+"St. Lucie Mets",
+3,
+"MiLB",
+"Lucie Mets"
+],
+[
+"Bradenton Marauders",
+3,
+"MiLB"
+],
+[
+"Clearwater Threshers",
+3,
+"MiLB"
+],
+[
+"Dunedin Blue Jays",
+3,
+"MiLB",
+"Blue Jays"
+],
+[
+"Fort Myers Mighty Mussels",
+3,
+"MiLB",
+"Mighty Mussels"
+],
+[
+"Lakeland Flying Tigers",
+3,
+"MiLB",
+"Flying Tigers"
+],
+[
+"Tampa Tarpons",
+3,
+"MiLB"
+],
+[
+"Charlotte Checkers",
+1,
+"AHL"
+],
+[
+"Hartford Wolf Pack",
+1,
+"AHL",
+"Wolf Pack"
+],
+[
+"Hershey Bears",
+0,
+"AHL"
+],
+[
+"Lehigh Valley Phantoms",
+2,
+"AHL"
+],
+[
+"Providence Bruins",
+1,
+"AHL"
+],
+[
+"Springfield Thunderbirds",
+2,
+"AHL"
+],
+[
+"Wilkes-Barre/Scranton Penguins",
+2,
+"AHL"
+],
+[
+"Belleville Senators",
+3,
+"AHL"
+],
+[
+"Cleveland Monsters",
+2,
+"AHL"
+],
+[
+"Hamilton Hammers",
+3,
+"AHL"
+],
+[
+"Laval Rocket",
+2,
+"AHL"
+],
+[
+"Rochester Americans",
+1,
+"AHL"
+],
+[
+"Syracuse Crunch",
+2,
+"AHL"
+],
+[
+"Toronto Marlies",
+1,
+"AHL"
+],
+[
+"Utica Comets",
+2,
+"AHL"
+],
+[
+"Chicago Wolves",
+1,
+"AHL"
+],
+[
+"Grand Rapids Griffins",
+1,
+"AHL",
+"Rapids Griffins"
+],
+[
+"Iowa Wild",
+2,
+"AHL"
+],
+[
+"Manitoba Moose",
+2,
+"AHL"
+],
+[
+"Milwaukee Admirals",
+2,
+"AHL"
+],
+[
+"Rockford IceHogs",
+2,
+"AHL"
+],
+[
+"Texas Stars",
+2,
+"AHL"
+],
+[
+"Abbotsford Canucks",
+3,
+"AHL"
+],
+[
+"Bakersfield Condors",
+2,
+"AHL"
+],
+[
+"Calgary Wranglers",
+3,
+"AHL"
+],
+[
+"Coachella Valley Firebirds",
+2,
+"AHL"
+],
+[
+"Colorado Eagles",
+2,
+"AHL"
+],
+[
+"Henderson Silver Knights",
+2,
+"AHL",
+"Silver Knights"
+],
+[
+"Ontario Reign",
+2,
+"AHL"
+],
+[
+"San Diego Gulls",
+2,
+"AHL",
+"Diego Gulls"
+],
+[
+"San Jose Barracuda",
+2,
+"AHL",
+"Jose Barracuda"
+],
+[
+"Tucson Roadrunners",
+3,
+"AHL"
+],
+[
+"Adirondack Thunder",
+4,
+"ECHL"
+],
+[
+"Greensboro Gargoyles",
+4,
+"ECHL"
+],
+[
+"Maine Mariners",
+4,
+"ECHL"
+],
+[
+"Norfolk Admirals",
+4,
+"ECHL"
+],
+[
+"Reading Royals",
+4,
+"ECHL"
+],
+[
+"Trenton Ironhawks",
+4,
+"ECHL"
+],
+[
+"Trois-Rivières Lions",
+4,
+"ECHL"
+],
+[
+"Worcester Railers",
+4,
+"ECHL"
+],
+[
+"Atlanta Gladiators",
+4,
+"ECHL"
+],
+[
+"Florida Everblades",
+2,
+"ECHL"
+],
+[
+"Greenville Swamp Rabbits",
+2,
+"ECHL",
+"Swamp Rabbits"
+],
+[
+"Jacksonville Icemen",
+4,
+"ECHL"
+],
+[
+"Orlando Solar Bears",
+4,
+"ECHL",
+"Solar Bears"
+],
+[
+"Savannah Ghost Pirates",
+4,
+"ECHL",
+"Ghost Pirates"
+],
+[
+"South Carolina Stingrays",
+4,
+"ECHL",
+"Carolina Stingrays"
+],
+[
+"Bloomington Bison",
+4,
+"ECHL"
+],
+[
+"Cincinnati Cyclones",
+4,
+"ECHL"
+],
+[
+"Fort Wayne Komets",
+2,
+"ECHL",
+"Wayne Komets"
+],
+[
+"Indy Fuel",
+4,
+"ECHL"
+],
+[
+"Kalamazoo Wings",
+4,
+"ECHL"
+],
+[
+"Toledo Walleye",
+2,
+"ECHL"
+],
+[
+"Wheeling Nailers",
+4,
+"ECHL"
+],
+[
+"Allen Americans",
+4,
+"ECHL"
+],
+[
+"Idaho Steelheads",
+2,
+"ECHL"
+],
+[
+"Kansas City Mavericks",
+4,
+"ECHL"
+],
+[
+"New Mexico Goatheads",
+4,
+"ECHL",
+"Mexico Goatheads"
+],
+[
+"Rapid City Rush",
+4,
+"ECHL"
+],
+[
+"Tahoe Knight Monsters",
+4,
+"ECHL",
+"Knight Monsters"
+],
+[
+"Tulsa Oilers",
+2,
+"ECHL"
+],
+[
+"Wichita Thunder",
+4,
+"ECHL"
+],
+[
+"Capital City Go-Go",
+2,
+"G League"
+],
+[
+"Cleveland Charge",
+4,
+"G League"
+],
+[
+"College Park Skyhawks",
+4,
+"G League",
+"Park Skyhawks"
+],
+[
+"Delaware Blue Coats",
+4,
+"G League",
+"Blue Coats"
+],
+[
+"Grand Rapids Gold",
+2,
+"G League",
+"Rapids Gold"
+],
+[
+"Greensboro Swarm",
+4,
+"G League"
+],
+[
+"Laketown Squadron",
+4,
+"G League"
+],
+[
+"Long Island Nets",
+1,
+"G League"
+],
+[
+"Maine Celtics",
+2,
+"G League"
+],
+[
+"Motor City Cruise",
+4,
+"G League"
+],
+[
+"Noblesville Boom",
+4,
+"G League"
+],
+[
+"Osceola Magic",
+4,
+"G League"
+],
+[
+"Raptors 905",
+1,
+"G League"
+],
+[
+"Westchester Knicks",
+1,
+"G League"
+],
+[
+"Windy City Bulls",
+1,
+"G League"
+],
+[
+"Wisconsin Herd",
+2,
+"G League"
+],
+[
+"Austin Spurs",
+2,
+"G League"
+],
+[
+"Coachella Valley Lakers",
+4,
+"G League"
+],
+[
+"Iowa Wolves",
+4,
+"G League"
+],
+[
+"Memphis Hustle",
+2,
+"G League"
+],
+[
+"Mexico City Capitanes",
+2,
+"G League"
+],
+[
+"Oklahoma City Blue",
+2,
+"G League"
+],
+[
+"Rio Grande Valley Vipers",
+2,
+"G League"
+],
+[
+"Rip City Remix",
+4,
+"G League"
+],
+[
+"Salt Lake City Stars",
+2,
+"G League"
+],
+[
+"San Diego Clippers",
+4,
+"G League",
+"Diego Clippers"
+],
+[
+"Santa Cruz Warriors",
+1,
+"G League",
+"Cruz Warriors"
+],
+[
+"Sioux Falls Skyforce",
+2,
+"G League",
+"Falls Skyforce"
+],
+[
+"Stockton Kings",
+2,
+"G League"
+],
+[
+"Texas Legends",
+2,
+"G League"
+],
+[
+"Valley Suns",
+4,
+"G League"
+],
+[
+"CT United FC",
+4,
+"MLS Next Pro"
+],
+[
+"Columbus Crew 2",
+4,
+"MLS Next Pro"
+],
+[
+"FC Cincinnati 2",
+4,
+"MLS Next Pro"
+],
+[
+"New England Revolution II",
+4,
+"MLS Next Pro"
+],
+[
+"New York City FC II",
+4,
+"MLS Next Pro"
+],
+[
+"New York Red Bulls II",
+4,
+"MLS Next Pro"
+],
+[
+"Philadelphia Union II",
+4,
+"MLS Next Pro"
+],
+[
+"Toronto FC II",
+4,
+"MLS Next Pro"
+],
+[
+"Atlanta United 2",
+4,
+"MLS Next Pro"
+],
+[
+"Carolina Core FC",
+4,
+"MLS Next Pro"
+],
+[
+"Chattanooga FC",
+4,
+"MLS Next Pro"
+],
+[
+"Chicago Fire FC II",
+2,
+"MLS Next Pro"
+],
+[
+"Crown Legacy FC",
+4,
+"MLS Next Pro"
+],
+[
+"Huntsville City FC",
+4,
+"MLS Next Pro"
+],
+[
+"Inter Miami CF II",
+4,
+"MLS Next Pro"
+],
+[
+"Orlando City B",
+4,
+"MLS Next Pro"
+],
+[
+"Austin FC II",
+4,
+"MLS Next Pro"
+],
+[
+"Colorado Rapids 2",
+4,
+"MLS Next Pro"
+],
+[
+"Houston Dynamo 2",
+4,
+"MLS Next Pro"
+],
+[
+"Sporting Kansas City II",
+4,
+"MLS Next Pro"
+],
+[
+"Minnesota United FC 2",
+4,
+"MLS Next Pro"
+],
+[
+"North Texas SC",
+4,
+"MLS Next Pro"
+],
+[
+"St. Louis City 2",
+4,
+"MLS Next Pro"
+],
+[
+"Los Angeles FC 2",
+4,
+"MLS Next Pro"
+],
+[
+"Portland Timbers 2",
+4,
+"MLS Next Pro"
+],
+[
+"Real Monarchs",
+4,
+"MLS Next Pro"
+],
+[
+"San Jose Earthquakes II",
+4,
+"MLS Next Pro"
+],
+[
+"Tacoma Defiance",
+4,
+"MLS Next Pro"
+],
+[
+"Ventura County FC",
+4,
+"MLS Next Pro",
+"LA Galaxy II",
+"Los Angeles Galaxy II"
+],
+[
+"Whitecaps FC 2",
+4,
+"MLS Next Pro"
+],
+[
+"Birmingham Legion FC",
+4,
+"USL Championship"
+],
+[
+"Charleston Battery",
+4,
+"USL Championship"
+],
+[
+"Detroit City FC",
+2,
+"USL Championship"
+],
+[
+"Hartford Athletic",
+4,
+"USL Championship"
+],
+[
+"Indy Eleven",
+2,
+"USL Championship"
+],
+[
+"Loudoun United FC",
+4,
+"USL Championship"
+],
+[
+"Louisville City FC",
+2,
+"USL Championship"
+],
+[
+"Miami FC",
+4,
+"USL Championship"
+],
+[
+"Pittsburgh Riverhounds SC",
+4,
+"USL Championship"
+],
+[
+"Rhode Island FC",
+4,
+"USL Championship"
+],
+[
+"Sporting Club Jacksonville",
+4,
+"USL Championship"
+],
+[
+"Tampa Bay Rowdies",
+2,
+"USL Championship"
+],
+[
+"Colorado Springs Switchbacks FC",
+4,
+"USL Championship"
+],
+[
+"El Paso Locomotive FC",
+4,
+"USL Championship"
+],
+[
+"Las Vegas Lights FC",
+4,
+"USL Championship"
+],
+[
+"Lexington SC",
+4,
+"USL Championship"
+],
+[
+"Monterey Bay FC",
+4,
+"USL Championship"
+],
+[
+"New Mexico United",
+2,
+"USL Championship"
+],
+[
+"Orange County SC",
+4,
+"USL Championship"
+],
+[
+"Phoenix Rising FC",
+2,
+"USL Championship"
+],
+[
+"Sacramento Republic FC",
+2,
+"USL Championship"
+],
+[
+"San Antonio FC",
+4,
+"USL Championship"
+],
+[
+"FC Tulsa",
+4,
+"USL Championship"
+],
+[
+"Athletic Club Boise",
+4,
+"USL League One"
+],
+[
+"AV Alta FC",
+4,
+"USL League One"
+],
+[
+"Charlotte Independence",
+4,
+"USL League One"
+],
+[
+"Chattanooga Red Wolves SC",
+4,
+"USL League One"
+],
+[
+"Corpus Christi FC",
+4,
+"USL League One"
+],
+[
+"Fort Wayne FC",
+4,
+"USL League One"
+],
+[
+"Forward Madison FC",
+4,
+"USL League One"
+],
+[
+"Greenville Triumph SC",
+4,
+"USL League One"
+],
+[
+"FC Naples",
+4,
+"USL League One"
+],
+[
+"New York Cosmos",
+2,
+"USL League One"
+],
+[
+"One Knoxville SC",
+4,
+"USL League One"
+],
+[
+"Portland Hearts of Pine",
+4,
+"USL League One"
+],
+[
+"Richmond Kickers",
+4,
+"USL League One"
+],
+[
+"Sarasota Paradise",
+4,
+"USL League One"
+],
+[
+"Spokane Velocity FC",
+4,
+"USL League One"
+],
+[
+"Union Omaha",
+4,
+"USL League One"
+],
+[
+"Westchester SC",
+4,
+"USL League One"
+]
+],
+"venues": [
+[
+"AutoZone Park",
+3
+],
+[
+"CHS Field",
+3
+],
+[
+"Coca-Cola Park",
+2
+],
+[
+"Durham Bulls Athletic Park",
+2
+],
+[
+"ESL Ballpark",
+4
+],
+[
+"Fifth Third Field",
+3
+],
+[
+"First Horizon Park",
+3
+],
+[
+"Gwinnett Field",
+4
+],
+[
+"Harbor Park",
+4
+],
+[
+"Huntington Park",
+3
+],
+[
+"Louisville Slugger Field",
+3
+],
+[
+"NBT Bank Stadium",
+4
+],
+[
+"PNC Field",
+4
+],
+[
+"Polar Park",
+2
+],
+[
+"Principal Park",
+3
+],
+[
+"Sahlen Field",
+2
+],
+[
+"Truist Field",
+3
+],
+[
+"Victory Field",
+3
+],
+[
+"VyStar Ballpark",
+4
+],
+[
+"Werner Park",
+4
+],
+[
+"Cheney Stadium",
+3
+],
+[
+"Chickasaw Bricktown Ballpark",
+4
+],
+[
+"Constellation Field",
+4
+],
+[
+"The Ballpark at America First Square",
+4
+],
+[
+"Dell Diamond",
+3
+],
+[
+"Greater Nevada Field",
+4
+],
+[
+"Las Vegas Ballpark",
+2
+],
+[
+"Rio Grande Credit Union Field at Isotopes Park",
+3,
+"Isotopes Park"
+],
+[
+"Southwest University Park",
+4
+],
+[
+"Sutter Health Park",
+3
+],
+[
+"7 17 Credit Union Park",
+4
+],
+[
+"CarMax Park",
+4
+],
+[
+"Dunkin' Park",
+4
+],
+[
+"FirstEnergy Stadium",
+4
+],
+[
+"FNB Field",
+4
+],
+[
+"Delta Dental Park at Hadlock Field",
+4,
+"Hadlock Field"
+],
+[
+"Mirabito Stadium",
+4
+],
+[
+"Delta Dental Stadium",
+4
+],
+[
+"Peoples Natural Gas Field",
+4
+],
+[
+"Prince George's Stadium",
+4
+],
+[
+"TD Bank Ballpark",
+4
+],
+[
+"UPMC Park",
+4
+],
+[
+"Erlanger Park",
+4
+],
+[
+"Blue Wahoos Stadium",
+4
+],
+[
+"Covenant Health Park",
+4
+],
+[
+"Keesler Federal Park",
+4
+],
+[
+"Dabos Park",
+4
+],
+[
+"Regions Field",
+4
+],
+[
+"Pinnacle Park",
+4
+],
+[
+"Toyota Field",
+2
+],
+[
+"Arvest Ballpark",
+4
+],
+[
+"Dickey–Stephens Park",
+4
+],
+[
+"Route 66 Stadium",
+4
+],
+[
+"Hodgetown",
+2
+],
+[
+"Momentum Bank Ballpark",
+4
+],
+[
+"Nelson W. Wolff Municipal Stadium",
+4
+],
+[
+"ONEOK Field",
+4
+],
+[
+"Riders Field",
+4
+],
+[
+"Equity Bank Park",
+4
+],
+[
+"Whataburger Field",
+4
+],
+[
+"Day Air Ballpark",
+4
+],
+[
+"Parkview Field",
+4
+],
+[
+"Dow Diamond",
+4
+],
+[
+"Classic Auto Group Park",
+4
+],
+[
+"Jackson Field",
+4
+],
+[
+"LMCU Ballpark",
+4
+],
+[
+"ABC Supply Stadium",
+4
+],
+[
+"Dozer Park",
+4
+],
+[
+"Modern Woodmen Park",
+4
+],
+[
+"Four Winds Field at Coveleski Stadium",
+4,
+"Coveleski Stadium"
+],
+[
+"Neuroscience Group Field at Fox Cities Stadium",
+4,
+"Fox Cities Stadium"
+],
+[
+"PK Park",
+4
+],
+[
+"Funko Field",
+4
+],
+[
+"Hillsboro Hops Ballpark",
+4
+],
+[
+"Avista Stadium",
+4
+],
+[
+"Gesa Stadium",
+4
+],
+[
+"Rogers Field at Nat Bailey Stadium",
+4,
+"Nat Bailey Stadium"
+],
+[
+"Nymeo Field at Harry Grove Stadium",
+4,
+"Harry Grove Stadium"
+],
+[
+"Maimonides Park",
+2
+],
+[
+"Heritage Financial Park",
+4
+],
+[
+"ShoreTown Ballpark",
+4
+],
+[
+"Daniel S. Frawley Stadium",
+4
+],
+[
+"HomeTrust Park",
+4
+],
+[
+"Bowling Green Ballpark",
+4
+],
+[
+"First National Bank Field",
+4
+],
+[
+"Fluor Field at the West End",
+4
+],
+[
+"Fifth Third Park",
+4
+],
+[
+"AdventHealth Stadium",
+4
+],
+[
+"Truist Stadium",
+4
+],
+[
+"Chukchansi Park",
+4
+],
+[
+"ONT Field",
+4
+],
+[
+"Excite Ballpark",
+4
+],
+[
+"Banner Island Ballpark",
+4
+],
+[
+"San Manuel Stadium",
+4
+],
+[
+"Lake Elsinore Diamond",
+4
+],
+[
+"Morongo Field",
+4
+],
+[
+"Valley Strong Ballpark",
+4
+],
+[
+"Arthur W. Perdue Stadium",
+4
+],
+[
+"Virginia Credit Union Stadium",
+4
+],
+[
+"Bank of the James Stadium",
+4
+],
+[
+"Salem Memorial Ballpark",
+4
+],
+[
+"Wilson Ballpark",
+4
+],
+[
+"L. P. Frans Stadium",
+4
+],
+[
+"Segra Stadium",
+4
+],
+[
+"Atrium Health Ballpark",
+4
+],
+[
+"SRP Park",
+4
+],
+[
+"Joseph P. Riley Jr. Park",
+4
+],
+[
+"Prisma Health Park",
+4
+],
+[
+"Pelicans Ballpark",
+4
+],
+[
+"Jackie Robinson Ballpark",
+4
+],
+[
+"Roger Dean Chevrolet Stadium",
+4
+],
+[
+"Clover Park",
+4
+],
+[
+"LECOM Park",
+4
+],
+[
+"BayCare Ballpark",
+4
+],
+[
+"TD Ballpark",
+4
+],
+[
+"Hammond Stadium",
+4
+],
+[
+"Publix Field at Joker Marchant Stadium",
+4,
+"Joker Marchant Stadium"
+],
+[
+"George M. Steinbrenner Field",
+4
+],
+[
+"Bojangles Coliseum",
+4
+],
+[
+"PeoplesBank Arena",
+4
+],
+[
+"Giant Center",
+2
+],
+[
+"PPL Center",
+3
+],
+[
+"Amica Mutual Pavilion",
+4
+],
+[
+"MassMutual Center",
+4
+],
+[
+"Mohegan Arena at Casey Plaza",
+4
+],
+[
+"CAA Arena",
+4
+],
+[
+"Rocket Arena",
+4
+],
+[
+"TD Coliseum",
+4
+],
+[
+"Place Bell",
+4
+],
+[
+"Blue Cross Arena",
+3
+],
+[
+"Upstate Medical University Arena",
+4
+],
+[
+"Coca-Cola Coliseum",
+3
+],
+[
+"NBT Bank Arena at the Utica Memorial Auditorium",
+4,
+"Utica Memorial Auditorium"
+],
+[
+"Allstate Arena",
+2
+],
+[
+"Van Andel Arena",
+3
+],
+[
+"Casey's Center",
+4
+],
+[
+"Canada Life Centre",
+4
+],
+[
+"UW–Milwaukee Panther Arena",
+4
+],
+[
+"BMO Center",
+4
+],
+[
+"H-E-B Center at Cedar Park",
+4
+],
+[
+"Rogers Forum",
+4
+],
+[
+"Dignity Health Arena",
+4
+],
+[
+"Scotiabank Saddledome",
+4
+],
+[
+"Acrisure Arena",
+4
+],
+[
+"Blue Arena",
+4
+],
+[
+"Lee's Family Forum",
+4
+],
+[
+"Toyota Arena",
+4
+],
+[
+"Pechanga Arena",
+4
+],
+[
+"Tech CU Arena",
+4
+],
+[
+"Tucson Arena",
+4
+],
+[
+"Harding Mazzotti Arena",
+4
+],
+[
+"First Horizon Coliseum",
+4
+],
+[
+"Cross Insurance Arena",
+4
+],
+[
+"Norfolk Scope",
+4
+],
+[
+"Santander Arena",
+4
+],
+[
+"Cure Insurance Arena",
+4
+],
+[
+"Colisée Vidéotron",
+4
+],
+[
+"DCU Center",
+3
+],
+[
+"Gas South Arena",
+4
+],
+[
+"Hertz Arena",
+4
+],
+[
+"Bon Secours Wellness Arena",
+4
+],
+[
+"VyStar Veterans Memorial Arena",
+4
+],
+[
+"Kia Center",
+4
+],
+[
+"Enmarket Arena",
+4
+],
+[
+"North Charleston Coliseum",
+4
+],
+[
+"Grossinger Motors Arena",
+4
+],
+[
+"Heritage Bank Center",
+4
+],
+[
+"Allen County War Memorial Coliseum",
+4
+],
+[
+"Fishers Event Center",
+4
+],
+[
+"Wings Event Center",
+4
+],
+[
+"Huntington Center",
+4
+],
+[
+"WesBanco Arena",
+4
+],
+[
+"Credit Union of Texas Event Center",
+4
+],
+[
+"Idaho Central Arena",
+4
+],
+[
+"Cable Dahmer Arena",
+4
+],
+[
+"Rio Rancho Events Center",
+4
+],
+[
+"The Monument",
+4
+],
+[
+"Tahoe Blue Event Center",
+4
+],
+[
+"BOK Center",
+4
+],
+[
+"Intrust Bank Arena",
+4
+],
+[
+"CareFirst Arena",
+3
+],
+[
+"Gateway Center Arena",
+4
+],
+[
+"Chase Fieldhouse",
+4
+],
+[
+"Novant Health Fieldhouse",
+4
+],
+[
+"Pontchartrain Center",
+4
+],
+[
+"Nassau Coliseum",
+4
+],
+[
+"Portland Exposition Building",
+4
+],
+[
+"Wayne State Fieldhouse",
+4
+],
+[
+"Riverview Health Arena at Innovation Mile",
+4
+],
+[
+"Silver Spurs Arena",
+4
+],
+[
+"Mississauga Sports and Entertainment Centre",
+4
+],
+[
+"Westchester County Center",
+4
+],
+[
+"Now Arena",
+4
+],
+[
+"Oshkosh Arena",
+4
+],
+[
+"Landers Center",
+4
+],
+[
+"Mexico City Arena",
+4
+],
+[
+"Paycom Center",
+4
+],
+[
+"Bert Ogden Arena",
+4
+],
+[
+"Chiles Center",
+4
+],
+[
+"Maverik Center",
+4
+],
+[
+"Frontwave Arena",
+4
+],
+[
+"Kaiser Permanente Arena",
+4
+],
+[
+"Sanford Pentagon",
+4
+],
+[
+"Adventist Health Arena",
+4
+],
+[
+"Comerica Center",
+4
+],
+[
+"Mullett Arena",
+4
+],
+[
+"Historic Crew Stadium",
+4
+],
+[
+"NKU Soccer Stadium",
+4
+],
+[
+"Gillette Stadium",
+4
+],
+[
+"Belson Stadium",
+4
+],
+[
+"MSU Soccer Park at Pittser Field",
+4,
+"Pittser Field"
+],
+[
+"Subaru Park",
+4
+],
+[
+"York Lions Stadium",
+4
+],
+[
+"Fifth Third Stadium",
+4
+],
+[
+"Truist Point",
+4
+],
+[
+"Finley Stadium",
+4
+],
+[
+"SeatGeek Stadium",
+2,
+"Toyota Park"
+],
+[
+"Sportsplex at Matthews",
+4
+],
+[
+"Joe W. Davis Stadium",
+4
+],
+[
+"Chase Stadium",
+4
+],
+[
+"Osceola County Stadium",
+4
+],
+[
+"Parmer Field",
+4
+],
+[
+"SaberCats Stadium",
+4
+],
+[
+"Swope Soccer Village",
+4
+],
+[
+"Texas Health Mansfield Stadium",
+4
+],
+[
+"Energizer Park",
+4
+],
+[
+"Titan Stadium",
+4
+],
+[
+"Providence Park",
+4
+],
+[
+"Zions Bank Stadium",
+4
+],
+[
+"Saint Mary's Stadium",
+4
+],
+[
+"Starfire Sports Stadium",
+4
+],
+[
+"William Rolland Stadium",
+4
+],
+[
+"Swangard Stadium",
+4
+],
+[
+"Protective Stadium",
+4
+],
+[
+"Patriots Point",
+4
+],
+[
+"Keyworth Stadium",
+4
+],
+[
+"Trinity Health Stadium",
+4
+],
+[
+"Carroll Stadium",
+4
+],
+[
+"Segra Field",
+4
+],
+[
+"Lynn Family Stadium",
+4
+],
+[
+"Pitbull Stadium",
+4
+],
+[
+"F.N.B. Stadium",
+4
+],
+[
+"Centreville Bank Stadium",
+4
+],
+[
+"Hodges Stadium",
+4
+],
+[
+"Al Lang Stadium",
+3
+],
+[
+"Weidner Field",
+4
+],
+[
+"Cashman Field",
+4
+],
+[
+"Lexington SC Stadium",
+4
+],
+[
+"Cardinale Stadium",
+4
+],
+[
+"Championship Soccer Stadium",
+4
+],
+[
+"Phoenix Rising Stadium",
+4
+],
+[
+"Heart Health Park",
+4
+],
+[
+"Oneok Field",
+4
+],
+[
+"Stadium at Expo Idaho",
+4
+],
+[
+"Lancaster Municipal Stadium",
+4
+],
+[
+"American Legion Memorial Stadium",
+4
+],
+[
+"CHI Memorial Stadium",
+4
+],
+[
+"Cabaniss Athletic Complex",
+4
+],
+[
+"Ruoff Mortgage Stadium",
+4
+],
+[
+"Breese Stevens Field",
+4
+],
+[
+"GE Vernova Park",
+4
+],
+[
+"Paradise Coast Sports Complex Stadium",
+4
+],
+[
+"Hinchliffe Stadium",
+3
+],
+[
+"Fitzpatrick Stadium",
+4
+],
+[
+"ONE Spokane Stadium",
+4
+],
+[
+"Morrison Stadium",
+4
+],
+[
+"The Stadium at Memorial Field",
+4,
+"Memorial Field"
+],
+[
+"Allianz Field",
+4
+],
+[
+"America First Field",
+4
+],
+[
+"Audi Field",
+4
+],
+[
+"Bank of America Stadium",
+4
+],
+[
+"BC Place",
+4
+],
+[
+"BMO Field",
+4
+],
+[
+"BMO Stadium",
+4
+],
+[
+"Dick's Sporting Goods Park",
+4
+],
+[
+"Dignity Health Sports Park",
+4
+],
+[
+"Geodis Park",
+4
+],
+[
+"Lumen Field",
+4
+],
+[
+"Mercedes-Benz Stadium",
+4
+],
+[
+"Nu Stadium",
+2
+],
+[
+"PayPal Park",
+4
+],
+[
+"Q2 Stadium",
+4
+],
+[
+"Saputo Stadium",
+4
+],
+[
+"Shell Energy Stadium",
+2
+],
+[
+"Snapdragon Stadium",
+4
+],
+[
+"Soldier Field",
+4
+],
+[
+"Sports Illustrated Stadium",
+4
+],
+[
+"Toyota Stadium",
+2
+],
+[
+"TQL Stadium",
+4
+],
+[
+"Yankee Stadium",
+4
+],
+[
+"Martin Stadium",
+4
+],
+[
+"CPKC Stadium",
+2
+],
+[
+"WakeMed Soccer Park",
+3
+],
+[
+"State Farm Arena",
+4
+],
+[
+"Wintrust Arena",
+2
+],
+[
+"Gainbridge Fieldhouse",
+4
+],
+[
+"Barclays Center",
+4
+],
+[
+"American Airlines Center",
+4
+],
+[
+"Chase Center",
+4
+],
+[
+"Toyota Center",
+4
+],
+[
+"Michelob Ultra Arena",
+2
+],
+[
+"Crypto.com Arena",
+4
+],
+[
+"Target Center",
+4
+],
+[
+"Moda Center",
+4
+],
+[
+"Climate Pledge Arena",
+4
+],
+[
+"George Mason Stadium",
+4
+],
+[
+"Starfire Stadium",
+4
+]
+]
+}

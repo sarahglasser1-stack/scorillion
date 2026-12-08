@@ -746,6 +746,42 @@ def add(g):
         vcat('w_t7', 'h_t8', 'From deep', 'Name a WNBA player who made 7 threes in a game.', hw, wfeat('t7'), ['Caitlin Clark', 'Diana Taurasi', 'Sabrina Ionescu', 'Kelsey Plum', 'Jewell Loyd'])
         vcat('w_s6', 'h_s6', 'Pickpockets', 'Name a WNBA player with 6 steals in a game.', hw, wfeat('s6'), ['Tamika Catchings', 'Alyssa Thomas', 'Natasha Cloud', 'Ticha Penicheiro', 'Sheryl Swoopes'], mn=150)
         vcat('w_a12', 'h_a15', 'Dimes', 'Name a WNBA player with a 12-assist game.', hw, wfeat('a12'), ['Caitlin Clark', 'Sue Bird', 'Courtney Vandersloot', 'Ticha Penicheiro', 'Alyssa Thomas'])
+    # NBA champions and Finals rosters 1947-2026 (Wikipedia season articles, data/nba_finals.json; Knicks won 2026)
+    if NB and os.path.exists(D + 'nba_finals.json'):
+        NF = json.load(open(D + 'nba_finals.json'))
+        hk = {key(n): n for n in hrows}
+        cn = lambda n: hk.get(key(n), n)
+        tt = lambda n: htier(cn(n)) if cn(n) in hrows else 3
+        FR = {'Nationals': '76ers', 'Royals': 'Kings', 'Bullets': 'Wizards', 'SuperSonics': 'Thunder'}
+        rings = collections.Counter(); byteam = collections.defaultdict(set); bydec = collections.defaultdict(set); fin = set(); lost = set()
+        for y, v in NF.items():
+            tm = v['champ'].split()[-2]; tm = FR.get(tm, tm)
+            for n in v['champ_roster']:
+                rings[cn(n)] += 1; byteam[tm].add(cn(n)); fin.add(cn(n))
+                if int(y) >= 1980: bydec[str(int(y) // 10 * 10) + 's'].add(cn(n))
+            for n in v['runner_roster']: fin.add(cn(n)); lost.add(cn(n))
+        hc = 'On a champion\'s season roster, 1947 to 2026.'
+        cat('h_champ', 'Rings', 'Name a player who won an NBA championship.', hc, [(n, tt(n)) for n in rings],
+            warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Magic Johnson', 'Larry Bird', 'Tim Duncan', 'Bill Russell', 'Jalen Brunson'])
+        vcat('h_finals', 'h_champ', 'Rings', 'Name a player who played in the NBA Finals.', 'On either Finals team\'s season roster, 1947 to 2026.', [(n, tt(n)) for n in fin],
+             ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Magic Johnson', 'Larry Bird', 'Karl Malone', 'Patrick Ewing'], mn=150)
+        vcat('h_lost', 'h_champ', 'Rings', 'Name a player whose team lost in the NBA Finals.', 'On the runner-up\'s season roster, 1947 to 2026.', [(n, tt(n)) for n in lost],
+             ['Karl Malone', 'John Stockton', 'Patrick Ewing', 'Charles Barkley', 'Reggie Miller', 'Allen Iverson', 'Jerry West', 'Elgin Baylor'], mn=150)
+        vcat('h_ring2', 'h_champ', 'Rings', 'Name a player who won two or more NBA championships.', hc, [(n, tt(n)) for n, c_ in rings.items() if c_ >= 2],
+             ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Magic Johnson', 'Tim Duncan', 'Bill Russell', 'Shaquille O\'Neal'], mn=150)
+        vcat('h_ring3', 'h_champ', 'Rings', 'Name a player who won three or more NBA championships.', hc, [(n, tt(n)) for n, c_ in rings.items() if c_ >= 3],
+             ['Michael Jordan', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan', 'Bill Russell', 'Shaquille O\'Neal', 'Magic Johnson', 'Scottie Pippen'])
+        FAMS.append(dict(fam='nba_ringteam', label='Rings', q='Name a player who won an NBA title with the {v}.', hint='On a champion\'s season roster. Franchise history counts.',
+                         people={n: tt(n) for n in fin}, variants={k: v for k, v in byteam.items() if k in ('Lakers', 'Celtics', 'Warriors', 'Spurs', 'Bulls')}, min=40, known=3))
+        FAMS.append(dict(fam='nba_ringdec', label='Rings', q='Name a player who won an NBA title in the {v}.', hint='On a champion\'s season roster. The Finals year counts (2000 is the 2000s).',
+                         people={n: tt(n) for n in fin}, variants=dict(bydec), min=60, known=3))
+    # NBA draft classes 2000-2025 (NBA.com draft history): every pick counts, even ones who never played
+    if NB:
+        cls = collections.defaultdict(set)
+        for n, y, r, p_ in picks:
+            if 2000 <= y <= 2025: cls[str(y)].add(n)
+        FAMS.append(dict(fam='nba_class', label='NBA Draft', q='Name a player picked in the {v} NBA draft.', hint='Any round. Picks count even if they never played.',
+                         people={n: htier(n) for n, y, r, p_ in picks}, variants=cls, min=45, known=1))
     # Olympic basketball: oly.csv 1936-2016 plus the 2020 and 2024 medal rosters (data/oly_hoops_recent.json, from Wikipedia)
     if NB and os.path.exists(D + 'oly_hoops_recent.json'):
         om, og = {}, {}
@@ -1258,6 +1294,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
          'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

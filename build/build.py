@@ -1,5 +1,5 @@
 """Build Ballion's data.json from hand lists + real sports databases."""
-import csv, json, re, unicodedata, sys, collections, os
+import csv, json, re, unicodedata, sys, collections, os, math, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -1231,6 +1231,32 @@ def _honors():
     return top, major
 HON_TOP, HON_MAJOR = _honors()
 REVIEW = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os.path.join(HERE, 'review.json')) else {}
+# ---------- steadier signals (Sarah, 2026-12-08: "let's keep evolving this") ----------
+# 3) data/langs.json (build/langs.py): how many Wikipedia languages cover each article. Bursts and namesakes don't
+#    write foreign-language pages, so it steadies the reads: rank = log(reads) + LANG_W * log(languages).
+# 4) data/fame_year.json (build/fame_year.py): 12 months of reads, busiest month dropped. Used instead of the
+#    60-day number wherever it's in.
+# 5) data/crowd.json (build/crowd.py): what players really picked. A name that 0.3%+ of players ended on in an
+#    earlier prompt at least as big as this one (same sport) is no sleeper here; 1%+ no deeper than glue guy;
+#    3%+ no deeper than layup. Only for prompts after the last day with crowd data, so a live day never changes.
+# Each signal is used for a prompt only once 85% of its looked-up names have it, so names are judged alike.
+def _load(f): return json.load(open(os.path.join(ROOT, 'data', f))) if os.path.exists(os.path.join(ROOT, 'data', f)) else {}
+LANGS, YEAR, CROWD = _load('langs.json'), _load('fame_year.json'), _load('crowd.json')
+LANG_W = .5
+SLATES = json.load(open(os.path.join(HERE, 'slates.json'))) if os.path.exists(os.path.join(HERE, 'slates.json')) else []
+DAY_OF = {}
+for d_, ps_ in enumerate(SLATES):
+    for p_ in ps_: DAY_OF.setdefault(p_, d_)
+CROWD_LAST = max(((datetime.date.fromisoformat(d_) - datetime.date(2026, 12, 4)).days for d_ in CROWD), default=-1)
+SIZE = {c['id']: len(c['e']) for c in outc} | {f['fam'] + ':' + v['v']: len(v['i']) for f in outf for v in f['v']}
+CROWD_FAM = collections.defaultdict(list)   # (sport group, name key) -> [(share, players, prompt size)]
+for d_, day_ in CROWD.items():
+    for p_, x_ in day_.items():
+        if not x_.get('n') or p_ not in SIZE: continue
+        for nm_, k_ in x_['a'].items(): CROWD_FAM[(fgroup(p_), key(nm_))].append((k_ / x_['n'], k_, SIZE[p_], p_))
+def crowd_cap(pid, g, name, n):
+    best = max((s for s, k, sz, p in CROWD_FAM.get((g, key(name)), ()) if p != pid and k >= 5 and sz >= n), default=0)
+    return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
     g = fgroup(pid); n = len(names)
@@ -1241,8 +1267,15 @@ def rarity(pid, names, old):
     matched = [i for i in want if v[i] is not None]
     ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .85 * len(want) and len(matched) >= .5 * len(want)
     if ready:
+        ttl = {i: fam[i][0] for i in matched}
+        if sum(1 for i in matched if ttl[i] in YEAR) >= .85 * len(matched):
+            for i in matched:
+                if ttl[i] in YEAR: v[i] = YEAR[ttl[i]]
+        sc = {i: math.log10(v[i] + 1) for i in matched}
+        if sum(1 for i in matched if ttl[i] in LANGS) >= .85 * len(matched):
+            for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
         c = cutoffs(n)
-        for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):
+        for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
     if ready or pid in REVIEW:
@@ -1253,13 +1286,15 @@ def rarity(pid, names, old):
             k = key(names[i])
             if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
             elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)
+    if ready and DAY_OF.get(pid, 10 ** 6) > CROWD_LAST:
+        for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n))
     rv = REVIEW.get(pid, {})
     for i in range(n):
         if names[i] in rv: t[i] = max(0, min(4, int(rv[names[i]])))
     gem = None
     if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
     elif ready:
-        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-v[i], names[i]))
+        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-sc[i], names[i]))
         # Sarah, 2026-12-08: the 100 is the least-known name on the prompt, i.e. the sleeper whose Wikipedia page is read least
         # (names with no page we could pin down aren't eligible, so the gem is always a real, checkable player)
         # a name whose page needs a "(running back)"-style tag shares it with someone else (Andrew Jackson), so it's skipped

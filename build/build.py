@@ -716,7 +716,8 @@ if NB:
                ('Jerry Lucas', []), ('Maurice Stokes', []), ('Neil Johnston', []), ('Swen Nater', []), ('Bob Pettit', []), ('Wes Unseld', []),
                ('Walt Bellamy', []), ('Dave Cowens', []), ('Elgin Baylor', []), ('Willis Reed', []), ('Elvin Hayes', []), ('Dolph Schayes', [])]
     P40_OLD = [('Joe Fulks', []), ('George Mikan', []), ('Elgin Baylor', []), ('Wilt Chamberlain', ['Wilt']), ('Jerry West', []),
-               ('Rick Barry', []), ('Pete Maravich', ['Pistol Pete', 'Pistol Pete Maravich']), ('David Thompson', []), ('George Gervin', [])]
+               ('Rick Barry', []), ('Pete Maravich', ['Pistol Pete', 'Pistol Pete Maravich']), ('David Thompson', []), ('George Gervin', []),
+               ('Oscar Robertson', []), ('Bob Pettit', []), ('Elvin Hayes', []), ('Earl Monroe', []), ('Nate Archibald', ['Tiny Archibald'])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
@@ -737,7 +738,7 @@ if NB:
         if sid == 'p40':
             # before 1983-84 (no game logs): every pre-1983-84 60-point scorer on Wikipedia's "List of NBA single-game
             # scoring leaders" (Sarah, Dec 7: hand-add the legends, like the rebound prompt)
-            c.hint = 'NBA games since 1983-84 plus every earlier 60-point game. WNBA since 1997.'
+            c.hint = 'NBA games since 1983-84, plus pre-1984 legends (every 60-point scorer and 50-point stars like Oscar Robertson). WNBA since 1997.'
             for n, al in P40_OLD: c.add(n, htier(n), al)
         CATS.append(c)
 
@@ -1147,7 +1148,7 @@ print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
 for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
 outf = [famout(f) for f in FAMS]
-QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (NBA since 1983-84, plus 60-point legends).','nfl_college':'Name an NFL player who played college football at {v} (1974 onwards).',
+QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (NBA since 1983-84, plus legends).','nfl_college':'Name an NFL player who played college football at {v} (1974 onwards).',
  'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
  'mascot':'Name a sports mascot.','sports':'Name a sport.','venue':'Name a pro sports stadium, arena, ballpark or track.','animal':'Name an animal that\'s a team nickname.',
  'whoops':"Name a women's pro basketball team, any league or era.",'worldclubs':'Name a pro sports club outside Europe, the U.S. and Canada.',"wsoccer":"Name a women's soccer player.",

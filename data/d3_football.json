@@ -1,0 +1,3851 @@
+{
+"schools": [
+{
+"school": "Adrian College",
+"short": "Adrian",
+"names": [
+"Adrian",
+"Adrian College",
+"Adrian University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Albion College",
+"short": "Albion",
+"names": [
+"Albion",
+"Albion College",
+"Albion University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Albright College",
+"short": "Albright",
+"names": [
+"Albright",
+"Albright College",
+"Albright University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Alfred University",
+"short": "Alfred",
+"names": [
+"Alfred",
+"Alfred College",
+"Alfred University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Alfred State College",
+"short": "Alfred State",
+"names": [
+"Alfred State",
+"Alfred State College",
+"Alfred State University"
+],
+"stints": [
+[
+2013,
+9999
+]
+]
+},
+{
+"school": "Allegheny College",
+"short": "Allegheny",
+"names": [
+"Allegheny",
+"Allegheny College",
+"Allegheny University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Alma College",
+"short": "Alma",
+"names": [
+"Alma",
+"Alma College",
+"Alma University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Alvernia University",
+"short": "Alvernia",
+"names": [
+"Alvernia",
+"Alvernia College",
+"Alvernia University"
+],
+"stints": [
+[
+2018,
+9999
+]
+]
+},
+{
+"school": "Amherst College",
+"short": "Amherst",
+"names": [
+"Amherst",
+"Amherst College",
+"Amherst University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Anderson University (Indiana)",
+"short": "Anderson (IN)",
+"names": [
+"Anderson (IN)",
+"Anderson (IN) College",
+"Anderson (IN) University",
+"Anderson University (Indiana)",
+"Anderson University, In"
+],
+"stints": [
+[
+1992,
+9999
+]
+]
+},
+{
+"school": "Augsburg University",
+"short": "Augsburg",
+"names": [
+"Augsburg",
+"Augsburg College",
+"Augsburg University"
+],
+"stints": [
+[
+1982,
+9999
+]
+]
+},
+{
+"school": "Augustana College (Illinois)",
+"short": "Augustana (IL)",
+"names": [
+"Augustana (IL)",
+"Augustana (IL) College",
+"Augustana (IL) University",
+"Augustana College (Ill.)",
+"Augustana College (Illinois)"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Aurora University",
+"short": "Aurora",
+"names": [
+"Aurora",
+"Aurora College",
+"Aurora University"
+],
+"stints": [
+[
+1988,
+9999
+]
+]
+},
+{
+"school": "Austin College",
+"short": "Austin",
+"names": [
+"Austin",
+"Austin College",
+"Austin University"
+],
+"stints": [
+[
+1997,
+9999
+],
+[
+1973,
+1977
+]
+]
+},
+{
+"school": "Averett University",
+"short": "Averett",
+"names": [
+"Averett",
+"Averett College",
+"Averett University"
+],
+"stints": [
+[
+2000,
+9999
+]
+]
+},
+{
+"school": "Azusa Pacific University",
+"short": "Azusa Pacific",
+"names": [
+"Azusa Pacific",
+"Azusa Pacific College",
+"Azusa Pacific University"
+],
+"stints": [
+[
+2026,
+9999
+]
+]
+},
+{
+"school": "Baldwin Wallace University",
+"short": "Baldwin Wallace",
+"names": [
+"Baldwin Wallace",
+"Baldwin Wallace College",
+"Baldwin Wallace University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Bates College",
+"short": "Bates",
+"names": [
+"Bates",
+"Bates College",
+"Bates University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Belhaven University",
+"short": "Belhaven",
+"names": [
+"Belhaven",
+"Belhaven College",
+"Belhaven University"
+],
+"stints": [
+[
+2015,
+9999
+]
+]
+},
+{
+"school": "Beloit College",
+"short": "Beloit",
+"names": [
+"Beloit",
+"Beloit College",
+"Beloit University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Benedictine University",
+"short": "Benedictine",
+"names": [
+"Benedictine",
+"Benedictine University",
+"Illinois Benedictine College"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Berry College",
+"short": "Berry",
+"names": [
+"Berry",
+"Berry College",
+"Berry University"
+],
+"stints": [
+[
+2013,
+9999
+]
+]
+},
+{
+"school": "Bethany College (West Virginia)",
+"short": "Bethany",
+"names": [
+"Bethany",
+"Bethany College",
+"Bethany College (West Virginia)",
+"Bethany University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Bethel University (Minnesota)",
+"short": "Bethel",
+"names": [
+"Bethel",
+"Bethel College",
+"Bethel University",
+"Bethel University (Minnesota)"
+],
+"stints": [
+[
+1983,
+9999
+]
+]
+},
+{
+"school": "Bluffton University",
+"short": "Bluffton",
+"names": [
+"Bluffton",
+"Bluffton College",
+"Bluffton University"
+],
+"stints": [
+[
+1992,
+9999
+],
+[
+1990,
+1990
+]
+]
+},
+{
+"school": "Bowdoin College",
+"short": "Bowdoin",
+"names": [
+"Bowdoin",
+"Bowdoin College",
+"Bowdoin University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Brevard College",
+"short": "Brevard",
+"names": [
+"Brevard",
+"Brevard College",
+"Brevard University"
+],
+"stints": [
+[
+2017,
+9999
+]
+]
+},
+{
+"school": "Bridgewater College",
+"short": "Bridgewater",
+"names": [
+"Bridgewater",
+"Bridgewater College",
+"Bridgewater University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Bridgewater State University",
+"short": "Bridgewater State",
+"names": [
+"Bridgewater State",
+"Bridgewater State College",
+"Bridgewater State University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "SUNY Brockport",
+"short": "Brockport",
+"names": [
+"Brockport",
+"Brockport College",
+"Brockport State",
+"Brockport University",
+"SUNY Brockport"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Buena Vista University",
+"short": "Buena Vista",
+"names": [
+"Buena Vista",
+"Buena Vista College",
+"Buena Vista University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Buffalo State University",
+"short": "Buffalo State",
+"names": [
+"Buffalo State",
+"Buffalo State College",
+"Buffalo State University"
+],
+"stints": [
+[
+1981,
+9999
+]
+]
+},
+{
+"school": "California Lutheran University",
+"short": "Cal Lutheran",
+"names": [
+"Cal Lutheran",
+"Cal Lutheran College",
+"Cal Lutheran University",
+"California Lutheran University"
+],
+"stints": [
+[
+1991,
+9999
+],
+[
+1975,
+1977
+]
+]
+},
+{
+"school": "Calvin University",
+"short": "Calvin",
+"names": [
+"Calvin",
+"Calvin College",
+"Calvin University"
+],
+"stints": [
+[
+2024,
+9999
+]
+]
+},
+{
+"school": "Capital University",
+"short": "Capital",
+"names": [
+"Capital",
+"Capital College",
+"Capital University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Carleton College",
+"short": "Carleton",
+"names": [
+"Carleton",
+"Carleton College",
+"Carleton University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Carnegie Mellon University",
+"short": "Carnegie Mellon",
+"names": [
+"Carnegie Mellon",
+"Carnegie Mellon College",
+"Carnegie Mellon University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Carroll University",
+"short": "Carroll (WI)",
+"names": [
+"Carroll (WI)",
+"Carroll (WI) College",
+"Carroll (WI) University",
+"Carroll University"
+],
+"stints": [
+[
+1976,
+9999
+]
+]
+},
+{
+"school": "Carthage College",
+"short": "Carthage",
+"names": [
+"Carthage",
+"Carthage College",
+"Carthage University"
+],
+"stints": [
+[
+1976,
+9999
+]
+]
+},
+{
+"school": "Case Western Reserve University",
+"short": "Case Western Reserve",
+"names": [
+"Case Western Reserve",
+"Case Western Reserve College",
+"Case Western Reserve University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Catholic University of America",
+"short": "Catholic University",
+"names": [
+"Catholic America",
+"Catholic University",
+"Catholic University College",
+"Catholic University University",
+"Catholic University of America"
+],
+"stints": [
+[
+1978,
+9999
+]
+]
+},
+{
+"school": "Centenary College of Louisiana",
+"short": "Centenary",
+"names": [
+"Centenary",
+"Centenary College",
+"Centenary College of Louisiana",
+"Centenary University"
+],
+"stints": [
+[
+2024,
+9999
+]
+]
+},
+{
+"school": "Central College (Iowa)",
+"short": "Central (IA)",
+"names": [
+"Central (IA)",
+"Central (IA) College",
+"Central (IA) University",
+"Central College (Iowa)",
+"Iowa, Central University of"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Centre College",
+"short": "Centre",
+"names": [
+"Centre",
+"Centre College",
+"Centre University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Chapman University",
+"short": "Chapman",
+"names": [
+"Chapman",
+"Chapman College",
+"Chapman University"
+],
+"stints": [
+[
+1994,
+9999
+]
+]
+},
+{
+"school": "University of Chicago",
+"short": "Chicago",
+"names": [
+"Chicago",
+"Chicago College",
+"Chicago University",
+"University of Chicago"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Christopher Newport University",
+"short": "Christopher Newport",
+"names": [
+"Christopher Newport",
+"Christopher Newport College",
+"Christopher Newport University"
+],
+"stints": [
+[
+2001,
+9999
+]
+]
+},
+{
+"school": "Claremont Colleges",
+"short": "Claremont-Mudd-Scripps",
+"names": [
+"Claremont Colleges",
+"Claremont-Mudd-Scripps",
+"Claremont-Mudd-Scripps College",
+"Claremont-Mudd-Scripps University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "United States Coast Guard Academy",
+"short": "Coast Guard",
+"names": [
+"Coast Guard",
+"Coast Guard College",
+"Coast Guard University",
+"United States Coast Guard Academy"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Coe College",
+"short": "Coe",
+"names": [
+"Coe",
+"Coe College",
+"Coe University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Colby College",
+"short": "Colby",
+"names": [
+"Colby",
+"Colby College",
+"Colby University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "The College of New Jersey",
+"short": "TCNJ",
+"names": [
+"TCNJ",
+"TCNJ College",
+"TCNJ University",
+"The College of New Jersey"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Concordia University Chicago",
+"short": "Concordia (IL)",
+"names": [
+"Concordia (IL)",
+"Concordia (IL) College",
+"Concordia (IL) University",
+"Concordia University Chicago"
+],
+"stints": [
+[
+1981,
+9999
+],
+[
+1973,
+1975
+]
+]
+},
+{
+"school": "Concordia College (Moorhead, Minnesota)",
+"short": "Concordia (Moorhead)",
+"names": [
+"Concordia (Moorhead)",
+"Concordia (Moorhead) College",
+"Concordia (Moorhead) University",
+"Concordia College (Moorhead, Minnesota)"
+],
+"stints": [
+[
+1977,
+9999
+]
+]
+},
+{
+"school": "Concordia University Wisconsin",
+"short": "Concordia (WI)",
+"names": [
+"Concordia (WI)",
+"Concordia (WI) College",
+"Concordia (WI) University",
+"Concordia University Wisconsin",
+"Wisconsin Concordia University Wisconsin",
+"Wisconsin-Concordia University Wisconsin",
+"Wisconsin–Concordia University Wisconsin"
+],
+"stints": [
+[
+1997,
+9999
+]
+]
+},
+{
+"school": "Cornell College",
+"short": "Cornell (IA)",
+"names": [
+"Cornell (IA)",
+"Cornell (IA) College",
+"Cornell (IA) University",
+"Cornell College"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "State University of New York at Cortland",
+"short": "Cortland",
+"names": [
+"Cortland",
+"Cortland College",
+"Cortland State",
+"Cortland State Of New York",
+"Cortland University",
+"State New York at Cortland",
+"State University of New York at Cortland"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Crown College (Minnesota)",
+"short": "Crown",
+"names": [
+"Crown",
+"Crown College",
+"Crown College (Minnesota)",
+"Crown University"
+],
+"stints": [
+[
+2008,
+9999
+]
+]
+},
+{
+"school": "Curry College",
+"short": "Curry",
+"names": [
+"Curry",
+"Curry College",
+"Curry University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Dean College",
+"short": "Dean",
+"names": [
+"Dean",
+"Dean College",
+"Dean University"
+],
+"stints": [
+[
+2017,
+9999
+]
+]
+},
+{
+"school": "Delaware Valley University",
+"short": "Delaware Valley",
+"names": [
+"Delaware Valley",
+"Delaware Valley College",
+"Delaware Valley University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Denison University",
+"short": "Denison",
+"names": [
+"Denison",
+"Denison College",
+"Denison University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "DePauw University",
+"short": "DePauw",
+"names": [
+"DePauw",
+"DePauw College",
+"DePauw University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Dickinson College",
+"short": "Dickinson",
+"names": [
+"Dickinson",
+"Dickinson College",
+"Dickinson University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Dubuque",
+"short": "Dubuque",
+"names": [
+"Dubuque",
+"Dubuque College",
+"Dubuque University",
+"University of Dubuque"
+],
+"stints": [
+[
+1976,
+9999
+]
+]
+},
+{
+"school": "East Texas Baptist University",
+"short": "East Texas Baptist",
+"names": [
+"East Texas Baptist",
+"East Texas Baptist College",
+"East Texas Baptist University"
+],
+"stints": [
+[
+2000,
+9999
+]
+]
+},
+{
+"school": "Eastern University (United States)",
+"short": "Eastern",
+"names": [
+"Eastern",
+"Eastern College",
+"Eastern University",
+"Eastern University (United States)"
+],
+"stints": [
+[
+2022,
+9999
+]
+]
+},
+{
+"school": "Elmhurst University",
+"short": "Elmhurst",
+"names": [
+"Elmhurst",
+"Elmhurst College",
+"Elmhurst University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Endicott College",
+"short": "Endicott",
+"names": [
+"Endicott",
+"Endicott College",
+"Endicott University"
+],
+"stints": [
+[
+2003,
+9999
+]
+]
+},
+{
+"school": "Eureka College",
+"short": "Eureka",
+"names": [
+"Eureka",
+"Eureka College",
+"Eureka University"
+],
+"stints": [
+[
+1978,
+9999
+]
+]
+},
+{
+"school": "Fairleigh Dickinson University",
+"short": "Fairleigh Dickinson-Florham",
+"names": [
+"Fairleigh Dickinson University",
+"Fairleigh Dickinson-Florham",
+"Fairleigh Dickinson-Florham College",
+"Fairleigh Dickinson-Florham University"
+],
+"stints": [
+[
+1974,
+9999
+]
+]
+},
+{
+"school": "Fitchburg State University",
+"short": "Fitchburg State",
+"names": [
+"Fitchburg State",
+"Fitchburg State College",
+"Fitchburg State University"
+],
+"stints": [
+[
+1984,
+9999
+]
+]
+},
+{
+"school": "Framingham State University",
+"short": "Framingham State",
+"names": [
+"Framingham State",
+"Framingham State College",
+"Framingham State University"
+],
+"stints": [
+[
+1974,
+9999
+]
+]
+},
+{
+"school": "Franklin College (Indiana)",
+"short": "Franklin",
+"names": [
+"Franklin",
+"Franklin College",
+"Franklin College (Indiana)",
+"Franklin College of Indiana",
+"Franklin University"
+],
+"stints": [
+[
+1992,
+9999
+]
+]
+},
+{
+"school": "Franklin & Marshall College",
+"short": "Franklin & Marshall",
+"names": [
+"Franklin & Marshall",
+"Franklin & Marshall College",
+"Franklin & Marshall University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Gallaudet University",
+"short": "Gallaudet",
+"names": [
+"Gallaudet",
+"Gallaudet College",
+"Gallaudet University"
+],
+"stints": [
+[
+2007,
+9999
+],
+[
+1973,
+1979
+]
+]
+},
+{
+"school": "Geneva College",
+"short": "Geneva",
+"names": [
+"Geneva",
+"Geneva College",
+"Geneva University"
+],
+"stints": [
+[
+2011,
+9999
+]
+]
+},
+{
+"school": "George Fox University",
+"short": "George Fox",
+"names": [
+"George Fox",
+"George Fox College",
+"George Fox University"
+],
+"stints": [
+[
+2014,
+9999
+]
+]
+},
+{
+"school": "Gettysburg College",
+"short": "Gettysburg",
+"names": [
+"Gettysburg",
+"Gettysburg College",
+"Gettysburg University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Greensboro College",
+"short": "Greensboro",
+"names": [
+"Greensboro",
+"Greensboro College",
+"Greensboro University"
+],
+"stints": [
+[
+1997,
+9999
+]
+]
+},
+{
+"school": "Greenville College",
+"short": "Greenville",
+"names": [
+"Greenville",
+"Greenville College",
+"Greenville University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "Grinnell College",
+"short": "Grinnell",
+"names": [
+"Grinnell",
+"Grinnell College",
+"Grinnell University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Grove City College",
+"short": "Grove City",
+"names": [
+"Grove City",
+"Grove City College",
+"Grove City University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Guilford College",
+"short": "Guilford",
+"names": [
+"Guilford",
+"Guilford College",
+"Guilford University"
+],
+"stints": [
+[
+1990,
+9999
+]
+]
+},
+{
+"school": "Gustavus Adolphus College",
+"short": "Gustavus Adolphus",
+"names": [
+"Gustavus Adolphus",
+"Gustavus Adolphus College",
+"Gustavus Adolphus University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hamilton College (New York)",
+"short": "Hamilton",
+"names": [
+"Hamilton",
+"Hamilton College",
+"Hamilton College (New York)",
+"Hamilton University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hamline University",
+"short": "Hamline",
+"names": [
+"Hamline",
+"Hamline College",
+"Hamline University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hampden-Sydney College",
+"short": "Hampden-Sydney",
+"names": [
+"Hampden-Sydney",
+"Hampden-Sydney College",
+"Hampden-Sydney University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hanover College",
+"short": "Hanover",
+"names": [
+"Hanover",
+"Hanover College",
+"Hanover University"
+],
+"stints": [
+[
+1992,
+9999
+]
+]
+},
+{
+"school": "Hardin-Simmons University",
+"short": "Hardin-Simmons",
+"names": [
+"Hardin-Simmons",
+"Hardin-Simmons College",
+"Hardin-Simmons University"
+],
+"stints": [
+[
+1994,
+9999
+],
+[
+1990,
+1992
+]
+]
+},
+{
+"school": "Hartwick College",
+"short": "Hartwick",
+"names": [
+"Hartwick",
+"Hartwick College",
+"Hartwick University"
+],
+"stints": [
+[
+1992,
+9999
+]
+]
+},
+{
+"school": "Heidelberg University (Ohio)",
+"short": "Heidelberg",
+"names": [
+"Heidelberg",
+"Heidelberg College",
+"Heidelberg University",
+"Heidelberg University (Ohio)"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hendrix College",
+"short": "Hendrix",
+"names": [
+"Hendrix",
+"Hendrix College",
+"Hendrix University"
+],
+"stints": [
+[
+2013,
+9999
+]
+]
+},
+{
+"school": "Hilbert College",
+"short": "Hilbert",
+"names": [
+"Hilbert",
+"Hilbert College",
+"Hilbert University"
+],
+"stints": [
+[
+2022,
+9999
+]
+]
+},
+{
+"school": "Hiram College",
+"short": "Hiram",
+"names": [
+"Hiram",
+"Hiram College",
+"Hiram University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hobart and William Smith Colleges",
+"short": "Hobart",
+"names": [
+"Hobart",
+"Hobart College",
+"Hobart University",
+"Hobart and William Smith Colleges"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Hope College",
+"short": "Hope",
+"names": [
+"Hope",
+"Hope College",
+"Hope University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Howard Payne University",
+"short": "Howard Payne",
+"names": [
+"Howard Payne",
+"Howard Payne College",
+"Howard Payne University"
+],
+"stints": [
+[
+1994,
+9999
+]
+]
+},
+{
+"school": "Huntingdon College",
+"short": "Huntingdon",
+"names": [
+"Huntingdon",
+"Huntingdon College",
+"Huntingdon University"
+],
+"stints": [
+[
+2003,
+9999
+]
+]
+},
+{
+"school": "Husson University",
+"short": "Husson",
+"names": [
+"Husson",
+"Husson College",
+"Husson University"
+],
+"stints": [
+[
+2003,
+9999
+]
+]
+},
+{
+"school": "Illinois College",
+"short": "Illinois College",
+"names": [
+"Illinois College",
+"Illinois College College",
+"Illinois College University"
+],
+"stints": [
+[
+1978,
+9999
+]
+]
+},
+{
+"school": "Illinois Wesleyan University",
+"short": "Illinois Wesleyan",
+"names": [
+"Illinois Wesleyan",
+"Illinois Wesleyan College",
+"Illinois Wesleyan University"
+],
+"stints": [
+[
+1978,
+9999
+]
+]
+},
+{
+"school": "Ithaca College",
+"short": "Ithaca",
+"names": [
+"Ithaca",
+"Ithaca College",
+"Ithaca University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "John Carroll University",
+"short": "John Carroll",
+"names": [
+"John Carroll",
+"John Carroll College",
+"John Carroll University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Johns Hopkins University",
+"short": "Johns Hopkins",
+"names": [
+"Johns Hopkins",
+"Johns Hopkins College",
+"Johns Hopkins University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Juniata College",
+"short": "Juniata",
+"names": [
+"Juniata",
+"Juniata College",
+"Juniata University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Kalamazoo College",
+"short": "Kalamazoo",
+"names": [
+"Kalamazoo",
+"Kalamazoo College",
+"Kalamazoo University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Kean University",
+"short": "Kean",
+"names": [
+"Kean",
+"Kean College",
+"Kean University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Kenyon College",
+"short": "Kenyon",
+"names": [
+"Kenyon",
+"Kenyon College",
+"Kenyon University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Keystone College",
+"short": "Keystone",
+"names": [
+"Keystone",
+"Keystone College",
+"Keystone University"
+],
+"stints": [
+[
+2021,
+9999
+]
+]
+},
+{
+"school": "King's College (Pennsylvania)",
+"short": "King's",
+"names": [
+"King's",
+"King's College",
+"King's College (Pennsylvania)",
+"King's University"
+],
+"stints": [
+[
+1994,
+9999
+]
+]
+},
+{
+"school": "Knox College (Illinois)",
+"short": "Knox",
+"names": [
+"Knox",
+"Knox College",
+"Knox College (Illinois)",
+"Knox University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of La Verne",
+"short": "La Verne",
+"names": [
+"La Verne",
+"La Verne College",
+"La Verne University",
+"University of La Verne"
+],
+"stints": [
+[
+1982,
+9999
+]
+]
+},
+{
+"school": "LaGrange College",
+"short": "LaGrange",
+"names": [
+"LaGrange",
+"LaGrange College",
+"LaGrange University"
+],
+"stints": [
+[
+2006,
+9999
+]
+]
+},
+{
+"school": "Lake Forest College",
+"short": "Lake Forest",
+"names": [
+"Lake Forest",
+"Lake Forest College",
+"Lake Forest University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Lakeland University",
+"short": "Lakeland",
+"names": [
+"Lakeland",
+"Lakeland College",
+"Lakeland University"
+],
+"stints": [
+[
+1994,
+9999
+]
+]
+},
+{
+"school": "Lawrence University",
+"short": "Lawrence",
+"names": [
+"Lawrence",
+"Lawrence College",
+"Lawrence University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Lebanon Valley College",
+"short": "Lebanon Valley",
+"names": [
+"Lebanon Valley",
+"Lebanon Valley College",
+"Lebanon Valley University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Lewis & Clark College",
+"short": "Lewis & Clark",
+"names": [
+"Lewis & Clark",
+"Lewis & Clark College",
+"Lewis & Clark University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "Linfield University",
+"short": "Linfield",
+"names": [
+"Linfield",
+"Linfield College",
+"Linfield University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "Loras College",
+"short": "Loras",
+"names": [
+"Loras",
+"Loras College",
+"Loras University"
+],
+"stints": [
+[
+1986,
+9999
+]
+]
+},
+{
+"school": "Luther College (Iowa)",
+"short": "Luther",
+"names": [
+"Luther",
+"Luther College",
+"Luther College (Iowa)",
+"Luther University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Lycoming College",
+"short": "Lycoming",
+"names": [
+"Lycoming",
+"Lycoming College",
+"Lycoming University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Lyon College",
+"short": "Lyon",
+"names": [
+"Lyon",
+"Lyon College",
+"Lyon University"
+],
+"stints": [
+[
+2023,
+9999
+]
+]
+},
+{
+"school": "Macalester College",
+"short": "Macalester",
+"names": [
+"Macalester",
+"Macalester College",
+"Macalester University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Maine Maritime Academy",
+"short": "Maine Maritime",
+"names": [
+"Maine Maritime",
+"Maine Maritime Academy",
+"Maine Maritime College",
+"Maine Maritime University"
+],
+"stints": [
+[
+2024,
+9999
+],
+[
+1973,
+2019
+]
+]
+},
+{
+"school": "Manchester University (Indiana)",
+"short": "Manchester",
+"names": [
+"Manchester",
+"Manchester College",
+"Manchester University",
+"Manchester University (Indiana)"
+],
+"stints": [
+[
+1992,
+9999
+]
+]
+},
+{
+"school": "Marietta College",
+"short": "Marietta",
+"names": [
+"Marietta",
+"Marietta College",
+"Marietta University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Martin Luther College",
+"short": "Martin Luther",
+"names": [
+"Martin Luther",
+"Martin Luther College",
+"Martin Luther University"
+],
+"stints": [
+[
+1991,
+9999
+]
+]
+},
+{
+"school": "University of Mary Hardin-Baylor",
+"short": "Mary Hardin-Baylor",
+"names": [
+"Mary Hardin-Baylor",
+"Mary Hardin-Baylor College",
+"Mary Hardin-Baylor University",
+"University of Mary Hardin-Baylor"
+],
+"stints": [
+[
+2000,
+9999
+]
+]
+},
+{
+"school": "Maryville College",
+"short": "Maryville (TN)",
+"names": [
+"Maryville (TN)",
+"Maryville (TN) College",
+"Maryville (TN) University",
+"Maryville College"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Massachusetts Dartmouth",
+"short": "UMass Dartmouth",
+"names": [
+"Massachusetts Dartmouth",
+"UMass Dartmouth",
+"UMass Dartmouth College",
+"UMass Dartmouth University",
+"University of Massachusetts Dartmouth"
+],
+"stints": [
+[
+1988,
+9999
+]
+]
+},
+{
+"school": "Massachusetts Maritime Academy",
+"short": "Massachusetts Maritime",
+"names": [
+"Massachusetts Maritime",
+"Massachusetts Maritime Academy",
+"Massachusetts Maritime College",
+"Massachusetts Maritime University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "McDaniel College",
+"short": "McDaniel",
+"names": [
+"McDaniel",
+"McDaniel College",
+"McDaniel University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "McMurry University",
+"short": "McMurry",
+"names": [
+"McMurry",
+"McMurry College",
+"McMurry University"
+],
+"stints": [
+[
+2015,
+9999
+],
+[
+1977,
+2011
+]
+]
+},
+{
+"school": "United States Merchant Marine Academy",
+"short": "Merchant Marine",
+"names": [
+"Merchant Marine",
+"Merchant Marine Academy",
+"Merchant Marine College",
+"Merchant Marine University",
+"United States Merchant Marine Academy"
+],
+"stints": [
+[
+1989,
+9999
+]
+]
+},
+{
+"school": "Methodist University",
+"short": "Methodist",
+"names": [
+"Methodist",
+"Methodist College",
+"Methodist University"
+],
+"stints": [
+[
+1989,
+9999
+]
+]
+},
+{
+"school": "Middlebury College",
+"short": "Middlebury",
+"names": [
+"Middlebury",
+"Middlebury College",
+"Middlebury University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Millikin University",
+"short": "Millikin",
+"names": [
+"Millikin",
+"Millikin College",
+"Millikin University"
+],
+"stints": [
+[
+1976,
+9999
+]
+]
+},
+{
+"school": "Millsaps College",
+"short": "Millsaps",
+"names": [
+"Millsaps",
+"Millsaps College",
+"Millsaps University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Minnesota Morris",
+"short": "Minnesota Morris",
+"names": [
+"Minnesota Morris",
+"Minnesota Morris College",
+"Minnesota Morris University",
+"University of Minnesota Morris"
+],
+"stints": [
+[
+2008,
+9999
+],
+[
+1978,
+1984
+]
+]
+},
+{
+"school": "Misericordia University",
+"short": "Misericordia",
+"names": [
+"Misericordia",
+"Misericordia College",
+"Misericordia University"
+],
+"stints": [
+[
+2012,
+9999
+]
+]
+},
+{
+"school": "Massachusetts Institute of Technology",
+"short": "MIT",
+"names": [
+"MIT",
+"MIT College",
+"MIT University",
+"Massachusetts Institute of Technology"
+],
+"stints": [
+[
+1988,
+9999
+]
+]
+},
+{
+"school": "Monmouth College",
+"short": "Monmouth (IL)",
+"names": [
+"Monmouth (IL)",
+"Monmouth (IL) College",
+"Monmouth (IL) University",
+"Monmouth College"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Montclair State University",
+"short": "Montclair State",
+"names": [
+"Montclair State",
+"Montclair State College",
+"Montclair State University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Moravian College",
+"short": "Moravian",
+"names": [
+"Moravian",
+"Moravian College",
+"Moravian University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "State University of New York at Morrisville",
+"short": "Morrisville",
+"names": [
+"Morrisville",
+"Morrisville College",
+"Morrisville University",
+"State New York at Morrisville",
+"State University of NY Coll-Morrisville",
+"State University of New York at Morrisville"
+],
+"stints": [
+[
+2009,
+9999
+]
+]
+},
+{
+"school": "University of Mount Union",
+"short": "Mount Union",
+"names": [
+"Mount Union",
+"Mount Union College",
+"Mount Union University",
+"University of Mount Union"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Mount St. Joseph University",
+"short": "Mount St. Joseph",
+"names": [
+"Mount St. Joseph",
+"Mount St. Joseph College",
+"Mount St. Joseph University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "Muhlenberg College",
+"short": "Muhlenberg",
+"names": [
+"Muhlenberg",
+"Muhlenberg College",
+"Muhlenberg University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Muskingum University",
+"short": "Muskingum",
+"names": [
+"Muskingum",
+"Muskingum College",
+"Muskingum University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Nebraska Wesleyan University",
+"short": "Nebraska Wesleyan",
+"names": [
+"Nebraska Wesleyan",
+"Nebraska Wesleyan College",
+"Nebraska Wesleyan University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of New England (United States)",
+"short": "New England (ME)",
+"names": [
+"New England (ME)",
+"New England (ME) College",
+"New England (ME) University",
+"New England (United States)",
+"University of New England (United States)"
+],
+"stints": [
+[
+2018,
+9999
+]
+]
+},
+{
+"school": "New England College",
+"short": "New England College",
+"names": [
+"New England College",
+"New England College College",
+"New England College University"
+],
+"stints": [
+[
+2025,
+9999
+]
+]
+},
+{
+"school": "Nichols College",
+"short": "Nichols",
+"names": [
+"Nichols",
+"Nichols College",
+"Nichols University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "North Carolina Wesleyan University",
+"short": "North Carolina Wesleyan",
+"names": [
+"North Carolina Wesleyan",
+"North Carolina Wesleyan College",
+"North Carolina Wesleyan University"
+],
+"stints": [
+[
+2004,
+9999
+]
+]
+},
+{
+"school": "North Central College",
+"short": "North Central (IL)",
+"names": [
+"North Central (IL)",
+"North Central (IL) College",
+"North Central (IL) University",
+"North Central College"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "North Park University",
+"short": "North Park",
+"names": [
+"North Park",
+"North Park College",
+"North Park University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Northwestern – St. Paul",
+"short": "Northwestern (MN)",
+"names": [
+"Northwestern (MN)",
+"Northwestern (MN) College",
+"Northwestern (MN) University",
+"Northwestern College (MN)",
+"Northwestern – St. Paul",
+"University of Northwestern – St. Paul"
+],
+"stints": [
+[
+2009,
+9999
+]
+]
+},
+{
+"school": "Norwich University",
+"short": "Norwich",
+"names": [
+"Norwich",
+"Norwich College",
+"Norwich University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Oberlin College",
+"short": "Oberlin",
+"names": [
+"Oberlin",
+"Oberlin College",
+"Oberlin University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Ohio Northern University",
+"short": "Ohio Northern",
+"names": [
+"Ohio Northern",
+"Ohio Northern College",
+"Ohio Northern University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Ohio Wesleyan University",
+"short": "Ohio Wesleyan",
+"names": [
+"Ohio Wesleyan",
+"Ohio Wesleyan College",
+"Ohio Wesleyan University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Olivet",
+"short": "Olivet",
+"names": [
+"Olivet",
+"Olivet College",
+"Olivet University",
+"University of Olivet"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Otterbein University",
+"short": "Otterbein",
+"names": [
+"Otterbein",
+"Otterbein College",
+"Otterbein University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Pacific University",
+"short": "Pacific (OR)",
+"names": [
+"Pacific (OR)",
+"Pacific (OR) College",
+"Pacific (OR) University",
+"Pacific University",
+"Pacific University (Or)"
+],
+"stints": [
+[
+2010,
+9999
+]
+]
+},
+{
+"school": "Pacific Lutheran University",
+"short": "Pacific Lutheran",
+"names": [
+"Pacific Lutheran",
+"Pacific Lutheran College",
+"Pacific Lutheran University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "Plymouth State University",
+"short": "Plymouth State",
+"names": [
+"Plymouth State",
+"Plymouth State College",
+"Plymouth State University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Puget Sound",
+"short": "Puget Sound",
+"names": [
+"Puget Sound",
+"Puget Sound College",
+"Puget Sound University",
+"University of Puget Sound"
+],
+"stints": [
+[
+1999,
+9999
+]
+]
+},
+{
+"school": "Randolph-Macon College",
+"short": "Randolph-Macon",
+"names": [
+"Randolph-Macon",
+"Randolph-Macon College",
+"Randolph-Macon University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "University of Redlands",
+"short": "Redlands",
+"names": [
+"Redlands",
+"Redlands College",
+"Redlands University",
+"University of Redlands"
+],
+"stints": [
+[
+1982,
+9999
+],
+[
+1973,
+1978
+]
+]
+},
+{
+"school": "Rhodes College",
+"short": "Rhodes",
+"names": [
+"Rhodes",
+"Rhodes College",
+"Rhodes College aka SW Memphis",
+"Rhodes University"
+],
+"stints": [
+[
+1984,
+9999
+]
+]
+},
+{
+"school": "Ripon College (Wisconsin)",
+"short": "Ripon",
+"names": [
+"Ripon",
+"Ripon College",
+"Ripon College (Wisconsin)",
+"Ripon University",
+"Wisconsin Ripon College (Wisconsin)",
+"Wisconsin-Ripon College (Wisconsin)",
+"Wisconsin–Ripon College (Wisconsin)"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Roanoke College",
+"short": "Roanoke",
+"names": [
+"Roanoke",
+"Roanoke College",
+"Roanoke University"
+],
+"stints": [
+[
+2025,
+9999
+]
+]
+},
+{
+"school": "University of Rochester",
+"short": "Rochester",
+"names": [
+"Rochester",
+"Rochester College",
+"Rochester University",
+"University of Rochester"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Rockford College",
+"short": "Rockford",
+"names": [
+"Rockford",
+"Rockford College",
+"Rockford University"
+],
+"stints": [
+[
+2000,
+9999
+]
+]
+},
+{
+"school": "Rose-Hulman Institute of Technology",
+"short": "Rose-Hulman",
+"names": [
+"Rose-Hulman",
+"Rose-Hulman College",
+"Rose-Hulman Institute of Technology",
+"Rose-Hulman University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Rowan University",
+"short": "Rowan",
+"names": [
+"Rowan",
+"Rowan College",
+"Rowan University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Rensselaer Polytechnic Institute",
+"short": "RPI",
+"names": [
+"RPI",
+"RPI College",
+"RPI University",
+"Rensselaer Polytechnic Institute"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Saint Francis University",
+"short": "Saint Francis",
+"names": [
+"Saint Francis",
+"Saint Francis College",
+"Saint Francis University"
+],
+"stints": [
+[
+2026,
+9999
+],
+[
+1978,
+1992
+]
+]
+},
+{
+"school": "St. John Fisher College",
+"short": "St. John Fisher",
+"names": [
+"St. John Fisher",
+"St. John Fisher College",
+"St. John Fisher University"
+],
+"stints": [
+[
+1988,
+9999
+]
+]
+},
+{
+"school": "College of Saint Benedict and Saint John's University",
+"short": "Saint John's (MN)",
+"names": [
+"College of Saint Benedict and Saint John's University",
+"Saint John's (MN)",
+"Saint John's (MN) College",
+"Saint John's (MN) University",
+"St. John's (MN)"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "St. Lawrence University",
+"short": "St. Lawrence",
+"names": [
+"Saint Lawrence University",
+"St. Lawrence",
+"St. Lawrence College",
+"St. Lawrence University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "St. Norbert College",
+"short": "St. Norbert",
+"names": [
+"St. Norbert",
+"St. Norbert College",
+"St. Norbert University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "St. Olaf College",
+"short": "St. Olaf",
+"names": [
+"Saint Olaf College",
+"St. Olaf",
+"St. Olaf College",
+"St. Olaf University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "College of St. Scholastica",
+"short": "St. Scholastica",
+"names": [
+"College of St. Scholastica",
+"St. Scholastica",
+"St. Scholastica College",
+"St. Scholastica University"
+],
+"stints": [
+[
+2008,
+9999
+]
+]
+},
+{
+"school": "Saint Vincent College",
+"short": "St. Vincent",
+"names": [
+"Saint Vincent College",
+"St. Vincent",
+"St. Vincent College",
+"St. Vincent University"
+],
+"stints": [
+[
+2010,
+9999
+]
+]
+},
+{
+"school": "Salisbury University",
+"short": "Salisbury",
+"names": [
+"Salisbury",
+"Salisbury College",
+"Salisbury State University",
+"Salisbury University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Salve Regina University",
+"short": "Salve Regina",
+"names": [
+"Salve Regina",
+"Salve Regina College",
+"Salve Regina University"
+],
+"stints": [
+[
+1993,
+9999
+]
+]
+},
+{
+"school": "Schreiner University",
+"short": "Schreiner",
+"names": [
+"Schreiner",
+"Schreiner College",
+"Schreiner University"
+],
+"stints": [
+[
+2026,
+9999
+]
+]
+},
+{
+"school": "Sewanee: The University of the South",
+"short": "Sewanee",
+"names": [
+"Sewanee",
+"Sewanee College",
+"Sewanee University",
+"Sewanee: The University of the South",
+"Sewanee: The the South"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Shenandoah University",
+"short": "Shenandoah",
+"names": [
+"Shenandoah",
+"Shenandoah College",
+"Shenandoah University"
+],
+"stints": [
+[
+2000,
+9999
+]
+]
+},
+{
+"school": "Simpson College",
+"short": "Simpson",
+"names": [
+"Simpson",
+"Simpson College",
+"Simpson University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Southern Virginia University",
+"short": "Southern Virginia",
+"names": [
+"Southern Virginia",
+"Southern Virginia College",
+"Southern Virginia University"
+],
+"stints": [
+[
+2013,
+9999
+]
+]
+},
+{
+"school": "Southwestern University",
+"short": "Southwestern",
+"names": [
+"Southwestern",
+"Southwestern College",
+"Southwestern University"
+],
+"stints": [
+[
+2013,
+9999
+]
+]
+},
+{
+"school": "Springfield College (Massachusetts)",
+"short": "Springfield",
+"names": [
+"Springfield",
+"Springfield College",
+"Springfield College (Massachusetts)",
+"Springfield University"
+],
+"stints": [
+[
+1995,
+9999
+]
+]
+},
+{
+"school": "Stevenson University",
+"short": "Stevenson",
+"names": [
+"Stevenson",
+"Stevenson College",
+"Stevenson University"
+],
+"stints": [
+[
+2011,
+9999
+]
+]
+},
+{
+"school": "State University of New York Maritime College",
+"short": "SUNY-Maritime",
+"names": [
+"SUNY-Maritime",
+"SUNY-Maritime College",
+"SUNY-Maritime University",
+"State New York Maritime College",
+"State University of New York Maritime College"
+],
+"stints": [
+[
+2006,
+9999
+],
+[
+1985,
+1985
+]
+]
+},
+{
+"school": "Susquehanna University",
+"short": "Susquehanna",
+"names": [
+"Susquehanna",
+"Susquehanna College",
+"Susquehanna University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Texas Lutheran University",
+"short": "Texas Lutheran",
+"names": [
+"Texas Lutheran",
+"Texas Lutheran College",
+"Texas Lutheran University"
+],
+"stints": [
+[
+2002,
+9999
+]
+]
+},
+{
+"school": "Thiel College",
+"short": "Thiel",
+"names": [
+"Thiel",
+"Thiel College",
+"Thiel University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Trine University",
+"short": "Trine",
+"names": [
+"Trine",
+"Trine College",
+"Trine University"
+],
+"stints": [
+[
+2007,
+9999
+]
+]
+},
+{
+"school": "Trinity College (Connecticut)",
+"short": "Trinity (CT)",
+"names": [
+"Trinity (CT)",
+"Trinity (CT) College",
+"Trinity (CT) University",
+"Trinity College (Connecticut)",
+"Trinity College Conn."
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Trinity University (Texas)",
+"short": "Trinity (TX)",
+"names": [
+"Trinity (TX)",
+"Trinity (TX) College",
+"Trinity (TX) University",
+"Trinity University (Texas)",
+"Trinity University Texas"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Tufts University",
+"short": "Tufts",
+"names": [
+"Tufts",
+"Tufts College",
+"Tufts University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Union College",
+"short": "Union",
+"names": [
+"Union",
+"Union College",
+"Union University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Ursinus College",
+"short": "Ursinus",
+"names": [
+"Ursinus",
+"Ursinus College",
+"Ursinus University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Utica University",
+"short": "Utica",
+"names": [
+"Utica",
+"Utica College",
+"Utica University"
+],
+"stints": [
+[
+2001,
+9999
+]
+]
+},
+{
+"school": "Vermont State University",
+"short": "Vermont State Castleton",
+"names": [
+"Vermont State Castleton",
+"Vermont State Castleton College",
+"Vermont State Castleton University",
+"Vermont State University"
+],
+"stints": [
+[
+2009,
+9999
+]
+]
+},
+{
+"school": "Wabash College",
+"short": "Wabash",
+"names": [
+"Wabash",
+"Wabash College",
+"Wabash University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Wartburg College",
+"short": "Wartburg",
+"names": [
+"Wartburg",
+"Wartburg College",
+"Wartburg University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Washington & Jefferson College",
+"short": "Washington & Jefferson",
+"names": [
+"Washington & Jefferson",
+"Washington & Jefferson College",
+"Washington & Jefferson University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Washington and Lee University",
+"short": "Washington & Lee",
+"names": [
+"Washington & Lee",
+"Washington & Lee College",
+"Washington & Lee University",
+"Washington and Lee University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Washington University in St. Louis",
+"short": "Washington (St. Louis)",
+"names": [
+"Washington (St. Louis)",
+"Washington (St. Louis) College",
+"Washington (St. Louis) University",
+"Washington Missouri",
+"Washington University in St. Louis"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Waynesburg College",
+"short": "Waynesburg",
+"names": [
+"Waynesburg",
+"Waynesburg College",
+"Waynesburg University"
+],
+"stints": [
+[
+1990,
+9999
+]
+]
+},
+{
+"school": "Wesleyan University",
+"short": "Wesleyan",
+"names": [
+"Wesleyan",
+"Wesleyan College",
+"Wesleyan University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Western Connecticut State University",
+"short": "Western Connecticut",
+"names": [
+"Western Connecticut",
+"Western Connecticut College",
+"Western Connecticut State University",
+"Western Connecticut University"
+],
+"stints": [
+[
+1977,
+9999
+]
+]
+},
+{
+"school": "Western New England University",
+"short": "Western New England",
+"names": [
+"Western New England",
+"Western New England College",
+"Western New England University"
+],
+"stints": [
+[
+1981,
+9999
+]
+]
+},
+{
+"school": "Westfield State University",
+"short": "Westfield State",
+"names": [
+"Westfield State",
+"Westfield State College",
+"Westfield State University"
+],
+"stints": [
+[
+1982,
+9999
+]
+]
+},
+{
+"school": "Westminster College (Missouri)",
+"short": "Westminster (MO)",
+"names": [
+"Westminster (MO)",
+"Westminster (MO) College",
+"Westminster (MO) University",
+"Westminster College (MO)",
+"Westminster College (Missouri)"
+],
+"stints": [
+[
+1997,
+9999
+]
+]
+},
+{
+"school": "Westminster College (Pennsylvania)",
+"short": "Westminster (PA)",
+"names": [
+"Westminster (PA)",
+"Westminster (PA) College",
+"Westminster (PA) University",
+"Westminster College (Pennsylvania)"
+],
+"stints": [
+[
+2002,
+9999
+]
+]
+},
+{
+"school": "Wheaton College (Illinois)",
+"short": "Wheaton (IL)",
+"names": [
+"Wheaton",
+"Wheaton (IL)",
+"Wheaton (IL) College",
+"Wheaton (IL) University",
+"Wheaton College (Illinois)",
+"Wheaton College Illinois"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Whittier College",
+"short": "Whittier",
+"names": [
+"Whittier",
+"Whittier College",
+"Whittier University"
+],
+"stints": [
+[
+2026,
+9999
+],
+[
+1973,
+2022
+]
+]
+},
+{
+"school": "Whitworth College",
+"short": "Whitworth",
+"names": [
+"Whitworth",
+"Whitworth College",
+"Whitworth University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "Widener University",
+"short": "Widener",
+"names": [
+"Widener",
+"Widener College",
+"Widener University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Wilkes University",
+"short": "Wilkes",
+"names": [
+"Wilkes",
+"Wilkes College",
+"Wilkes University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Willamette University",
+"short": "Willamette",
+"names": [
+"Willamette",
+"Willamette College",
+"Willamette University"
+],
+"stints": [
+[
+1998,
+9999
+]
+]
+},
+{
+"school": "William Paterson University",
+"short": "William Paterson",
+"names": [
+"William Paterson",
+"William Paterson Coll. of NJ",
+"William Paterson College",
+"William Paterson University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Williams College",
+"short": "Williams",
+"names": [
+"Williams",
+"Williams College",
+"Williams University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Wilmington College (Ohio)",
+"short": "Wilmington",
+"names": [
+"Wilmington",
+"Wilmington College",
+"Wilmington College (Ohio)",
+"Wilmington University"
+],
+"stints": [
+[
+1990,
+9999
+],
+[
+1977,
+1980
+]
+]
+},
+{
+"school": "Wisconsin Lutheran College",
+"short": "Wisconsin Lutheran",
+"names": [
+"Wisconsin Lutheran",
+"Wisconsin Lutheran College",
+"Wisconsin Lutheran University",
+"Wisconsin Wisconsin Lutheran College",
+"Wisconsin-Wisconsin Lutheran College",
+"Wisconsin–Wisconsin Lutheran College"
+],
+"stints": [
+[
+2000,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-Eau Claire",
+"short": "Wisconsin-Eau Claire",
+"names": [
+"University of Wisconsin-Eau Claire",
+"Wisconsin Eau Claire",
+"Wisconsin-Eau Claire",
+"Wisconsin-Eau Claire College",
+"Wisconsin-Eau Claire University",
+"Wisconsin–Eau Claire"
+],
+"stints": [
+[
+1986,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-La Crosse",
+"short": "Wisconsin-La Crosse",
+"names": [
+"University of Wisconsin-La Crosse",
+"Wisconsin La Crosse",
+"Wisconsin-La Crosse",
+"Wisconsin-La Crosse College",
+"Wisconsin-La Crosse University",
+"Wisconsin–La Crosse"
+],
+"stints": [
+[
+1983,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-Oshkosh",
+"short": "Wisconsin-Oshkosh",
+"names": [
+"University of Wisconsin-Oshkosh",
+"Wisconsin Oshkosh",
+"Wisconsin-Oshkosh",
+"Wisconsin-Oshkosh College",
+"Wisconsin-Oshkosh University",
+"Wisconsin–Oshkosh"
+],
+"stints": [
+[
+1975,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-Platteville",
+"short": "Wisconsin-Platteville",
+"names": [
+"University of Wisconsin-Platteville",
+"Wisconsin Platteville",
+"Wisconsin-Platteville",
+"Wisconsin-Platteville College",
+"Wisconsin-Platteville University",
+"Wisconsin–Platteville"
+],
+"stints": [
+[
+1980,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-River Falls",
+"short": "Wisconsin-River Falls",
+"names": [
+"University of Wisconsin-River Falls",
+"Wisconsin River Falls",
+"Wisconsin-River Falls",
+"Wisconsin-River Falls College",
+"Wisconsin-River Falls University",
+"Wisconsin–River Falls"
+],
+"stints": [
+[
+1982,
+9999
+],
+[
+1977,
+1977
+]
+]
+},
+{
+"school": "University of Wisconsin-Stevens Point",
+"short": "Wisconsin-Stevens Point",
+"names": [
+"University of Wisconsin-Stevens Point",
+"Wisconsin Stevens Point",
+"Wisconsin-Stevens Point",
+"Wisconsin-Stevens Point College",
+"Wisconsin-Stevens Point University",
+"Wisconsin–Stevens Point"
+],
+"stints": [
+[
+1980,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-Stout",
+"short": "Wisconsin-Stout",
+"names": [
+"University of Wisconsin-Stout",
+"Wisconsin Stout",
+"Wisconsin-Stout",
+"Wisconsin-Stout College",
+"Wisconsin-Stout Menomonie",
+"Wisconsin-Stout University",
+"Wisconsin–Stout"
+],
+"stints": [
+[
+1980,
+9999
+]
+]
+},
+{
+"school": "University of Wisconsin-Whitewater",
+"short": "Wisconsin-Whitewater",
+"names": [
+"University of Wisconsin-Whitewater",
+"Wisconsin Whitewater",
+"Wisconsin-Whitewater",
+"Wisconsin-Whitewater College",
+"Wisconsin-Whitewater University",
+"Wisconsin–Whitewater"
+],
+"stints": [
+[
+1980,
+9999
+],
+[
+1973,
+1977
+]
+]
+},
+{
+"school": "Wittenberg University",
+"short": "Wittenberg",
+"names": [
+"Wittenberg",
+"Wittenberg College",
+"Wittenberg University"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "College of Wooster",
+"short": "Wooster",
+"names": [
+"College of Wooster",
+"Wooster",
+"Wooster College",
+"Wooster University",
+"Wooster, College Of"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Worcester Polytechnic Institute",
+"short": "WPI",
+"names": [
+"WPI",
+"WPI College",
+"WPI University",
+"Worcester Polytechnic Institute"
+],
+"stints": [
+[
+1973,
+9999
+]
+]
+},
+{
+"school": "Worcester State University",
+"short": "Worcester State",
+"names": [
+"Worcester State",
+"Worcester State College",
+"Worcester State University"
+],
+"stints": [
+[
+1985,
+9999
+]
+]
+}
+]
+}

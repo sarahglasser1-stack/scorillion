@@ -489,7 +489,7 @@ const MIX_CAP={football:3,basketball:3,baseball:1};
 // From EASY_FROM on (Sarah, Dec 6: "Olympic medalist in judo" was too hard): the one non-football/basketball/baseball
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
-const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
+const OTHER_OK=new Set(["pro_km","pro_kw","athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
   "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls"]);
 const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
@@ -526,7 +526,7 @@ function predBrick(p){
   return Math.min(95,b);
 }
 const MIX2_FROM=5, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
-const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
+const SOCCER_OK=new Set(["pro_sm","pro_sw","epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
   wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",
   epl_team:v=>BIG_TEAMS.epl_team.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United"};

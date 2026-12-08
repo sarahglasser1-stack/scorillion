@@ -580,5 +580,9 @@
 "wr_rtd": 21,
 "wr_undr": 21,
 "h_prow": 21,
-"h_prom": 21
+"h_prom": 21,
+"pro_sm": 21,
+"pro_sw": 21,
+"pro_km": 21,
+"pro_kw": 21
 }

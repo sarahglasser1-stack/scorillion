@@ -529,14 +529,14 @@ const MARKS=[ // [ft, text, side, zone?]
 const COMMON_FIRST=new Set("james john robert michael mike william bill david richard rich joseph joe thomas tom charles charlie chris christopher daniel dan matthew matt anthony tony mark donald steven steve paul andrew andy joshua josh kenneth ken kevin brian timothy tim ronald ron jason jeff jeffrey ryan jacob gary nicholas nick eric jonathan jon larry justin scott brandon frank benjamin ben gregory greg sam samuel patrick pat alexander alex jack dennis jerry tyler aaron jose adam henry nathan zach peter pete kyle walter ethan jeremy harold keith christian roger noah terry sean gerald carl dylan harry jordan jesse bryan lawrence arthur gabriel bruce logan billy albert willie alan eugene juan luis carlos marcus jim jimmy bob bobby fred eddie ed ray tommy danny johnny freddie mary patricia jennifer linda elizabeth barbara susan jessica sarah karen lisa nancy betty margaret sandra ashley emily donna michelle kim amy laura emma olivia anna maria ana jose antonio manuel francisco pedro miguel diego juan luis".split(" "));
 
 /* ================= NAME MATCHING ================= */
-function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/ł/g,"l").replace(/[đð]/g,"d").replace(/þ/g,"th").replace(/œ/g,"oe").replace(/ı/g,"i").replace(/&/g," and ").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(the|jr|sr|iii|ii|iv)\b/g," ").replace(/\s+/g," ").trim()}
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/ł/g,"l").replace(/[đð]/g,"d").replace(/þ/g,"th").replace(/œ/g,"oe").replace(/ı/g,"i").replace(/&/g," and ").replace(/\bcentre\b/g,"center").replace(/['’`.]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(the|jr|sr|iii|ii|iv)\b/g," ").replace(/\s+/g," ").trim()}
 // a name starts the same: same first letter, first two letters swapped (alrry), or same sound (cris/kris)
 function sameStart(a,b){return a[0]===b[0]||(a[0]===b[1]&&a[1]===b[0])||skel(a)===skel(b)}
 const keyOf=s=>norm(s).replace(/ /g,"");
 // edit distance where two swapped letters count as one typo (jrodan -> jordan)
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,p=new Array(b.length+1);for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let c=[i],m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;pp=p;p=c}return p[b.length]}
 const NICKS=(()=>{const g="mike michael mikey|steph stephen steve steven|chris christopher christian|bill william will billy willie|bob robert rob bobby robbie|jim james jimmy jamie|joe joseph joey|tom thomas tommy|dan daniel danny|matt matthew|nick nicholas nicky|tony anthony|alex alexander alexandre alejandro|ben benjamin benny|sam samuel sammy|dave david|rick richard ricky rich dick|zach zachary zack|ken kenneth kenny|ron ronald ronnie|greg gregory|jeff jeffrey|pat patrick|andy andrew drew|kat katherine kate katie|ed edward eddie|fred frederick freddie|larry lawrence|jon jonathan john johnny|al albert alan allen|charlie charles chuck|josh joshua|nate nathan nathaniel|jake jacob|tim timothy|vince vincent|gabe gabriel|liz elizabeth beth|meg megan|sue susan|max maximilian".split("|");const m={};for(const grp of g){const ws=grp.split(" ");for(const w of ws)m[w]=ws.filter(x=>x!==w)}return m})();
-function skel(k){if(!k)return "";let s=k.replace(/ph/g,"f").replace(/ck/g,"k").replace(/qu/g,"k").replace(/x/g,"ks").replace(/dj/g,"j").replace(/th/g,"t").replace(/sch/g,"sh").replace(/c/g,"k").replace(/q/g,"k").replace(/z/g,"s").replace(/y/g,"i").replace(/w/g,"v").replace(/h/g,"");
+function skel(k){if(!k)return "";let s=k.replace(/ph/g,"f").replace(/ck/g,"k").replace(/qu/g,"k").replace(/x/g,"ks").replace(/c(?=[eiy])/g,"s").replace(/dj/g,"j").replace(/th/g,"t").replace(/sch/g,"sh").replace(/c/g,"k").replace(/q/g,"k").replace(/z/g,"s").replace(/y/g,"i").replace(/w/g,"v").replace(/h/g,"");
   s=s[0]+s.slice(1).replace(/[aeiou]/g,"");return s.replace(/(.)\1+/g,"$1")}
 // what fans actually call them (Sarah, Dec 7: "mpj" should be Michael Porter Jr.). Works on every prompt the player is in.
 // A last name alone never counts ("james" is not LeBron); these are full nicknames only.
@@ -586,10 +586,14 @@ function judge(idx,input,noNick){
    // compare names with the venue words taken out on both sides
    // the name without its venue word ("smoothie king", "frost bank", "climate pledge") is a full answer
    if(idx.things&&k2===k&&k.length>=5){
-     if(!idx.core)coreOf(idx,G);const l=idx.core.get(k);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"}}
+     if(!idx.core)coreOf(idx,G);const l=idx.core.get(k);if(l)return {type:"hit",e:firstOf(l)}}
    if(idx.things&&k2&&k2!==k&&k2.length>=4){
      if(!idx.core)coreOf(idx,G);
-     const l=idx.core.get(k2);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"};
+     const l=idx.core.get(k2);if(l){if(l.length===1)return {type:"hit",e:l[0]};
+       // same core, different venue word (American Airlines Center vs American Airlines Arena): the word typed decides
+       const vw=s=>new Set((norm(s).replace(/\bcentre\b/g,"center").match(G)||[]));G.lastIndex=0;const mine=vw(input);
+       const m=l.filter(e=>[e.n,...e.a].some(x=>{if(keyOf(norm(x).replace(G," "))!==k2)return false;const w=vw(x);return [...mine].some(y=>w.has(y))}));G.lastIndex=0;
+       return {type:"hit",e:firstOf(m.length?m:l)}}
      const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
      for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max)continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
      best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}
@@ -606,7 +610,7 @@ function judge(idx,input,noNick){
     if(!noNick)for(const alt of NICKS[toks[0]]){const r=judge(idx,alt+" "+toks.slice(1).join(" "),true);if((r.type==="hit"||r.type==="suggest")&&r.e._f===alt)return {type:"suggest",e:r.e}}}
   // sounds the same (Djokovic/Jokovic, Mbappe/Mbape, Kristaps/Christaps)
   {const q=skel(k);if(q.length>=4&&idx.sk.has(q)){let l=idx.sk.get(q);
-    if(toks.length>=2){const t0=toks[0],tr=toks.slice(1).join(""),ok=(a,b)=>skel(a)===skel(b)&&lev(a,b,3)<=(b.length>=6?2:1);
+    if(toks.length>=2){const t0=toks[0],tr=toks.slice(1).join(""),ok=(a,b)=>skel(a)===skel(b)&&lev(a,b,3)<=(b.length>=7?3:b.length>=5?2:1);
       l=l.filter(e=>!e._f||(ok(t0,e._f)&&ok(tr,e._l)))}
     const r=pick(l);if(r)return r}}
   // last name right or one letter off, first name close (eric haaland -> Erling Haaland)
@@ -633,13 +637,19 @@ function judge(idx,input,noNick){
     if(best&&bd<=max) return {type:"suggest",e:best};
   }
   if(toks.length===1&&idx.things&&k.length>=4){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
-    if(l.length===1)return {type:"hit",e:l[0]};if(l.length>1)return {type:"ambiguous"}}
+    if(l.length)return {type:"hit",e:firstOf(l)}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
+  // last name spot on, first name way off ("darren smythe"): did you mean Durham Smythe? (Sarah, Dec 7). Several with that last name: check the first name
+  if(toks.length>=2&&!idx.things&&toks[toks.length-1].length>=4&&idx.byLast.has(toks[toks.length-1])){
+    // only when the first names start alike, so "lebron james" is never "did you mean Jesse James?"
+    const l=[...new Set(idx.byLast.get(toks[toks.length-1]))].filter(e=>e._f&&sameStart(toks[0],e._f));if(l.length===1)return {type:"suggest",e:l[0]};if(l.length>1)return {type:"first"}}
   // one word that is a last name with a slip ("brunsin"): still ask for the full name rather than a flat no
   if(toks.length===1&&!idx.things&&k.length>=5){const max=k.length>=9?2:1;
     for(const lk of idx.lastKeys)if(Math.abs(lk.length-k.length)<=max&&lk[0]===k[0]&&lev(k,lk,max)<=max)return {type:"partial"}}
   return {type:"miss"};
 }
+// a name two venues share ("american airlines", "rogers", "state farm") is right either way (Sarah, Dec 7): credit the better-known one
+function firstOf(l){return l.slice().sort((a,b)=>a.t-b.t)[0]}
 // thing prompts: every answer's name with the venue/club words taken out (Smoothie King Center -> smoothieking)
 function coreOf(idx,G){idx.core=new Map();for(const e of idx.all){for(const s of [e.n,...e.a]){const c=keyOf(norm(s).replace(G," "));if(c&&c!==keyOf(s)&&c.length>=4){const l=idx.core.get(c);if(l){if(!l.includes(e))l.push(e)}else idx.core.set(c,[e])}}}}
 
@@ -919,9 +929,10 @@ function onSubmit(ev){
   const r=judge(G.idx,v); note(r.type,r.e);
   if(r.type==="hit") return finish(r.e);
   if(r.type==="suggest"){pending=r.e;$("answer").value=r.e.n;$("answer").select();
-    pill(`“${esc(v)}” → <b>“${esc(r.e.n)}”</b><small>submit again to confirm · or edit</small>`);return}
+    pill(`did you mean <b>“${esc(r.e.n)}”</b>?<small>press enter to lock it in · or edit</small>`);return}
   pending=null;
   if(r.type==="ambiguous") pill(`<b>“${esc(v)}”</b> fits too many answers<small>add more of the name</small>`,true);
+  else if(r.type==="first") pill(`<b>“${esc(v)}”</b> isn't on the roster<small>check the first name</small>`,true);
   else if(r.type==="partial") pill(`<b>“${esc(v)}”</b> needs the full name<small>first and last name · a few letters of the first works</small>`,true);
   else pill(`<b>“${esc(v)}”</b> isn't on the roster<small>keep firing</small>`,true);
   $("answer").select();

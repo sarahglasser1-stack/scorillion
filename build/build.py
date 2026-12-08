@@ -1060,12 +1060,12 @@ if os.path.exists(D + 'nhl_teams_2016.json'):
     for ab, names in NT.items():
         if ab in FR and FR[ab] not in ('Arizona Coyotes', 'Utah Mammoth'):
             for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
-    winfam('nhl_team', 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.', npeople, v)
+    winfam('nhl_team', 'Name anyone who has played for the {v} since the 2016-17 season.', 'Regular season, 2016-17 to today.', npeople, v)
 if os.path.exists(D + 'epl_teams_2016.json'):
     ET = json.load(open(D + 'epl_teams_2016.json')); v = collections.defaultdict(set)
     for cl, names in ET.items():
         for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
-    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since 2016.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
+    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2016-17 season.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
 mv = collections.defaultdict(set)
 for r in csv.DictReader(open(L + 'Appearances.csv')):
     if int(r['yearID']) >= WIN:
@@ -1085,7 +1085,7 @@ if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
         v = collections.defaultdict(set)
         for tm, names in BT[lg].items():
             for n in names: v[tm].add(hp(n))
-        winfam(fam, 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
+        winfam(fam, 'Name anyone who has played for the {v} since the 2016-17 season.' if lg == 'nba' else 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
 
 FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']
 # fewer location-specific prompts: only the biggest countries, recent Games, no birthplace/nationality templates

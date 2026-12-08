@@ -1260,10 +1260,11 @@ def rarity(pid, names, old):
     if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
     elif ready:
         deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-v[i], names[i]))
-        # the 100 must read as the rarest answer, so it comes from the less-read half of the sleepers (rarer than 60% of
-        # them), while still a player with a real Wikipedia following (10+ reads a day), so a few players do land it
-        known_ = [i for i in deep if v[i] >= 10] or deep
-        if known_: gem = known_[min(len(known_) - 1, int(len(known_) * .6))]
+        # Sarah, 2026-12-08: the 100 is the least-known name on the prompt, i.e. the sleeper whose Wikipedia page is read least
+        # (names with no page we could pin down aren't eligible, so the gem is always a real, checkable player)
+        # a name whose page needs a "(running back)"-style tag shares it with someone else (Andrew Jackson), so it's skipped
+        own = [i for i in deep if norm(fam[i][0].split(' (')[0]) == norm(names[i]) and '(' not in fam[i][0]] or deep
+        if own: gem = own[-1]
     if gem is not None: t[gem] = 5
     return t
 for c in outc:

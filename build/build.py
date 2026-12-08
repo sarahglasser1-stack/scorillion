@@ -1275,7 +1275,7 @@ def same_team(a, b):
 def crowd_cap(pid, g, name, n):
     # only plays from days before this prompt's day, so a day's tiers never move once it's live
     day = DAY_OF.get(pid, 10 ** 6)
-    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if p != pid and dn < day and k >= 5 and (sz >= n or same_team(p, pid))), default=0)
+    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if dn < day and k >= 5 and (p == pid or sz >= n or same_team(p, pid))), default=0)
     return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""

@@ -549,7 +549,7 @@ function buildIndex(entries){
   for(const e of sorted){const toks=norm(e.n.replace(/\(.*?\)/g,"")).split(" ").filter(Boolean);
     for(let i=1;i<toks.length;i++){if(/^(city|fc|sc|cf|club|united|valley|bay|county|lake|state|island|coast|de|of)$/.test(toks[i]))continue;
       const k=toks.slice(i).join("");if(k.length<5||exact.has(k))continue;const l=suf.get(k);if(l){if(!l.includes(e))l.push(e)}else suf.set(k,[e])}}
-  return {exact,fuzzKeys,byFirst,byLast,single,sk,suf,lastKeys:[...byLast.keys()]};
+  return {exact,fuzzKeys,byFirst,byLast,single,sk,suf,all:sorted,lastKeys:[...byLast.keys()]};
 }
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 // prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
@@ -570,7 +570,15 @@ function judge(idx,input,noNick){
   // "azteca stadium" -> Estadio Azteca: drop generic venue/club words and try again
   {const G=/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|colosseum|garden|gardens|bowl|fc|cf|club)\b/g;
    const k2=keyOf(norm(input).replace(G," "));
-   if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}}
+   if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}
+   // the wrong venue word ("seatgeek arena" -> SeatGeek Stadium), or a typo in the name part ("seatkgeek arena"):
+   // compare names with the venue words taken out on both sides
+   if(idx.things&&k2&&k2!==k&&k2.length>=4){
+     if(!idx.core){idx.core=new Map();for(const e of idx.all){for(const s of [e.n,...e.a]){const c=keyOf(norm(s).replace(G," "));if(c&&c!==keyOf(s)&&c.length>=4){const l=idx.core.get(c);if(l){if(!l.includes(e))l.push(e)}else idx.core.set(c,[e])}}}}
+     const l=idx.core.get(k2);if(l)return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"};
+     const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
+     for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max)continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
+     best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}
   if(toks.length>=2){
     const t0=toks[0], tl=toks[toks.length-1];
     // full first name + start of the last name (lebron jam), or start of the first + full last (leb james)

@@ -529,7 +529,9 @@ def add(g):
     BLUE = ['Duke', 'Kentucky', 'North Carolina', 'Kansas', 'UCLA', 'UConn', 'Michigan State', 'Arizona', 'Syracuse', 'Indiana', 'Louisville', 'Villanova']
     for f in FAMS:
         if f['fam'] == 'hoops_college':
-            f['variants'] = {k: v for k, v in f['variants'].items() if k in BLUE}; f['min'] = 80; f['known'] = 2
+            # Dec 8: basketball gets 2 slots a game from Dec 25, so the rest of the big programs (45+ pros) join from day 21
+            BLUE2 = BLUE + ['Tennessee', 'Notre Dame', 'Michigan', 'Ohio State', 'Maryland', 'Stanford', 'LSU', 'Georgetown', 'Texas', 'Baylor', 'South Carolina', 'Purdue', 'Illinois', 'Oregon']
+            f['variants'] = {k: v for k, v in f['variants'].items() if k in BLUE2}; f['min'] = 45; f['known'] = 1
     if NB:
         for f in FAMS:
             if f['fam'] == 'nba_draftteam':
@@ -705,6 +707,89 @@ def add(g):
         c = Cat('balls', 'Have a ball', 'Name a ball used in any sport.', 'The ball or its sport counts: golf ball, sliotar, bocce...')
         for row in json.load(open(D + 'balls.json')): c.add(row[0], row[1], row[2:])
         c.min = 150; new.append(c)
+    # ================= batch 11 (Sarah, Dec 8): basketball takes 2 slots a game from Dec 25, so more fresh basketball =================
+    if NB:
+        PI = [f for f in (l.split('|') for l in NB['pi'].split('\n')) if len(f) >= 11]
+        WI = [f for f in (l.split('|') for l in NB['w'].split('\n')) if len(f) >= 11]
+        nm = lambda f: (f[0] + ' ' + f[1]).strip()
+        PK = {2: 'No. 2', 3: 'No. 3', 4: 'No. 4', 5: 'No. 5'}
+        PW = {2: ['Kevin Durant', 'Isiah Thomas', 'Gary Payton', 'Jason Kidd', 'Ja Morant', 'Brandon Miller'], 3: ['Michael Jordan', 'Carmelo Anthony', 'Pau Gasol', 'Joel Embiid', 'Luka Doncic', 'Jayson Tatum'],
+              4: ['Chris Paul', 'Russell Westbrook', 'Chris Bosh', 'Stephon Marbury', 'Rasheed Wallace'], 5: ['Kevin Garnett', 'Dwyane Wade', 'Scottie Pippen', 'Vince Carter', 'Charles Barkley', 'Ray Allen']}
+        for x in (2, 3, 4, 5):
+            vcat(f'h_pk{x}', 'h_r1', 'NBA Draft', f'Name a {PK[x]} overall pick in the NBA draft.', 'Any year since 1947.',
+                 [(n, htier(n)) for n, y, r, p_ in picks if r == 1 and p_ == x], PW[x])
+        AFR = {'Nigeria', 'Senegal', 'Cameroon', 'South Sudan', 'Democratic Republic of the Congo', 'DRC', 'Congo', 'Republic of the Congo', 'Egypt', 'Mali', 'Sudan', 'Gabon',
+               'Guinea', 'Ghana', 'Tanzania', 'Cape Verde', 'Angola', 'South Africa', 'Morocco', 'Tunisia', 'Ivory Coast', "Cote d'Ivoire", 'Uganda', 'Kenya', 'Burkina Faso', 'Chad', 'Rwanda', 'Benin', 'Liberia'}
+        for cid, q, ok, warm in (('h_fra', 'Name an NBA player from France.', lambda c_: c_ == 'France', ['Tony Parker', 'Victor Wembanyama', 'Rudy Gobert', 'Boris Diaw', 'Evan Fournier', 'Nicolas Batum']),
+                                 ('h_can', 'Name an NBA player from Canada.', lambda c_: c_ == 'Canada', ['Steve Nash', 'Shai Gilgeous-Alexander', 'Andrew Wiggins', 'Jamal Murray', 'RJ Barrett', 'Tristan Thompson']),
+                                 ('h_afr', 'Name an NBA player from Africa.', lambda c_: c_ in AFR, ['Hakeem Olajuwon', 'Joel Embiid', 'Dikembe Mutombo', 'Pascal Siakam', 'Serge Ibaka', 'Bismack Biyombo'])):
+            c_ = vcat(cid, 'h_intl', 'Global game', q, 'Country as NBA.com lists it.', [(nm(f), htier(nm(f))) for f in PI if ok(f[4].strip())], warm)
+            if cid == 'h_afr':   # born in Sudan, NBA.com lists them elsewhere
+                for n in ('Manute Bol', 'Luol Deng'): c_.add(n, 1)
+        vcat('h_3dec', 'l_hoops', 'Lifers', 'Name an NBA player who played in three different decades.', 'At least one season in each, like 1998, 2005 and 2012.',
+             [(nm(f), htier(nm(f))) for f in PI if f[9].isdigit() and f[10].isdigit() and int(f[10]) // 10 - int(f[9]) // 10 >= 2],
+             ['LeBron James', 'Vince Carter', 'Dirk Nowitzki', 'Kevin Garnett', 'Tim Duncan', 'Kareem Abdul-Jabbar', 'Robert Parish'], mn=150)
+        cat('h_undr', 'Undrafted', 'Name an NBA player who went undrafted (1980 on).', 'Never drafted, still made it. Debut 1980 or later.',
+            [(nm(f), htier(nm(f))) for f in PI if f[6] == '' and f[9].isdigit() and int(f[9]) >= 1980],
+            warm=['Ben Wallace', 'Fred VanVleet', 'Udonis Haslem', 'Jose Calderon', 'Brad Miller', 'Austin Reaves', 'Alex Caruso'])
+        # WNBA (NBA.com WNBA player index): first-round picks, long careers, UConn, single-game feats
+        cat('w_r1', 'WNBA', 'Name a WNBA first-round draft pick.', 'Any WNBA draft, 1997 on.', [(nm(f), htier(nm(f))) for f in WI if f[6] == '1'],
+            warm=['Caitlin Clark', 'Breanna Stewart', 'Candace Parker', "A'ja Wilson", 'Diana Taurasi', 'Sue Bird', 'Paige Bueckers'])
+        cat('w_10yr', 'WNBA', 'Name a WNBA player who played 10+ seasons.', 'Seasons in the league, any teams.',
+            [(nm(f), htier(nm(f))) for f in WI if f[9].isdigit() and f[10].isdigit() and int(f[10]) - int(f[9]) >= 9],
+            warm=['Diana Taurasi', 'Sue Bird', 'Candace Parker', 'Lisa Leslie', 'Tamika Catchings', 'Tina Charles']).min = 150
+        vcat('w_uconn', 'wnba', 'WNBA', 'Name a WNBA player who played at UConn.', 'Pros from Connecticut, any era.', [(nm(f), htier(nm(f))) for f in WI if f[3].strip() == 'Connecticut'],
+             ['Diana Taurasi', 'Sue Bird', 'Maya Moore', 'Breanna Stewart', 'Paige Bueckers', 'Rebecca Lobo'])
+        wfeat = lambda sid: [(n, htier(n)) for n in ST.get(sid + '_10', '').split(';') if n]
+        hw = 'WNBA games since 1997.'
+        vcat('w_p35', 'h_p40', 'Big nights', 'Name a WNBA player who scored 35 in a game.', hw, wfeat('p35'), ['Caitlin Clark', "A'ja Wilson", 'Diana Taurasi', 'Breanna Stewart', 'Arike Ogunbowale'])
+        vcat('w_t7', 'h_t8', 'From deep', 'Name a WNBA player who made 7 threes in a game.', hw, wfeat('t7'), ['Caitlin Clark', 'Diana Taurasi', 'Sabrina Ionescu', 'Kelsey Plum', 'Jewell Loyd'])
+        vcat('w_s6', 'h_s6', 'Pickpockets', 'Name a WNBA player with 6 steals in a game.', hw, wfeat('s6'), ['Tamika Catchings', 'Alyssa Thomas', 'Natasha Cloud', 'Ticha Penicheiro', 'Sheryl Swoopes'], mn=150)
+        vcat('w_a12', 'h_a15', 'Dimes', 'Name a WNBA player with a 12-assist game.', hw, wfeat('a12'), ['Caitlin Clark', 'Sue Bird', 'Courtney Vandersloot', 'Ticha Penicheiro', 'Alyssa Thomas'])
+    # Olympic basketball: oly.csv 1936-2016 plus the 2020 and 2024 medal rosters (data/oly_hoops_recent.json, from Wikipedia)
+    if NB and os.path.exists(D + 'oly_hoops_recent.json'):
+        om, og = {}, {}
+        # oly.csv drops accented letters and keeps both Spanish surnames ("Pau Gasol Sez"): use the NBA/WNBA name when one matches,
+        # else first name + paternal surname for Spanish-speaking teams
+        import difflib
+        sim = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio()
+        bylast = collections.defaultdict(list)
+        for n2 in hrows:
+            t2 = re.sub(r'[^a-z ]', '', n2.lower().replace('-', ' ')).split()
+            if len(t2) >= 2: bylast[t2[-1][:3]].append((n2, t2[0], t2[-1]))
+        ESL = {'Spain', 'Argentina', 'Mexico', 'Uruguay', 'Puerto Rico', 'Cuba', 'Chile', 'Peru'}
+        def oname(raw, team):
+            nick = re.findall(r'"([^"]+)"', raw); base = re.sub(r'"[^"]*"|\(.*?\)', ' ', raw)
+            T = re.sub(r'[^a-z ]', '', base.lower().replace('-', ' ')).split(); N = [x.lower() for x in nick]
+            best = (0, None)
+            for t in T[1:]:
+                for n2, f2, l2 in bylast.get(t[:3], []) + bylast.get(t[:2] + t[3:4], []):
+                    fs = 1.2 if f2 in N else 1.1 if f2 == T[0] else 1 if f2 in T else sim(T[0], f2)
+                    if sim(t, l2) >= 0.85 and fs >= 0.85 and sim(t, l2) + fs > best[0]: best = (sim(t, l2) + fs, n2)
+            if best[1]: return best[1], []
+            if team in ESL and len(T) >= 3:
+                w = base.split(); n3 = (nick[0] if nick else w[0]) + ' ' + w[-2]
+                return g['OFIX'].get(n3, n3), [w[0] + ' ' + x for x in w[1:]]
+            return g['oclean'](raw), []
+        oal = {}
+        for r in csv.DictReader(open(D + 'oly.csv')):
+            if r['Sport'] == 'Basketball' and r['Medal'] != 'NA':
+                n, al = oname(r['Name'], r['Team']); om[n] = 2 if n in om else 3; oal.setdefault(n, al)
+                if r['Medal'] == 'Gold': og[n] = om[n]
+        for y, rows in json.load(open(D + 'oly_hoops_recent.json')).items():
+            for sex, medal, noc, names in rows:
+                for n in names:
+                    om[n] = min(om.get(n, 9), 3)
+                    if medal == 'gold': og[n] = om[n]
+        ot = lambda n, t: min(t, htier(n)) if n in hrows else t
+        hh_ = "Men's or women's, 1936 to 2024 (not 3x3)."
+        cat('h_oly', 'Olympic hoops', 'Name an Olympic basketball medalist.', hh_, [(n, ot(n, t)) for n, t in om.items()],
+            warm=['LeBron James', 'Michael Jordan', 'Kevin Durant', 'Stephen Curry', 'Kobe Bryant', 'Diana Taurasi', 'Sue Bird', 'Manu Ginobili', 'Pau Gasol'])
+        for c_ in new[-1:]:
+            for n, al in oal.items():
+                if al and key(n) in c_.e: c_.e[key(n)] += [a for a in al if a not in c_.e[key(n)]]
+        vcat('h_olyg', 'h_oly', 'Olympic hoops', 'Name an Olympic gold medalist in basketball.', hh_, [(n, ot(n, t)) for n, t in og.items()],
+             ['LeBron James', 'Michael Jordan', 'Kevin Durant', 'Stephen Curry', 'Kobe Bryant', 'Diana Taurasi', 'Lisa Leslie', 'Magic Johnson'], mn=150)
     # stadium former names and nicknames (checked against each venue's naming history)
     VAL = {'Hard Rock Stadium': ['Joe Robbie Stadium', 'Pro Player Stadium', 'Dolphin Stadium', 'Dolphins Stadium', 'Land Shark Stadium', 'Sun Life Stadium'],
            'Highmark Stadium': ['Rich Stadium', 'Ralph Wilson Stadium', 'New Era Field', 'Bills Stadium'],
@@ -1173,6 +1258,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
+SPORT = {'basketball': 'h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy',
          'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold'}

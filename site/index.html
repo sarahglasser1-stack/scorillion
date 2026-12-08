@@ -484,7 +484,7 @@ const BIG_TEAMS={
   wc_team:["United States","Brazil","Argentina","England"],
   nhl_alltime:["Toronto Maple Leafs","Montreal Canadiens","New York Rangers","Boston Bruins","Chicago Blackhawks","Detroit Red Wings"],
   nhl_team:[], wnba_alltime:[], wnba_team:[]};
-const mixOK=(p,d)=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v)&&!(d>=MIX2_FROM&&SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v)));
+const mixOK=(p,d)=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v)&&!(d>=MIX2_FROM&&((SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v))||(MIX2_TEAMS[p.fam]||[]).includes(p.v))));
 const MIX_CAP={football:3,basketball:3,baseball:1};
 // From EASY_FROM on (Sarah, Dec 6: "Olympic medalist in judo" was too hard): the one non-football/basketball/baseball
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
@@ -495,13 +495,16 @@ const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skati
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
 // From MIX2_FROM on (Sarah, Dec 8: "80% US and 20% international, a bit less football, more baseball and soccer"):
-// up to 2 football, 2 basketball and 2 baseball (6 of the 7 at most), 1 soccer from an easy list, 1 of everything else.
-// Least-used goes first, so when basketball runs short of fresh prompts baseball takes the slot instead of repeating.
-const MIX2_FROM=21, MIX_CAP2={football:2,basketball:2,baseball:2,soccer:1};
+// 2 football, 2 basketball, 1 baseball (2 only when nothing else fits), 1 soccer from an easy list, 1 of everything else.
+const MIX2_FROM=21, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
 const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3"]);
 const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
   wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",
   epl_team:v=>BIG_TEAMS.epl_team.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United"};
+// more big basketball teams join from MIX2_FROM, since basketball now has 2 slots every game
+const MIX2_TEAMS={nba_alltime:["Rockets","Pistons","Suns","Bucks","Nets","Nuggets","Thunder (or SuperSonics)"],
+  nba_team:["Houston Rockets","Milwaukee Bucks","Phoenix Suns","Dallas Mavericks","San Antonio Spurs","Oklahoma City Thunder","Denver Nuggets"],
+  wnba_alltime:["New York Liberty","Indiana Fever","Las Vegas Aces","Los Angeles Sparks"]};
 const capFor=d=>d>=MIX2_FROM?MIX_CAP2:MIX_CAP;
 const easyOK=(p,d)=>{
   if(d>=MIX2_FROM&&p.s==="soccer") return p.kind==="cat"?SOCCER_OK.has(p.id):!!(SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v));
@@ -775,7 +778,8 @@ function slateFor(day){
       return p.kind==="cat"||nf<(lv>2?7:5);
     };
     while(s.length<ROUNDS){
-      let i=-1;for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
+      let i=-1;
+      for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
       if(i<0)break;
       const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p);
     }

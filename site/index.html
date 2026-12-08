@@ -581,7 +581,7 @@ function judge(idx,input,noNick){
   // "azteca stadium" -> Estadio Azteca: drop generic venue/club words and try again
   {const G=/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|colosseum|garden|gardens|bowl|fc|cf|club)\b/g;
    const k2=keyOf(norm(input).replace(G," "));
-   if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}
+   if(k2&&k2!==k&&idx.exact.has(k2)){const e=idx.exact.get(k2);G.lastIndex=0;if(idx.things||G.test(norm(e.n+" "+e.a.join(" "))))return {type:"hit",e}}
    // the wrong venue word ("seatgeek arena" -> SeatGeek Stadium), or a typo in the name part ("seatkgeek arena"):
    // compare names with the venue words taken out on both sides
    // the name without its venue word ("smoothie king", "frost bank", "climate pledge") is a full answer
@@ -635,6 +635,9 @@ function judge(idx,input,noNick){
   if(toks.length===1&&idx.things&&k.length>=4){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length===1)return {type:"hit",e:l[0]};if(l.length>1)return {type:"ambiguous"}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
+  // one word that is a last name with a slip ("brunsin"): still ask for the full name rather than a flat no
+  if(toks.length===1&&!idx.things&&k.length>=5){const max=k.length>=9?2:1;
+    for(const lk of idx.lastKeys)if(Math.abs(lk.length-k.length)<=max&&lk[0]===k[0]&&lev(k,lk,max)<=max)return {type:"partial"}}
   return {type:"miss"};
 }
 // thing prompts: every answer's name with the venue/club words taken out (Smoothie King Center -> smoothieking)
@@ -919,7 +922,7 @@ function onSubmit(ev){
     pill(`“${esc(v)}” → <b>“${esc(r.e.n)}”</b><small>submit again to confirm · or edit</small>`);return}
   pending=null;
   if(r.type==="ambiguous") pill(`<b>“${esc(v)}”</b> fits too many answers<small>add more of the name</small>`,true);
-  else if(r.type==="partial") pill(`<b>“${esc(v)}”</b> needs more<small>first and last name · a few letters of either works</small>`,true);
+  else if(r.type==="partial") pill(`<b>“${esc(v)}”</b> needs the full name<small>first and last name · a few letters of the first works</small>`,true);
   else pill(`<b>“${esc(v)}”</b> isn't on the roster<small>keep firing</small>`,true);
   $("answer").select();
 }

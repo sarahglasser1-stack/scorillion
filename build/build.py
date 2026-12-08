@@ -1198,7 +1198,8 @@ def cutoffs(n):
     return c0, c1, c2, c3
 # ---------- guardrails on top of the read counts (2026-12-08) ----------
 # Wikipedia reads swing with news (a burst put Jordan Cameron next to Travis Kelce) and namesakes share a page's reads.
-# 1) Honors ceiling: a Hall of Famer or MVP is never deeper than glue guy, and a player with a major honor is never a sleeper.
+# 1) Honors ceiling: a Hall of Famer or MVP is never deeper than glue guy, and a player with a major honor is never a sleeper,
+#    as long as people still read about him (100+ reads a day). Old honorees few fans know stay deep.
 # 2) build/review.json: the nightly familiarity pass (Krillion's "LLM + a manual pass"), {"prompt id": {"name": tier}}.
 #    It is applied last and only to names in that prompt.
 def _honors():
@@ -1239,6 +1240,9 @@ def rarity(pid, names, old):
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
     if ready or pid in REVIEW:
         for i in range(n):
+            # only for honored players people still read about (100+ reads a day): an old Hall of Famer or MVP
+            # few fans know today stays as deep as his reads say, and the nightly review judges him like anyone else
+            if v[i] is None or v[i] < 100: continue
             k = key(names[i])
             if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
             elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)

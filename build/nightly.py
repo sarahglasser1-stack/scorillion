@@ -73,7 +73,7 @@ def main():
                 print(f'  {TN[t]:13} {n:28} reads/day {-r:>8}  {tag}{mark}')
             if cmd == 'check':
                 bad = None
-                if t >= 4 and t != 5 and tag and n not in rv: bad = 'honored player rated sleeper'
+                if t >= 4 and t != 5 and tag and (-r) >= 100 and n not in rv: bad = 'honored player rated sleeper'
                 if t == 0 and not tag and (-r) < 150 and n not in rv: bad = 'warm-up with no honors and few reads'
                 if bad: flags += 1; print(f'  FLAG {TN[t]:13} {n:28} reads/day {-r:>8}  {tag}: {bad}')
     if cmd == 'check':

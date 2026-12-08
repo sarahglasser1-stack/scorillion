@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scorillion box score</title>
+<meta name="claude:search" content="A private stats dashboard for the daily sports trivia game Scorillion, styled like a night-game stadium scoreboard. It shows players per day, highest and lowest scores, average time to answer, the busiest hours to play, where players are playing from by time zone, and social media views. Also called a box score, analytics page or game metrics board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night-game scoreboard, straight numbers, a little trash talk in the labels.
+   IDEA: the stadium video board between innings: bulb numbers on black panels.
+   PICTURE: the hour-by-hour crowd chart, lit like scoreboard bulbs, plus the world map.
+   COLOUR and TYPE: game's own navy sky, chalk, amber and tier colours; Press Start 2P for the name, VT323 for numbers, Inter for words.
+   LAYOUT: scoreboard strip, then crowd chart, then days table, scores, map, prompts, social. */
+:root{color-scheme:dark;--bg:#060a16;--sky:#0c1433;--panel:#101a31;--panel2:#16223f;--chalk:#f2eedf;--dim:#8d97b5;--faint:#4b5677;
+--amber:#ffc83a;--turf:#4fd36a;--red:#ff5a4e;--t0:#93a2c1;--t1:#7be0fb;--t2:#ec5f59;--t3:#987cf7;--t4:#c3a8ff;--t5:#f8d377;
+--px:"VT323",ui-monospace,Menlo,monospace;--logo:"Press Start 2P","VT323",monospace;--txt:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px);color:var(--chalk);font:16px/1.55 var(--txt);overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:clamp(18px,3.2vw,30px)/1.3 var(--logo);margin:0;color:var(--amber);text-shadow:0 0 14px rgba(255,200,58,.45)}
+h2{font:600 20px/1.2 var(--txt);margin:0 0 4px}
+.sub{color:var(--dim);margin:6px 0 0;font-size:15px}
+.note{color:var(--dim);font-size:13px;margin:8px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.live{font:20px var(--px);color:var(--turf);display:flex;align-items:center;gap:8px}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--turf);box-shadow:0 0 10px var(--turf)}
+.live.off{color:var(--dim)}.live.off i{background:var(--faint);box-shadow:none}
+button{font:600 15px var(--txt);color:var(--bg);background:var(--amber);border:0;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:22px}
+.tile{background:var(--panel);border-radius:8px;padding:12px 14px 14px;box-shadow:inset 0 0 0 2px #1d2a4c}
+.tile b{display:block;font:400 clamp(38px,5vw,52px)/1 var(--px);color:var(--amber);text-shadow:0 0 12px rgba(255,200,58,.4);white-space:nowrap}
+.tile span{display:block;font-size:13px;color:var(--dim);margin-top:4px}
+.tile em{font-style:normal;color:var(--chalk)}
+.card{background:var(--panel);border-radius:10px;padding:18px;box-shadow:inset 0 0 0 2px #1d2a4c}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:260px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.map{position:relative;margin-top:12px}.map svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th{font-weight:600;color:var(--dim);font-size:13px;text-align:left;padding:6px 8px;border-bottom:1px solid #26335a}
+td{padding:7px 8px;border-bottom:1px solid #1a2546}
+td.n,th.n{text-align:right;font-family:var(--px);font-size:20px;white-space:nowrap}
+th.n{font-family:var(--txt);font-size:13px}
+tr.today td{color:var(--amber)}
+.scroll{overflow-x:auto}
+.rows{display:grid;gap:6px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:14px;background:#1a2546;border-radius:3px;overflow:hidden}.row .bar i{display:block;height:100%;background:var(--t1)}
+.row .v{font:20px var(--px);white-space:nowrap}
+.empty{color:var(--dim);border:2px dashed #26335a;border-radius:8px;padding:16px;margin-top:12px;font-size:15px}
+.status{font:20px var(--px);color:var(--dim)}
+.status.err{color:var(--red)}
+a{color:var(--t1)}
+footer{color:var(--faint);font-size:13px}
+@media(max-width:600px){table{font-size:13px}td.n{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #1a2546}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim);font:13px var(--txt)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.glow{animation:flick 2.4s ease-in-out infinite alternate}@keyframes flick{to{opacity:.55}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band">
+  <div class="top">
+    <div><h1>scorillion box score</h1><p class="sub" id="lede">every number from the game, one board.</p></div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="live off" id="live"><i class="glow"></i><span id="liveTxt">loading</span></span><button id="reload" type="button">Refresh</button></div>
+  </div>
+  <p class="status" id="status">pulling the stats file from the project…</p>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="band"><div class="card">
+  <h2>When people play</h2><p class="sub" id="hoursSub">players by hour, Eastern time</p>
+  <div class="fig" id="hoursFig"><svg id="hours" role="img" aria-label="Players by hour of the day"></svg></div>
+  <p class="note" id="hoursNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Every game so far</h2><p class="sub">highest and lowest scores each day, out of 700</p>
+  <div class="scroll"><table class="stack" id="days"></table></div>
+  <p class="note" id="daysNote"></p>
+</div></section>
+
+<section class="band"><div class="grid2">
+  <div class="card"><h2>Where people play from</h2><p class="sub" id="mapSub">by the time zone their phone or laptop is set to</p>
+    <div class="map" id="map"></div><div id="mapEmpty"></div></div>
+  <div class="card"><h2>Top places</h2><p class="sub">share of players</p><div class="rows" id="places"></div>
+    <h2 style="margin-top:22px">US by time zone</h2><div class="rows" id="us"></div></div>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Where players come from</h2><p class="sub" id="refSub">the site or app that sent them to the game</p><div class="rows" id="ref"></div>
+</div></section>
+
+<section class="band"><div class="grid2">
+  <div class="card"><h2>Today's scores</h2><p class="sub" id="distSub">how many players landed in each 50-point range</p>
+    <div class="fig" id="distFig"><svg id="dist" role="img" aria-label="Score distribution"></svg></div></div>
+  <div class="card"><h2>Social views</h2><p class="sub" id="socialSub"></p><div class="rows" id="social"></div><p class="note" id="socialNote"></p></div>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Follower growth</h2><p class="sub" id="followSub"></p>
+  <div class="fig" id="followFig"><svg id="follow" role="img" aria-label="Followers by day"></svg></div><p class="note" id="followNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Where people stop playing</h2><p class="sub" id="quitSub"></p>
+  <div class="rows" id="quit"></div><div id="quitFig"></div><p class="note" id="quitNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Hardest and easiest prompts</h2><p class="sub">every prompt from finished days, ranked by brick rate: the share of players who ran out the 25 seconds without a right answer. Today joins after midnight.</p>
+  <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
+</div></section>
+
+<section class="band"><footer id="foot">Scores, answer times and play times come from the game's own anonymous log (Supabase). Location is the device time zone only, never GPS or IP. Social views are read off the posts by hand.</footer></section>
+
+<script>
+{
+const MAP=__MAP__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("en-US");
+const short=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e4?Math.round(n/1e3)+"K":fmt(n);
+const secs=ms=>ms==null?"–":(ms/1000).toFixed(1)+"s";
+const dlabel=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})};
+const hr=h=>{h=+h;return (h%12||12)+(h<12?"a":"p")};
+let S=null;const ro=[];
+function chart(svg,draw){const o=new ResizeObserver(()=>draw(svg.clientWidth,svg.clientHeight));o.observe(svg);ro.push(o);draw(svg.clientWidth,svg.clientHeight)}
+
+function hoursData(){
+  const days=S.days.filter(d=>d.hours_et&&Object.keys(d.hours_et).length);
+  if(days.length){const t=Array(24).fill(0);for(const d of days)for(const[h,n]of Object.entries(d.hours_et))t[+h]+=n;
+    return{vals:t,label:`first guess of each player's day, ${days.length} day${days.length>1?"s":""} added up`}}
+  const today=S.days.find(d=>d.live);const tk=today&&today.ticks||[];
+  if(tk.length<2)return null;
+  const t=Array(24).fill(null);for(let i=1;i<tk.length;i++){const h=+tk[i][0].slice(0,2);t[h]=(t[h]||0)+Math.max(0,tk[i][1]-tk[i-1][1])}
+  return{vals:t,label:"finished games per hour today, from the running count (fills in as the day goes)"}
+}
+function drawHours(){
+  const H=hoursData();if(!H){$("hoursFig").hidden=true;$("hoursNote").textContent="The hour-by-hour chart fills in once the stats step in Supabase is run, or after a few refreshes today.";return}
+  $("hoursFig").hidden=false;$("hoursNote").textContent=H.label+".";
+  const v=H.vals.map(x=>x||0),max=Math.max(1,...v),top=v.indexOf(max);
+  chart($("hours"),(W,Hh)=>{const p={l:8,r:8,t:26,b:26},bw=(W-p.l-p.r)/24,ch=Hh-p.t-p.b,small=W<520;
+    $("hours").innerHTML=v.map((n,i)=>{const h=Math.max(n?3:0,n/max*ch),x=p.l+i*bw+bw*.14,y=p.t+ch-h,c=i===top?"var(--amber)":"var(--t1)";
+      return `<rect x="${x}" y="${y}" width="${bw*.72}" height="${h}" rx="2" fill="${c}" opacity="${i===top?1:.8}"></rect>`+
+      ((!small||i%3===0)?`<text x="${x+bw*.36}" y="${Hh-8}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${hr(i)}</text>`:"")}).join("")+
+      `<text x="${p.l+top*bw+bw*.5}" y="${p.t+ch-v[top]/max*ch-8}" fill="var(--amber)" font-size="20" text-anchor="middle" font-family="VT323">${fmt(v[top])}</text>`});
+}
+function drawBoard(){
+  const days=S.days,t=days.find(d=>d.live)||days[days.length-1],y=days[days.indexOf(t)-1];
+  const H=hoursData();let busy="–";if(H){const v=H.vals.map(x=>x||0),m=v.indexOf(Math.max(...v));busy=hr(m)+"–"+hr((m+1)%24)}
+  const ms=days.filter(d=>d.answer_ms_avg!=null);const avgMs=t.answer_ms_avg??(ms.length?ms[ms.length-1].answer_ms_avg:null);
+  const views=(S.social.posts||[]).reduce((a,p)=>a+(p.views||0),0);
+  const all=S.all_time_players;
+  const tiles=[
+    [fmt(t.players),`players today${y&&y.players?`, <em>${fmt(y.players)}</em> yesterday`:""}`],
+    [fmt(t.finished),`finished today${t.players?`, <em>${Math.round(t.finished/t.players*100)}%</em> of players`:""}`],
+    [y&&y.prev_players!==undefined&&t.returning!=null?fmt(t.returning):"–",t.returning!=null&&y&&y.players?`came back from yesterday, <em>${Math.round(t.returning/y.players*100)}%</em> of yesterday's players`:"came back from yesterday"],
+    [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
+    [`${fmt(t.low)}/${fmt(t.high)}`,`today's low/high, median <em>${fmt(t.median)}</em>`],
+    [t.sharers!=null?fmt(t.sharers):"–",t.sharers!=null&&t.finished?`tapped share today, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:"tapped share today (counting from now)"],
+    [busy,"busiest hour (ET)"],
+    [short(views),"social views so far"],
+    [short(all),"different people who have played since launch"]];
+  $("board").innerHTML=tiles.map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
+  $("lede").textContent=`game #${t.num} is live. ${fmt(t.players)} players so far and the median is ${fmt(t.median)}.`;
+}
+function drawDays(){
+  const rows=[...S.days].reverse();
+  $("days").innerHTML=`<thead><tr><th>Game</th><th class="n">Players</th><th class="n">High</th><th class="n">Low</th><th class="n">Median</th><th class="n">Avg answer</th><th class="n">Brick %</th></tr></thead><tbody>`+
+    rows.map(d=>`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}${d.live?" (live)":""}</td><td class="n">${fmt(d.players)}</td><td class="n">${fmt(d.high)}</td><td class="n">${fmt(d.low)}</td><td class="n">${fmt(d.median)}</td><td class="n">${secs(d.answer_ms_avg)}</td><td class="n">${d.brick_pct==null?"–":esc(d.brick_pct)+"%"}</td></tr>`).join("")+"</tbody>";
+  const gaps=S.days.filter(d=>d.src!=="guesses").length;
+  $("daysNote").textContent=S.rpc?"Players = everyone who tried that day's game, each person once. High, low and median use complete 7-round games, since a half-played game has no final score. The guess log starts with game #4 on Dec 7.":
+    `Today comes straight from the scores table. ${gaps>1?"Past days only keep what was saved at the time, and":"Days before today and"} answer times fill in once the stats step is run in Supabase.`;
+}
+function drawMap(){
+  const P=S.places||{};const pts=P.points||[];const tot=P.players||0;
+  const byCc={};for(const c of P.countries||[])byCc[c.cc]=c.n;const max=Math.max(1,...Object.values(byCc));
+  const fill=cc=>{const n=byCc[cc];if(!n)return"#1a2546";const a=.25+.75*Math.sqrt(n/max);return`rgba(255,200,58,${a.toFixed(2)})`};
+  const X=lon=>(lon+180)/360*1000,Y=lat=>(84-lat)/144*460;
+  const pmax=Math.max(1,...pts.map(p=>p.n));
+  $("map").innerHTML=`<svg viewBox="0 0 1000 460" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" fill="${fill(cc)}" stroke="#060a16" stroke-width=".6"><title>${esc(cc)}${byCc[cc]?": "+fmt(byCc[cc]):""}</title></path>`).join("")+
+    pts.slice(0,60).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(2+10*Math.sqrt(p.n/pmax)).toFixed(1)}" fill="var(--t1)" fill-opacity=".5" stroke="var(--t1)"><title>${esc(p.tz)}: ${fmt(p.n)}</title></circle>`).join("")+`</svg>`;
+  if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Until now the game never saved where anyone plays, so there's nothing to look back on. Once the time zone update ships, each player's time zone (like America/Chicago) is saved with their guesses and this map lights up from there.</div>`;$("mapSub").textContent="waiting on the time zone update";}
+  else{$("mapEmpty").innerHTML="";$("mapSub").textContent="by the time zone their phone or laptop is set to"}
+  const rows=(list,el,color)=>{const m=Math.max(1,...list.map(r=>r[1]));$(el).innerHTML=list.length?list.map(([k,n])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${(n/m*100).toFixed(1)}%;background:${color}"></i></span><span class="v">${tot?Math.round(n/tot*100)+"%":"–"} · ${fmt(n)}</span></div>`).join(""):`<p class="note">nothing yet</p>`};
+  rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n]),"places","var(--amber)");
+  rows(["Eastern","Central","Mountain","Pacific","Alaska","Hawaii"].filter(k=>(P.us||{})[k]).map(k=>[k,P.us[k]]),"us","var(--t1)");
+}
+function drawDist(){
+  const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const sc=t.scores||{};
+  const keys=[];for(let b=0;b<=700;b+=50)keys.push(b);const v=keys.map(k=>sc[k]||0),max=Math.max(1,...v);
+  const col=b=>b>=600?"var(--t5)":b>=450?"var(--t4)":b>=300?"var(--t3)":b>=150?"var(--t1)":"var(--t0)";
+  $("distSub").textContent=`game #${t.num}: complete games, middle 80% between ${fmt(t.p10)} and ${fmt(t.p90)}`;
+  chart($("dist"),(W,H)=>{const p={l:6,r:6,t:22,b:24},bw=(W-p.l-p.r)/keys.length,ch=H-p.t-p.b,small=W<420;
+    $("dist").innerHTML=v.map((n,i)=>{const h=Math.max(n?2:0,n/max*ch),x=p.l+i*bw+bw*.12,y=p.t+ch-h;
+      return `<rect x="${x}" y="${y}" width="${bw*.76}" height="${h}" rx="2" fill="${col(keys[i])}"><title>${keys[i]}–${keys[i]+49}: ${fmt(n)}</title></rect>`+
+      ((!small||i%2===0)?`<text x="${x+bw*.38}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${keys[i]}</text>`:"")}).join("")});
+}
+function drawSocial(){
+  const s=S.social||{},posts=s.posts||[];const tot=posts.reduce((a,p)=>a+(p.views||0),0);const m=Math.max(1,...posts.map(p=>p.views||0));
+  $("socialSub").textContent=posts.length?`${short(tot)} views${s.as_of?", as of "+new Date(s.as_of).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":""}`:"no numbers logged yet";
+  $("social").innerHTML=posts.map(p=>{const name=esc(p.post||p.account);const link=/^https:\/\//.test(p.url||"")?`<a href="${esc(p.url)}">${name}</a>`:name;
+    return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${link}<br><span class="note" style="margin:0">${esc(p.platform)} · ${esc(p.account)}${p.likes?` · ${fmt(p.likes)} likes`:""}${p.reposts?` · ${fmt(p.reposts)} reposts`:""}</span></span><span class="v">${short(p.views||0)}</span></div><div class="row" style="grid-template-columns:1fr"><span class="bar"><i style="width:${((p.views||0)/m*100).toFixed(1)}%;background:var(--t3)"></i></span></div>`}).join("");
+  $("socialNote").textContent=s.note||"";
+}
+function drawPrompts(){
+  const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const ps=t.prompts||[];
+  if(!ps.length){$("prompts").innerHTML="";$("promptsEmpty").innerHTML=`<div class="empty">Per-prompt answer times show up once the stats step is run in Supabase (they come from the guess log, which the public key can't read yet).</div>`;return}
+  $("promptsEmpty").innerHTML="";
+  $("prompts").innerHTML=`<thead><tr><th>Round</th><th>Prompt</th><th class="n">Avg answer</th><th class="n">Brick %</th><th class="n">Plays</th></tr></thead><tbody>`+
+    ps.map(p=>`<tr><td>${(p.round??0)+1}</td><td>${esc(p.q||p.prompt)}</td><td class="n">${secs(p.ms_avg)}</td><td class="n">${esc(p.brick_pct)}%</td><td class="n">${fmt(p.plays)}</td></tr>`).join("")+"</tbody>";
+}
+function drawHE(){
+  const ps=[];for(const d of S.days)if(!d.live)for(const p of d.prompts||[])ps.push({...p,num:d.num,day:d.day});
+  if(!ps.length){$("he").innerHTML=`<p class="note">fills in after the first full day of prompt stats</p>`;return}
+  ps.sort((a,b)=>b.brick_pct-a.brick_pct);const h=ps[0],e=ps[ps.length-1];
+  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span>${label} · game #${p.num}, ${esc(dlabel(p.day))}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
+  $("he").innerHTML=tile(h,"hardest so far","var(--red)")+tile(e,"easiest so far","var(--turf)");
+}
+function drawQuit(){
+  const t=[...S.days].reverse().find(d=>!d.live&&(d.quit||[]).length);
+  if(!t){$("quitFig").hidden=true;$("quitNote").textContent="fills in after the first full day";return}
+  const q=t.quit.filter(x=>x.done<7),fin=(t.quit.find(x=>x.done===7)||{}).players||0,tot=q.reduce((a,x)=>a+x.players,0)+fin;
+  $("quitSub").textContent=`game #${t.num} (${dlabel(t.day)}): ${fmt(tot-fin)} of ${fmt(tot)} players stopped before the end`;
+  const m=Math.max(1,...q.map(x=>x.players));
+  $("quit").innerHTML=q.map(x=>`<div class="row" style="grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto"><span>after round ${x.done}</span><span class="bar"><i style="width:${(x.players/m*100).toFixed(1)}%;background:var(--red)"></i></span><span class="v">${fmt(x.players)} · ${esc(x.last_brick_pct)}% had just bricked</span></div>`).join("");
+  const avgB=q.length?q.reduce((a,x)=>a+x.round_brick_pct*x.players,0)/Math.max(1,q.reduce((a,x)=>a+x.players,0)):0;
+  $("quitNote").textContent=`For comparison, the brick rate on those same rounds was ${avgB.toFixed(0)}% for everyone. People who open the game and leave before answering anything aren't logged.`;
+}
+function drawFollow(){
+  const f=(S.social||{}).followers;if(!f||!(f.days||[]).length){$("follow").innerHTML="";return}
+  const ds=f.days,max=Math.max(...ds.map(x=>x.n)),first=ds[0].n,last=ds[ds.length-1].n;
+  $("followSub").textContent=`${f.account} on ${f.platform}: ${fmt(first)} → ${fmt(last)} followers (+${fmt(last-first)})`;
+  chart($("follow"),(W,H)=>{const p={l:8,r:8,t:24,b:24},bw=(W-p.l-p.r)/ds.length,ch=H-p.t-p.b;
+    $("follow").innerHTML=ds.map((x,i)=>{const h=Math.max(2,x.n/max*ch),xx=p.l+i*bw+bw*.18,y=p.t+ch-h;const [yy,mm,dd]=x.date.split("-").map(Number);
+      return `<rect x="${xx}" y="${y}" width="${bw*.64}" height="${h}" rx="2" fill="${i===ds.length-1?"var(--amber)":"var(--t3)"}"></rect><text x="${xx+bw*.32}" y="${y-6}" fill="var(--chalk)" font-size="18" text-anchor="middle" font-family="VT323">${fmt(x.n)}</text><text x="${xx+bw*.32}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${new Date(yy,mm-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</text>`}).join("")});
+  $("followNote").textContent=(f.source||"")+". The last bar is today so far.";
+}
+function drawRef(){
+  const tot={};let n=0;for(const d of S.days)for(const[k,v]of Object.entries(d.ref||{})){if(k==="?")continue;tot[k]=(tot[k]||0)+v;n+=v}
+  if(!n){$("ref").innerHTML=`<div class="empty">Counting starts now. Each new player's source is saved from here on: a site like x.com or instagram.com, an in-app browser like the Instagram or X app, or direct for typed links and texts.</div>`;return}
+  const name=k=>({"t.co":"X (link)","x app":"X app","instagram app":"Instagram app","l.instagram.com":"Instagram (link)","instagram.com":"Instagram (link)","facebook app":"Facebook app","tiktok app":"TikTok app","direct":"direct, texts and typed links","phone app":"Scorillion app"}[k]||k);
+  const rows=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,10),m=rows[0][1];
+  $("ref").innerHTML=rows.map(([k,v])=>`<div class="row"><span>${esc(name(k))}</span><span class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:var(--t3)"></i></span><span class="v">${Math.round(v/n*100)}% · ${fmt(v)}</span></div>`).join("");
+  $("refSub").textContent=`the site or app that sent them, ${fmt(n)} players since it started counting`;
+}
+function render(){
+  for(const o of ro.splice(0))o.disconnect();
+  $("status").textContent="";
+  const up=new Date(S.updated_at);const age=(Date.now()-up)/6e4;
+  $("live").classList.toggle("off",age>90);$("liveTxt").textContent=(age>90?"last update ":"updated ")+up.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
+  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawDist,drawSocial,drawFollow,drawHE,drawQuit,drawRef]){try{f()}catch(e){console.error(e)}}
+}
+async function load(){
+  $("status").className="status";$("status").textContent="pulling the stats file from the project…";
+  try{
+    const files=await window.claude?.use?.("files");
+    if(!files){$("status").textContent="This view can't open the project's files. Open the dashboard in Claude while signed in as the project owner.";$("status").className="status err";return}
+    let path="dashboard/stats.json",r;
+    try{r=await files.read(path)}catch(e){if(!e||e.code!=="not_found")throw e;
+      const l=await files.list({path:"dashboard"}).catch(()=>files.list({recursive:true}));
+      const hit=(l.entries||[]).find(x=>/(^|\/)dashboard\/stats\.json$/.test(x.path)||x.path==="stats.json");
+      if(hit)path=hit.path;else await new Promise(z=>setTimeout(z,2500));r=await files.read(path)}
+    S=JSON.parse(new TextDecoder().decode(r.bytes));render();
+  }catch(e){$("status").className="status err";$("status").textContent=e&&e.code==="not_granted"?"File access was turned down, so there's nothing to show. Reload the page to be asked again.":"Couldn't read the stats file ("+(e&&e.code||e)+"). Tap Refresh to try again."}
+}
+$("reload").addEventListener("click",load);
+load();
+}
+</script>
+</body></html>

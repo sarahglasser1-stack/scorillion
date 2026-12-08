@@ -459,7 +459,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <footer class="admin">
       FOUND A BUG? WRONG ANSWER? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">FIND US @SCORILLION</a> ·
       <button class="linkish" id="privBtn" aria-expanded="false">PRIVACY</button>
-      <span id="privText" hidden><br>Scorillion keeps your streak and results in this browser. we save anonymous answers to make the game better: your score, and every guess you type, are saved with an anonymous player id so the curve and "other players chose this" counts work. No names, no emails, no ads. To wipe it, clear this site's data in your browser.</span><br><span style="opacity:.7">Not affiliated with any league, team or player. Stats from official league sources.</span>
+      <span id="privText" hidden><br>Scorillion keeps your streak and results in this browser. we save anonymous answers to make the game better: your score, every guess you type, your device's time zone (like America/Chicago, never your exact location), the site that sent you here and whether you tapped share are saved with an anonymous player id so the curve and "other players chose this" counts work. No names, no emails, no ads. To wipe it, clear this site's data in your browser.</span><br><span style="opacity:.7">Not affiliated with any league, team or player. Stats from official league sources.</span>
     </footer>
   </div>
 </section>
@@ -986,12 +986,26 @@ async function crowdDb(){
 // Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
 // (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous
 // player id as the scores; no names, no emails. Fire and forget: a failed save never touches the game.
+// where this visit came from, for the dashboard: a ?utm_source= / ?ref= tag, else the referring site's name
+// (t.co, instagram.com...), else the in-app browser it opened in, else "direct". Kept for the browser session.
+function refSource(){
+  try{let r=sessionStorage.getItem("scorillion_ref");if(r)return r;
+    const u=new URLSearchParams(location.search);r=u.get("utm_source")||u.get("ref")||"";
+    if(!r&&document.referrer){const h=new URL(document.referrer).hostname.replace(/^www\./,"");if(h&&h!==location.hostname)r=h}
+    if(!r){const ua=navigator.userAgent||"";r=/Instagram/i.test(ua)?"instagram app":/Twitter/i.test(ua)?"x app":/FBAN|FBAV/i.test(ua)?"facebook app":/TikTok|musical_ly|Bytedance/i.test(ua)?"tiktok app":(()=>{try{return APP.native}catch(e){return false}})()?"phone app":"direct"}
+    r=String(r).toLowerCase().slice(0,64);sessionStorage.setItem("scorillion_ref",r);return r}catch(e){return null}}
+refSource();
 function logGuesses(p,entry){
   try{if(!SUPA.url||!SUPA.key||!G)return;
     let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
     const row={player:id,day:G.date||etDate(),num:G.num||null,mode:G.mode||"daily",round:G.round,prompt:p.id,
       guesses:G.log||[],answer:entry?entry.n:null,tier:entry?entry.t:-1,ms:Math.round(performance.now()-(G.t0||performance.now()))};
-    fetch(SUPA.url+"/rest/v1/guesses",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)}).catch(()=>{});
+    // device time zone only (e.g. "America/Chicago"), for the where-people-play map. Never GPS or IP.
+    try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&tz.length<=64)row.tz=tz}catch(e){}
+    const ref=refSource();if(ref)row.ref=ref;
+    const send=r=>fetch(SUPA.url+"/rest/v1/guesses",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(r)});
+    // if the database doesn't have the tz column yet, save the guesses without it rather than lose them
+    send(row).then(res=>{if(res.status===400&&(row.tz||row.ref)){delete row.tz;delete row.ref;return send(row)}}).catch(()=>{});
   }catch(e){}
 }
 async function saveAndFetchCrowd(g){
@@ -1122,7 +1136,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pending.n)){pending=null;$("pill").hidden=true}});
 $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
-$("copyBtn").onclick=async()=>{const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
+// count share taps for the dashboard (anonymous id, day, nothing else). Fire and forget.
+function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
+  fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
+    body:JSON.stringify({player:id,day:(s&&s.date)||etDate(),num:(s&&s.num)||null})}).catch(()=>{})}catch(e){}}
+$("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
   if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return done("Copied! Go flex in the group chat.")}}catch(e){}

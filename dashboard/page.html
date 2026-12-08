@@ -36,7 +36,12 @@ button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .fig{position:relative;min-height:260px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.map{position:relative;margin-top:12px}.map svg{width:100%;height:auto;display:block}
+.map{position:relative;margin-top:12px}.map svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab;background:#0b1328;border-radius:8px}
+.map path,.map circle{cursor:pointer}.map path:hover{stroke:#f2eedf;stroke-width:1.2}
+.mapctl{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:2}.mapctl button{min-height:36px;min-width:36px;padding:0 10px;background:var(--panel2);color:var(--chalk);box-shadow:inset 0 0 0 1px #26335a;font-size:14px}
+@media(max-width:600px){.mapctl{position:static;justify-content:flex-end;margin-bottom:6px}}
+.tip{position:absolute;z-index:3;pointer-events:none;background:#060a16;color:var(--chalk);border:1px solid #26335a;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;max-width:200px}
+.row.sel span:first-child{color:var(--amber);font-weight:600}.row[data-pick]{cursor:pointer;border-radius:4px}.row[data-pick]:hover{background:#16223f}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
 th{font-weight:600;color:var(--dim);font-size:13px;text-align:left;padding:6px 8px;border-bottom:1px solid #26335a}
 td{padding:7px 8px;border-bottom:1px solid #1a2546}
@@ -60,7 +65,7 @@ footer{color:var(--faint);font-size:13px}
 <section class="band">
   <div class="top">
     <div><h1>scorillion box score</h1><p class="sub" id="lede">every number from the game, one board.</p></div>
-    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="live off" id="live"><i class="glow"></i><span id="liveTxt">loading</span></span><button id="reload" type="button">Refresh</button></div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="live off" id="live"><i class="glow"></i><span id="liveTxt">loading</span></span><button id="reload" type="button">Reload</button></div>
   </div>
   <p class="status" id="status">pulling the stats file from the project…</p>
   <div class="board" id="board"></div>
@@ -81,23 +86,20 @@ footer{color:var(--faint);font-size:13px}
 <section class="band"><div class="grid2">
   <div class="card"><h2>Where people play from</h2><p class="sub" id="mapSub">by the time zone their phone or laptop is set to</p>
     <div class="map" id="map"></div><div id="mapEmpty"></div></div>
-  <div class="card"><h2>Top places</h2><p class="sub">share of players</p><div class="rows" id="places"></div>
+  <div class="card"><h2 id="placesHead">Top places</h2><p class="sub">share of players. Tap one to see its time zones</p><div class="rows" id="places"></div>
     <h2 style="margin-top:22px">US by time zone</h2><div class="rows" id="us"></div></div>
 </div></section>
 
-<section class="band"><div class="card">
-  <h2>Where players come from</h2><p class="sub" id="refSub">the site or app that sent them to the game</p><div class="rows" id="ref"></div>
-</div></section>
-
-<section class="band"><div class="grid2">
-  <div class="card"><h2>Today's scores</h2><p class="sub" id="distSub">how many players landed in each 50-point range</p>
-    <div class="fig" id="distFig"><svg id="dist" role="img" aria-label="Score distribution"></svg></div></div>
-  <div class="card"><h2>Social views</h2><p class="sub" id="socialSub"></p><div class="rows" id="social"></div><p class="note" id="socialNote"></p></div>
-</div></section>
+<section class="band"><div class="card"><h2>Where players come from</h2><p class="sub" id="refSub">the site or app that sent them to the game</p><div class="rows" id="ref"></div></div></section>
 
 <section class="band"><div class="card">
-  <h2>Follower growth</h2><p class="sub" id="followSub"></p>
-  <div class="fig" id="followFig"><svg id="follow" role="img" aria-label="Followers by day"></svg></div><p class="note" id="followNote"></p>
+  <h2>Growth</h2><p class="sub" id="growSub">views, followers and shares</p>
+  <div class="board" id="growTiles" style="margin-top:14px"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div><div class="fig" id="followFig" style="min-height:200px"><svg id="follow" role="img" aria-label="Followers by day"></svg></div><p class="note" id="followNote"></p></div>
+    <div class="rows" id="social"></div>
+  </div>
+  <p class="note" id="socialNote"></p>
 </div></section>
 
 <section class="band"><div class="card">
@@ -156,10 +158,9 @@ function drawBoard(){
     [y&&y.prev_players!==undefined&&t.returning!=null?fmt(t.returning):"–",t.returning!=null&&y&&y.players?`came back from yesterday, <em>${Math.round(t.returning/y.players*100)}%</em> of yesterday's players`:"came back from yesterday"],
     [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
     [`${fmt(t.low)}/${fmt(t.high)}`,`today's low/high, median <em>${fmt(t.median)}</em>`],
-    [t.sharers!=null?fmt(t.sharers):"–",t.sharers!=null&&t.finished?`tapped share today, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:"tapped share today (counting from now)"],
     [busy,"busiest hour (ET)"],
-    [short(views),"social views so far"],
-    [short(all),"different people who have played since launch"]];
+    [fmt(views),"social views so far"],
+    [fmt(all),"different people who have played since launch"]];
   $("board").innerHTML=tiles.map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
   $("lede").textContent=`game #${t.num} is live. ${fmt(t.players)} players so far and the median is ${fmt(t.median)}.`;
 }
@@ -171,20 +172,57 @@ function drawDays(){
   $("daysNote").textContent=S.rpc?"Players = everyone who tried that day's game, each person once. High, low and median use complete 7-round games, since a half-played game has no final score. The guess log starts with game #4 on Dec 7.":
     `Today comes straight from the scores table. ${gaps>1?"Past days only keep what was saved at the time, and":"Days before today and"} answer times fill in once the stats step is run in Supabase.`;
 }
+let MV={x:0,y:0,w:1000,h:460},SEL=null;
+const DN=(()=>{try{return new Intl.DisplayNames(["en"],{type:"region"})}catch(e){return null}})();
+const cname=(cc,P)=>((P.countries||[]).find(c=>c.cc===cc)||{}).name||(DN&&cc.length===2?DN.of(cc):cc);
 function drawMap(){
   const P=S.places||{};const pts=P.points||[];const tot=P.players||0;
   const byCc={};for(const c of P.countries||[])byCc[c.cc]=c.n;const max=Math.max(1,...Object.values(byCc));
   const fill=cc=>{const n=byCc[cc];if(!n)return"#1a2546";const a=.25+.75*Math.sqrt(n/max);return`rgba(255,200,58,${a.toFixed(2)})`};
-  const X=lon=>(lon+180)/360*1000,Y=lat=>(84-lat)/144*460;
-  const pmax=Math.max(1,...pts.map(p=>p.n));
-  $("map").innerHTML=`<svg viewBox="0 0 1000 460" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" fill="${fill(cc)}" stroke="#060a16" stroke-width=".6"><title>${esc(cc)}${byCc[cc]?": "+fmt(byCc[cc]):""}</title></path>`).join("")+
-    pts.slice(0,60).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(2+10*Math.sqrt(p.n/pmax)).toFixed(1)}" fill="var(--t1)" fill-opacity=".5" stroke="var(--t1)"><title>${esc(p.tz)}: ${fmt(p.n)}</title></circle>`).join("")+`</svg>`;
-  if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Until now the game never saved where anyone plays, so there's nothing to look back on. Once the time zone update ships, each player's time zone (like America/Chicago) is saved with their guesses and this map lights up from there.</div>`;$("mapSub").textContent="waiting on the time zone update";}
-  else{$("mapEmpty").innerHTML="";$("mapSub").textContent="by the time zone their phone or laptop is set to"}
-  const rows=(list,el,color)=>{const m=Math.max(1,...list.map(r=>r[1]));$(el).innerHTML=list.length?list.map(([k,n])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${(n/m*100).toFixed(1)}%;background:${color}"></i></span><span class="v">${tot?Math.round(n/tot*100)+"%":"–"} · ${fmt(n)}</span></div>`).join(""):`<p class="note">nothing yet</p>`};
-  rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n]),"places","var(--amber)");
-  rows(["Eastern","Central","Mountain","Pacific","Alaska","Hawaii"].filter(k=>(P.us||{})[k]).map(k=>[k,P.us[k]]),"us","var(--t1)");
+  const X=lon=>(lon+180)/360*1000,Y=lat=>(84-lat)/144*460,pmax=Math.max(1,...pts.map(p=>p.n));
+  $("map").innerHTML=`<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="us">US</button><button type="button" data-z="eu">Europe</button><button type="button" data-z="world">World</button></div>`+
+    `<svg id="mapsvg" viewBox="${MV.x} ${MV.y} ${MV.w} ${MV.h}" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" data-cc="${esc(cc)}" fill="${fill(cc)}" stroke="${SEL===cc?"#f2eedf":"#060a16"}" stroke-width="${SEL===cc?1.6:.6}" vector-effect="non-scaling-stroke"></path>`).join("")+
+    pts.slice(0,80).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(1.5+8*Math.sqrt(p.n/pmax)).toFixed(1)}" data-tz="${esc(p.tz)}" data-n="${p.n}" fill="var(--t1)" fill-opacity=".55" stroke="var(--t1)" vector-effect="non-scaling-stroke"></circle>`).join("")+`</svg><div class="tip" id="tip" hidden></div>`;
+  if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Each player's time zone is saved from Dec 8, 10:05 AM ET on, and this map lights up as they play.</div>`}else $("mapEmpty").innerHTML="";
+  $("mapSub").textContent=tot?"tap or hover a country, drag to move, pinch or scroll to zoom":"waiting on the first players with a time zone";
+  const svg=$("mapsvg"),tip=$("tip"),wrap=$("map");
+  const show=(e,html)=>{tip.innerHTML=html;tip.hidden=false;const r=wrap.getBoundingClientRect();let x=e.clientX-r.left+12,y=e.clientY-r.top+12;if(x>r.width-180)x-=200;tip.style.left=x+"px";tip.style.top=y+"px"};
+  const info=t=>{if(t.dataset.tz){return`<b>${esc(t.dataset.tz.replace(/_/g," "))}</b><br>${fmt(+t.dataset.n)} players · ${Math.round(t.dataset.n/tot*100)}%`}const cc=t.dataset.cc,n=byCc[cc]||0;return`<b>${esc(cname(cc,P))}</b><br>${n?`${fmt(n)} players · ${(n/tot*100).toFixed(n/tot<.01?1:0)}%`:"no players yet"}`};
+  svg.addEventListener("pointermove",e=>{const t=e.target;if(drag)return;if(t.dataset&&(t.dataset.cc||t.dataset.tz))show(e,info(t));else tip.hidden=true});
+  svg.addEventListener("pointerleave",()=>{tip.hidden=true});
+  let drag=null;
+  const setVB=()=>svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`);
+  const zoomAt=(f,cx,cy)=>{const r=svg.getBoundingClientRect(),px=MV.x+(cx-r.left)/r.width*MV.w,py=MV.y+(cy-r.top)/r.height*MV.h,w=Math.min(1000,Math.max(40,MV.w*f)),k=w/MV.w;MV={x:px-(px-MV.x)*k,y:py-(py-MV.y)*k,w,h:w*.46};setVB()};
+  svg.addEventListener("wheel",e=>{e.preventDefault();tip.hidden=true;const k=MV.w/svg.clientWidth;
+    const mouse=e.deltaMode!==0||(e.deltaX===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY));
+    if(e.ctrlKey)zoomAt(Math.exp(e.deltaY*.01),e.clientX,e.clientY);         // trackpad pinch (and ctrl+wheel)
+    else if(mouse)zoomAt(Math.exp(Math.sign(e.deltaY)*.25),e.clientX,e.clientY); // mouse wheel
+    else{MV.x+=e.deltaX*k;MV.y+=e.deltaY*k;setVB()}                          // two-finger scroll pans
+  },{passive:false});
+  const ptrs=new Map();let pinch=null;
+  svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,e);svg.setPointerCapture(e.pointerId);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};drag=null;tip.hidden=true;return}drag={x:e.clientX,y:e.clientY,mv:{...MV},moved:false}});
+  svg.addEventListener("pointermove",e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,e);if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(d>0){zoomAt(pinch.d/d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);pinch.d=d}return}});
+  ["pointerup","pointercancel"].forEach(t=>svg.addEventListener(t,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null}));
+  svg.addEventListener("pointermove",e=>{if(!drag||pinch)return;const k=MV.w/svg.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;MV.x=drag.mv.x-dx;MV.y=drag.mv.y-dy;svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`)});
+  svg.addEventListener("pointerup",e=>{const d=drag;drag=null;if(d&&!d.moved){const t=document.elementFromPoint(e.clientX,e.clientY);const cc=t&&t.dataset&&t.dataset.cc;if(cc){SEL=SEL===cc?null:cc;drawMap();drawPlaces();const nt=document.querySelector(`#mapsvg [data-cc="${CSS.escape(cc)}"]`);if(nt)show(e,info(nt))}}});
+  $("map").querySelector(".mapctl").addEventListener("click",e=>{const z=e.target.dataset.z;if(!z)return;
+    if(z==="in"||z==="out"){const f=z==="in"?.7:1/.7,cx=MV.x+MV.w/2,cy=MV.y+MV.h/2;MV.w=Math.min(1000,Math.max(80,MV.w*f));MV.h=MV.w*.46;MV.x=cx-MV.w/2;MV.y=cy-MV.h/2}
+    else MV=z==="us"?{x:120,y:95,w:220,h:101}:z==="eu"?{x:450,y:40,w:150,h:69}:{x:0,y:0,w:1000,h:460};
+    svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`)});
+  drawPlaces();
 }
+function drawPlaces(){
+  const P=S.places||{},tot=P.players||0;
+  const rows=(list,el,color)=>{const m=Math.max(1,...list.map(r=>r[1]));$(el).innerHTML=list.length?list.map(([k,n,cc])=>`<div class="row${cc&&cc===SEL?" sel":""}"${cc?` data-pick="${esc(cc)}" role="button" tabindex="0"`:""}><span>${esc(k)}</span><span class="bar"><i style="width:${(n/m*100).toFixed(1)}%;background:${color}"></i></span><span class="v">${tot?(n/tot*100).toFixed(n/tot<.01?1:0)+"%":"–"} · ${fmt(n)}</span></div>`).join(""):`<p class="note">nothing yet</p>`};
+  if(SEL){const zs=(P.points||[]).filter(p=>{return p.cc===SEL}).map(p=>[p.tz.split("/").pop().replace(/_/g," "),p.n]);
+    $("placesHead").textContent=`${cname(SEL,P)}: ${fmt(((P.countries||[]).find(c=>c.cc===SEL)||{}).n||0)} players`;
+    rows(zs.length?zs:[],"places","var(--amber)");if(!zs.length)$("places").innerHTML=`<p class="note">no players from here yet</p>`;
+    $("places").insertAdjacentHTML("beforeend",`<p class="note"><a href="#" id="clearSel">show all places</a></p>`);$("clearSel").onclick=e=>{e.preventDefault();SEL=null;drawMap()};}
+  else{$("placesHead").textContent="Top places";rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n,c.cc]),"places","var(--amber)")}
+  rows(["Eastern","Central","Mountain","Pacific","Alaska","Hawaii"].filter(k=>(P.us||{})[k]).map(k=>[k,P.us[k]]),"us","var(--t1)");
+  for(const r of document.querySelectorAll("#places [data-pick]")){const go=()=>{SEL=r.dataset.pick;drawMap()};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}}
+}
+
 function drawDist(){
   const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const sc=t.scores||{};
   const keys=[];for(let b=0;b<=700;b+=50)keys.push(b);const v=keys.map(k=>sc[k]||0),max=Math.max(1,...v);
@@ -196,11 +234,16 @@ function drawDist(){
       ((!small||i%2===0)?`<text x="${x+bw*.38}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${keys[i]}</text>`:"")}).join("")});
 }
 function drawSocial(){
-  const s=S.social||{},posts=s.posts||[];const tot=posts.reduce((a,p)=>a+(p.views||0),0);const m=Math.max(1,...posts.map(p=>p.views||0));
-  $("socialSub").textContent=posts.length?`${short(tot)} views${s.as_of?", as of "+new Date(s.as_of).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":""}`:"no numbers logged yet";
+  const s=S.social||{},posts=s.posts||[];const tot=posts.reduce((a,p)=>a+(p.views||0),0);
+  const f=s.followers,fd=(f&&f.days)||[],t=S.days.find(d=>d.live)||S.days[S.days.length-1];
+  const asOf=s.as_of?new Date(s.as_of).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":"";
+  const tiles=[[fmt(tot),`social views${asOf?", as of "+asOf:""}`]];
+  if(fd.length)tiles.push([fmt(fd[fd.length-1].n),`${esc(f.account)} followers, up from <em>${fmt(fd[0].n)}</em>`]);
+  tiles.push([fmt(t.sharers||0),`tapped share on their result today${t.sharers&&t.finished?`, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:""}`]);
+  $("growTiles").innerHTML=tiles.map(([b,x])=>`<div class="tile"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
   $("social").innerHTML=posts.map(p=>{const name=esc(p.post||p.account);const link=/^https:\/\//.test(p.url||"")?`<a href="${esc(p.url)}">${name}</a>`:name;
-    return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${link}<br><span class="note" style="margin:0">${esc(p.platform)} · ${esc(p.account)}${p.likes?` · ${fmt(p.likes)} likes`:""}${p.reposts?` · ${fmt(p.reposts)} reposts`:""}</span></span><span class="v">${short(p.views||0)}</span></div><div class="row" style="grid-template-columns:1fr"><span class="bar"><i style="width:${((p.views||0)/m*100).toFixed(1)}%;background:var(--t3)"></i></span></div>`}).join("");
-  $("socialNote").textContent=s.note||"";
+    return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${link}<br><span class="note" style="margin:0">${esc(p.platform)} · ${esc(p.account)}${p.likes?` · ${fmt(p.likes)} likes`:""}${p.reposts?` · ${fmt(p.reposts)} reposts`:""}</span></span><span class="v">${fmt(p.views||0)}</span></div>`}).join("");
+  $("socialNote").textContent=(s.note||"")+" Share taps started counting 10:20 AM ET Dec 8.";
 }
 function drawPrompts(){
   const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const ps=t.prompts||[];
@@ -229,11 +272,10 @@ function drawQuit(){
 function drawFollow(){
   const f=(S.social||{}).followers;if(!f||!(f.days||[]).length){$("follow").innerHTML="";return}
   const ds=f.days,max=Math.max(...ds.map(x=>x.n)),first=ds[0].n,last=ds[ds.length-1].n;
-  $("followSub").textContent=`${f.account} on ${f.platform}: ${fmt(first)} → ${fmt(last)} followers (+${fmt(last-first)})`;
   chart($("follow"),(W,H)=>{const p={l:8,r:8,t:24,b:24},bw=(W-p.l-p.r)/ds.length,ch=H-p.t-p.b;
     $("follow").innerHTML=ds.map((x,i)=>{const h=Math.max(2,x.n/max*ch),xx=p.l+i*bw+bw*.18,y=p.t+ch-h;const [yy,mm,dd]=x.date.split("-").map(Number);
       return `<rect x="${xx}" y="${y}" width="${bw*.64}" height="${h}" rx="2" fill="${i===ds.length-1?"var(--amber)":"var(--t3)"}"></rect><text x="${xx+bw*.32}" y="${y-6}" fill="var(--chalk)" font-size="18" text-anchor="middle" font-family="VT323">${fmt(x.n)}</text><text x="${xx+bw*.32}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${new Date(yy,mm-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</text>`}).join("")});
-  $("followNote").textContent=(f.source||"")+". The last bar is today so far.";
+  $("followNote").textContent=`${f.account} followers by day on ${f.platform}, +${fmt(last-first)} since Dec 2. Today is so far.`;
 }
 function drawRef(){
   const tot={};let n=0;for(const d of S.days)for(const[k,v]of Object.entries(d.ref||{})){if(k==="?")continue;tot[k]=(tot[k]||0)+v;n+=v}
@@ -247,8 +289,8 @@ function render(){
   for(const o of ro.splice(0))o.disconnect();
   $("status").textContent="";
   const up=new Date(S.updated_at);const age=(Date.now()-up)/6e4;
-  $("live").classList.toggle("off",age>90);$("liveTxt").textContent=(age>90?"last update ":"updated ")+up.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
-  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawDist,drawSocial,drawFollow,drawHE,drawQuit,drawRef]){try{f()}catch(e){console.error(e)}}
+  $("live").classList.toggle("off",age>40);$("liveTxt").textContent=(age>40?"last update ":"updated ")+up.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
+  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawSocial,drawFollow,drawHE,drawQuit,drawRef]){try{f()}catch(e){console.error(e)}}
 }
 async function load(){
   $("status").className="status";$("status").textContent="pulling the stats file from the project…";
@@ -260,11 +302,11 @@ async function load(){
       const l=await files.list({path:"dashboard"}).catch(()=>files.list({recursive:true}));
       const hit=(l.entries||[]).find(x=>/(^|\/)dashboard\/stats\.json$/.test(x.path)||x.path==="stats.json");
       if(hit)path=hit.path;else await new Promise(z=>setTimeout(z,2500));r=await files.read(path)}
-    S=JSON.parse(new TextDecoder().decode(r.bytes));render();
+    S=JSON.parse(new TextDecoder().decode(r.bytes));render();$("status").textContent="new numbers land about every 15 minutes; Reload picks up the latest";
   }catch(e){$("status").className="status err";$("status").textContent=e&&e.code==="not_granted"?"File access was turned down, so there's nothing to show. Reload the page to be asked again.":"Couldn't read the stats file ("+(e&&e.code||e)+"). Tap Refresh to try again."}
 }
 $("reload").addEventListener("click",load);
-load();
+load();setInterval(load,5*60e3);
 }
 </script>
 </body></html>

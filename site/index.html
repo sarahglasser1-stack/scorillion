@@ -357,6 +357,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <button id="mHome">HOME</button>
+  <button id="mBox">BOX SCORE</button>
   <button id="mAbout">ABOUT</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
 </nav>
@@ -1130,6 +1131,7 @@ $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
 $("mHome").onclick=()=>{menuOpen(false);$("about").hidden=true;clearInterval(timer);initLobby()};
 $("mAbout").onclick=()=>{menuOpen(false);$("about").hidden=false;$("aboutClose").focus()};
+$("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 $("aboutClose").onclick=()=>{$("about").hidden=true};
 $("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("about").hidden=true}});

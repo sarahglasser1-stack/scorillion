@@ -130,6 +130,16 @@ def main():
             ticks = (old.get(ds) or {}).get("ticks", [])
             ticks = ticks + [[now.strftime("%H:%M"), row.get("players", 0)]]
             row["ticks"] = ticks[-200:]
+        if row and rpc:
+            try:
+                flow, _ = req("/rest/v1/rpc/dash_flow", {"d": ds})
+                row.update(flow or {})
+            except urllib.error.HTTPError as e:  # keep the last good numbers if it times out
+                prev = old.get(ds) or {}
+                for k in ("quit", "returning", "prev_players"):
+                    if k in prev:
+                        row[k] = prev[k]
+                print(f"dash_flow({ds}) failed: HTTP {e.code}", file=sys.stderr)
         if row:
             row["num"] = (d - LAUNCH).days + 1
             row["live"] = ds == today.isoformat()

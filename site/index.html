@@ -359,7 +359,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <button id="mHome">HOME</button>
   <button id="mAbout">ABOUT</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
-  <button id="mInstall" hidden>GET THE APP</button>
 </nav>
 <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutH">
   <div class="ring about-card">
@@ -368,7 +367,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p>7 prompts. 25 seconds each. same for everyone.</p>
     <p>every prompt has hundreds of right answers. say what everybody says and you barely leave the ground. name the deep cut nobody thought of and you're in orbit. 🐐</p>
     <p>new game every night at midnight ET.</p>
-    <p class="dim" id="installTip" hidden>put scorillion on your home screen: tap the share button <b>⬆︎</b> in safari, then <b>add to home screen</b>. it opens like an app, full screen.</p>
     <p class="dim">found a bug or a wrong answer? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">find us @scorillion</a></p>
     <button class="btn" id="aboutClose">GOT IT</button>
   </div>
@@ -1256,16 +1254,8 @@ if(APP.native){
   $("privText").innerHTML=$("privText").innerHTML.replace("in this browser","on this phone").replace("clear this site's data in your browser","delete the app");
   APP.remind();
 }else if(/(^|\.)scorillion\.io$|github\.io$/.test(location.hostname)){
-  // web: work offline, and offer "add to home screen" on phones
+  // web: work offline (and from the home screen)
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  const phone=/iphone|ipad|android/i.test(navigator.userAgent);
-  let ask=null;
-  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("mInstall").hidden=standalone});
-  if(phone&&!standalone)$("mInstall").hidden=false;
-  $("mInstall").onclick=()=>{menuOpen(false);
-    if(ask){ask.prompt();ask=null;return}
-    $("installTip").hidden=false;$("about").hidden=false;$("aboutClose").focus()};
 }
 
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();

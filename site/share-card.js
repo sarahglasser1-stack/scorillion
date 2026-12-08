@@ -44,7 +44,7 @@ function draw(cv,d,fmt){
   if(story){
     ctx.textAlign="center";ctx.fillStyle=C.amber;ctx.font=`36px ${PX}`;ctx.fillText("final",W/2,420);
     const big=d.total>=1000?150:180;ctx.font=`${big}px ${PX}`;const sw=ctx.measureText(d.total.toLocaleString()).width;
-    ctx.font=`60px ${VT}`;const pw=ctx.measureText("pts").width;const x0=W/2-(sw+24+pw)/2;
+    ctx.font=`60px ${VT}`;const pw=ctx.measureText("pts").width;const x0=W/2-sw/2-9; // the number itself sits dead center (Sarah, Dec 8); -9 evens out the red shadow; "pts" hangs off its right
     ctx.textAlign="left";ctx.font=`${big}px ${PX}`;stack(ctx,d.total.toLocaleString(),x0,620,6);
     ctx.fillStyle=C.amber;ctx.font=`60px ${VT}`;ctx.fillText("pts",x0+sw+24,620);
     chip(ctx,d.rank,W/2,680,"center",48);

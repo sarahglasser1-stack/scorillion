@@ -133,8 +133,8 @@ function drawBoard(){
 }
 function drawDays(){
   const rows=[...S.days].reverse();
-  $("days").innerHTML=`<thead><tr><th>Game</th><th class="n">Players</th><th class="n">Finished</th><th class="n">Median</th><th class="n">Top 10%</th><th class="n">Avg answer</th><th class="n">Brick %</th></tr></thead><tbody>`+
-    rows.map(d=>`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}${d.live?" (live)":""}</td><td class="n">${fmt(d.players)}</td><td class="n">${fmt(d.finished)}</td><td class="n">${fmt(d.median)}</td><td class="n">${d.p90==null?"–":fmt(d.p90)+"+"}</td><td class="n">${secs(d.answer_ms_avg)}</td><td class="n">${d.brick_pct==null?"–":esc(d.brick_pct)+"%"}</td></tr>`).join("")+"</tbody>";
+  $("days").innerHTML=`<thead><tr><th>Game</th><th class="n">Players</th><th class="n">Median</th><th class="n">Top 10%</th><th class="n">Avg answer</th><th class="n">Brick %</th></tr></thead><tbody>`+
+    rows.map(d=>`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}${d.live?" (live)":""}</td><td class="n">${fmt(d.players)}</td><td class="n">${fmt(d.median)}</td><td class="n">${d.p90==null?"–":fmt(d.p90)+"+"}</td><td class="n">${secs(d.answer_ms_avg)}</td><td class="n">${d.brick_pct==null?"–":esc(d.brick_pct)+"%"}</td></tr>`).join("")+"</tbody>";
   $("daysNote").textContent="Players = everyone who tried that day's game, each person once. Median and top 10% use complete 7-round games. Counting starts with game #4 on Dec 7.";
 }
 let MV={x:0,y:0,w:1000,h:460},SEL=null;

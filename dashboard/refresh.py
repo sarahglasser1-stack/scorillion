@@ -135,7 +135,8 @@ def main():
             row["ticks"] = ticks[-200:]
         if row and rpc:
             try:
-                geo, _ = req("/rest/v1/rpc/dash_geo", {"d": ds})
+                # Dec 7's cached dash_day already holds these (cached before the split), and it's a huge day
+                geo = {} if ds < "2026-12-08" else req("/rest/v1/rpc/dash_geo", {"d": ds})[0]
                 row.update(geo or {})
             except urllib.error.HTTPError as e:  # older functions, or a timeout: keep what we had
                 prev = old.get(ds) or {}

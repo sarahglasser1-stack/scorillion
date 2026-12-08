@@ -92,7 +92,7 @@ footer{color:var(--faint);font-size:13px}
 <section class="band"><div class="grid2">
   <div class="card"><h2>Today's scores</h2><p class="sub" id="distSub">how many players landed in each 50-point range</p>
     <div class="fig" id="distFig"><svg id="dist" role="img" aria-label="Score distribution"></svg></div></div>
-  <div class="card"><h2>Social views</h2><p class="sub" id="socialSub"></p><div class="rows" id="social"></div><p class="note" id="socialNote"></p></div>
+  <div class="card"><h2>Social views</h2><p class="sub" id="socialSub"></p><div class="tile" id="shareTile" style="margin-top:12px"></div><div class="rows" id="social"></div><p class="note" id="socialNote"></p></div>
 </div></section>
 
 <section class="band"><div class="card">
@@ -156,7 +156,6 @@ function drawBoard(){
     [y&&y.prev_players!==undefined&&t.returning!=null?fmt(t.returning):"–",t.returning!=null&&y&&y.players?`came back from yesterday, <em>${Math.round(t.returning/y.players*100)}%</em> of yesterday's players`:"came back from yesterday"],
     [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
     [`${fmt(t.low)}/${fmt(t.high)}`,`today's low/high, median <em>${fmt(t.median)}</em>`],
-    [t.sharers!=null?fmt(t.sharers):"–",t.sharers!=null&&t.finished?`tapped share today, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:"tapped share today (counting from now)"],
     [busy,"busiest hour (ET)"],
     [short(views),"social views so far"],
     [short(all),"different people who have played since launch"]];
@@ -201,6 +200,8 @@ function drawSocial(){
   $("social").innerHTML=posts.map(p=>{const name=esc(p.post||p.account);const link=/^https:\/\//.test(p.url||"")?`<a href="${esc(p.url)}">${name}</a>`:name;
     return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${link}<br><span class="note" style="margin:0">${esc(p.platform)} · ${esc(p.account)}${p.likes?` · ${fmt(p.likes)} likes`:""}${p.reposts?` · ${fmt(p.reposts)} reposts`:""}</span></span><span class="v">${short(p.views||0)}</span></div><div class="row" style="grid-template-columns:1fr"><span class="bar"><i style="width:${((p.views||0)/m*100).toFixed(1)}%;background:var(--t3)"></i></span></div>`}).join("");
   $("socialNote").textContent=s.note||"";
+  const t=S.days.find(d=>d.live)||S.days[S.days.length-1];
+  $("shareTile").innerHTML=`<b>${t.sharers?fmt(t.sharers):"0"}</b><span>players tapped share on their result today${t.sharers&&t.finished?`, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:""}. Counting started 10:20 AM ET Dec 8.</span>`;
 }
 function drawPrompts(){
   const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const ps=t.prompts||[];

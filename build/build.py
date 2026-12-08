@@ -715,6 +715,8 @@ if NB:
     R20_OLD = [('Wilt Chamberlain', ['Wilt']), ('Bill Russell', []), ('Kareem Abdul-Jabbar', ['Kareem', 'Lew Alcindor']), ('Nate Thurmond', []),
                ('Jerry Lucas', []), ('Maurice Stokes', []), ('Neil Johnston', []), ('Swen Nater', []), ('Bob Pettit', []), ('Wes Unseld', []),
                ('Walt Bellamy', []), ('Dave Cowens', []), ('Elgin Baylor', []), ('Willis Reed', []), ('Elvin Hayes', []), ('Dolph Schayes', [])]
+    P40_OLD = [('Joe Fulks', []), ('George Mikan', []), ('Elgin Baylor', []), ('Wilt Chamberlain', ['Wilt']), ('Jerry West', []),
+               ('Rick Barry', []), ('Pete Maravich', ['Pistol Pete', 'Pistol Pete Maravich']), ('David Thompson', []), ('George Gervin', [])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
@@ -732,6 +734,11 @@ if NB:
             # before 1983-84 (no game logs): every player on Wikipedia's single-game list (38+ any era, 30+ since 1976)
             # plus everyone with a 12+ career rebounding average from Wikipedia's career list. Sarah (Dec 7): Wilt and Russell were missing.
             for n, al in R20_OLD: c.add(n, htier(n), al)
+        if sid == 'p40':
+            # before 1983-84 (no game logs): every pre-1983-84 60-point scorer on Wikipedia's "List of NBA single-game
+            # scoring leaders" (Sarah, Dec 7: hand-add the legends, like the rebound prompt)
+            c.hint = 'NBA games since 1983-84 plus every earlier 60-point game. WNBA since 1997.'
+            for n, al in P40_OLD: c.add(n, htier(n), al)
         CATS.append(c)
 
 # ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------
@@ -1140,7 +1147,7 @@ print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}
 for c in outc: c['label']=RELABEL.get(c['id'],c['label'])
 outf = [famout(f) for f in FAMS]
-QFIX = {'h_p40':'Name an NBA (since 1983-84) or WNBA player who has scored 40 in a game.','nfl_college':'Name an NFL player who played college football at {v} (1974 onwards).',
+QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (NBA since 1983-84, plus 60-point legends).','nfl_college':'Name an NFL player who played college football at {v} (1974 onwards).',
  'wc_roster':'Name anyone who has ever been on a World Cup roster.','coach':'Name a head coach or manager who won a league title or World Cup.',
  'mascot':'Name a sports mascot.','sports':'Name a sport.','venue':'Name a pro sports stadium, arena, ballpark or track.','animal':'Name an animal that\'s a team nickname.',
  'whoops':"Name a women's pro basketball team, any league or era.",'worldclubs':'Name a pro sports club outside Europe, the U.S. and Canada.',"wsoccer":"Name a women's soccer player.",
@@ -1268,6 +1275,12 @@ for f in outf:
     for v in f['v']:
         v['t'] = rarity(f['fam'] + ':' + v['v'], [f['p'][i][0] for i in v['i']], [f['p'][i][1] for i in v['i']])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+# old names that players still type (Sarah, Dec 8 edge-case pass)
+NAME_ALIAS = {"Metta World Peace": ["Ron Artest"], "Kareem Abdul-Jabbar": ["Lew Alcindor"], "World B. Free": ["Lloyd Free"], "Enes Freedom": ["Enes Kanter"]}
+for c in outc:
+    for e in c['e']:
+        for a_ in NAME_ALIAS.get(e[0], []):
+            if a_ not in e[2:]: e.append(a_)
 for c in outc: json.dump(c['e'], open(O + 'c_' + c['id'] + '.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 for f in outf:
     if not f['v']: continue

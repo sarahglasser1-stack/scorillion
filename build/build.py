@@ -1265,10 +1265,17 @@ for kind_, cap_ in (('votes', 3), ('jersey', 2)):
     for g_, lists_ in POP.get(kind_, {}).items():
         for names_ in lists_.values():
             for nm_ in names_: POP_CAP[(g_, key(nm_))] = min(POP_CAP[(g_, key(nm_))], cap_)
+def same_team(a, b):
+    """Two prompts about the same team or school (nba_team:Miami Heat and nba_alltime:Heat): fans who knew a
+    name on one know him on the other, whatever the list sizes (Sarah, Dec 8: Tyler Johnson, picked by 366 Heat
+    players, was a sleeper)."""
+    if ':' not in a or ':' not in b: return False
+    va, vb = norm(a.split(':', 1)[1]), norm(b.split(':', 1)[1])
+    return min(len(va), len(vb)) >= 4 and (va.endswith(vb) or vb.endswith(va))
 def crowd_cap(pid, g, name, n):
     # only plays from days before this prompt's day, so a day's tiers never move once it's live
     day = DAY_OF.get(pid, 10 ** 6)
-    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if p != pid and dn < day and k >= 5 and sz >= n), default=0)
+    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if p != pid and dn < day and k >= 5 and (sz >= n or same_team(p, pid))), default=0)
     return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""

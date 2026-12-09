@@ -841,6 +841,9 @@ const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   put("f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 f_rush100 f_rec100 f_pass300 f_s1000r f_s1000c f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd qb_10td qb_rtd wr_rtd rb_ctd rb_10td te_5td","(1999 onwards)");
   put("qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr wr_r2 wr_r3 wr_undr rb_r2 rb_r3 rb_undr te_r2 te_r3 te_undr n_te n_lb n_db n_dl n_undrafted n_top5 n_late n_k n_w340 n_h80 n_short n_saf nfl_r1 nfl_r1pos nfl_round nfl_draftteam","(1974 onwards)");
   put("h_tech h_flag","(2002-03 onwards)"); put("k_susp","(2009-10 onwards)"); put("b_ped","(2005 onwards)"); put("c_d3fb","(2001 onwards)");
+  // Sarah, Dec 9: career, season and draft prompts say the years the list covers
+  put("mlb_wins mlb_hr b_c2000h b_c300hr b_c1000rbi b_c150w b_c400d b_c300sb b_c100sv b_c1500k b_c2000k b_hr40 b_sb40 b_h190 b_rbi110 b_d40 b_k200 b_w15 b_sv30 b_hr30 b_rbi100 b_h200 b_sb50 b_w20 b_2020 b_sb30 l_mlb","(1871 through 2026)");
+  put("k_p500 k_g300 k_a400 k_gw100 k_g200 k_d300 k_pim1000 k_big l_nhl","(1917-18 to now)");
   put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
   return m})();
 function noteQ(q,key){if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");

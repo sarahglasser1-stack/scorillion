@@ -10,7 +10,10 @@ PAGES.update({'Formula One': 'Formula One video games', 'boxing': 'List of boxin
               'mixed martial arts': 'List of mixed martial arts video games', 'Gaelic games': 'Gaelic games video games',
               'bowling': 'List of bowling video games', 'lacrosse': 'Lacrosse video games', 'cycling': 'Cycling video games',
               'darts': 'Darts video games', 'snooker': 'Snooker video games', 'horse racing': 'Horse racing video games',
-              'fishing': 'Fishing video games', 'surfing': 'Surfing video games', 'table tennis': 'Table tennis video games'})
+              'fishing': 'Fishing video games', 'surfing': 'Surfing video games', 'table tennis': 'Table tennis video games',
+              'racing': 'List of racing video games'})   # hint: racing games count (MotoGP, ATV Offroad Fury missed Dec 9)
+# one-word racing titles that are plain English words: a guess like "racing" or "batman" must not count
+VG_GENERIC = ['Badlands', 'Ballistics', 'Batman', 'Bigfoot', 'Cars', 'Carve', 'Clutch', 'Corvette', 'Crosscountry', 'Dragster', 'Driven', 'Dyad', 'Enduro', 'Firebugs', 'Fuel', 'Glacier', 'Gravel', 'Hummer', 'Hyperdrive', 'Ignition', 'Juiced', 'Lamborghini', 'Leadfoot', 'Locus', 'Mashed', 'Mayhem', 'Motocross', 'Motorhead', 'Nitro', 'Onrush', 'Overdrive', 'Overpass', 'Pacer', 'Paperboy', 'Pitstop', 'Powerslide', 'Quarantine', 'Racer', 'Racing', 'Redline', 'Revs', 'Roadsters', 'Roundabout', 'Runabout', 'Scorcher', 'Screamer', 'Shox', 'Slalom', 'Speed', 'Splashdown', 'Stuntman', 'Swypeout', 'Totaled!', 'Trials', 'Vroom', 'Wheelspin', 'Yaris']
 def raw(t):
     for i in range(5):
         try:
@@ -42,11 +45,12 @@ def titles(s):
         m = re.search(r"''(?!')(.+?)''(?!')", line)
         if not m: continue
         t = clean(m.group(1))
+        t = re.sub(r'^(.*), (The|A)$', r'\2 \1', t)   # 'Need for Speed, The'
         if 2 < len(t) <= 80 and not re.match(r'^(tba|tbd|n/a|none|unreleased|cancelled)$', t, re.I): out.append(t)
     return list(dict.fromkeys(out))
 if __name__ == '__main__':
     res = {}
     for sport, page in PAGES.items():
-        ts = titles(raw(page)); res[sport] = ts; print(sport, len(ts), ts[:5], flush=True); time.sleep(1)
+        ts = [x for x in titles(raw(page)) if x not in VG_GENERIC]; res[sport] = ts; print(sport, len(ts), ts[:5], flush=True); time.sleep(1)
     D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
     json.dump({k: v for k, v in res.items() if v}, open(os.path.join(D, 'vgames_wiki.json'), 'w'), ensure_ascii=False, indent=0)

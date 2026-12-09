@@ -458,6 +458,59 @@ for c in CATS:
         ok = {'oly_gold': 'G' in r['m'], 'oly_track': 'ATH' in cs, 'oly_swim': bool(cs & {'SWM','DIV','OWS'}),
               'oly_gym': bool(cs & {'GAR','GRY','GTR'}), 'oly_winter': bool(cs & WINTER)}.get(c.id, False)
         if ok: c.add(r['n'], t, oalts(r['n']))
+# Dec 9 (Sarah): Wikipedia's medalist lists fix oly.csv's names. It lost accented letters ("Flix Snchez") and keeps
+# legal/married names ("Grete Andersen-Waitz", "Seb Coe"), so "Félix Sánchez", "Grete Waitz" or "Sebastian Coe" missed.
+# Each list name joins its medalist as the shown name (accent repair) or an alias; medalists only Wikipedia has are added.
+if os.path.exists(D + 'oly_wiki_lists.json'):
+    import unicodedata
+    def _ascii_only(s): return ''.join(ch for ch in s if ord(ch) < 128)
+    def _norm(s): return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    def _toks(s): return [w for w in re.split(r'[\s\-]+', re.sub(r"[.,'’]", '', _norm(s) if s == _ascii_only(s) else s.lower())) if w and w not in ('jr', 'sr', 'ii', 'iii')]
+    regions = {v for v in noc.values() if v} | {'Soviet Union', 'East Germany', 'West Germany', 'Great Britain', 'Unified Team', 'United States', 'Czechoslovakia', 'Yugoslavia'}
+    for c in CATS:
+        pairs = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8')).get(c.id)
+        if not pairs: continue
+        idx = {}; bylast = collections.defaultdict(set); firsts = collections.defaultdict(set)
+        for k, e in c.e.items():
+            for n in [e[0]] + e[2:]:
+                idx.setdefault(key(n), k); tt = _toks(n)
+                if len(tt) > 1:
+                    firsts[k].add(tt[0])
+                    for w in tt[1:]: bylast[w].add(k)
+        for title, shown in pairs:
+            if title in regions or shown in regions: continue
+            forms = [x for x in dict.fromkeys([title, shown]) if len(x.split()) > 1]
+            k = next((idx[key(x)] for x in forms if key(x) in idx), None)
+            if k is None:   # garbled accents ("Flix Snchez"), married/legal names ("Grete Andersen-Waitz"), short forms ("Seb Coe")
+                cands = set()
+                for x in forms:
+                    for v in (x, _ascii_only(x), _norm(x)):
+                        tt = _toks(v)
+                        if len(tt) < 2: continue
+                        for kk in bylast.get(tt[-1], ()):
+                            if any(f.startswith(tt[0][:3]) or tt[0].startswith(f[:3]) for f in firsts[kk]): cands.add(kk)
+                if not cands:   # transliterations: "Yuriy Sedykh" = "Yuriy Siedykh", "Myer Prinstein" = "Meyer Prinstein"
+                    import difflib
+                    R = lambda x, y: difflib.SequenceMatcher(None, x, y).ratio()
+                    for x in forms:
+                        tt = _toks(_norm(x))
+                        if len(tt) < 2: continue
+                        for kk, e in c.e.items():
+                            for f in (_toks(_norm(n)) for n in [e[0]] + e[2:]):
+                                if len(f) > 1 and (f[0][:3] == tt[0][:3] and R(f[-1], tt[-1]) > .8 or f[-1] == tt[-1] and R(f[0], tt[0]) > .7):
+                                    cands.add(kk); break
+                if len(cands) == 1:
+                    k = cands.pop()
+                    if _ascii_only(title) == c.e[k][0] != title:   # oly.csv's garbled spelling gives way to the real one
+                        e = c.e[k]; e[0] = title; e[2:] = [a for a in e[2:] if a != title]
+            if k is None:
+                c.add(title, osf.get(key(title), 4), [x for x in forms if x != title]); continue
+            e = c.e[k]
+            if key(title) != key(e[0]):   # show the name Wikipedia uses ("Sebastian Coe", "Ruth Beitia"); keep the old one as an alias
+                old_n = e[0]; e[0] = title; e[2:] = [x for x in e[2:] if key(x) != key(title)] + [old_n]
+            for x in forms:
+                if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
+            for x in forms: idx.setdefault(key(x), k)
 # Olympic sports ever + templates
 osp = Cat('oly_sports', 'Olympic history', 'Name a sport that has been on the Olympic program, ever.', 'Including the ones they dropped (tug of war, art competitions).')
 spc = collections.Counter(r['Sport'] for r in oly)

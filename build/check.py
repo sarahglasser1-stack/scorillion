@@ -13,7 +13,8 @@ break the live game:
   - a prompt fell below its answer minimum (150, or 80 for team prompts),
     unless it was already below before the refresh;
   - a prompt lost more than 10% of its answers;
-  - any site/data JSON file doesn't parse, or a build file has merge-conflict markers.
+  - any site/data JSON file doesn't parse, or a build file has merge-conflict markers;
+  - a new prompt has no real source in build/sources.json (Sarah, Dec 9: no more hand-written answer lists).
 """
 import glob, json, os, re, sys, datetime
 from zoneinfo import ZoneInfo
@@ -64,9 +65,16 @@ def main(old_path, new_path):
             errs.append(f'{k}: {n["n"]} answers, below the {floor} minimum')
         if n['n'] < o['n'] * 0.9:
             errs.append(f'{k}: answers dropped {o["n"]} -> {n["n"]}')
+    src = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sources.json')))
+    for k in added:
+        e = src.get(k, src.get(k.split(':')[0], ''))
+        if not e or e.startswith('hand'):
+            errs.append(f'prompt added: {k} has no real source in build/sources.json (hand-written lists are not allowed)')
     grew = sum(1 for k in set(old) & set(new) if new[k]['n'] > old[k]['n'])
     print(f'{len(new)} prompts ({len(added)} new, from day {min((new[k]["d"] for k in added), default="-")}), {grew} gained answers, {len(errs)} problems')
     errs += broken_files(os.path.dirname(os.path.abspath(new_path)))
+    hand = sorted(k for k, v in src.items() if v.startswith('hand'))
+    if hand: print(f'  note: {len(hand)} prompts still use hand-written lists: {" ".join(hand)}')
     for e in errs:
         print('  ' + e)
     return 1 if errs else 0

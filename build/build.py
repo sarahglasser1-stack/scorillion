@@ -80,6 +80,88 @@ for c in CATS:
     if c.id == 'nba_hand': c.id = 'nba'; c.fam = 'nba_as'
     if c.id == 'mlb_hand': c.id = 'mlb'; c.fam = 'mlb_as'
 
+# Sarah, Dec 9: hand lists get a real source (build/wiki_lists.py, build/wiki_cats.py). A source name whose words match an
+# existing answer in another order (Ko Jin-young / Jin Young Ko) becomes that answer's alias instead of a second answer.
+def add_source(cid, names, tier=4):
+    c = [x for x in CATS if x.id == cid][0]
+    tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
+    have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
+    for n, al in names:
+        e = next((have[tok(x)] for x in [n] + list(al) if tok(x) in have), None)
+        if e is None: c.add(n, tier); e = have[tok(n)] = c.e[key(n)]
+        for x in [n] + list(al):
+            if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
+            have.setdefault(tok(x), e)
+def source_names(f):
+    out = {}
+    for v in json.load(open(f)).values():
+        for n in v: out.setdefault(n, set()).update(v[n] if isinstance(v, dict) else ())
+    return sorted(out.items())
+if os.path.exists(D + 'nick_wiki.json'): add_source('nick', [(n, ()) for n in json.load(open(D + 'nick_wiki.json'))['nick']])
+def rivalry_names(f):
+    """Wikipedia rivalry category articles -> (name, aliases): "Celtics–Lakers rivalry" also answers to
+    Celtics vs Lakers / Lakers vs Celtics / Celtics Lakers; "Holy War (BYU–Utah)" to Holy War and BYU vs Utah."""
+    out = {}
+    import html
+    for cat, titles in json.load(open(f)).items():
+        cat = html.unescape(cat); titles = [html.unescape(t) for t in titles]
+        if re.search(r'high school|chess|esports|squash|video game|television|culture|Sport in', cat, re.I): continue
+        for t in titles:
+            if re.search(r'^\d|^(List|History|Template|Portal)|Test,| series$|\bfinal\b|knockout|season|team in| in \d{4}|Festival|stadium|League$|Cup$ ', t): continue
+            if re.search(r'\d{4}', t) and not re.search(r'rivalry|derby', t, re.I): continue
+            core = re.sub(r'\s+(?:(?:college |men\'s |women\'s |international |club )?(?:football|basketball|soccer|hockey|ice hockey|baseball|rugby union|rugby league|rugby|sports|cricket)\s+)?(rivalry|rivalries)$', '', t).strip()
+            al = set()
+            m = re.match(r'^(.*?)\s*\(([^)]+)\)$', core)
+            if m and not re.search(r'[A-Za-z]', m.group(2)): m = None; core = re.sub(r'\s*\([^)]*\)$', '', core)
+            pair = m.group(2) if m else core
+            if m: al.add(m.group(1))
+            if pair.count('–') == 1 and len(pair) < 60:
+                a, b = [x.strip() for x in pair.split('–')]
+                al |= {f'{a} vs {b}', f'{b} vs {a}', f'{a} {b}', f'{b} {a}', f'{a}-{b}'}
+            if core != t: al.add(core)
+            out.setdefault(t, set()).update(x for x in al if x and x != t)
+    return sorted(out.items())
+if os.path.exists(D + 'rivalry_wiki.json'): add_source('rivalry', rivalry_names(D + 'rivalry_wiki.json'))
+def club_names(f):
+    """build/wiki_clubs.py: clubs in top-flight season tables + league club categories. "Arsenal F.C.|Arsenal" ->
+    Arsenal (aliases Arsenal F.C.); "FC Basel" also answers to Basel."""
+    d = json.load(open(f)); out = {}
+    links = [x for L in d.get('seasons', {}).values() for v in L.values() for x in v] + [x for v in d.get('cats', {}).values() for x in v]
+    for x in links:
+        tgt, _, disp = x.partition('|')
+        tgt = re.sub(r'^:[a-z]{2}:', '', tgt).strip(); full = re.sub(r'\s*\([^)]*\)$', '', tgt).strip()
+        if not full or re.search(r'^(List|Template|Category)|national|League|Division|season', full): continue
+        if re.search(r'\s(B|C|II|III|Reserves|U\d\d)$|^Jong ', full): continue   # reserve / B teams
+        full = re.sub(r'^(?:Football Club|Futbol Club|Fußball-Club)\s+', '', full)
+        name = re.sub(r'\s+(F\.C\.|A\.F\.C\.|FC|AFC|C\.F\.|CF|F\.K\.|S\.C\.|Football Club|Football|Club)$', '', full).strip()
+        al = out.setdefault(name, set())
+        if full != name: al.add(full)
+        if disp and disp.strip() != name: al.add(re.sub(r"'''?", '', disp).strip())
+        m = re.match(r'^(?:1\. FC|FC|SC|SV|FK|NK|SK|AC|AS|KS|PFC|MFK|HNK|GNK|RNK|AFC|CF|CD|UD|RC|RCD|SD|US|SSC|SS|ACF|VfL|VfB|TSG|BSC|KSV|KV|KRC|RSC|R\.|IF|IK|BK|FF|PAOK|AO|GS|FCSB)\s+(.{4,})$', name)
+        if m: al.add(m.group(1))
+        m = re.match(r'^(.{4,}?)\s+(?:IF|IS|IK|BK|FF|SK|JK|J\.K\.|S\.K\.|A\.Ş\.|CF|C\.F\.|SAD|KV|FK|BV|SC|AC|FC|1909|1905|05)$', name)
+        if m: al.add(m.group(1))
+        m = re.match(r'^(?:C\.F\.|S\.C\.|A\.C\.|F\.C\.|Stade Malherbe|Stade|Olympique de|Olympique|Racing Club de|Real Club|Club)\s+(.{4,})$', name)
+        if m: al.add(m.group(1))
+    return sorted((n, {a for a in al if a and a != n}) for n, al in out.items())
+if os.path.exists(D + 'clubs_wiki.json'): add_source('clubs', club_names(D + 'clubs_wiki.json'))
+for _cid, _f in (('golf', 'golf'), ('tennis', 'tennis'), ('nba', 'nba_as'), ('d1hoops', 'd1hoops')):
+    if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'))
+# "plays in NCAA Division I" is present tense: programs that left D1 (Hartford, Centenary...) no longer count
+if os.path.exists(D + 'd1hoops_wiki.json'):
+    _c = [x for x in CATS if x.id == 'd1hoops'][0]
+    _tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
+    _ok = {_tok(x) for n, al in source_names(D + 'd1hoops_wiki.json') for x in [n] + list(al)}
+    for _k in [k for k, e in _c.e.items() if not any(_tok(x) in _ok for x in [e[0]] + e[2:])]: del _c.e[_k]
+# Women's soccer = every player in Wikipedia's women's league,
+# World Cup and national-team player categories (build/wiki_cats.py wsoccer).
+if os.path.exists(D + 'wsoccer_wiki.json'):
+    _ws = [c for c in CATS if c.id == 'wsoccer'][0]
+    for t in sorted({t for v in json.load(open(D + 'wsoccer_wiki.json')).values() for t in v}):
+        if re.match(r'(List of|Template|Wikipedia|Portal)', t): continue
+        n = re.sub(r'\s*\([^)]*\)$', '', t).strip()
+        if len(n.split()) >= 2 or (len(n) >= 4 and n[0].isupper()): _ws.add(n, 4)
+
 FAMS = []  # templated families
 
 # ---------- NBA: every player (nba_api static) ----------
@@ -195,6 +277,13 @@ def mtier(pid):
     if a >= 5: return 2
     if a >= 1 or G[pid] >= 1500: return 3
     return 4
+# Sarah, Dec 9: the "MLB All-Star or Hall of Famer" prompt (hand list) gets every Lahman All-Star and Hall of Fame
+# player, plus 2021+ All-Star rosters from Wikipedia (build/wiki_lists.py mlb_as)
+_mas = [x for x in CATS if x.id == 'mlb'][0]
+for pid in set(AS) | HOF:
+    if pid in P and P[pid]['nameFirst'].strip(): _mas.add(mname(pid), mtier(pid))
+if os.path.exists(D + 'mlb_as_wiki.json'):
+    add_source('mlb', [(n, ()) for v in json.load(open(D + 'mlb_as_wiki.json')).values() for n in v], 3)
 mall = Cat('mlb_all', 'MLB', 'Name anyone who has played in Major League Baseball.', 'Every big leaguer since 1871 counts. Yes, even the cup-of-coffee guys.')
 for e in hand_entries('mlb'): mall.add(e[0], e[1], e[2:])
 for pid in P:
@@ -691,6 +780,11 @@ if NB:
             pt = 1 if r['ppg'] >= 22 else 2 if r['ppg'] >= 15 or (r['ppg'] >= 11 and r['yrs'] >= 12) else 3 if r['ppg'] >= 8 or r['yrs'] >= 8 else 4
             t = min(t, pt)
         return t if t < 9 else 4
+    # Sarah, Dec 9: no hand-only lists. The WNBA prompt takes every player in WNBA.com's all-time index.
+    for c in CATS:
+        if c.id == 'wnba':
+            for n, r in hrows.items():
+                if r['lg'] == 'wnba': c.add(n, htier(n))
     hpeople = {}
     def hp(n):
         if n not in hpeople: hpeople[n] = htier(n)

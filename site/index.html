@@ -564,7 +564,13 @@ const TIERS=[
 const MISS={name:"BRICK", pts:0, emoji:"🧱", color:"var(--red)"};
 // one signature line per tier, same every time, so people remember it
 const SNARK=["Your grandma had that one.","By the book. Nothing fancy.","Every team needs one.","Front offices are calling.","I see you.","Seek help (respectfully)."];
-const SNARK_MISS="Airball. Shot clock violation.";
+// a brick gets a pick-me-up instead of a dunk, so people keep playing (most quits come right after a brick)
+const BRICK_LINES=["Short memory. Next one's falling.","Shake it off. Heat check incoming.","Even the greats brick. Next shot."];
+function brickLine(){const left=ROUNDS-1-G.round,prev=G.results[G.results.length-2];
+  if(left===0)return"Tough finish. Run it back tomorrow.";
+  if(left===1)return"Almost there. Finish strong.";
+  if(prev&&prev.tier<0)return`Two bricks don't make a slump. ${left} to go.`;
+  return`${BRICK_LINES[G.round%BRICK_LINES.length]} ${left} to go.`}
 const RANKS=[[0,"WAIVER WIRE"],[100,"PRACTICE SQUAD"],[151,"ROTATION PLAYER"],[251,"STARTER"],[351,"ALL-STAR"],[450,"MVP"],[600,"HALL OF FAMER"]];
 const MARKS=[ // [ft, text, side, zone?]
  [10,"── regulation rim height","l"],[45,"top of an NFL upright ──","r"],[90,"── about where AT&T Stadium's videoboard hangs","l"],
@@ -1105,9 +1111,9 @@ function finish(entry){
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+entry.n+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;
-    $("rSnark").textContent=entry?SNARK[entry.t]:SNARK_MISS;
+    $("rSnark").textContent=entry?SNARK[entry.t]:brickLine();
     $("rLadder").innerHTML=TIERS.map((t,i)=>`<span class="${entry&&entry.t===i?"on":""}">${t.name} · ${t.pts}</span>`).join("");
-    $("nextBtn").textContent=G.round===ROUNDS-1?"FINAL SCORE ▲":"NEXT UP ▲";
+    $("nextBtn").textContent=G.round===ROUNDS-1?"FINAL SCORE ▲":G.round===ROUNDS-2?"LAST ONE ▲":entry?"NEXT UP ▲":"SHAKE IT OFF ▲";
     pips(G.results,-1); $("hudScore").textContent=total(G.results); busy=false;
     setTimeout(()=>$("nextBtn").focus({preventScroll:true}),40);
   };

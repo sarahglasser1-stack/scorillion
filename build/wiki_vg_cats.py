@@ -9,7 +9,7 @@ SUBSKIP = r'stub|Template|Wikipedia|images|characters|people|players|developers|
 # Motorsports pulls in vehicle sims; tag-team/Turok/dinosaur/Muay Thai/Karate/climbing/scuba/roller-skating trees are
 # mostly fighting or adventure games, and the FIFA teams category is esports clubs
 BAD = (r'Tank|Vehicular combat|Flight simulation|Submarine|Space flight|Tag team|Train simulation|co-operative vehicle|Ship simulation|'
-       r'Bus simulation|Vehicle simulation|Turok|dinosaur|FIFA \(video game series\) teams|Muay Thai|Karate|Climbing|Scuba|Roller skating')
+       r'Bus simulation|Vehicle simulation|Turok|dinosaur|FIFA \(video game series\) teams|Muay Thai|Karate|Climbing|Scuba|Roller skating|Parachuting')
 EXTRA = ['Fantasy sports video games', 'Sports management video games', 'Association football management video games',
          'Mario sports games', 'Championship Manager', 'Football Manager', 'Premier Manager', 'F1 Manager (video game series)', 'Sports Mogul', 'Blood Bowl video games']
 def run(depth=2):

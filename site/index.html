@@ -1283,7 +1283,27 @@ async function drawBox(g,crowd){
 }
 function logStats(){const h=store.get("scorillion-scores")||{};const v=Object.values(h);if(!v.length)return "";
   return `STREAK <b>${streak()}</b> · PLAYED <b>${v.length}</b> · AVG <b>${Math.round(v.reduce((a,b)=>a+b,0)/v.length)}</b> · BEST <b>${Math.max(...v)}</b>`}
+// Dec 9 (Sarah): today's linebacker round went from "debuted" to "played" mid-day. Players who finished earlier get
+// the new list: data/fix_2026-12-09.json maps the first 16 hex of sha256(player id) to the guesses they typed there that
+// count now; the saved game takes the first one that is a hit, re-saves its score and resends it to the crowd board.
+const FIX={date:"2026-12-09",prompt:"nfl_posdec:linebacker who debuted in the 1980s",url:"data/fix_2026-12-09.json"};
+async function applyFix(){try{
+  const s=store.get(DAILY_KEY); if(!s||s.date!==FIX.date||s.fixed) return false;
+  const i=s.results.findIndex(r=>r.id===FIX.prompt); if(i<0||s.results[i].tier>=0) return false;
+  const id=store.get("scorillion_pid"); if(!id||!(crypto&&crypto.subtle)) return false;
+  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(id)))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16);
+  const typed=(await (await fetch(FIX.url,{cache:"no-cache"})).json())[h]; if(!typed) return false;
+  const p=allPrompts().find(x=>x.id===FIX.prompt); if(!p) return false;
+  const idx=buildIndex(await loadPrompt(p)); idx.pid=p.id;
+  let e=null; for(const g of String(typed).split("|")){const r=judge(idx,g); if(r.type==="hit"){e=r.e;break}}
+  if(!e) return false;
+  Object.assign(s.results[i],{ans:e.n,key:keyOf(e.n),tier:e.t,pts:TIERS[e.t].pts,fixed:1}); s.fixed=1; store.set(DAILY_KEY,s);
+  const sc=store.get("scorillion-scores")||{}; sc[s.date]=total(s.results); store.set("scorillion-scores",sc);
+  const c=await crowdDb(); if(c) await c.put({day:s.date,num:s.num,score:total(s.results),picks:s.results.map(r=>r.key||""),ids:s.results.map(r=>r.id||"")});
+  return true}catch(e){return false}}
 function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
+  // the end screen shows each question as it reads now (Dec 9: "debuted" became "played"), not the copy saved with the game
+  try{const cur=new Map(allPrompts().map(p=>[p.id,p.q]));for(const r of g.results){const q=cur.get(r.id);if(q)r.q=q}}catch(e){}
   const t=total(g.results), ft=t*FT_PER_PT;
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h)}
   $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:"FINAL";
@@ -1509,6 +1529,6 @@ if(APP.native){
 
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
-loadIndex().then(()=>{$("loadNote").textContent=""})
+loadIndex().then(()=>{$("loadNote").textContent="";applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
   .catch(()=>{$("loadNote").textContent="Couldn't load the prompt book. Refresh to try again."});
 </script>

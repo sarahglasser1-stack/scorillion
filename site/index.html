@@ -1079,7 +1079,10 @@ function onSubmit(ev){
   const note=(r,e)=>{if(G.log&&G.log.length<40)G.log.push({g:v.slice(0,60),r,t:e?e.t:null,ms:Math.round(performance.now()-G.t0)})};
   if(pending && keyOf(v)===keyOf(pending.n)){note("confirm",pending);return finish(pending)}
   const r=judge(G.idx,v); note(r.type,r.e);
-  if(r.type==="hit") return finish(r.e);
+  if(r.type==="hit"){
+    // a married/maiden name or other listed name stays as typed ("Sophia Wilson" is not swapped to Sophia Smith)
+    const k=keyOf(v), al=r.e.a.concat(AKA.get(keyOf(r.e.n))||[]).find(x=>keyOf(x)===k);
+    return finish(r.e,al&&keyOf(r.e.n)!==k?al:null)}
   if(r.type==="suggest"){pending=r.e;$("answer").value=r.e.n;$("answer").select();
     pill(`did you mean <b>“${esc(r.e.n)}”</b>?<small>press enter to lock it in · or edit</small>`);return}
   pending=null;
@@ -1089,10 +1092,10 @@ function onSubmit(ev){
   else pill(`<b>“${esc(v)}”</b> isn't on the roster<small>keep firing</small>`,true);
   $("answer").select();
 }
-function finish(entry){
+function finish(entry,shown){
   clearInterval(timer); busy=true;
-  const p=G.slate[G.round]; const T=entry?TIERS[entry.t]:MISS;
-  G.results.push({id:p.id,cat:p.label,q:p.q,ans:entry?entry.n:null,key:entry?keyOf(entry.n):null,tier:entry?entry.t:-1,pts:T.pts});
+  const p=G.slate[G.round]; const T=entry?TIERS[entry.t]:MISS; const nm=entry?(shown||entry.n):null;
+  G.results.push({id:p.id,cat:p.label,q:p.q,ans:nm,key:entry?keyOf(entry.n):null,tier:entry?entry.t:-1,pts:T.pts});
   logGuesses(p,entry);
   $("answer").disabled=true; $("pill").hidden=true;
   // the answer lifts out of the box, and the box sinks away more slowly behind it
@@ -1103,7 +1106,7 @@ function finish(entry){
   const reveal=()=>{
     const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.buzz(entry?entry.t:-1);
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
-    $("rAns").textContent=entry?"“"+entry.n+"”":"—";
+    $("rAns").textContent=entry?"“"+nm+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;
     $("rSnark").textContent=entry?SNARK[entry.t]:SNARK_MISS;
     $("rLadder").innerHTML=TIERS.map((t,i)=>`<span class="${entry&&entry.t===i?"on":""}">${t.name} · ${t.pts}</span>`).join("");

@@ -170,8 +170,9 @@ VG_EXTRA = ("Rugby Challenge|Rugby Challenge 2|Rugby Challenge 3|Rugby Challenge
             "Ashes Cricket|Ashes;Cricket Captain;Real Cricket 24|Real Cricket 22;World Cricket Championship|WCC;Kabaddi Fighter? ;PDC World Darts Championship|PDC Darts;"
             "WSC Real|World Snooker Championship;Golf Clash;Mini Golf King? ;8 Ball Pool;Top Spin|TopSpin 2K25;Tennis World Tour;Super Mario Strikers|Mario Soccer;"
             "Super Mario Baseball;Mario & Sonic|Mario and Sonic|Mario and Sonic Olympics|Mario and Sonic at the Olympics")
-VG_NOT = {'Fortnite', 'Formula 1 racing games', 'Atari', '989 Sports', 'Konami', 'Sega', 'Nintendo', 'EA Sports', 'Electronic Arts', 'Namco', 'Capcom', 'Taito', 'Midway', 'Codemasters', 'Ubisoft'}
+VG_NOT = {'Fortnite', 'Sports Interactive', 'Hyper Scape', 'Dead or Alive Xtreme Venus Vacation', 'Formula 1 racing games', 'Atari', '989 Sports', 'Konami', 'Sega', 'Nintendo', 'EA Sports', 'Electronic Arts', 'Namco', 'Capcom', 'Taito', 'Midway', 'Codemasters', 'Ubisoft'}
 def _vg_wiki():
+    from wiki_vgames import VG_GENERIC   # plain-word titles (Racing, Batman) must not count
     import os, json
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'vgames_wiki.json')
     if not os.path.exists(p): return
@@ -181,9 +182,11 @@ def _vg_wiki():
     allt = {t for ts in json.load(open(p)).values() for t in ts}
     ps = os.path.join(os.path.dirname(p), 'vgames_series.json')   # build/wiki_vg_series.py: every yearly edition
     if os.path.exists(ps): allt |= {t for ts in json.load(open(ps)).values() for t in ts}
+    pc = os.path.join(os.path.dirname(p), 'vgames_cats.json')   # build/wiki_vg_cats.py: Sports video games by sport tree
+    if os.path.exists(pc): allt |= {t for ts in json.load(open(pc)).values() for t in ts}
     for t in sorted(allt):
         t = re.sub(r'\s*\([^)]*\)\s*$', '', t).replace(';', ',').replace('|', '/').strip()
-        if re.fullmatch(r'\d{4}', t) or re.search(r'\b(NA|JP|EU|PAL):', t) or t in VG_NOT: continue
+        if re.fullmatch(r'\d{4}', t) or re.search(r'\b(NA|JP|EU|PAL):', t) or t in VG_NOT or t in VG_GENERIC or t.startswith('File:') or t.endswith('video games') or t == 'Elite Beat Agents' or 'FIFAe' in t: continue
         k = re.sub(r'[^a-z0-9]', '', t.lower())
         if len(k) >= 3 and k not in seen: seen.add(k); new.append(t)
     ex = []   # an edition is its own answer (Sarah, Dec 9): split "Rugby Challenge|Rugby Challenge 2" into two entries

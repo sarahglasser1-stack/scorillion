@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>scorillion insider</title>
+<meta name="claude:search" content="A private stats dashboard for the daily sports trivia game Scorillion, styled like a night-game stadium scoreboard. It shows players per day, highest and lowest scores, average time to answer, the busiest hours to play, where players are playing from by time zone, and social media views. Also called a box score, analytics page or game metrics board.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night-game scoreboard, straight numbers, a little trash talk in the labels.
+   IDEA: the stadium video board between innings: bulb numbers on black panels.
+   PICTURE: the hour-by-hour crowd chart, lit like scoreboard bulbs, plus the world map.
+   COLOUR and TYPE: game's own navy sky, chalk, amber and tier colours; Press Start 2P for the name, VT323 for numbers, Inter for words.
+   LAYOUT: scoreboard strip, then crowd chart, then days table, scores, map, prompts, social. */
+:root{color-scheme:dark;--bg:#060a16;--sky:#0c1433;--panel:#101a31;--panel2:#16223f;--chalk:#f2eedf;--dim:#8d97b5;--faint:#4b5677;
+--amber:#ffc83a;--turf:#4fd36a;--red:#ff5a4e;--t0:#93a2c1;--t1:#7be0fb;--t2:#ec5f59;--t3:#987cf7;--t4:#c3a8ff;--t5:#f8d377;
+--px:"VT323",ui-monospace,Menlo,monospace;--logo:"Press Start 2P","VT323",monospace;--txt:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px);color:var(--chalk);font:16px/1.55 var(--txt);overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:clamp(18px,3.2vw,30px)/1.3 var(--logo);margin:0;color:var(--amber);text-shadow:0 0 14px rgba(255,200,58,.45)}
+h2{font:600 20px/1.2 var(--txt);margin:0 0 4px}
+.sub{color:var(--dim);margin:6px 0 0;font-size:15px}
+.note{color:var(--dim);font-size:13px;margin:8px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.live{font:20px var(--px);color:var(--turf);display:flex;align-items:center;gap:8px}
+.live i{width:10px;height:10px;border-radius:50%;background:var(--turf);box-shadow:0 0 10px var(--turf)}
+.live.off{color:var(--dim)}.live.off i{background:var(--faint);box-shadow:none}
+button{font:600 15px var(--txt);color:var(--bg);background:var(--amber);border:0;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:22px}
+.tile{background:var(--panel);border-radius:8px;padding:12px 14px 14px;box-shadow:inset 0 0 0 2px #1d2a4c}
+.tile b{display:block;font:400 clamp(38px,5vw,52px)/1 var(--px);color:var(--amber);text-shadow:0 0 12px rgba(255,200,58,.4);white-space:nowrap}
+.tile span{display:block;font-size:13px;color:var(--dim);margin-top:4px}
+.tile em{font-style:normal;color:var(--chalk)}
+.card{background:var(--panel);border-radius:10px;padding:18px;box-shadow:inset 0 0 0 2px #1d2a4c}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:260px;margin-top:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.map{position:relative;margin-top:12px}.map svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab;background:#0b1328;border-radius:8px}
+.map path,.map circle{cursor:pointer}.map path:hover{stroke:#f2eedf;stroke-width:1.2}
+.mapctl{position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:2}.mapctl button{min-height:36px;min-width:36px;padding:0 10px;background:var(--panel2);color:var(--chalk);box-shadow:inset 0 0 0 1px #26335a;font-size:14px}
+@media(max-width:600px){.mapctl{position:static;justify-content:flex-end;margin-bottom:6px}}
+.tip{position:absolute;z-index:3;pointer-events:none;background:#060a16;color:var(--chalk);border:1px solid #26335a;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.35;max-width:200px}
+.row.sel span:first-child{color:var(--amber);font-weight:600}.row[data-pick]{cursor:pointer;border-radius:4px}.row[data-pick]:hover{background:#16223f}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th{font-weight:600;color:var(--dim);font-size:13px;text-align:left;padding:6px 8px;border-bottom:1px solid #26335a}
+td{padding:7px 8px;border-bottom:1px solid #1a2546}
+td.n,th.n{text-align:right;font-family:var(--px);font-size:20px;white-space:nowrap}
+th.n{font-family:var(--txt);font-size:13px}
+tr.today td{color:var(--amber)}
+.scroll{overflow-x:auto}
+.rows{display:grid;gap:6px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:14px;background:#1a2546;border-radius:3px;overflow:hidden}.row .bar i{display:block;height:100%;background:var(--t1)}
+.row .v{font:20px var(--px);white-space:nowrap}
+.empty{color:var(--dim);border:2px dashed #26335a;border-radius:8px;padding:16px;margin-top:12px;font-size:15px}
+.status{font:20px var(--px);color:var(--dim)}
+.status.err{color:var(--red)}
+a{color:var(--t1)}
+footer{color:var(--faint);font-size:13px}
+@media(max-width:600px){table{font-size:13px}td.n{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #1a2546}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim);font:13px var(--txt)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.glow{animation:flick 2.4s ease-in-out infinite alternate}@keyframes flick{to{opacity:.55}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band">
+  <div class="top">
+    <div><h1>scorillion insider</h1><p class="sub" id="lede">every number from the game, one board.</p></div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="live off" id="live"><i class="glow"></i><span id="liveTxt">loading</span></span><button id="reload" type="button">Reload</button></div>
+  </div>
+  <p class="status" id="status">pulling the stats file from the project…</p>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="band"><div class="card">
+  <h2>When people play</h2><p class="sub" id="hoursSub">players by hour, Eastern time</p>
+  <div class="fig" id="hoursFig"><svg id="hours" role="img" aria-label="Players by hour of the day"></svg></div>
+  <p class="note" id="hoursNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Every game so far</h2><p class="sub">highest and lowest scores each day, out of 700</p>
+  <div class="scroll"><table class="stack" id="days"></table></div>
+  <p class="note" id="daysNote"></p>
+</div></section>
+
+<section class="band"><div class="grid2">
+  <div class="card"><h2>Where people play from</h2><p class="sub" id="mapSub">by the time zone their phone or laptop is set to</p>
+    <div class="map" id="map"></div><div id="mapEmpty"></div></div>
+  <div class="card"><h2 id="placesHead">Top places</h2><p class="sub">share of players. Tap one to see its time zones</p><div class="rows" id="places"></div>
+    <div hidden><h2>US by time zone</h2><div class="rows" id="us"></div></div></div>
+</div></section>
+
+<section class="band"><div class="card"><h2>Where players come from</h2><p class="sub" id="refSub">the site or app that sent them to the game</p><div class="rows" id="ref"></div></div></section>
+
+<section class="band" hidden><div class="card">
+  <h2>Growth</h2><p class="sub" id="growSub">views, followers and shares</p>
+  <div class="board" id="growTiles" style="margin-top:14px"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div><div class="fig" id="followFig" style="min-height:200px"><svg id="follow" role="img" aria-label="Followers by day"></svg></div><p class="note" id="followNote"></p></div>
+    <div class="rows" id="social"></div>
+  </div>
+  <p class="note" id="socialNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Where people stop playing</h2><p class="sub" id="quitSub"></p>
+  <div class="rows" id="quit"></div><div id="quitFig"></div><p class="note" id="quitNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Retention by round, by day</h2><p class="sub">share of each day's players still playing at every round, one line per day</p>
+  <div class="fig" id="curveFig" style="min-height:300px"><svg id="curve" role="img" aria-label="Share of players still playing by round, one line per day"></svg></div>
+  <div class="rows" id="curveKey"></div>
+  <p class="note">Dotted line: projection for today, based on how finished days ended. Players still mid-game pull today's line down until they finish.</p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Website retention</h2><p class="sub">people coming back: the share of each day's players who played again the next day</p>
+  <div class="board" id="webTiles" style="margin-top:14px"></div>
+  <div class="fig" id="webFig" style="min-height:280px"><svg id="webCurve" role="img" aria-label="Share of players who come back, by days since their first game"></svg></div>
+  <div class="rows" id="web" style="margin-top:14px"></div><p class="note" id="webNote"></p>
+</div></section>
+
+<section class="band"><div class="card">
+  <h2>Hardest and easiest prompts</h2><p class="sub">the share of players who bricked each prompt (no right answer in 25 seconds). finished days only.</p>
+  <div class="board" id="he" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"></div>
+</div></section>
+
+<section class="band"><footer id="foot">Scores, answer times and play times come from the game's own anonymous log (Supabase). Location is the device time zone only, never GPS or IP.</footer></section>
+
+<script>
+{
+const MAP=__MAP__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null||isNaN(n)?"–":Number(n).toLocaleString("en-US");
+const short=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+"M":n>=1e4?Math.round(n/1e3)+"K":fmt(n);
+const secs=ms=>ms==null?"–":(ms/1000).toFixed(1)+"s";
+const dlabel=d=>{const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})};
+const hr=h=>{h=+h;return (h%12||12)+(h<12?"a":"p")};
+let S=null;const ro=[];
+function chart(svg,draw){const o=new ResizeObserver(()=>draw(svg.clientWidth,svg.clientHeight));o.observe(svg);ro.push(o);draw(svg.clientWidth,svg.clientHeight)}
+
+function hoursData(){
+  const days=S.days.filter(d=>d.hours_et&&Object.keys(d.hours_et).length);
+  if(days.length){const t=Array(24).fill(0);for(const d of days)for(const[h,n]of Object.entries(d.hours_et))t[+h]+=n;
+    return{vals:t,label:`first guess of each player's day, ${days.length} day${days.length>1?"s":""} added up`}}
+  const today=S.days.find(d=>d.live);const tk=today&&today.ticks||[];
+  if(tk.length<2)return null;
+  const t=Array(24).fill(null);for(let i=1;i<tk.length;i++){const h=+tk[i][0].slice(0,2);t[h]=(t[h]||0)+Math.max(0,tk[i][1]-tk[i-1][1])}
+  return{vals:t,label:"finished games per hour today, from the running count (fills in as the day goes)"}
+}
+function drawHours(){
+  const H=hoursData();if(!H){$("hoursFig").hidden=true;$("hoursNote").textContent="The hour-by-hour chart fills in once the stats step in Supabase is run, or after a few refreshes today.";return}
+  $("hoursFig").hidden=false;$("hoursNote").textContent=H.label+".";
+  const v=H.vals.map(x=>x||0),max=Math.max(1,...v),top=v.indexOf(max);
+  chart($("hours"),(W,Hh)=>{const p={l:8,r:8,t:26,b:26},bw=(W-p.l-p.r)/24,ch=Hh-p.t-p.b,small=W<520;
+    $("hours").innerHTML=v.map((n,i)=>{const h=Math.max(n?3:0,n/max*ch),x=p.l+i*bw+bw*.14,y=p.t+ch-h,c=i===top?"var(--amber)":"var(--t1)";
+      return `<rect x="${x}" y="${y}" width="${bw*.72}" height="${h}" rx="2" fill="${c}" opacity="${i===top?1:.8}"></rect>`+
+      ((!small||i%3===0)?`<text x="${x+bw*.36}" y="${Hh-8}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${hr(i)}</text>`:"")}).join("")+
+      `<text x="${p.l+top*bw+bw*.5}" y="${p.t+ch-v[top]/max*ch-8}" fill="var(--amber)" font-size="20" text-anchor="middle" font-family="VT323">${fmt(v[top])}</text>`});
+}
+function drawBoard(){
+  const days=S.days,t=days.find(d=>d.live)||days[days.length-1],y=days[days.indexOf(t)-1];
+  const H=hoursData();let busy="–";if(H){const v=H.vals.map(x=>x||0),m=v.indexOf(Math.max(...v));busy=hr(m)+"–"+hr((m+1)%24)}
+  const ms=days.filter(d=>d.answer_ms_avg!=null);const avgMs=t.answer_ms_avg??(ms.length?ms[ms.length-1].answer_ms_avg:null);
+  const views=(S.social.posts||[]).reduce((a,p)=>a+(p.views||0),0);
+  const all=S.all_time_players;
+  const tiles=[
+    [fmt(t.players),`players today${y&&y.players?`, <em>${fmt(y.players)}</em> yesterday`:""}`],
+    [fmt(t.finished),`finished today${t.players?`, <em>${Math.round(t.finished/t.players*100)}%</em> of players`:""}`],
+    [y&&y.prev_players!==undefined&&t.returning!=null?fmt(t.returning):"–",t.returning!=null&&y&&y.players?`came back from yesterday, <em>${Math.round(t.returning/y.players*100)}%</em> of yesterday's players`:"came back from yesterday"],
+    [secs(avgMs),avgMs==null?"avg time to answer (needs the stats step)":"avg time to answer a prompt"],
+    [`${fmt(t.low)}/${fmt(t.high)}`,`today's low/high, median <em>${fmt(t.median)}</em>`],
+    [busy,"busiest hour (ET)"],
+    [fmt(views),"social views so far"],
+    [fmt(all),"different people who have played since launch"]];
+  $("board").innerHTML=tiles.map(([b,s])=>`<div class="tile"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
+  $("lede").textContent=`game #${t.num} is live. ${fmt(t.players)} players so far and the median is ${fmt(t.median)}.`;
+}
+function drawDays(){
+  const rows=[...S.days].reverse();
+  $("days").innerHTML=`<thead><tr><th>Game</th><th class="n">Players</th><th class="n">High</th><th class="n">Low</th><th class="n">Median</th><th class="n">Avg answer</th><th class="n">Brick %</th></tr></thead><tbody>`+
+    rows.map(d=>`<tr class="${d.live?"today":""}"><td>#${d.num} · ${esc(dlabel(d.day))}${d.live?" (live)":""}</td><td class="n">${fmt(d.players)}</td><td class="n">${fmt(d.high)}</td><td class="n">${fmt(d.low)}</td><td class="n">${fmt(d.median)}</td><td class="n">${secs(d.answer_ms_avg)}</td><td class="n">${d.brick_pct==null?"–":esc(d.brick_pct)+"%"}</td></tr>`).join("")+"</tbody>";
+  const gaps=S.days.filter(d=>d.src!=="guesses").length;
+  $("daysNote").textContent=S.rpc?"Players = everyone who tried that day's game, each person once. High, low and median use complete 7-round games, since a half-played game has no final score. The guess log starts with game #4 on Dec 7.":
+    `Today comes straight from the scores table. ${gaps>1?"Past days only keep what was saved at the time, and":"Days before today and"} answer times fill in once the stats step is run in Supabase.`;
+}
+let MV={x:0,y:0,w:1000,h:460},SEL=null;
+const DN=(()=>{try{return new Intl.DisplayNames(["en"],{type:"region"})}catch(e){return null}})();
+const cname=(cc,P)=>((P.countries||[]).find(c=>c.cc===cc)||{}).name||(DN&&cc.length===2?DN.of(cc):cc);
+function drawMap(){
+  const P=S.places||{};const pts=P.points||[];const tot=P.players||0;
+  const byCc={};for(const c of P.countries||[])byCc[c.cc]=c.n;const max=Math.max(1,...Object.values(byCc));
+  const fill=cc=>{const n=byCc[cc];if(!n)return"#1a2546";const a=.25+.75*Math.sqrt(n/max);return`rgba(255,200,58,${a.toFixed(2)})`};
+  const X=lon=>(lon+180)/360*1000,Y=lat=>(84-lat)/144*460,pmax=Math.max(1,...pts.map(p=>p.n));
+  $("map").innerHTML=`<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="us">US</button><button type="button" data-z="eu">Europe</button><button type="button" data-z="world">World</button></div>`+
+    `<svg id="mapsvg" viewBox="${MV.x} ${MV.y} ${MV.w} ${MV.h}" role="img" aria-label="World map of players">`+Object.entries(MAP).map(([cc,d])=>`<path d="${d}" data-cc="${esc(cc)}" fill="${fill(cc)}" stroke="${SEL===cc?"#f2eedf":"#060a16"}" stroke-width="${SEL===cc?1.6:.6}" vector-effect="non-scaling-stroke"></path>`).join("")+
+    pts.slice(0,80).map(p=>`<circle cx="${X(p.lon)}" cy="${Y(p.lat)}" r="${(1.5+8*Math.sqrt(p.n/pmax)).toFixed(1)}" data-tz="${esc(p.tz)}" data-n="${p.n}" fill="var(--t1)" fill-opacity=".55" stroke="var(--t1)" vector-effect="non-scaling-stroke"></circle>`).join("")+`</svg><div class="tip" id="tip" hidden></div>`;
+  if(!tot){$("mapEmpty").innerHTML=`<div class="empty">No locations yet. Each player's time zone is saved from Dec 8, 10:05 AM ET on, and this map lights up as they play.</div>`}else $("mapEmpty").innerHTML="";
+  $("mapSub").textContent=tot?"tap or hover a country, drag to move, pinch or scroll to zoom":"waiting on the first players with a time zone";
+  const svg=$("mapsvg"),tip=$("tip"),wrap=$("map");
+  const show=(e,html)=>{tip.innerHTML=html;tip.hidden=false;const r=wrap.getBoundingClientRect();let x=e.clientX-r.left+12,y=e.clientY-r.top+12;if(x>r.width-180)x-=200;tip.style.left=x+"px";tip.style.top=y+"px"};
+  const info=t=>{if(t.dataset.tz){return`<b>${esc(t.dataset.tz.replace(/_/g," "))}</b><br>${fmt(+t.dataset.n)} players · ${Math.round(t.dataset.n/tot*100)}%`}const cc=t.dataset.cc,n=byCc[cc]||0;return`<b>${esc(cname(cc,P))}</b><br>${n?`${fmt(n)} players · ${(n/tot*100).toFixed(n/tot<.01?1:0)}%`:"no players yet"}`};
+  svg.addEventListener("pointermove",e=>{const t=e.target;if(drag)return;if(t.dataset&&(t.dataset.cc||t.dataset.tz))show(e,info(t));else tip.hidden=true});
+  svg.addEventListener("pointerleave",()=>{tip.hidden=true});
+  let drag=null;
+  const setVB=()=>svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`);
+  const zoomAt=(f,cx,cy)=>{const r=svg.getBoundingClientRect(),px=MV.x+(cx-r.left)/r.width*MV.w,py=MV.y+(cy-r.top)/r.height*MV.h,w=Math.min(1000,Math.max(40,MV.w*f)),k=w/MV.w;MV={x:px-(px-MV.x)*k,y:py-(py-MV.y)*k,w,h:w*.46};setVB()};
+  svg.addEventListener("wheel",e=>{e.preventDefault();tip.hidden=true;const k=MV.w/svg.clientWidth;
+    const mouse=e.deltaMode!==0||(e.deltaX===0&&Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY));
+    if(e.ctrlKey)zoomAt(Math.exp(e.deltaY*.01),e.clientX,e.clientY);         // trackpad pinch (and ctrl+wheel)
+    else if(mouse)zoomAt(Math.exp(Math.sign(e.deltaY)*.25),e.clientX,e.clientY); // mouse wheel
+    else{MV.x+=e.deltaX*k;MV.y+=e.deltaY*k;setVB()}                          // two-finger scroll pans
+  },{passive:false});
+  const ptrs=new Map();let pinch=null;
+  svg.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,e);svg.setPointerCapture(e.pointerId);if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};drag=null;tip.hidden=true;return}drag={x:e.clientX,y:e.clientY,mv:{...MV},moved:false}});
+  svg.addEventListener("pointermove",e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,e);if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(d>0){zoomAt(pinch.d/d,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);pinch.d=d}return}});
+  ["pointerup","pointercancel"].forEach(t=>svg.addEventListener(t,e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null}));
+  svg.addEventListener("pointermove",e=>{if(!drag||pinch)return;const k=MV.w/svg.clientWidth,dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;MV.x=drag.mv.x-dx;MV.y=drag.mv.y-dy;svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`)});
+  svg.addEventListener("pointerup",e=>{const d=drag;drag=null;if(d&&!d.moved){const t=document.elementFromPoint(e.clientX,e.clientY);const cc=t&&t.dataset&&t.dataset.cc;if(cc){SEL=SEL===cc?null:cc;drawMap();drawPlaces();const nt=document.querySelector(`#mapsvg [data-cc="${CSS.escape(cc)}"]`);if(nt)show(e,info(nt))}}});
+  $("map").querySelector(".mapctl").addEventListener("click",e=>{const z=e.target.dataset.z;if(!z)return;
+    if(z==="in"||z==="out"){const f=z==="in"?.7:1/.7,cx=MV.x+MV.w/2,cy=MV.y+MV.h/2;MV.w=Math.min(1000,Math.max(80,MV.w*f));MV.h=MV.w*.46;MV.x=cx-MV.w/2;MV.y=cy-MV.h/2}
+    else MV=z==="us"?{x:120,y:95,w:220,h:101}:z==="eu"?{x:450,y:40,w:150,h:69}:{x:0,y:0,w:1000,h:460};
+    svg.setAttribute("viewBox",`${MV.x} ${MV.y} ${MV.w} ${MV.h}`)});
+  drawPlaces();
+}
+function drawPlaces(){
+  const P=S.places||{},tot=P.players||0;
+  const rows=(list,el,color)=>{const m=Math.max(1,...list.map(r=>r[1]));$(el).innerHTML=list.length?list.map(([k,n,cc])=>`<div class="row${cc&&cc===SEL?" sel":""}"${cc?` data-pick="${esc(cc)}" role="button" tabindex="0"`:""}><span>${esc(k)}</span><span class="bar"><i style="width:${(n/m*100).toFixed(1)}%;background:${color}"></i></span><span class="v">${tot?(n/tot*100).toFixed(n/tot<.01?1:0)+"%":"–"} · ${fmt(n)}</span></div>`).join(""):`<p class="note">nothing yet</p>`};
+  if(SEL){const zs=(P.points||[]).filter(p=>{return p.cc===SEL}).map(p=>[p.tz.split("/").pop().replace(/_/g," "),p.n]);
+    $("placesHead").textContent=`${cname(SEL,P)}: ${fmt(((P.countries||[]).find(c=>c.cc===SEL)||{}).n||0)} players`;
+    rows(zs.length?zs:[],"places","var(--amber)");if(!zs.length)$("places").innerHTML=`<p class="note">no players from here yet</p>`;
+    $("places").insertAdjacentHTML("beforeend",`<p class="note"><a href="#" id="clearSel">show all places</a></p>`);$("clearSel").onclick=e=>{e.preventDefault();SEL=null;drawMap()};}
+  else{$("placesHead").textContent="Top places";rows((P.countries||[]).slice(0,10).map(c=>[c.name,c.n,c.cc]),"places","var(--amber)")}
+  rows(["Eastern","Central","Mountain","Pacific","Alaska","Hawaii"].filter(k=>(P.us||{})[k]).map(k=>[k,P.us[k]]),"us","var(--t1)");
+  for(const r of document.querySelectorAll("#places [data-pick]")){const go=()=>{SEL=r.dataset.pick;drawMap()};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}}
+}
+
+function drawDist(){
+  const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const sc=t.scores||{};
+  const keys=[];for(let b=0;b<=700;b+=50)keys.push(b);const v=keys.map(k=>sc[k]||0),max=Math.max(1,...v);
+  const col=b=>b>=600?"var(--t5)":b>=450?"var(--t4)":b>=300?"var(--t3)":b>=150?"var(--t1)":"var(--t0)";
+  $("distSub").textContent=`game #${t.num}: complete games, middle 80% between ${fmt(t.p10)} and ${fmt(t.p90)}`;
+  chart($("dist"),(W,H)=>{const p={l:6,r:6,t:22,b:24},bw=(W-p.l-p.r)/keys.length,ch=H-p.t-p.b,small=W<420;
+    $("dist").innerHTML=v.map((n,i)=>{const h=Math.max(n?2:0,n/max*ch),x=p.l+i*bw+bw*.12,y=p.t+ch-h;
+      return `<rect x="${x}" y="${y}" width="${bw*.76}" height="${h}" rx="2" fill="${col(keys[i])}"><title>${keys[i]}–${keys[i]+49}: ${fmt(n)}</title></rect>`+
+      ((!small||i%2===0)?`<text x="${x+bw*.38}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${keys[i]}</text>`:"")}).join("")});
+}
+function drawSocial(){
+  const s=S.social||{},posts=s.posts||[];const tot=posts.reduce((a,p)=>a+(p.views||0),0);
+  const f=s.followers,fd=(f&&f.days)||[],t=S.days.find(d=>d.live)||S.days[S.days.length-1];
+  const asOf=s.as_of?new Date(s.as_of).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":"";
+  const tiles=[[fmt(tot),`social views${asOf?", as of "+asOf:""}`]];
+  if(fd.length)tiles.push([fmt(fd[fd.length-1].n),`${esc(f.account)} followers, up from <em>${fmt(fd[0].n)}</em>`]);
+  tiles.push([fmt(t.sharers||0),`tapped share on their result today${t.sharers&&t.finished?`, <em>${Math.round(t.sharers/t.finished*100)}%</em> of finishers`:""}`]);
+  $("growTiles").innerHTML=tiles.map(([b,x])=>`<div class="tile"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
+  $("social").innerHTML=posts.map(p=>{const name=esc(p.post||p.account);const link=/^https:\/\//.test(p.url||"")?`<a href="${esc(p.url)}">${name}</a>`:name;
+    return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${link}<br><span class="note" style="margin:0">${esc(p.platform)} · ${esc(p.account)}${p.likes?` · ${fmt(p.likes)} likes`:""}${p.reposts?` · ${fmt(p.reposts)} reposts`:""}</span></span><span class="v">${fmt(p.views||0)}</span></div>`}).join("");
+  $("socialNote").textContent=(s.note||"")+" Share taps started counting 10:20 AM ET Dec 8.";
+}
+function drawPrompts(){
+  const t=S.days.find(d=>d.live)||S.days[S.days.length-1];const ps=t.prompts||[];
+  if(!ps.length){$("prompts").innerHTML="";$("promptsEmpty").innerHTML=`<div class="empty">Per-prompt answer times show up once the stats step is run in Supabase (they come from the guess log, which the public key can't read yet).</div>`;return}
+  $("promptsEmpty").innerHTML="";
+  $("prompts").innerHTML=`<thead><tr><th>Round</th><th>Prompt</th><th class="n">Avg answer</th><th class="n">Brick %</th><th class="n">Plays</th></tr></thead><tbody>`+
+    ps.map(p=>`<tr><td>${(p.round??0)+1}</td><td>${esc(p.q||p.prompt)}</td><td class="n">${secs(p.ms_avg)}</td><td class="n">${esc(p.brick_pct)}%</td><td class="n">${fmt(p.plays)}</td></tr>`).join("")+"</tbody>";
+}
+function drawHE(){
+  const ps=[];for(const d of S.days)if(!d.live)for(const p of d.prompts||[])ps.push({...p,num:d.num,day:d.day});
+  if(!ps.length){$("he").innerHTML=`<p class="note">fills in after the first full day of prompt stats</p>`;return}
+  ps.sort((a,b)=>b.brick_pct-a.brick_pct);const h=ps[0],e=ps[ps.length-1];
+  const tile=(p,label,c)=>`<div class="tile"><b style="color:${c}">${esc(p.brick_pct)}%</b><span><em>bricked</em> · ${label} · game #${p.num}, ${esc(dlabel(p.day))}, round ${(p.round??0)+1}</span><span style="color:var(--chalk);font-size:16px;margin-top:6px">${esc(p.q||p.prompt)}</span></div>`;
+  $("he").innerHTML=tile(h,"hardest so far","var(--red)")+tile(e,"easiest so far","var(--turf)");
+}
+function drawCurve(){
+  const days=S.days.filter(d=>(d.quit||[]).length);if(!days.length){$("curveFig").hidden=true;return}
+  const cols=["var(--t1)","var(--t3)","var(--t4)","var(--turf)","var(--t2)","var(--t0)"];
+  const lines=days.map((d,i)=>{const n=r=>(d.quit.find(x=>x.done===r)||{players:0}).players;const tot=d.quit.reduce((a,x)=>a+x.players,0)||1;
+    const pts=[];let still=tot;for(let r=1;r<=7;r++){pts.push(still/tot);still-=n(r)}
+    return{d,pts,end:n(7)/tot,c:d.live?"var(--amber)":cols[i%cols.length]}});
+  chart($("curve"),(W,H)=>{const p={l:44,r:34,t:16,b:30},cw=W-p.l-p.r,ch=H-p.t-p.b,x=r=>p.l+(r-1)/6*cw,y=v=>p.t+(1-v)*ch;
+    let g="";for(const v of [0,.25,.5,.75,1])g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1d2a4c"></line><text x="${p.l-8}" y="${y(v)+4}" fill="var(--dim)" font-size="12" text-anchor="end" font-family="Inter">${v*100}%</text>`;
+    for(let r=1;r<=7;r++)g+=`<text x="${x(r)}" y="${H-8}" fill="var(--dim)" font-size="12" text-anchor="middle" font-family="Inter">${W<480?"r":"round "}${r}</text>`;
+    for(const L of lines){g+=`<polyline points="${L.pts.map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="${L.c}" stroke-width="${L.d.live?3:2}" stroke-linejoin="round"></polyline>`+
+      L.pts.map((v,i)=>`<circle cx="${x(i+1)}" cy="${y(v)}" r="3.5" fill="${L.c}"><title>game #${L.d.num}, round ${i+1}: ${Math.round(v*100)}% still playing</title></circle>`).join("")}
+    const fin=lines.filter(L=>!L.d.live);if(fin.length&&lines.some(L=>L.d.live)){const avg=[0,1,2,3,4,5,6].map(i=>fin.reduce((a,L)=>a+L.pts[i],0)/fin.length);
+      g+=`<polyline points="${avg.map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 6" opacity=".55"><title>projection for today: where finished days ended up</title></polyline>`+
+        `<text x="${x(7)-4}" y="${y(avg[6])-10}" fill="var(--amber)" opacity=".7" font-size="12" text-anchor="end" font-family="Inter">projected ${Math.round(avg[6]*100)}%</text>`}
+    $("curve").innerHTML=g});
+  $("curveKey").innerHTML=lines.map(L=>`<div class="row" style="grid-template-columns:18px minmax(0,1fr)"><span style="display:block;width:14px;height:4px;background:${L.c}"></span><span>game #${L.d.num} · ${esc(dlabel(L.d.day))}${L.d.live?" (live)":""}: <em>${Math.round(L.end*100)}%</em> finished${L.d.returning!=null&&L.d.prev_players>50?`, <em>${Math.round(L.d.returning/L.d.prev_players*100)}%</em> of the day before came back`:""}</span></div>`).join("");
+}
+function drawWeb(){
+  const ds=S.days;const pairs=[];for(let i=1;i<ds.length;i++){const d=ds[i],y=ds[i-1];if(d.returning!=null&&y.players>50)pairs.push({from:y,to:d,n:d.returning,pct:d.returning/y.players})}
+  const t=ds[ds.length-1];const back=t.returning||0;
+  $("webTiles").innerHTML=[[fmt(back),`players today who also played yesterday`],[t.players?Math.round(back/t.players*100)+"%":"–","of today's players are returning"],[pairs.length?Math.round(pairs[pairs.length-1].pct*100)+"%":"–","of yesterday's players came back today"]].map(([b,x])=>`<div class="tile"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
+  if(!pairs.length){$("web").innerHTML=`<p class="note">fills in after the first full day</p>`;return}
+  $("web").innerHTML=pairs.map(p=>`<div class="row" style="grid-template-columns:minmax(0,12em) minmax(0,1fr) auto"><span>game #${p.from.num} → #${p.to.num}${p.to.live?" (so far)":""}</span><span class="bar"><i style="width:${(p.pct*100).toFixed(1)}%;background:var(--turf)"></i></span><span class="v">${Math.round(p.pct*100)}% · ${fmt(p.n)} of ${fmt(p.from.players)}</span></div>`).join("");
+  const m=pairs.filter(p=>!p.to.live),use=m.length?m:pairs,d1=use.reduce((a,p)=>a+p.pct,0)/use.length;
+  const proj=[1,d1];for(let t=2;t<=7;t++)proj.push(d1*Math.pow(t,-0.5));
+  chart($("webCurve"),(W,H)=>{const p={l:44,r:34,t:16,b:30},cw=W-p.l-p.r,ch=H-p.t-p.b,x=t=>p.l+t/7*cw,y=v=>p.t+(1-v)*ch;
+    let g="";for(const v of [0,.25,.5,.75,1])g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1d2a4c"></line><text x="${p.l-8}" y="${y(v)+4}" fill="var(--dim)" font-size="12" text-anchor="end" font-family="Inter">${v*100}%</text>`;
+    for(let t=0;t<=7;t++)g+=`<text x="${x(t)}" y="${H-8}" fill="var(--dim)" font-size="12" text-anchor="middle" font-family="Inter">${t===0?"first game":(W<480?"d":"day ")+t}</text>`;
+    g+=`<defs><linearGradient id="fadeW" x1="0" x2="1"><stop offset="0" stop-color="#4fd36a" stop-opacity=".22"></stop><stop offset="1" stop-color="#4fd36a" stop-opacity="0"></stop></linearGradient></defs>`;
+    g+=`<polygon points="${proj.slice(1).map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")} ${x(7)},${y(0)} ${x(1)},${y(0)}" fill="url(#fadeW)"></polygon>`;
+    g+=`<polyline points="${proj.slice(1).map((v,i)=>`${x(i+1)},${y(v)}`).join(" ")}" fill="none" stroke="var(--turf)" stroke-width="2" stroke-dasharray="6 6" opacity=".6"></polyline>`;
+    g+=`<polyline points="${x(0)},${y(1)} ${x(1)},${y(d1)}" fill="none" stroke="var(--turf)" stroke-width="3"></polyline>`;
+    g+=`<circle cx="${x(0)}" cy="${y(1)}" r="4" fill="var(--turf)"></circle><circle cx="${x(1)}" cy="${y(d1)}" r="4" fill="var(--turf)"><title>measured: ${Math.round(d1*100)}% came back the next day</title></circle>`;
+    g+=`<text x="${x(1)+8}" y="${y(d1)-8}" fill="var(--chalk)" font-size="13" font-family="Inter">${Math.round(d1*100)}% next day</text><text x="${x(7)-4}" y="${y(proj[7])-10}" fill="var(--turf)" opacity=".75" font-size="12" text-anchor="end" font-family="Inter">projected ${Math.round(proj[7]*100)}% by day 7</text>`;
+    $("webCurve").innerHTML=g});
+  $("webNote").textContent="Solid = measured. Dotted and faded = projection, assuming the usual daily-game fade (return rate falls with the square root of days), replaced by real numbers as days pass. Counted by anonymous device id, so the same person on a new phone or a private window counts as new. Today's number keeps growing until midnight.";
+}
+function drawQuit(){
+  const t=[...S.days].reverse().find(d=>!d.live&&(d.quit||[]).length);
+  if(!t){$("quitFig").hidden=true;$("quitNote").textContent="fills in after the first full day";return}
+  const q=t.quit.filter(x=>x.done<7),fin=(t.quit.find(x=>x.done===7)||{}).players||0,tot=q.reduce((a,x)=>a+x.players,0)+fin;
+  $("quitSub").textContent=`game #${t.num} (${dlabel(t.day)}): ${fmt(tot-fin)} of ${fmt(tot)} players stopped before the end`;
+  const m=Math.max(1,...q.map(x=>x.players));
+  $("quit").innerHTML=q.map(x=>`<div class="row" style="grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto"><span>after round ${x.done}</span><span class="bar"><i style="width:${(x.players/m*100).toFixed(1)}%;background:var(--red)"></i></span><span class="v">${fmt(x.players)} · ${esc(x.last_brick_pct)}% had just bricked</span></div>`).join("");
+  const avgB=q.length?q.reduce((a,x)=>a+x.round_brick_pct*x.players,0)/Math.max(1,q.reduce((a,x)=>a+x.players,0)):0;
+  $("quitNote").textContent=`For comparison, the brick rate on those same rounds was ${avgB.toFixed(0)}% for everyone. People who open the game and leave before answering anything aren't logged.`;
+}
+function drawFollow(){
+  const f=(S.social||{}).followers;if(!f||!(f.days||[]).length){$("follow").innerHTML="";return}
+  const ds=f.days,max=Math.max(...ds.map(x=>x.n)),first=ds[0].n,last=ds[ds.length-1].n;
+  chart($("follow"),(W,H)=>{const p={l:8,r:8,t:24,b:24},bw=(W-p.l-p.r)/ds.length,ch=H-p.t-p.b;
+    $("follow").innerHTML=ds.map((x,i)=>{const h=Math.max(2,x.n/max*ch),xx=p.l+i*bw+bw*.18,y=p.t+ch-h;const [yy,mm,dd]=x.date.split("-").map(Number);
+      return `<rect x="${xx}" y="${y}" width="${bw*.64}" height="${h}" rx="2" fill="${i===ds.length-1?"var(--amber)":"var(--t3)"}"></rect><text x="${xx+bw*.32}" y="${y-6}" fill="var(--chalk)" font-size="18" text-anchor="middle" font-family="VT323">${fmt(x.n)}</text><text x="${xx+bw*.32}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${new Date(yy,mm-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</text>`}).join("")});
+  $("followNote").textContent=`${f.account} followers by day on ${f.platform}, +${fmt(last-first)} since Dec 2. Today is so far.`;
+}
+function refGroup(k){
+  if(/^(t\.co|x\.com|twitter\.com|x app|com\.twitter\.android|mobile\.twitter\.com)$/.test(k))return "X";
+  if(/instagram/.test(k)||k==="ig")return "Instagram";
+  if(/^[0-9.]+$/.test(k)||k==="localhost")return "Other";
+  if(/facebook|fb\.com/.test(k))return "Facebook";
+  if(/tiktok/.test(k))return "TikTok";
+  if(/reddit/.test(k))return "Reddit";
+  if(/threads\.net/.test(k))return "Threads";
+  if(/bsky|bluesky/.test(k))return "Bluesky";
+  if(/linkedin|lnkd\.in/.test(k))return "LinkedIn";
+  if(/snapchat/.test(k))return "Snapchat";
+  if(/discord/.test(k))return "Discord";
+  if(/slack|teams|microsoft|whatsapp|telegram|messenger/.test(k))return "Work and chat apps";
+  if(/(^|\.)google\./.test(k)||/googlequicksearch|com\.google/.test(k))return "Google search";
+  if(/bing|duckduckgo|yahoo|ecosia|brave|yandex|baidu|startpage|qwant/.test(k))return "Other search engines";
+  if(/dle|puzzle|daily-?games|playdaily|arcade|itch\.io|crazygames|poki|wordgames/.test(k))return "Game directory: "+k;
+  if(k==="direct")return "Direct, texts and typed links";
+  if(k==="phone app")return "Scorillion app";
+  return k;
+}
+function drawRef(){
+  const tot={},today={},hosts={};let n=0,nt=0;const last=S.days[S.days.length-1];
+  for(const d of S.days)for(const[k,v]of Object.entries(d.ref||{})){if(k==="?")continue;const g=refGroup(k);tot[g]=(tot[g]||0)+v;n+=v;(hosts[g]=hosts[g]||{})[k]=(hosts[g][k]||0)+v;if(d===last){today[g]=(today[g]||0)+v;nt+=v}}
+  if(!n){$("ref").innerHTML=`<div class="empty">Counting starts now. Each new player's source is saved from here on.</div>`;return}
+  const rows=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,14),m=rows[0][1];
+  const det=g=>{const h=Object.entries(hosts[g]);return h.length>1?` <small style="opacity:.6">(${h.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>esc(k)).join(", ")})</small>`:""};
+  $("ref").innerHTML=rows.map(([k,v])=>`<div class="row"><span>${esc(k)}${det(k)}</span><span class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:var(--t3)"></i></span><span class="v">${Math.round(v/n*100)}% · ${fmt(v)}${nt?` · today ${fmt(today[k]||0)}`:""}</span></div>`).join("");
+  $("refSub").textContent=`the site or app that sent each new player, ${fmt(n)} players since Dec 8. Game directories show up by name as soon as one sends a player.`;
+}
+function render(){
+  for(const o of ro.splice(0))o.disconnect();
+  $("status").textContent="";
+  const up=new Date(S.updated_at);const age=(Date.now()-up)/6e4;
+  $("live").classList.toggle("off",age>40);$("liveTxt").textContent=(age>40?"last update ":"updated ")+up.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET";
+  for(const f of [drawBoard,drawHours,drawDays,drawMap,drawSocial,drawFollow,drawHE,drawQuit,drawCurve,drawWeb,drawRef]){try{f()}catch(e){console.error(e)}}
+}
+async function load(){
+  $("status").className="status";$("status").textContent="pulling the latest numbers…";
+  try{const r=await fetch("stats.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw r.status;S=await r.json();render();
+    $("status").textContent="numbers update about once an hour";}
+  catch(e){$("status").className="status err";$("status").textContent="couldn't load the numbers. try Reload in a minute."}
+}
+$("reload").addEventListener("click",load);
+load();setInterval(load,5*60e3);
+}
+</script>
+</body></html>

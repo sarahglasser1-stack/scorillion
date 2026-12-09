@@ -3,6 +3,7 @@
 -- Two views, both counted per device:
 --   players   = everyone who started (played at least one prompt): how many came back on each later day
 --   finishers = only devices that finished all 7 rounds on their first day: how many of them came back
+--               (finishers_finished: how many of them came back and finished that day's game too)
 -- Plus a day-to-day line: of each day's finishers, how many played the next day, and how many finished it too.
 -- dash_pd keeps one row per device per day, so the numbers survive the nightly trim of the guess log.
 -- No player ids leave the database.
@@ -26,8 +27,8 @@ begin
   on conflict (player, day) do update set done = dash_pd.done or excluded.done;
   insert into dash_cache(day, stats)
   select 'cohorts', jsonb_build_object(
-    'cohorts', (select coalesce(jsonb_agg(jsonb_build_object('cohort', c, 'day', day, 'players', n, 'finishers', nf) order by c, day), '[]')
-      from (select f.c, p.day, count(*) as n, count(*) filter (where f.fin) as nf
+    'cohorts', (select coalesce(jsonb_agg(jsonb_build_object('cohort', c, 'day', day, 'players', n, 'finishers', nf, 'finishers_finished', nff) order by c, day), '[]')
+      from (select f.c, p.day, count(*) as n, count(*) filter (where f.fin) as nf, count(*) filter (where f.fin and p.done) as nff
             from dash_pd p
             join (select distinct on (player) player, day as c, done as fin from dash_pd order by player, day) f using (player)
             group by 1, 2) x),

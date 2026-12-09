@@ -57,7 +57,13 @@ def add(g):
         dec = collections.defaultdict(set)
         for n, r in hrows.items():
             if r['lg'] == 'nba' and str(r['frm']).isdigit() and int(r['frm']) >= 1970: dec[str(r['frm'])[:3] + '0s'].add(n)
-        FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who debuted in the {v}.', hint='Their first NBA season started that decade.',
+        # Sarah, Dec 9: say "played", not "debuted": anyone with a season (by start year) in the decade; the prompt set stays as it was
+        for n, r in hrows.items():
+            a, b = str(r['frm']), str(r.get('to', r['frm']))
+            if r['lg'] == 'nba' and a.isdigit() and b.isdigit():
+                for y in range(int(a), int(b) + 1):
+                    if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(n)
+        FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who played in the {v}.', hint='Any season that started in that decade.',
                          people=g['hpeople'] | {n: htier(n) for s in dec.values() for n in s}, variants=dec, known=5))
 
     # ---------- NHL (NHL.com) ----------
@@ -80,7 +86,12 @@ def add(g):
         for f in NR:
             y = f[7] if f[2] != 'G' else f[6]
             if y.isdigit() and int(y) >= 1970: dec[y[:3] + '0s'].add(f[1])
-        FAMS.append(dict(fam='nhl_decade', label='NHL by decade', q='Name an NHL player who debuted in the {v}.', hint='Their first NHL season started that decade.',
+        for f in NR:   # played in the decade (first..last season), same prompt set
+            a, b = (f[7], f[8]) if f[2] != 'G' else (f[6], f[7])
+            if a.isdigit() and b.isdigit():
+                for y in range(int(a), int(b) + 1):
+                    if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(f[1])
+        FAMS.append(dict(fam='nhl_decade', label='NHL by decade', q='Name an NHL player who played in the {v}.', hint='Any season that started in that decade.',
                          people=npeople, variants=dec, known=5))
 
     # ---------- Premier League (premierleague.com) ----------
@@ -95,8 +106,12 @@ def add(g):
         dec = collections.defaultdict(set)
         for f in rows:
             if f[4].isdigit(): dec[f[4][:3] + '0s'].add(f[1])
-        FAMS.append(dict(fam='epl_decade', label='Premier League by decade', q='Name a player who made his Premier League debut in the {v}.',
-                         hint='First Premier League appearance in that decade.', people=ppeople, variants=dec, known=5))
+        for f in rows:   # played in the decade (first..last season), same prompt set
+            if f[4].isdigit() and f[5].isdigit():
+                for y in range(int(f[4]), int(f[5]) + 1):
+                    if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(f[1])
+        FAMS.append(dict(fam='epl_decade', label='Premier League by decade', q='Name a player who played in the Premier League in the {v}.',
+                         hint='Any Premier League season that started in that decade.', people=ppeople, variants=dec, known=5))
 
     # ---------- MLB (Lahman through 2021 + MLB Stats API 2022 to now) ----------
     bat, pit, P, mname, mtier, mpeople, REC = g['bat'], g['pit'], g['P'], g['mname'], g['mtier'], g['mpeople'], g.get('REC', {})
@@ -1534,7 +1549,9 @@ def add(g):
               ('Jazz', 'Utah Jazz', 'Lakers', 'Los Angeles Lakers'), ('Kings', 'Sacramento Kings', 'Warriors', 'Golden State Warriors'), ('Trail Blazers', 'Portland Trail Blazers', 'Lakers', 'Los Angeles Lakers'),
               ('Jazz', 'Utah Jazz', 'Suns', 'Phoenix Suns'), ('Celtics', 'Boston Celtics', 'Pistons', 'Detroit Pistons'), ('Magic', 'Orlando Magic', 'Lakers', 'Los Angeles Lakers'),
               ('Raptors', 'Toronto Raptors', 'Knicks', 'New York Knicks'), ('Rockets', 'Houston Rockets', 'Knicks', 'New York Knicks'), ('Bulls', 'Chicago Bulls', 'Cavaliers', 'Cleveland Cavaliers'),
-              ('Bucks', 'Milwaukee Bucks', 'Celtics', 'Boston Celtics'), ('76ers', 'Philadelphia 76ers', 'Heat', 'Miami Heat'), ('Nets', 'Brooklyn Nets', '76ers', 'Philadelphia 76ers')]
+              ('Bucks', 'Milwaukee Bucks', 'Celtics', 'Boston Celtics'), ('76ers', 'Philadelphia 76ers', 'Heat', 'Miami Heat'), ('Nets', 'Brooklyn Nets', '76ers', 'Philadelphia 76ers'),
+              ('Pacers', 'Indiana Pacers', 'Celtics', 'Boston Celtics'), ('Pacers', 'Indiana Pacers', 'Bulls', 'Chicago Bulls'), ('Hawks', 'Atlanta Hawks', 'Bulls', 'Chicago Bulls'), ('Magic', 'Orlando Magic', 'Celtics', 'Boston Celtics'), ('Magic', 'Orlando Magic', 'Knicks', 'New York Knicks'), ('Raptors', 'Toronto Raptors', 'Celtics', 'Boston Celtics'), ('Raptors', 'Toronto Raptors', 'Lakers', 'Los Angeles Lakers'), ('Grizzlies', 'Memphis Grizzlies', 'Lakers', 'Los Angeles Lakers'), ('Wizards', 'Washington Wizards', 'Bulls', 'Chicago Bulls'), ('Wizards', 'Washington Wizards', 'Knicks', 'New York Knicks'), ('Timberwolves', 'Minnesota Timberwolves', 'Celtics', 'Boston Celtics'), ('Timberwolves', 'Minnesota Timberwolves', 'Lakers', 'Los Angeles Lakers'), ('Jazz', 'Utah Jazz', 'Celtics', 'Boston Celtics'), ('Nuggets', 'Denver Nuggets', 'Knicks', 'New York Knicks'), ('Thunder (or SuperSonics)', 'Oklahoma City Thunder', 'Warriors', 'Golden State Warriors'), ('Trail Blazers', 'Portland Trail Blazers', 'Celtics', 'Boston Celtics'), ('Suns', 'Phoenix Suns', 'Heat', 'Miami Heat'), ('Spurs', 'San Antonio Spurs', 'Warriors', 'Golden State Warriors'), ('Bucks', 'Milwaukee Bucks', 'Lakers', 'Los Angeles Lakers'), ('76ers', 'Philadelphia 76ers', 'Bulls', 'Chicago Bulls'), ('Clippers', 'LA Clippers', 'Celtics', 'Boston Celtics'), ('Pelicans', 'New Orleans Pelicans', 'Lakers', 'Los Angeles Lakers'), ('Nets', 'Brooklyn Nets', 'Lakers', 'Los Angeles Lakers'), ('Heat', 'Miami Heat', 'Warriors', 'Golden State Warriors'),
+              ('Pistons', 'Detroit Pistons', 'Heat', 'Miami Heat'), ('Cavaliers', 'Cleveland Cavaliers', 'Knicks', 'New York Knicks'), ('Rockets', 'Houston Rockets', 'Celtics', 'Boston Celtics'), ('Rockets', 'Houston Rockets', 'Mavericks', 'Dallas Mavericks'), ('Suns', 'Phoenix Suns', 'Mavericks', 'Dallas Mavericks'), ('Suns', 'Phoenix Suns', 'Knicks', 'New York Knicks'), ('Kings', 'Sacramento Kings', 'Celtics', 'Boston Celtics'), ('Bucks', 'Milwaukee Bucks', 'Knicks', 'New York Knicks'), ('Warriors', 'Golden State Warriors', 'Knicks', 'New York Knicks'), ('Warriors', 'Golden State Warriors', 'Mavericks', 'Dallas Mavericks'), ('Hawks', 'Atlanta Hawks', 'Lakers', 'Los Angeles Lakers'), ('Rockets', 'Houston Rockets', 'Nuggets', 'Denver Nuggets')]
         fpset = lambda t: {x for x in NBF.get(t, '').split(';') if x} | fam_v('nba_team', t)
         bpv = {f'{a} and {b}': fpset(x) & fpset(y) for a, x, b, y in BP}
         FAMS.append(dict(fam='nba_pair', label='Both sides', q='Name a player who has played for both the {v} (any era).', hint='Franchise history counts.',
@@ -1587,8 +1604,8 @@ def add(g):
         [(r['display_name'], nfl_tier(r)) for r in nfl if SAF & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def',
         warm=['Ed Reed', 'Troy Polamalu', 'Brian Dawkins', 'Kam Chancellor', 'Earl Thomas', 'Derwin James', 'Kyle Hamilton', 'Minkah Fitzpatrick'])
     if PR:
-        cat('pl_deb00', 'Premier League', 'Name a player who made his Premier League debut in 2000-01 or later.', 'First Premier League appearance in the 2000-01 season or after.',
-            [(f[1], ppeople.get(f[1], 3)) for f in PR if f[1] in ppeople and f[4].isdigit() and int(f[4]) >= 2000], fam='epl_decade',
+        cat('pl_deb00', 'Premier League', 'Name a player who played in the Premier League in 2000-01 or later.', 'Any Premier League season from 2000-01 on.',
+            [(f[1], ppeople.get(f[1], 3)) for f in PR if f[1] in ppeople and f[5].isdigit() and int(f[5]) >= 2000], fam='epl_decade',
             warm=['Cristiano Ronaldo', 'Wayne Rooney', 'Mohamed Salah', 'Erling Haaland', 'Harry Kane', 'Sergio Aguero', 'Didier Drogba', 'Kevin De Bruyne'])
     EAST = ['Boston Bruins', 'Buffalo Sabres', 'Detroit Red Wings', 'Florida Panthers', 'Montreal Canadiens', 'Ottawa Senators', 'Tampa Bay Lightning',
             'Toronto Maple Leafs', 'Carolina Hurricanes', 'Columbus Blue Jackets', 'New Jersey Devils', 'New York Islanders', 'New York Rangers',

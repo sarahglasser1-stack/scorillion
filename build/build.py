@@ -344,8 +344,31 @@ def _oclean(n):
     return n
 # oly.csv lost every non-ASCII letter ('Ireen Wst'); put them back from Olympedia names (data/oly_names_fix.json)
 OFIX = json.load(open(D + 'oly_names_fix.json', encoding='utf-8'))
+# Dec 9: oly.csv has full legal names, and first + last drops the name people know (Yolanda Gail Devers -> "Yolanda Devers",
+# William Bruce Jenner, Delorez Florence Griffith Joyner). oraw_alts() gives the middle-name forms; a star listed in ostar
+# under one of them takes that name, and the cats also accept every form.
+def _oraw(n):
+    n = re.sub(r'\s*\(.*?\)', '', n); n = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', '', n).replace('"', '').strip()
+    return n.split()
+def oraw_alts(raw):
+    t = _oraw(raw)
+    if len(t) < 3: return []
+    mid = [w for w in t[1:-1] if len(w.strip('.')) > 1 and not re.search(r'(vich|vych|ovna|evna|yevna|ivna|ich|oglu|ogly|kyzy)$', w, re.I)]
+    a = [w + ' ' + t[-1] for w in mid] + [w + ' ' + t[-2] for w in mid if w != t[-2]] + [t[0] + ' ' + t[-2]]
+    return [x for x in dict.fromkeys(a) if x.split()[0] != x.split()[-1]]
+STARK = {}
+for t, s in ostar.items():
+    for x in s.split(';'):
+        x = x.strip()
+        if x and 'dupe' not in x: STARK.setdefault(key(x), x)
 def oclean(n):
-    n = _oclean(n); return OFIX.get(n, n)
+    raw = n; n = OFIX.get(_oclean(n), _oclean(n))
+    if key(n) not in STARK and fl_key(n) not in ostar_name:
+        t = _oraw(raw)
+        for a in oraw_alts(raw) + [' '.join(t[1:]), ' '.join(t[1:-1][-1:] + t[-1:])]:
+            if key(a) in STARK: return STARK[key(a)]
+    return n
+OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Florence Griffith Joyner': ['Flo-Jo', 'Flo Jo', 'FloJo', 'Florence Griffith-Joyner']}
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
@@ -367,9 +390,13 @@ def ocat(cid, label, q, hint, pred):
     for i, ms in med.items():
         r = ath[i]
         if pred(r, ms):
-            n = oclean(r['Name']); al = oalts(n)
+            n = oclean(r['Name']); al = oalts(n) + [x for x in oraw_alts(r['Name']) if key(x) != key(n)] + OAKA.get(n, [])
+            if n != OFIX.get(_oclean(r['Name']), _oclean(r['Name'])): al = [OFIX.get(_oclean(r['Name']), _oclean(r['Name']))] + al
             if fl_key(n) in ostar_name and ostar_name[fl_key(n)] != n: al = [n] + al; n = ostar_name[fl_key(n)]
             c.add(n, otier(i), al)
+    names = {key(e[0]) for e in c.e.values()}
+    for e in c.e.values():   # a middle-name form never shadows another medalist's own name
+        e[2:] = [x for x in e[2:] if key(x) not in names or key(x) == key(e[0])]
     return c
 CATS.append(ocat('oly_gold', 'Olympic gold', 'Name an Olympic gold medalist.', 'Summer or Winter, any sport, 1896 to Milano Cortina 2026.', lambda r, ms: any(m[2] == 'Gold' for m in ms)))
 CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: r['Sport'] == 'Athletics'))

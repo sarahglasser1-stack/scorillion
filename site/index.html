@@ -626,6 +626,8 @@ function judge(idx,input,noNick){
     return {type:"hit",e};}
   // team prompts: a nickname of two words or more is a full answer (Red Sox, Trail Blazers); shared ones (Sox) aren't
   if(idx.teamNames&&toks.length>=2&&idx.suf.has(k)){const l=idx.suf.get(k);return l.length===1?{type:"hit",e:l[0]}:{type:"ambiguous"}}
+  // a numbered edition of a game counts as the franchise ("madden 25", "fifa 12", "nba 2k24" -> Madden NFL, FIFA, NBA 2K)
+  if(idx.pid==="vgames"){const n0=norm(input);for(const v of [n0.replace(/\s*'?\d{2,4}$/,""),n0.replace(/(2k)\s*\d{1,2}$/,"$1"),n0.replace(/\s*(20)?\d{2}$/,"").replace(/(2k)\s*\d{1,2}$/,"$1")]){const k3=keyOf(v);if(k3&&k3!==k&&idx.exact.has(k3))return {type:"hit",e:idx.exact.get(k3)}}}
   // "azteca stadium" -> Estadio Azteca: drop generic venue/club words and try again
   {const G=/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|colosseum|garden|gardens|bowl|fc|cf|club)\b/g;
    const k2=keyOf(norm(input).replace(G," "));

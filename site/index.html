@@ -832,12 +832,14 @@ const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   return m})();
 function noteQ(q,key){if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");
   const t=QNOTE[key];return t&&!q.includes("(")?q.replace(/\.$/," "+t+"."):q}
+// a decade always spells out its years: "the 1980s" reads "the 1980s (1980-1989)"
+const decQ=q=>q.replace(/\b(\d{3})0s\b(?!\s*\()/g,(m,a)=>`${a}0s (${a}0-${a}9)`);
 function allPrompts(){
-  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, nq=(q,k)=>noteOn?noteQ(q,k):q;
+  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, nq=(q,k)=>decQ(noteOn?noteQ(q,k):q);
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",f.fam==="nba_drdec"&&/^\d{3}0s$/.test(v)?`${v} (${v.slice(0,4)}-${v.slice(2,3)}9)`:v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 

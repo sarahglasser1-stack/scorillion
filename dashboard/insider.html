@@ -328,13 +328,34 @@ function drawFollow(){
       return `<rect x="${xx}" y="${y}" width="${bw*.64}" height="${h}" rx="2" fill="${i===ds.length-1?"var(--amber)":"var(--t3)"}"></rect><text x="${xx+bw*.32}" y="${y-6}" fill="var(--chalk)" font-size="18" text-anchor="middle" font-family="VT323">${fmt(x.n)}</text><text x="${xx+bw*.32}" y="${H-7}" fill="var(--dim)" font-size="13" text-anchor="middle" font-family="Inter">${new Date(yy,mm-1,dd).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</text>`}).join("")});
   $("followNote").textContent=`${f.account} followers by day on ${f.platform}, +${fmt(last-first)} since Dec 2. Today is so far.`;
 }
+function refGroup(k){
+  if(/^(t\.co|x\.com|twitter\.com|x app|com\.twitter\.android|mobile\.twitter\.com)$/.test(k))return "X";
+  if(/instagram/.test(k)||k==="ig")return "Instagram";
+  if(/^[0-9.]+$/.test(k)||k==="localhost")return "Other";
+  if(/facebook|fb\.com/.test(k))return "Facebook";
+  if(/tiktok/.test(k))return "TikTok";
+  if(/reddit/.test(k))return "Reddit";
+  if(/threads\.net/.test(k))return "Threads";
+  if(/bsky|bluesky/.test(k))return "Bluesky";
+  if(/linkedin|lnkd\.in/.test(k))return "LinkedIn";
+  if(/snapchat/.test(k))return "Snapchat";
+  if(/discord/.test(k))return "Discord";
+  if(/slack|teams|microsoft|whatsapp|telegram|messenger/.test(k))return "Work and chat apps";
+  if(/(^|\.)google\./.test(k)||/googlequicksearch|com\.google/.test(k))return "Google search";
+  if(/bing|duckduckgo|yahoo|ecosia|brave|yandex|baidu|startpage|qwant/.test(k))return "Other search engines";
+  if(/dle|puzzle|daily-?games|playdaily|arcade|itch\.io|crazygames|poki|wordgames/.test(k))return "Game directory: "+k;
+  if(k==="direct")return "Direct, texts and typed links";
+  if(k==="phone app")return "Scorillion app";
+  return k;
+}
 function drawRef(){
-  const tot={};let n=0;for(const d of S.days)for(const[k,v]of Object.entries(d.ref||{})){if(k==="?")continue;tot[k]=(tot[k]||0)+v;n+=v}
-  if(!n){$("ref").innerHTML=`<div class="empty">Counting starts now. Each new player's source is saved from here on: a site like x.com or instagram.com, an in-app browser like the Instagram or X app, or direct for typed links and texts.</div>`;return}
-  const name=k=>({"t.co":"X (link)","x app":"X app","instagram app":"Instagram app","l.instagram.com":"Instagram (link)","instagram.com":"Instagram (link)","facebook app":"Facebook app","tiktok app":"TikTok app","direct":"direct, texts and typed links","phone app":"Scorillion app"}[k]||k);
-  const rows=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,10),m=rows[0][1];
-  $("ref").innerHTML=rows.map(([k,v])=>`<div class="row"><span>${esc(name(k))}</span><span class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:var(--t3)"></i></span><span class="v">${Math.round(v/n*100)}% · ${fmt(v)}</span></div>`).join("");
-  $("refSub").textContent=`the site or app that sent them, ${fmt(n)} players since it started counting`;
+  const tot={},today={},hosts={};let n=0,nt=0;const last=S.days[S.days.length-1];
+  for(const d of S.days)for(const[k,v]of Object.entries(d.ref||{})){if(k==="?")continue;const g=refGroup(k);tot[g]=(tot[g]||0)+v;n+=v;(hosts[g]=hosts[g]||{})[k]=(hosts[g][k]||0)+v;if(d===last){today[g]=(today[g]||0)+v;nt+=v}}
+  if(!n){$("ref").innerHTML=`<div class="empty">Counting starts now. Each new player's source is saved from here on.</div>`;return}
+  const rows=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,14),m=rows[0][1];
+  const det=g=>{const h=Object.entries(hosts[g]);return h.length>1?` <small style="opacity:.6">(${h.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>esc(k)).join(", ")})</small>`:""};
+  $("ref").innerHTML=rows.map(([k,v])=>`<div class="row"><span>${esc(k)}${det(k)}</span><span class="bar"><i style="width:${(v/m*100).toFixed(1)}%;background:var(--t3)"></i></span><span class="v">${Math.round(v/n*100)}% · ${fmt(v)}${nt?` · today ${fmt(today[k]||0)}`:""}</span></div>`).join("");
+  $("refSub").textContent=`the site or app that sent each new player, ${fmt(n)} players since Dec 8. Game directories show up by name as soon as one sends a player.`;
 }
 function render(){
   for(const o of ro.splice(0))o.disconnect();

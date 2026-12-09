@@ -690,6 +690,13 @@ function judge(idx,input,noNick){
       if(d<bd||(d===bd&&best&&idx.exact.get(key).t<best.t)){bd=d;best=idx.exact.get(key)}}
     if(best&&bd<=max) return {type:"suggest",e:best};
   }
+  // last chance, still only a "did you mean": each name sounds the same or is a slip away on its own
+  // (jack hamm -> Jack Ham, detlef shremp -> Detlef Schrempf); a unique match only
+  if(toks.length>=2){const al=n=>n>=8?2:n>=4?1:0,cl=(a,b)=>{if(!a||!b)return false;if(a===b)return true;const sa=skel(a),sb=skel(b);
+      return (sa===sb&&lev(a,b,3)<=Math.max(1,Math.floor(b.length/3)))||lev(a,b,2)<=al(b.length)||(sb.length>=5&&lev(sa,sb,1)<=1&&lev(a,b,3)<=Math.max(2,Math.floor(b.length/4)))};
+    const t0=toks[0],tr=toks.slice(1).join(""),tl=toks[toks.length-1],c=new Set();
+    for(const es of idx.byLast.values())for(const e of es)if(e._f&&cl(t0,e._f)&&(cl(tr,e._l)||cl(tl,e._l1)))c.add(e);
+    if(c.size===1)return {type:"suggest",e:[...c][0]}}
   if(toks.length===1&&idx.things&&k.length>=4){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length)return {type:"hit",e:firstOf(l)}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};

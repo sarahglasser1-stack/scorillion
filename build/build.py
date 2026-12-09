@@ -500,8 +500,14 @@ for pid, pr in P.items():
 for r in CHAD:
     if r['name_first'] and r['mlb_played_first'] and int(r['mlb_played_first']) >= 2021:   # Lahman 2021.2 stops at the 2020 season
         n = f"{r['name_first']} {r['name_last']}".strip(); deb['2020s'].add(n); mpeople.setdefault(n, 4)
-FAMS.append(dict(fam='mlb_decade', label='MLB by decade', q='Name an MLB player who debuted in the {v}.', hint='Their first big-league game came in that decade.',
-                 people=mpeople, variants={d: v for d, v in deb.items() if len(v) >= 150}))
+# Sarah, Dec 9: say "played", not "debuted": anyone whose first-to-last big-league game span touches the decade; the prompt set stays the debut one
+deb = {d: v for d, v in deb.items() if len(v) >= 150}
+for pid, pr in P.items():
+    if G[pid] > 0 and pr['nameFirst'].strip() and pr['debut'][:4].isdigit() and pr['finalGame'][:4].isdigit():
+        for y in range(int(pr['debut'][:4]), int(pr['finalGame'][:4]) + 1):
+            if str(y)[:3] + '0s' in deb: deb[str(y)[:3] + '0s'].add(mname(pid))
+FAMS.append(dict(fam='mlb_decade', label='MLB by decade', q='Name an MLB player who played in the {v}.', hint='Any big-league game in that decade.',
+                 people=mpeople, variants=deb))
 STATES = {'AL':'Alabama','AZ':'Arizona','AR':'Arkansas','CA':'California','CO':'Colorado','CT':'Connecticut','DE':'Delaware','FL':'Florida','GA':'Georgia','HI':'Hawaii','ID':'Idaho','IL':'Illinois','IN':'Indiana','IA':'Iowa','KS':'Kansas','KY':'Kentucky','LA':'Louisiana','ME':'Maine','MD':'Maryland','MA':'Massachusetts','MI':'Michigan','MN':'Minnesota','MS':'Mississippi','MO':'Missouri','MT':'Montana','NE':'Nebraska','NV':'Nevada','NH':'New Hampshire','NJ':'New Jersey','NM':'New Mexico','NY':'New York','NC':'North Carolina','ND':'North Dakota','OH':'Ohio','OK':'Oklahoma','OR':'Oregon','PA':'Pennsylvania','RI':'Rhode Island','SC':'South Carolina','SD':'South Dakota','TN':'Tennessee','TX':'Texas','UT':'Utah','VT':'Vermont','VA':'Virginia','WA':'Washington State','WV':'West Virginia','WI':'Wisconsin','WY':'Wyoming','DC':'Washington, D.C.'}
 bst = collections.defaultdict(set)
 for pid, pr in P.items():
@@ -526,9 +532,20 @@ for r in nfl:
         for g in {GROUP.get(p) for p in NPOS_ALL.get(r['gsis_id'], [])} - {None}:
             if (g, y[:3] + '0s') in pbase: pdec[(g, y[:3] + '0s')].add(r['display_name'])
 pdec = {k: v for k, v in pdec.items() if k in pbase}
-FAMS.append(dict(fam='nfl_decade', label='NFL by decade', q='Name an NFL player whose rookie season came in the {v}.', hint='Any position.',
-                 people=people, variants={d: v for d, v in rdec.items() if len(v) >= 150}))
-FAMS.append(dict(fam='nfl_posdec', label='NFL eras', q='Name an NFL {v}.', hint='Rookie season in that decade. Any team.',
+# Sarah, Dec 9: say "played", not "debuted": any season from rookie_season to last_season in the decade counts; prompt sets stay the debut ones
+rdec = {d: v for d, v in rdec.items() if len(v) >= 150}
+for r in nfl:
+    a, b = r['rookie_season'], r['last_season'] or r['rookie_season']
+    if not (a.isdigit() and b.isdigit()): continue
+    gs = {GROUP.get(p) for p in {r['position']} | set(NPOS_ALL.get(r['gsis_id'], []))} - {None}
+    for y in range(int(a), int(b) + 1):
+        d = str(y)[:3] + '0s'
+        if d in rdec: rdec[d].add(r['display_name'])
+        for g in gs:
+            if (g, d) in pdec: pdec[(g, d)].add(r['display_name'])
+FAMS.append(dict(fam='nfl_decade', label='NFL by decade', q='Name an NFL player who played in the {v}.', hint='Any position, any season in that decade.',
+                 people=people, variants=rdec))
+FAMS.append(dict(fam='nfl_posdec', label='NFL eras', q='Name an NFL {v}.', hint='Any season in that decade. Any team.',
                  people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60},
                  base={f"{g} who debuted in the {d}": v for (g, d), v in pdec_base.items() if len(v) >= 60}))
 # World Cup by tournament
@@ -683,7 +700,7 @@ if NB:
             except: ppg = 0
             try: yrs = int(f[10] or 0) - int(f[9] or 0) + 1
             except: yrs = 1
-            hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9])
+            hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9], to=f[10])
     def htier(n):
         k = key(n); t = min(hfame.get(k, 9), hfame.get(fl_key(n), 9))
         r = hrows.get(n)
@@ -1206,7 +1223,7 @@ QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84
  'oly_track':'Name an Olympic track and field medalist.','wc':'Name a player who has scored at a World Cup.','wc_nations':'Name a country that has played in a World Cup.',
  'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
  'mlb_ws':'Name a player who has won a World Series.','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
- 'nfl_decade':'Name an NFL player who debuted in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
+ 'nfl_decade':'Name an NFL player who played in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
  'nba_all':'Name anyone who has ever played in the NBA.','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
 for c in outc: c['q'] = QFIX.get(c['id'], c['q'])
 for f in outf: f['q'] = QFIX.get(f['fam'], f['q'])

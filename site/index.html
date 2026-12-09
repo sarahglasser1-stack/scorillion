@@ -835,12 +835,19 @@ const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   return m})();
 function noteQ(q,key){if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");
   const t=QNOTE[key];return t&&!q.includes("(")?q.replace(/\.$/," "+t+"."):q}
+// From WORD_FROM (Dec 9, live mid-day at her request), Sarah Dec 9: never say "debuted" (answer lists are "played in" since then), and every decade spells out its years,
+// e.g. "the 1980s (1980-1989)". The Premier League began in 1992 and nflverse rosters in 1974, so those ranges start there.
+const WORD_FROM=5;
+function wordQ(q,fam){q=q.replace(/ who debuted in the /g," who played in the ");
+  return q.replace(/\b(1[89]\d|20\d)0s\b(?! \()/g,(m,c)=>{const a=+(c+"0");
+    const lo=fam==="epl_decade"&&a===1990?1992:fam==="nfl_decade"&&a===1970?1974:a;
+    return m+(a>=2020?` (${lo} onwards)`:` (${lo}-${a+9})`)})}
 function allPrompts(){
-  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, nq=(q,k)=>noteOn?noteQ(q,k):q;
+  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return wordOn?wordQ(q,k):q};
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",f.fam==="nba_drdec"&&/^\d{3}0s$/.test(v)?`${v} (${v.slice(0,4)}-${v.slice(2,3)}9)`:v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 
@@ -861,6 +868,9 @@ function pickSlate(rand){
 function streak(){const h=new Set(store.get("scorillion-history")||[]);let d=new Date(),n=0;
   if(!h.has(etDate(d))) d=new Date(d.getTime()-864e5);
   while(h.has(etDate(d))){n++;d=new Date(d.getTime()-864e5)}return n}
+// From ORDER2_FROM (Dec 10), Sarah Dec 9: no "harder and harder" feel. Round 1 is still the easiest, then easy and hard
+// take turns: the hardest prompt lands in round 4 and the game ends on a middle one (indices into the easiest-first list).
+const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
 /* Daily slates walk a seeded shuffle of every prompt, so nothing repeats until the whole pool has been used. */
 function slateFor(day){
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
@@ -874,7 +884,7 @@ function slateFor(day){
   const lastVr={};
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
-    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
+    const all=every.filter(p=>p.d<=d&&!draftCut(p,d)&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;
@@ -908,7 +918,7 @@ function slateFor(day){
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
     for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{})){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
     // easiest first, hardest last, still never the same sport twice in a row
-    const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const rest=s.slice().sort((a,b)=>W(b)-W(a)), ord=[];
+    const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const byW=s.slice().sort((a,b)=>W(b)-W(a)), rest=d>=ORDER2_FROM&&byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW, ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
     const dfs=()=>{if(!rest.length)return true;const last=ord.length?ord[ord.length-1].s:null;
       for(let i=0;i<rest.length;i++){if(rest[i].s===last)continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
@@ -919,14 +929,20 @@ function slateFor(day){
 }
 // Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
 // swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
+// Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
+const draftCut=(p,d)=>d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 const SLATE_EDIT={
+  3:{order:["mlb_decade:2020s","venue","h_r20","nfl_college:Penn State","nba_drdec:2010s","nfl_posdec:tight end who debuted in the 2010s","nba_team:New York Knicks"]},   // as played (the wider "played" lists changed the easiest-first weights)
   5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},
   6:{swap:{"wnba_alltime:Las Vegas Aces":"city_lv"}},
-  7:{swap:{"epl_decade:2000s":"pl_deb00"}},
+  7:{swap:{"epl_decade:2000s":"pl_deb00","nba_drdec:2020s":"nba_conf:NBA Eastern Conference"}},
   8:{swap:{"oly_sport:boxing":"oly_nomed"}},
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle"}},
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la"}},
   11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf"},order:["wc_3","h_b7","nfl_college:Florida","h_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+  12:{swap:{"nba_drdec:1980s":"nba_pair:Lakers and Celtics","nfl_class:2019":"nfl_pair:Cowboys and Eagles"}},
+  14:{swap:{"nfl_class:2010":"nfl_div:NFC East"}},
+  15:{swap:{"nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_pair:Packers and Bears"}},
 };
 function editSlate(s,day,every){const E=SLATE_EDIT[day]; if(!E) return s;
   const byId=id=>every.find(p=>p.id===id);

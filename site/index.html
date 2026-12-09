@@ -749,7 +749,8 @@ const PUSH=(()=>{
   const rpc=(fn,body)=>fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
   const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"America/New_York"}catch(e){return "America/New_York"}};
   const current=async()=>(await navigator.serviceWorker.ready).pushManager.getSubscription();
-  const label=()=>{$("mRemind").textContent="REMINDER: "+(api.on()?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")};
+  let quiet=false; // Chrome sometimes tucks the question into the address bar ("notifications blocked" chip)
+  const label=()=>{$("mRemind").textContent="REMINDER: "+(api.on()?"10 AM":Notification.permission==="denied"?"BLOCKED":quiet&&Notification.permission==="default"?"ALLOW IT UP TOP ↑":"OFF")};
   const api={ok,needsHome,
     on:()=>ok&&!!store.get(ON)&&Notification.permission==="granted",
     // what the morning ping talks about: last daily game, streak, score, how you did vs everyone
@@ -761,14 +762,14 @@ const PUSH=(()=>{
     async turnOn(){
       if(Notification.permission==="denied")return"blocked";
       if(!navigator.serviceWorker.controller&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js");
-      const p=await Notification.requestPermission();if(p!=="granted")return"blocked";
+      const p=await Notification.requestPermission();if(p!=="granted")return p==="default"?"quiet":"blocked";
       try{const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
         if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(await pubKey())});
       }catch(e){return"failed"}
       store.set(ON,1);await api.save();return"on"},
     async turnOff(){store.set(ON,0);try{const s=await current();if(s){await rpc("push_drop",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}},
     menu(){if(!ok)return;$("mRemind").hidden=false;label();
-      $("mRemind").onclick=async()=>{if(api.on())await api.turnOff();else{$("mRemind").textContent="REMINDER: …";await api.turnOn()}label();if(!$("end").hidden)api.card(null)}},
+      $("mRemind").onclick=async()=>{if(api.on())await api.turnOff();else{$("mRemind").textContent="REMINDER: …";quiet=(await api.turnOn())==="quiet"}label();if(!$("end").hidden)api.card(null)}},
     // the card under SHARE/COPY on the end screen of the daily game
     card(g){const el=$("ping");if(g&&g.mode!=="daily"){el.hidden=true;return}
       const nah=store.get(NAH),snoozed=nah&&Date.now()-nah<7*864e5;
@@ -792,7 +793,9 @@ const PUSH=(()=>{
         $("pingOn").onclick=async()=>{$("pingOn").textContent="…";const r=await api.turnOn();label();
           if(r==="on"){el.className="ring quiet ping on";el.dataset.state="on";
             el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>PINGS ON</h3><p>see you at 10 am. keep the streak alive.</p>`}
-          else{api.card(null);if(r==="failed"&&$("pingOn")){$("pingOn").closest(".row").nextElementSibling.textContent="couldn't turn pings on in this browser. try chrome, or the home screen app."}}};
+          else{quiet=r==="quiet";label();api.card(null);const note=$("pingOn")&&$("pingOn").closest(".row").nextElementSibling;
+            if(note&&r==="quiet")note.textContent="your browser hid the question in the address bar. click the bell up top, pick allow, then tap turn on again.";
+            if(note&&r==="failed")note.textContent="couldn't turn pings on in this browser. try chrome, or the home screen app."}};
       }
       const n=$("pingNah");if(n)n.onclick=()=>{store.set(NAH,Date.now());el.hidden=true};
     }};

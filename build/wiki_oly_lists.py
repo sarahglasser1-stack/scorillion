@@ -13,15 +13,20 @@ def get(t):
     return subprocess.run(['curl', '-sL', '-m', '180', '-A', 'scorillion-build/1.0 (https://scorillion.io)', u], capture_output=True, text=True).stdout
 out = {}
 for cid, pages in PAGES.items():
-    pairs = set()
+    pairs = set(); struck = set()
     for p in pages:
         h = get(p); assert len(h) > 500000, p
         for tb in re.findall(r'<table.*?</table>', h, re.S):
+            tb = re.sub(r'<span[^>]*mw-reference-text.*?</span>', '', tb, flags=re.S)
+            for st in re.findall(r'<s>(.*?)</s>', tb, re.S):   # struck through = medal stripped (doping)
+                for t in re.findall(r'title="([^"]+)"', st):
+                    if not NOT_PERSON.search(html.unescape(t)) and ' ' in t: struck.add(re.sub(r' \([^)]*\)$', '', html.unescape(t)))
+            tb = re.sub(r'<s>.*?</s>', '', tb, flags=re.S)
             for t, txt in re.findall(r'<a [^>]*href="[^"]*/wiki/[^"]*"[^>]*title="([^"]+)"[^>]*>([^<]*)</a>', tb):
                 t, txt = html.unescape(t), html.unescape(txt).strip()
                 if NOT_PERSON.search(t) or ' ' not in t or 'flagicon' in txt: continue
                 if re.search(r'/wiki/[^"]*"[^>]*title="' + re.escape(t), tb) and 'Flag of' in t: continue
                 pairs.add((re.sub(r' \([^)]*\)$', '', t), txt))
-    out[cid] = sorted(pairs)
+    out[cid] = sorted(pairs); out[cid + ':stripped'] = sorted(struck - {t for t, _ in pairs})
     print(cid, len(pairs))
 json.dump(out, open(D + 'oly_wiki_lists.json', 'w'), ensure_ascii=False, indent=0)

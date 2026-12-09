@@ -2089,10 +2089,6 @@
 "Cristieana Cojocaru"
 ],
 [
-"Crystal Cox",
-"Crystal Cox"
-],
-[
 "Cy Young",
 "Cy Young"
 ],
@@ -2607,10 +2603,6 @@
 [
 "Doina Melinte",
 "Doina Melinte"
-],
-[
-"Dominique Blake",
-"Dominique Blake"
 ],
 [
 "Don Finlay",
@@ -7557,10 +7549,6 @@
 "Marion Becker"
 ],
 [
-"Marion Jones",
-"Marion Jones"
-],
-[
 "Marise Chamberlain",
 "Marise Chamberlain"
 ],
@@ -12096,5 +12084,10 @@
 "Šárka Kašpárková",
 "Šárka Kašpárková"
 ]
+],
+"oly_track:stripped": [
+"Crystal Cox",
+"Dominique Blake",
+"Marion Jones"
 ]
 }

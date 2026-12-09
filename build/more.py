@@ -153,8 +153,9 @@ def add(g):
                                               'C': 'offensive lineman', 'OL': 'offensive lineman', 'DE': 'defensive lineman', 'DT': 'defensive lineman', 'NT': 'defensive lineman', 'DL': 'defensive lineman',
                                               'LB': 'linebacker', 'OLB': 'linebacker', 'ILB': 'linebacker', 'MLB': 'linebacker', 'CB': 'defensive back', 'DB': 'defensive back', 'S': 'defensive back',
                                               'SAF': 'defensive back', 'FS': 'defensive back'}
-    for r in nfl:
-        if r['draft_round'] == '1' and r['position'] in GRP: r1[GRP[r['position']]].add(r['display_name'])
+    for r in nfl:   # every position seasonal rosters list too: Myles Garrett, Brian Burns, Rashan Gary are LB in players.csv
+        if r['draft_round'] == '1':
+            for gp in {GRP.get(p) for p in [r['position']] + NPOS_ALL.get(r['gsis_id'], [])} - {None}: r1[gp].add(r['display_name'])
     FAMS.append(dict(fam='nfl_r1pos', label='NFL Draft', q='Name a {v} taken in the first round of the NFL draft.', hint='1974 draft to now.',
                      people=g['people'], variants=r1, min=150, known=5))
 

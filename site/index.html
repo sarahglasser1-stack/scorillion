@@ -286,8 +286,20 @@ body.in-end #altPlate{visibility:hidden}
 .btn.ghost{background:var(--panel)}
 #copied{font-size:18px;color:var(--turf);min-height:1.2em;margin:-8px 0 0}
 .end-btns{display:flex;gap:18px;flex-wrap:wrap}
+/* browser pings card (end screen) */
+.ping{padding:18px 20px 20px;font-size:20px;line-height:1.35}
+.ping .k{font-size:15px;letter-spacing:.3em;color:var(--dim);margin-bottom:8px}
+.ping h3{font-family:var(--f-logo);font-weight:400;font-size:15px;line-height:1.5;color:var(--amber);text-shadow:2px 2px 0 var(--red);margin:0 0 10px}
+.ping p{margin:0 0 14px}.ping p:last-child{margin-bottom:0}.ping .dim{color:var(--dim);font-size:17px}
+.ping .row{display:flex;gap:16px;align-items:center;margin-bottom:12px}.ping .row:last-child{margin-bottom:0}
+.ping .row .btn{flex:1}
+.ping .sm{all:unset;cursor:pointer;font-size:17px;letter-spacing:.16em;color:var(--dim);padding:6px 4px}
+.ping .sm:focus-visible{outline:2px solid var(--amber)}
+.ping .steps{margin:0 0 14px;padding:0;list-style:none}.ping .steps li{margin:4px 0}.ping .steps b{color:var(--amber);font-weight:400}
+.ping.on h3{color:var(--turf);text-shadow:2px 2px 0 var(--turf-deep)}
 .end-btns .btn{flex:1 1 200px}
 .end-btns .btn.ghost{flex:0 1 160px}
+#picBtn.btn.ghost{flex:1 1 100%}
 #nextDay{font-size:18px;color:var(--dim);letter-spacing:.2em;margin:-10px 0 0}#nextDay b{color:var(--t1);font-weight:400}
 
 @media (max-width:520px){
@@ -448,8 +460,10 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="end-btns">
       <button class="btn go" id="copyBtn">COPY RESULT</button>
+      <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
     <p id="copied" aria-live="polite"></p>
+    <div class="ring ping" id="ping" hidden aria-live="polite"></div>
     <pre id="shareText" hidden></pre>
 
     <div class="sec"><h2>THE BOX SCORE <span>TAP A ROUND FOR OTHER ANSWERS</span></h2><div id="boxScore"></div></div>
@@ -465,6 +479,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   </div>
 </section>
 
+<script src="share-card.js" defer></script>
 <script>
 /* ================= CONFIG ================= */
 const DAILY_KEY="scorillion-daily-v2"; // bump to reset everyone's saved daily result
@@ -681,6 +696,72 @@ const APP=(()=>{
       if(on){const p=await call("LocalNotifications","requestPermissions").catch(()=>({display:"denied"}));
         if(p.display!=="granted"){$("mRemind").textContent="REMINDER: BLOCKED";return}}
       store.set(REM,on); $("mRemind").textContent="REMINDER: "+(on?"10 AM":"OFF"); api.remind()}};
+  return api;
+})();
+/* ================= PINGS =================
+   Browser pings on the web (the app has its own reminder above): a 10 AM ping, plus at most one more
+   (3 PM gem alert or 8 PM streak saver), and none once you've played that day. the "pings" Edge Function sends them every hour (supabase/functions/pings, supabase/push.sql).
+   iPhones only allow pings from the home-screen app, so a Safari tab on iPhone gets the add-to-home-screen steps. */
+const PUSH=(()=>{
+  // the public half of the push keys, made by the "pings" Edge Function and kept in Supabase
+  const pubKey=async()=>{const r=await rpc("push_public",{});if(!r.ok)throw r.status;const k=await r.json();if(!k)throw"no key";return k};
+  const hosted=/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname);
+  const ok=!APP.native&&hosted&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const home=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const needsHome=!APP.native&&hosted&&ios&&!home;
+  const ON="scorillion-ping", NAH="scorillion-ping-nah";
+  const b64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+  const rpc=(fn,body)=>fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"America/New_York"}catch(e){return "America/New_York"}};
+  const current=async()=>(await navigator.serviceWorker.ready).pushManager.getSubscription();
+  const label=()=>{$("mRemind").textContent="REMINDER: "+(api.on()?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")};
+  const api={ok,needsHome,
+    on:()=>ok&&!!store.get(ON)&&Notification.permission==="granted",
+    // what the morning ping talks about: last daily game, streak, score, how you did vs everyone
+    stats(){const d=store.get(DAILY_KEY);if(!d||!d.date)return{};const sc=(store.get("scorillion-scores")||{})[d.date];
+      return{last_day:d.date,streak:streak(),last_score:sc==null?null:Math.min(5000,sc),last_pct:d.date===etDate()&&window._pct!=null?window._pct:null}},
+    async save(){const s=await current();if(!s)return;
+      await rpc("push_save",{sub:s.toJSON(),player:store.get("scorillion_pid")||null,tz:tz(),...api.stats()}).catch(()=>{})},
+    sync(){if(api.on())api.save()},
+    async turnOn(){
+      if(Notification.permission==="denied")return"blocked";
+      if(!navigator.serviceWorker.controller&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js");
+      const p=await Notification.requestPermission();if(p!=="granted")return"blocked";
+      try{const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+        if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(await pubKey())});
+      }catch(e){return"failed"}
+      store.set(ON,1);await api.save();return"on"},
+    async turnOff(){store.set(ON,0);try{const s=await current();if(s){await rpc("push_drop",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}},
+    menu(){if(!ok)return;$("mRemind").hidden=false;label();
+      $("mRemind").onclick=async()=>{if(api.on())await api.turnOff();else{$("mRemind").textContent="REMINDER: …";await api.turnOn()}label();if(!$("end").hidden)api.card(null)}},
+    // the card under SHARE/COPY on the end screen of the daily game
+    card(g){const el=$("ping");if(g&&g.mode!=="daily"){el.hidden=true;return}
+      const nah=store.get(NAH),snoozed=nah&&Date.now()-nah<7*864e5;
+      if(api.on()){if(el.dataset.state==="on")return;el.hidden=true;return}
+      if((!ok&&!needsHome)||snoozed){el.hidden=true;return}
+      el.className="ring ping";el.dataset.state="";el.hidden=false;
+      if(!ok){ // iPhone in a Safari tab
+        el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>WANT A PING?</h3>
+          <p>on iphone, pings only work from the home screen app. takes 10 seconds:</p>
+          <ol class="steps"><li><b>1</b> tap share <b>⍐</b> at the bottom of safari</li><li><b>2</b> tap <b>add to home screen</b></li><li><b>3</b> open scorillion from your home screen, finish a game, tap turn on</li></ol>
+          <div class="row"><button class="sm" id="pingNah">GOT IT</button></div>`;
+      }else if(Notification.permission==="denied"){
+        el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>PINGS ARE BLOCKED</h3>
+          <p class="dim">your browser has notifications off for scorillion. turn them on in its site settings, then tap the menu's reminder.</p>
+          <div class="row"><button class="sm" id="pingNah">OK</button></div>`;
+      }else{
+        el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>WANT A PING?</h3>
+          <p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+          <div class="row"><button class="btn" id="pingOn">TURN ON</button><button class="sm" id="pingNah">NAH</button></div>
+          <p class="dim">no pings once you've played that day. turn it off anytime in the menu.</p>`;
+        $("pingOn").onclick=async()=>{$("pingOn").textContent="…";const r=await api.turnOn();label();
+          if(r==="on"){el.className="ring quiet ping on";el.dataset.state="on";
+            el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>PINGS ON</h3><p>see you at 10 am. keep the streak alive.</p>`}
+          else{api.card(null);if(r==="failed"&&$("pingOn")){$("pingOn").closest(".row").nextElementSibling.textContent="couldn't turn pings on in this browser. try chrome, or the home screen app."}}};
+      }
+      const n=$("pingNah");if(n)n.onclick=()=>{store.set(NAH,Date.now());el.hidden=true};
+    }};
   return api;
 })();
 /* ================= DATA ================= */
@@ -1055,7 +1136,7 @@ function drawCurve(score,crowd){
    <line x1="${X(score)}" x2="${X(score)}" y1="${ys}" y2="${base}" stroke="#f2eedf" stroke-width="3"/>
    <rect x="${X(score)-7}" y="${ys-7}" width="14" height="14" fill="#ff5a4e" stroke="#f2eedf" stroke-width="2"/>
    <text x="${X(score)}" y="${base+28}" fill="#f2eedf" font-size="17" text-anchor="middle" letter-spacing="2">YOU</text>`;
-  if(all){const below=crowd.hist.reduce((a,x)=>a+(x[0]<score?x[1]:0),0);$("endVs").textContent=`YOU DID BETTER THAN ${Math.round(100*below/crowd.others)}% OF PLAYERS`}
+  if(all){const below=crowd.hist.reduce((a,x)=>a+(x[0]<score?x[1]:0),0);window._pct=Math.round(100*below/crowd.others);$("endVs").textContent=`YOU DID BETTER THAN ${window._pct}% OF PLAYERS`}
   else $("endVs").textContent="";
 }
 function drawClimb(rs){
@@ -1110,7 +1191,7 @@ async function drawBox(g,crowd){
 }
 function logStats(){const h=store.get("scorillion-scores")||{};const v=Object.values(h);if(!v.length)return "";
   return `STREAK <b>${streak()}</b> · PLAYED <b>${v.length}</b> · AVG <b>${Math.round(v.reduce((a,b)=>a+b,0)/v.length)}</b> · BEST <b>${Math.max(...v)}</b>`}
-function renderEnd(g){ window._tl=null; tierLines(null);
+function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   const t=total(g.results), ft=t*FT_PER_PT;
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h)}
   $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:"FINAL";
@@ -1118,11 +1199,12 @@ function renderEnd(g){ window._tl=null; tierLines(null);
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
   $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
+  window._endG=g; $("picBtn").hidden=false;
   $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
-  show("end"); $("end").scrollTop=0;
-  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c)});
+  show("end"); $("end").scrollTop=0; PUSH.card(g);
+  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
   const h=+parts.find(p=>p.type==="hour").value%24,m=+parts.find(p=>p.type==="minute").value,l=24*60-(h*60+m);return `${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`}
@@ -1154,6 +1236,25 @@ $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){sto
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify({player:id,day:(s&&s.date)||etDate(),num:(s&&s.num)||null})}).catch(()=>{})}catch(e){}}
+// share pic (Sarah, Dec 8): spoiler-free 9:16 story image of the game, on every device (she picked story only).
+// Phones: share sheet with the image + the emoji text. Anywhere that can't share files: download the png.
+async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;logShare();
+  const done=m=>{$("copied").textContent=m},t=total(g.results);
+  const cv=document.createElement("canvas");await ShareCard.ready();
+  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
+    results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
+    tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
+  const name=`scorillion-${g.num||"game"}.png`;
+  // the app: save the png to the phone's cache folder, then hand it to the native share sheet
+  if(APP.native){try{const {uri}=await APP.call("Filesystem","writeFile",{path:name,data:cv.toDataURL("image/png").split(",")[1],directory:"CACHE"});
+      await APP.call("Share","share",{files:[uri],text:$("shareText").textContent,dialogTitle:"share your scorillion"});return done("")}
+    catch(e){return done(/cancel/i.test(String(e&&e.message||e))?"":"Couldn't open the share sheet. Try COPY RESULT.")}}
+  const blob=await ShareCard.blob(cv),file=new File([blob],name,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:$("shareText").textContent});return done("")}}
+  catch(e){if(e&&e.name==="AbortError")return done("")}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);done("Saved the pic. Post it anywhere.")}
+$("picBtn").onclick=sharePic;
 $("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
   if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
@@ -1308,9 +1409,10 @@ if(APP.native){
   $("copyBtn").textContent="SHARE RESULT";
   $("privText").innerHTML=$("privText").innerHTML.replace("in this browser","on this phone").replace("clear this site's data in your browser","delete the app");
   APP.remind();
-}else if(/(^|\.)scorillion\.io$|github\.io$/.test(location.hostname)){
-  // web: work offline (and from the home screen)
+}else if(/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname)){
+  // web: work offline (and from the home screen), and browser pings
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  PUSH.menu(); PUSH.sync();
 }
 
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();

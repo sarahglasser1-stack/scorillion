@@ -28,5 +28,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # GitHub sometimes lists a just-uploaded artifact a few seconds late ("Found 0 artifact(s)"), so give it a moment
+      - name: Wait for the artifact to register
+        run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@v4

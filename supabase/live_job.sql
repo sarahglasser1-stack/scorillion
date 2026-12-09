@@ -15,7 +15,7 @@ begin
   if d !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
   -- today: serve the job's saved numbers while fresh (the job itself sets dash.force to recount)
   if d = today and coalesce(current_setting('dash.force', true), '') <> '1' then
-    select stats into out from dash_cache where day = d || ':live' and computed_at > now() - interval '20 minutes';
+    select stats into out from dash_cache where day = d || ':live' and computed_at > now() - interval '60 minutes';
     if out is not null then return out; end if;
   end if;
   -- a finished day (counted at least an hour after its midnight ET) is served from the cache
@@ -69,7 +69,7 @@ begin
   if d !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
   -- today: serve the job's saved numbers while fresh (the job itself sets dash.force to recount)
   if d = today and coalesce(current_setting('dash.force', true), '') <> '1' then
-    select stats into out from dash_cache where day = d || ':geo:live' and computed_at > now() - interval '20 minutes';
+    select stats into out from dash_cache where day = d || ':geo:live' and computed_at > now() - interval '60 minutes';
     if out is not null then return out; end if;
   end if;
   select stats into out from dash_cache where day = d || ':geo';
@@ -133,7 +133,7 @@ begin
   if d !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
   -- today: serve the job's saved numbers while fresh (the job itself sets dash.force to recount)
   if d = today and coalesce(current_setting('dash.force', true), '') <> '1' then
-    select stats into out from dash_cache where day = d || ':flow:live' and computed_at > now() - interval '20 minutes';
+    select stats into out from dash_cache where day = d || ':flow:live' and computed_at > now() - interval '60 minutes';
     if out is not null then return out; end if;
   end if;
   select stats into out from dash_cache where day = d || ':flow';
@@ -182,6 +182,6 @@ begin
 end $$;
 revoke all on function public.dash_compute_live() from public, anon, authenticated;
 
-select cron.schedule('scorillion-dash-live', '*/10 * * * *', 'select public.dash_compute_live()');
+select cron.schedule('scorillion-dash-live', '*/10 * * * *', $$set statement_timeout = '10min'; select public.dash_compute_live()$$);
 select public.dash_compute_live();  -- first run now
 select day, computed_at from public.dash_cache where day like '%:live' order by day;

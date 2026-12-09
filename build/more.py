@@ -50,6 +50,11 @@ def add(g):
             f = line.split('|')
             if len(f) >= 11 and f[4].strip() not in ('USA', '', 'None'):
                 intl.append(((f[0] + ' ' + f[1]).strip(), htier((f[0] + ' ' + f[1]).strip())))
+        # Sarah, Dec 9: every country. NBA.com lists one nationality, so foreign-born players it calls USA come from Wikipedia
+        if os.path.exists(D + 'nba_born_abroad.json'):
+            hk_ = {key(n): n for n in hrows if hrows[n]['lg'] == 'nba'}; have_ = {key(n) for n, _ in intl}
+            for n in json.load(open(D + 'nba_born_abroad.json', encoding='utf-8'))['names']:
+                if key(n) in hk_ and key(n) not in have_: intl.append((hk_[key(n)], htier(hk_[key(n)]))); have_.add(key(n))
         cat('h_intl', 'Global game', 'Name an NBA player from outside the U.S.', 'Country as NBA.com lists it.', intl,
             warm=['Dirk Nowitzki', 'Giannis Antetokounmpo', 'Nikola Jokic', 'Luka Doncic', 'Victor Wembanyama', 'Hakeem Olajuwon', 'Yao Ming', 'Steve Nash'])
         cat('h_15yr', 'Lifers', 'Name an NBA or WNBA player who played 15+ seasons.', 'Seasons in the league, any teams, any era.',

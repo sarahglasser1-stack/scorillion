@@ -368,7 +368,7 @@ def oclean(n):
         for a in oraw_alts(raw) + [' '.join(t[1:]), ' '.join(t[1:-1][-1:] + t[-1:])]:
             if key(a) in STARK: return STARK[key(a)]
     return n
-OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Florence Griffith Joyner': ['Flo-Jo', 'Flo Jo', 'FloJo', 'Florence Griffith-Joyner']}
+OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Steffi Graf': ['Stephanie Graf'], 'Florence Griffith Joyner': ['Flo-Jo', 'Flo Jo', 'FloJo', 'Florence Griffith-Joyner']}
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:

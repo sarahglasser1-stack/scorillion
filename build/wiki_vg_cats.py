@@ -10,9 +10,13 @@ SUBSKIP = r'stub|Template|Wikipedia|images|characters|people|players|developers|
 # mostly fighting or adventure games, and the FIFA teams category is esports clubs
 BAD = (r'Tank|Vehicular combat|Flight simulation|Submarine|Space flight|Tag team|Train simulation|co-operative vehicle|Ship simulation|'
        r'Bus simulation|Vehicle simulation|Turok|dinosaur|FIFA \(video game series\) teams|Muay Thai|Karate|Climbing|Scuba|Roller skating')
+EXTRA = ['Fantasy sports video games', 'Sports management video games', 'Association football management video games',
+         'Mario sports games', 'Championship Manager', 'Football Manager', 'Premier Manager', 'F1 Manager (video game series)', 'Sports Mogul', 'Blood Bowl video games']
 def run(depth=2):
     root, subs = page('Sports video games by sport')
-    q = [(s, 0) for s in subs if not re.search(SKIP, s)]; seen = set(); out = {}
+    q = [(s, 0) for s in subs if not re.search(SKIP, s)]
+    # fictional sports (Quidditch, Blood Bowl) and management games (Championship Manager, Front Office Football): Sarah, Dec 9
+    q += [(c, 1) for c in EXTRA]; seen = set(); out = {}
     while q:
         c, d = q.pop(0)
         if c in seen: continue

@@ -569,8 +569,8 @@ const BRICK_LINES=["Short memory. Next one's falling.","Shake it off. Heat check
 function brickLine(){const left=ROUNDS-1-G.round,prev=G.results[G.results.length-2];
   if(left===0)return"Run it back tomorrow.";
   if(left===1)return"Almost there. Finish strong.";
-  if(prev&&prev.tier<0)return"Two bricks don't make a slump.";
-  return BRICK_LINES[G.round%BRICK_LINES.length]}
+  if(prev&&prev.tier<0)return`Two bricks don't make a slump. ${left} to go.`;
+  return`${BRICK_LINES[G.round%BRICK_LINES.length]} ${left} to go.`}
 const RANKS=[[0,"WAIVER WIRE"],[100,"PRACTICE SQUAD"],[151,"ROTATION PLAYER"],[251,"STARTER"],[351,"ALL-STAR"],[450,"MVP"],[600,"HALL OF FAMER"]];
 const MARKS=[ // [ft, text, side, zone?]
  [10,"── regulation rim height","l"],[45,"top of an NFL upright ──","r"],[90,"── about where AT&T Stadium's videoboard hangs","l"],

@@ -73,6 +73,16 @@ J=[('Eredivisie',1956,2026,0,()),('Austrian Football Bundesliga',1974,2026,0,())
 # league club categories ("La Liga clubs" = every club that has played in La Liga) for leagues whose category is complete,
 # plus English/German/Italian/Spanish/Scottish lower leagues (the prompt is any European club)
 CATS = ['Belgian Pro League', 'Czech First League', 'Danish Superliga', 'Premier League', 'Meistriliiga', 'Ligue 1', 'Bundesliga', 'Super League Greece', 'Serie A', 'NIFL Premiership', 'Eliteserien', 'Primeira Liga', 'League of Ireland Premier Division', 'Liga I', 'La Liga', 'Allsvenskan', 'Süper Lig', 'Ukrainian Premier League', 'Cymru Premier', 'Soviet Top League', 'Czechoslovak First League', 'Scottish Football League', 'English Football League', 'National League (English football)', '2. Bundesliga', '3. Liga', 'Serie B', 'Segunda División', 'Liga Portugal 2', 'Scottish Professional Football League', 'Former Ukrainian Premier League', 'Super League Greece 2']
+# "List of football clubs in <country>" pages (every UEFA country, linked from List of top-division football clubs in
+# UEFA countries): lower-league clubs. Keep only links that look like clubs (FC, SK, United, Calcio...).
+CLUBLIKE = re.compile(r"(\bF\.?C\.?\b|\bA\.?F\.?C\.?\b|\bC\.?F\.?\b|\bS\.?C\.?\b|\bSV\b|\bFK\b|\bNK\b|\bSK\b|\bKS\b|\bAS\b|\bAC\b|\bUS\b|\bSS\b|\bSSD\b|\bASD\b|\bCD\b|\bUD\b|\bSD\b|\bIF\b|\bIK\b|\bBK\b|\bFF\b|\bIL\b|\bVfB\b|\bVfL\b|\bTSV\b|\bTuS\b|\bSpVgg\b|\bKV\b|\bRC\b|\bPFC\b|\bMFK\b|\bFKS\b|\bAO\b|\bPAE\b|\bGS\b|\bSpor\b|football club|United|City|Town|Rovers|Athletic|Wanderers|Albion|Sporting|Calcio|\(football club\)|\(football\)|\(soccer\))", re.I)
+NOTCLUB = re.compile(r"^:?(List|Template|Category|File|Image|Wikipedia)|football clubs$|League|Division|Liga\b|Cup\b|season|Stadium|Arena|Park\b|Ground|national|Federation|Association\b|Championship|Football in |\d{4}–", re.I)
+def club_lists():
+    out = {}
+    for pg in re.findall(r'\{\{main\|(List of football clubs in [^}|]+)', raw('List of top-division football clubs in UEFA countries')):
+        t = re.sub(r'(?s)<ref.*?(</ref>|/>)', '', raw(pg) or '')
+        out[pg] = sorted({a.strip() for a, b in re.findall(r'\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]', t) if CLUBLIKE.search(a) and not NOTCLUB.search(a.strip())})
+    return {k: v for k, v in out.items() if v}
 if __name__ == '__main__':
     from wiki_cats import members
     cats = {c: members(c + ' clubs') or members(c + ' teams') for c in CATS}
@@ -80,4 +90,4 @@ if __name__ == '__main__':
     for L, a, b, cal, alt in J:
         r = crawl(L, a, b, bool(cal), alt); out.setdefault(L, {}).update(r)
         print(L, len(r), len({x for v in r.values() for x in v}), file=sys.stderr, flush=True)
-    json.dump({'seasons': out, 'cats': {k: v for k, v in cats.items() if v}}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'clubs_wiki.json'), 'w'), ensure_ascii=False, indent=0)
+    json.dump({'seasons': out, 'cats': {k: v for k, v in cats.items() if v}, 'lists': club_lists()}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'clubs_wiki.json'), 'w'), ensure_ascii=False, indent=0)

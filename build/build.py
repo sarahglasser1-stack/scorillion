@@ -82,14 +82,15 @@ for c in CATS:
 
 # Sarah, Dec 9: hand lists get a real source (build/wiki_lists.py, build/wiki_cats.py). A source name whose words match an
 # existing answer in another order (Ko Jin-young / Jin Young Ko) becomes that answer's alias instead of a second answer.
-def add_source(cid, names, tier=4):
+def add_source(cid, names, tier=4, strict=False):
     c = [x for x in CATS if x.id == cid][0]
     tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
     have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
     for n, al in names:
-        e = next((have[tok(x)] for x in [n] + list(al) if tok(x) in have), None)
+        e = next((have[tok(x)] for x in ([n] if strict else [n] + list(al)) if tok(x) in have), None)
         if e is None: c.add(n, tier); e = have[tok(n)] = c.e[key(n)]
         for x in [n] + list(al):
+            if strict and have.get(tok(x), e) is not e: continue   # "Arsenal" (FK Arsenal Tivat's short name) stays Arsenal's
             if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
             have.setdefault(tok(x), e)
 def source_names(f):
@@ -126,14 +127,15 @@ def club_names(f):
     """build/wiki_clubs.py: clubs in top-flight season tables + league club categories. "Arsenal F.C.|Arsenal" ->
     Arsenal (aliases Arsenal F.C.); "FC Basel" also answers to Basel."""
     d = json.load(open(f)); out = {}
-    links = [x for L in d.get('seasons', {}).values() for v in L.values() for x in v] + [x for v in d.get('cats', {}).values() for x in v]
+    links = [x for L in d.get('seasons', {}).values() for v in L.values() for x in v] + [x for v in d.get('cats', {}).values() for x in v] + [x for v in d.get('lists', {}).values() for x in v]
     for x in links:
         tgt, _, disp = x.partition('|')
         tgt = re.sub(r'^:[a-z]{2}:', '', tgt).strip(); full = re.sub(r'\s*\([^)]*\)$', '', tgt).strip()
-        if not full or re.search(r'^(List|Template|Category)|national|League|Division|season', full): continue
+        if not full or re.search(r'^:?(List|Template|Category)|football clubs$|national|League|Division|season', full) or re.search(r'football clubs$', full, re.I): continue
         if re.search(r'\s(B|C|II|III|Reserves|U\d\d)$|^Jong ', full): continue   # reserve / B teams
         full = re.sub(r'^(?:Football Club|Futbol Club|Fußball-Club)\s+', '', full)
         name = re.sub(r'\s+(F\.C\.|A\.F\.C\.|FC|AFC|C\.F\.|CF|F\.K\.|S\.C\.|Football Club|Football|Club)$', '', full).strip()
+        if len(name) < 4 or name.lower() in ('football', 'united', 'city', 'town', 'club', 'athletic', 'sporting', 'rovers', 'wanderers', 'real', 'calcio'): continue
         al = out.setdefault(name, set())
         if full != name: al.add(full)
         if disp and disp.strip() != name: al.add(re.sub(r"'''?", '', disp).strip())
@@ -144,7 +146,7 @@ def club_names(f):
         m = re.match(r'^(?:C\.F\.|S\.C\.|A\.C\.|F\.C\.|Stade Malherbe|Stade|Olympique de|Olympique|Racing Club de|Real Club|Club)\s+(.{4,})$', name)
         if m: al.add(m.group(1))
     return sorted((n, {a for a in al if a and a != n}) for n, al in out.items())
-if os.path.exists(D + 'clubs_wiki.json'): add_source('clubs', club_names(D + 'clubs_wiki.json'))
+if os.path.exists(D + 'clubs_wiki.json'): add_source('clubs', club_names(D + 'clubs_wiki.json'), strict=True)
 for _cid, _f in (('golf', 'golf'), ('tennis', 'tennis'), ('nba', 'nba_as'), ('d1hoops', 'd1hoops')):
     if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'))
 # "plays in NCAA Division I" is present tense: programs that left D1 (Hartford, Centenary...) no longer count

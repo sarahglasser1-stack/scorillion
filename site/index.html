@@ -288,6 +288,30 @@ body.in-end #altPlate{visibility:hidden}
 .btn.ghost{background:var(--panel)}
 #copied{font-size:18px;color:var(--turf);min-height:1.2em;margin:-8px 0 0}
 .end-btns{display:flex;gap:18px;flex-wrap:wrap}
+/* daily leaderboard (end screen) */
+.lb-jump{all:unset;cursor:pointer;align-self:flex-start;margin:-4px 0 0;font-size:18px;letter-spacing:.14em;color:var(--chalk);padding:6px 12px;background:var(--panel);box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--amber)}
+.lb-jump:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.lb-list{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.lb-list li{display:grid;grid-template-columns:44px 1fr auto 64px;gap:10px;align-items:baseline;padding:8px 6px;border-top:1px solid #1d2747;font-size:22px;color:var(--chalk)}
+.lb-list li:first-child{border-top:0}
+.lb-list .r{color:var(--faint)}
+.lb-list li:nth-child(1) .r{color:var(--amber)}.lb-list li:nth-child(2) .r{color:#cfd6e6}.lb-list li:nth-child(3) .r{color:#e09a5a}
+.lb-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-list .st{font-size:18px;color:var(--ball);white-space:nowrap}
+.lb-list .sc{text-align:right;color:var(--turf)}
+.lb-list li.me{background:rgba(255,200,58,.08);box-shadow:inset 3px 0 0 var(--amber)}.lb-list li.me .nm::after{content:"  ◄ YOU";color:var(--amber);font-size:16px}
+.lb-list li.gap{display:block;text-align:center;color:var(--faint);padding:2px 0;border:0;font-size:18px}
+.lb-list li.empty{display:block;color:var(--dim);font-size:19px;border:0}
+.lb-join{margin-top:16px}
+.lb-ask{display:block;font-size:19px;color:var(--dim);margin-bottom:10px}
+.lb-row{display:flex;gap:14px}
+#lbName{flex:1;min-width:0;height:46px;padding:0 12px;background:#0b1224;border:0;font:inherit;font-size:22px;letter-spacing:.06em;color:var(--chalk);
+  box-shadow:0 0 0 3px var(--ink),0 0 0 5px #4b6aa8,inset 0 3px 0 rgba(0,0,0,.4)}
+#lbName:focus{outline:none;box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--amber),inset 0 3px 0 rgba(0,0,0,.4)}
+#lbName::placeholder{color:var(--faint)}
+.btn.go-lb{box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--amber),0 5px 0 5px var(--amber-deep);color:var(--amber)}
+.lb-fine{margin:10px 0 0;font-size:15px;letter-spacing:.08em;color:var(--faint)}
+.lb-msg{margin:10px 0 0;font-size:19px;color:var(--turf);min-height:0}.lb-msg.bad{color:var(--red)}.lb-msg:empty{display:none}
 /* browser pings card (end screen) */
 .ping{padding:18px 20px 20px;font-size:20px;line-height:1.35}
 .ping .k{font-size:15px;letter-spacing:.3em;color:var(--dim);margin-bottom:8px}
@@ -456,6 +480,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
+    <button class="lb-jump" id="lbJump" hidden>🏆 <span id="lbJumpT">get on today's leaderboard</span> ▼</button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
@@ -466,6 +491,17 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
     <p id="copied" aria-live="polite"></p>
+
+    <div class="sec lb" id="lb" hidden>
+      <h2>LEADERBOARD <span>RESETS 12 AM ET</span></h2>
+      <ol class="lb-list" id="lbList"></ol>
+      <form class="lb-join" id="lbForm" autocomplete="off">
+        <label for="lbName" class="lb-ask">type in a username to get added to today's leaderboard</label>
+        <div class="lb-row"><input id="lbName" maxlength="15" placeholder="username" autocapitalize="none" spellcheck="false" enterkeyhint="go"><button class="btn small go-lb" type="submit">ADD ME</button></div>
+        <p class="lb-fine">3-15 letters, numbers, _ or . · no real names please</p>
+      </form>
+      <p class="lb-msg" id="lbMsg" aria-live="polite"></p>
+    </div>
     <div class="ring ping" id="ping" hidden aria-live="polite"></div>
     <pre id="shareText" hidden></pre>
 
@@ -1311,6 +1347,36 @@ async function applyFix(){try{
   const sc=store.get("scorillion-scores")||{}; sc[s.date]=total(s.results); store.set("scorillion-scores",sc);
   const c=await crowdDb(); if(c) await c.put({day:s.date,num:s.num,score:total(s.results),picks:s.results.map(r=>r.key||""),ids:s.results.map(r=>r.id||"")});
   return true}catch(e){return false}}
+// Daily leaderboard (Dec 9, supabase/leaderboard.sql). Only scorillion.io's daily game. The page sends a username
+// and its streak; the database copies the score from this device's saved game (plays), so a score can't be typed in.
+const LB={
+  rpc(fn,body){return fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status;return r.json()})},
+  pid(){return store.get("scorillion_pid")},
+  why:{name:"3-15 letters, numbers, _ or . (no spaces)",clean:"pick a different username",taken:"that one's taken today, try another",
+    score:"your game is still saving, try again in a sec",day:"today's board is closed. new game, new board",hidden:"this one's off the board today"},
+  draw(b,day){const L=$("lbList");if(!b){L.innerHTML="";return}
+    const row=([r,n,sc,me,st])=>`<li class="${me?"me":""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`;
+    const top=b.top||[];let h=top.map(row).join("");
+    if(!top.length)h=`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
+    if(b.me&&!top.some(x=>x[3]))h+=`<li class="gap">⋯</li>`+row([b.me.rank,b.me.name,b.me.score,true,b.me.streak]);
+    L.innerHTML=h;
+    const joined=!!b.me;$("lbForm").hidden=joined;
+    $("lbJumpT").textContent=joined?`you're #${b.me.rank.toLocaleString()} of ${(+b.n).toLocaleString()} on today's leaderboard`:"get on today's leaderboard";
+    if(joined)$("lbMsg").textContent=`you're on the board · #${b.me.rank.toLocaleString()} of ${(+b.n).toLocaleString()}`},
+  async show(g){const on=g.mode==="daily"&&g.date===etDate()&&!!SUPA.url&&!(window.claude&&claude.use)&&!!this.pid();
+    $("lb").hidden=!on;$("lbJump").hidden=!on;if(!on)return;
+    this.day=g.date;$("lbMsg").textContent="";$("lbMsg").classList.remove("bad");$("lbForm").hidden=false;
+    const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;
+    try{this.draw(await this.rpc("board_top",{d:g.date,me:this.pid()}),g.date)}catch(e){$("lb").hidden=true;$("lbJump").hidden=true}},
+  async join(ev){ev.preventDefault();const m=$("lbMsg"),v=$("lbName").value.trim().toLowerCase();m.classList.remove("bad");
+    if(!/^[a-z0-9_.]{3,15}$/.test(v)){m.textContent=this.why.name;m.classList.add("bad");return}
+    m.textContent="adding you…";
+    try{const r=await this.rpc("board_join",{d:this.day,me:this.pid(),nm:v,st:streak()});
+      if(!r||!r.ok){m.textContent=this.why[r&&r.why]||"couldn't add you, try again";m.classList.add("bad");return}
+      store.set("scorillion_lbname",v);this.draw(r,this.day)}
+    catch(e){m.textContent="couldn't add you, try again";m.classList.add("bad")}}};
+$("lbForm").onsubmit=e=>LB.join(e);
+$("lbJump").onclick=()=>{const el=$("lb");el.scrollIntoView({behavior:"smooth",block:"start"})};
 function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   // the end screen shows each question as it reads now (Dec 9: "debuted" became "played"), not the copy saved with the game
   try{const cur=new Map(allPrompts().map(p=>[p.id,p.q]));for(const r of g.results){const q=cur.get(r.id);if(q)r.q=q}}catch(e){}
@@ -1326,7 +1392,8 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
-  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
+  $("lb").hidden=true;$("lbJump").hidden=true;
+  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
   const h=+parts.find(p=>p.type==="hour").value%24,m=+parts.find(p=>p.type==="minute").value,l=24*60-(h*60+m);return `${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`}

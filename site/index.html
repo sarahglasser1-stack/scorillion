@@ -868,7 +868,7 @@ function slateFor(day){
   const lastVr={};
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
-    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
+    const all=every.filter(p=>p.d<=d&&!draftCut(p,d)&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;
@@ -913,14 +913,19 @@ function slateFor(day){
 }
 // Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
 // swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
+// Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
+const draftCut=(p,d)=>d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 const SLATE_EDIT={
   5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},
   6:{swap:{"wnba_alltime:Las Vegas Aces":"city_lv"}},
-  7:{swap:{"epl_decade:2000s":"pl_deb00"}},
+  7:{swap:{"epl_decade:2000s":"pl_deb00","nba_drdec:2020s":"nba_conf:NBA Eastern Conference"}},
   8:{swap:{"oly_sport:boxing":"oly_nomed"}},
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle"}},
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la"}},
   11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf"},order:["wc_3","h_b7","nfl_college:Florida","h_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+  12:{swap:{"nba_drdec:1980s":"nba_pair:Lakers and Celtics","nfl_class:2019":"nfl_pair:Cowboys and Eagles"}},
+  14:{swap:{"nfl_class:2010":"nfl_div:NFC East"}},
+  15:{swap:{"nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_pair:Packers and Bears"}},
 };
 function editSlate(s,day,every){const E=SLATE_EDIT[day]; if(!E) return s;
   const byId=id=>every.find(p=>p.id===id);

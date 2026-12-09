@@ -26,8 +26,11 @@ def add(g):
     if NB:
         ST = NB['stat']
         def feat(sid):
-            return [(n, htier(n)) for lg in ('00', '10') for n in ST.get(sid + '_' + lg, '').split(';') if n]
-        hh = 'NBA games since 1983-84, WNBA since 1997.'
+            base = [n for lg in ('00', '10') for n in ST.get(sid + '_' + lg, '').split(';') if n]
+            have = {key(n) for n in base}; HXN = g.get('HXN', {})   # + playoffs since 2002 and recent seasons (ESPN, hoops_extra.json)
+            extra = [HXN.get(key(n), n) for n in sorted(g.get('HX', {}).get(sid, ()))]
+            return [(n, htier(n)) for n in base + [n for n in extra if key(n) not in have]]
+        hh = 'Regular season or playoffs. NBA since 1983-84, WNBA since 1997.'
         cat('h_p50', 'Big nights', 'Name an NBA or WNBA player who scored 50 in a game.', hh, feat('p50'), fam='h_p40',
             warm=['Kobe Bryant', 'Michael Jordan', 'LeBron James', 'Stephen Curry', 'James Harden', 'Damian Lillard', 'Devin Booker', 'Luka Doncic'])
         cat('h_s6', 'Pickpockets', 'Name an NBA or WNBA player with 6 steals in a game.', hh, feat('s6'))
@@ -136,8 +139,9 @@ def add(g):
             ('n_lb', 'Linebackers', 'Name an NFL linebacker.', {'LB', 'OLB', 'ILB', 'MLB'}, ['Ray Lewis', 'Lawrence Taylor', 'Brian Urlacher', 'Micah Parsons', 'T.J. Watt']),
             ('n_db', 'Secondary', 'Name an NFL cornerback or safety.', {'CB', 'DB', 'S', 'SAF', 'FS', 'SS'}, ['Deion Sanders', 'Ed Reed', 'Troy Polamalu', 'Charles Woodson', 'Darrelle Revis']),
             ('n_dl', 'Trenches', 'Name an NFL defensive lineman.', {'DE', 'DT', 'NT', 'DL'}, ['Reggie White', 'J.J. Watt', 'Aaron Donald', 'Michael Strahan', 'Myles Garrett'])]
+    NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
     for cid, lab, q, ps, warm in NPOS:
-        cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if r['position'] in ps], fam='nfl_def', warm=warm)
+        cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def', warm=warm)
     cat('n_undrafted', 'Undrafted', 'Name an NFL player who went undrafted.', 'Made an NFL roster without being drafted, 1974 to now.',
         [(r['display_name'], nfl_tier(r)) for r in nfl if not r['draft_round'] and r['rookie_season']],
         warm=['Kurt Warner', 'Tony Romo', 'Warren Moon', 'Wes Welker', 'Antonio Gates', 'Adam Vinatieri', 'James Harrison', 'Austin Ekeler'])
@@ -149,8 +153,9 @@ def add(g):
                                               'C': 'offensive lineman', 'OL': 'offensive lineman', 'DE': 'defensive lineman', 'DT': 'defensive lineman', 'NT': 'defensive lineman', 'DL': 'defensive lineman',
                                               'LB': 'linebacker', 'OLB': 'linebacker', 'ILB': 'linebacker', 'MLB': 'linebacker', 'CB': 'defensive back', 'DB': 'defensive back', 'S': 'defensive back',
                                               'SAF': 'defensive back', 'FS': 'defensive back'}
-    for r in nfl:
-        if r['draft_round'] == '1' and r['position'] in GRP: r1[GRP[r['position']]].add(r['display_name'])
+    for r in nfl:   # every position seasonal rosters list too: Myles Garrett, Brian Burns, Rashan Gary are LB in players.csv
+        if r['draft_round'] == '1':
+            for gp in {GRP.get(p) for p in [r['position']] + NPOS_ALL.get(r['gsis_id'], [])} - {None}: r1[gp].add(r['display_name'])
     FAMS.append(dict(fam='nfl_r1pos', label='NFL Draft', q='Name a {v} taken in the first round of the NFL draft.', hint='1974 draft to now.',
                      people=g['people'], variants=r1, min=150, known=5))
 
@@ -454,12 +459,12 @@ def add(g):
     if os.path.exists(D + 'player_stats.csv'):
         gf = collections.defaultdict(set); seas = collections.defaultdict(lambda: [0, 0, 0, 0])
         for r in csv.DictReader(open(D + 'player_stats.csv')):
-            if r.get('season_type', 'REG') != 'REG': continue
             n = r['player_display_name']; f = lambda k: float(r[k] or 0)
             ry, cy, py, ptd = f('rushing_yards'), f('receiving_yards'), f('passing_yards'), f('passing_tds')
             for sid, ok in (('rush100', ry >= 100), ('rush200', ry >= 200), ('rec100', cy >= 100), ('rec200', cy >= 200),
                             ('pass300', py >= 300), ('pass400', py >= 400), ('ptd4', ptd >= 4), ('ptd5', ptd >= 5)):
-                if ok: gf[sid].add(n)
+                if ok: gf[sid].add(n)   # playoff games count too (Sarah, Dec 8); season totals below stay regular season
+            if r.get('season_type', 'REG') != 'REG': continue
             t = seas[(n, r['season'])]; t[0] += ry; t[1] += cy; t[2] += py; t[3] += f('receiving_tds')
         if os.path.exists(D + 'nfl_feats_recent.txt'):
             for line in open(D + 'nfl_feats_recent.txt').read().split('\n'):
@@ -469,7 +474,7 @@ def add(g):
         if os.path.exists(D + 'nfl_season_recent.json'):
             for y, rows_ in json.load(open(D + 'nfl_season_recent.json')).items():
                 for n, t in rows_.items(): seas[(nflname(n), y)] = t
-        hg = 'Regular-season games, 1999 to this week.'
+        hg = 'Regular season or playoffs, 1999 to this week.'
         for sid, fam, lab, q, warm in [
                 ('rush100', 'f_rush150', 'Ground game', 'Name an NFL player who ran for 100 yards in a game.', ['Derrick Henry', 'Adrian Peterson', 'Saquon Barkley', 'LaDainian Tomlinson', 'Christian McCaffrey']),
                 ('rush200', 'f_rush150', 'Ground game', 'Name an NFL player who ran for 200 yards in a game.', ['Adrian Peterson', 'Derrick Henry', 'Jamal Lewis', 'Chris Johnson', 'Saquon Barkley']),
@@ -561,7 +566,13 @@ def add(g):
                 if bit >= 2: ds['int2'].add(n)
                 if td >= 1: ds['dtd'].add(n)
                 if sk >= 10: ds['s10sk'].add(n)
-        hg8 = 'Regular-season games, 1999 to this week.'; hs8 = 'Regular season, 1999 to now.'
+        for pid, (bsk, bit, td) in nd.get('post', {}).items():   # playoff games count too (Sarah, Dec 8)
+            n = dn(pid)
+            if bsk >= 3: ds['sack3'].add(n)
+            if bsk >= 2: ds['sack2'].add(n)
+            if bit >= 2: ds['int2'].add(n)
+            if td >= 1: ds['dtd'].add(n)
+        hg8 = 'Regular season or playoffs, 1999 to this week.'; hs8 = 'Regular season, 1999 to now.'
         for cid, k, fam, lab, q, h, warm in [
                 ('f_sack3', 'sack3', 'f_sack', 'Sack masters', 'Name an NFL player with a 3-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Khalil Mack']),
                 ('f_sack2', 'sack2', 'f_sack', 'Sack masters', 'Name an NFL player with a 2-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Micah Parsons']),
@@ -1306,6 +1317,22 @@ def add(g):
                 for a in al:
                     if taken.get(key(a), key(vn)) != key(vn): raise SystemExit(f'venue alias {a} already belongs to {taken[key(a)]}')
                     if a not in e: e.append(a); taken[key(a)] = key(vn)
+            # every club ground in ~50 pro soccer leagues incl. second divisions (build/wiki_venues.py; Sarah, Dec 8: Åråsen Stadion was a brick)
+            if os.path.exists(D + 'venues_world.json'):
+                GENERIC = {'stadion', 'stadium', 'arena', 'estadio', 'stade', 'stadio', 'ground', 'park'}
+                for lg, (_, rows) in sorted(json.load(open(D + 'venues_world.json')).items()):
+                    for tgt, shown in rows:
+                        n = re.sub(r'\s*\([^)]*\)$', '', tgt).strip(); sh = re.sub(r'\s*\([^)]*\)$', '', shown).strip()
+                        if not n or ':' in n: continue
+                        al = [sh] if key(sh) != key(n) and len(sh) >= 5 and sh.lower() not in GENERIC else []
+                        k0 = taken.get(key(n), key(n))   # a former name or alias of a listed venue joins that venue
+                        al = [x for x in al if taken.get(key(x), k0) == k0]
+                        if k0 in c.e:
+                            e = c.e[k0]
+                            for x in al + ([n] if k0 != key(n) else []):
+                                if x not in e and key(x) != key(e[0]): e.append(x)
+                        else: c.add(n, 4, al)
+                        for x in [n] + al: taken.setdefault(key(x), k0)
 
     # ---------- Sarah's Dec 8 edits to the Dec 10-15 games (swapped in by SLATE_EDIT in site/index.html) ----------
     best = {}                                   # best known tier for a name across every prompt built so far

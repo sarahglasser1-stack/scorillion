@@ -125,13 +125,15 @@ POS = {
  'nfl_st':('Special teams','Name an NFL kicker, punter or long snapper.','The most niche prompt in the building.',{'K','P','LS'}),
  'nfl_ol':('O-line','Name an NFL offensive lineman.','Tackles, guards and centers. Respect the big guys.',{'OT','G','C','OL','T'}),
 }
+# every position nflverse seasonal rosters list: two-way players (Travis Hunter) and 3-4 OLBs count at each
+NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
 for cid,(lab,q,h,ps) in POS.items():
     c = Cat(cid, lab, q, h)
     if cid == 'qb':
         for e in hand_entries('qb'): c.add(e[0], e[1], e[2:])
     for n, t in starfame.items(): pass
     for r in nfl:
-        if r['position'] in ps: c.add(r['display_name'], nfl_tier(r))
+        if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], []))): c.add(r['display_name'], nfl_tier(r))
     if cid == 'nfl_rb':
         for n in star[1].split(';'):
             pass
@@ -516,10 +518,19 @@ for r in nfl:
         d = y[:3] + '0s'; rdec[d].add(r['display_name'])
         g = GROUP.get(r['position'])
         if g: pdec[(g, d)].add(r['display_name'])
+pbase = {k for k, v in pdec.items() if len(v) >= 60}
+pdec_base = {k: set(v) for k, v in pdec.items()}   # the prompt set is decided from players.csv positions alone (famout 'base')
+for r in nfl:
+    y = r['rookie_season']
+    if y and y.isdigit():
+        for g in {GROUP.get(p) for p in NPOS_ALL.get(r['gsis_id'], [])} - {None}:
+            if (g, y[:3] + '0s') in pbase: pdec[(g, y[:3] + '0s')].add(r['display_name'])
+pdec = {k: v for k, v in pdec.items() if k in pbase}
 FAMS.append(dict(fam='nfl_decade', label='NFL by decade', q='Name an NFL player whose rookie season came in the {v}.', hint='Any position.',
                  people=people, variants={d: v for d, v in rdec.items() if len(v) >= 150}))
 FAMS.append(dict(fam='nfl_posdec', label='NFL eras', q='Name an NFL {v}.', hint='Rookie season in that decade. Any team.',
-                 people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60}))
+                 people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60},
+                 base={f"{g} who debuted in the {d}": v for (g, d), v in pdec_base.items() if len(v) >= 60}))
 # World Cup by tournament
 bytour = collections.defaultdict(set)
 for r in squads:
@@ -720,6 +731,12 @@ if NB:
                ('Oscar Robertson', []), ('Bob Pettit', []), ('Elvin Hayes', []), ('Earl Monroe', []), ('Nate Archibald', ['Tiny Archibald'])]
     # game-log feats, NBA (since 1983) + WNBA (since 1997)
     ST = NB['stat']
+    HX = collections.defaultdict(set)
+    if os.path.exists(D + 'hoops_extra.json'):
+        for k, v in json.load(open(D + 'hoops_extra.json')).items():
+            for f, ns in v.items():
+                if f != 'games': HX[f].update(ns)
+    HXN = {key(n): n for n in list(hrows) + [x for v in ST.values() for x in v.split(';') if x]}
     for sid, label, q in [('p40', 'Big nights', 'Name an NBA or WNBA player who has scored 40 in a game.'),
                           ('td', 'Triple-doubles', 'Name an NBA or WNBA player with a triple-double.'),
                           ('r20', 'Glass cleaners', 'Name an NBA or WNBA player with a 20-rebound game.'),
@@ -727,16 +744,20 @@ if NB:
                           ('t8', 'From deep', 'Name an NBA or WNBA player who made 8 threes in a game.'),
                           ('b7', 'Rim protectors', 'Name an NBA or WNBA player with 7 blocks in a game.'),
                           ('pr2020', 'Double-doubles', 'Name an NBA or WNBA player with a 20-point, 20-rebound game.')]:
-        c = Cat('h_' + sid, label, q, 'NBA games since 1983-84, WNBA since 1997.')
+        c = Cat('h_' + sid, label, q, 'Regular season or playoffs. NBA since 1983-84, WNBA since 1997.')
         for lg in ('00', '10'):
             for n in ST.get(sid + '_' + lg, '').split(';'):
                 if n: c.add(n, htier(n))
+        # playoffs since 2002 and the last two seasons, from ESPN box scores (Sarah, Dec 8: Ayo Dosunmu's 43 was a playoff game)
+        for n in HX.get(sid, ()):
+            n = HXN.get(key(n), n)
+            if key(n) not in c.e: c.add(n, htier(n))
         if sid == 'r20':
             # before 1983-84 (no game logs): every player on Wikipedia's single-game list (38+ any era, 30+ since 1976)
             # plus everyone with a 12+ career rebounding average from Wikipedia's career list. Sarah (Dec 7): Wilt and Russell were missing.
             for n, al in R20_OLD: c.add(n, htier(n), al)
         if sid == 'p40':
-            c.hint = 'NBA games from the 1983-84 season on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
+            c.hint = 'Regular season or playoffs. NBA from 1983-84 on, WNBA from 1997.'   # Sarah, Dec 8: no pre-1984 legends, state the window
         CATS.append(c)
 
 # ---------- NFL single-game feats (nflverse weekly stats, regular season 1999-2024) ----------
@@ -769,7 +790,7 @@ if os.path.exists(D + 'player_stats.csv'):
                           ('ptd3', 'Air raid', 'Name an NFL quarterback who threw 3 TD passes in a game.'),
                           ('scrim200', 'Big plays', 'Name an NFL player with 200 scrimmage yards in a game.'),
                           ('rec12', 'Volume', 'Name an NFL player who caught 12 passes in a game.')]:
-        c = Cat('f_' + sid, label, q, 'Regular-season games, 1999 to this week.')
+        c = Cat('f_' + sid, label, q, 'Regular season or playoffs, 1999 to this week.')
         for n in feats[sid]: c.add(n, people.get(n, 3))
         CATS.append(c)
 
@@ -920,11 +941,16 @@ if os.path.exists(D + 'nhl_all.txt'):
         for ab in f[8 if f[2] == 'G' else 9].split(','):  # goalie lines have one less stat field
             if ab in FR: nteam[FRV.get(FR[ab], FR[ab])].add(f[1])
     FAMS.append(dict(fam='nhl_team', label='NHL by team', q='Name anyone who has played for the {v}.', hint='Regular season, any era. Franchise history counts.', people=npeople, variants=nteam))
-    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season, 1917 to this week.')
+    k1 = Cat('k_ht', 'Hat tricks', 'Name an NHL player who scored a hat trick.', 'Regular season or playoffs, 1917 to this week.')
     k2 = Cat('k_big', 'Big seasons', 'Name an NHL player with a 50-goal or 100-point season.', 'Regular season, any era.')
     for f in NR:
         if int(f[9 if f[2] == 'G' else 10] or 0) > 0: k1.add(f[1], npeople[f[1]])
         if f[2] != 'G' and (f[11] == '1' or f[12] == '1'): k2.add(f[1], npeople[f[1]])  # goalie field 13 is a 40-win flag, not 50 goals/100 points
+    if os.path.exists(D + 'nhl_playoff_ht.json'):   # playoff hat tricks count too (Sarah, Dec 8)
+        nid = {f[0]: f[1] for f in NR}
+        for pid, n, _ in json.load(open(D + 'nhl_playoff_ht.json')):
+            n = nid.get(str(pid), n)
+            k1.add(n, npeople.get(n, 4))
     for n in ['Wayne Gretzky','Mario Lemieux','Alex Ovechkin','Sidney Crosby','Connor McDavid','Brett Hull','Mike Bossy','Auston Matthews','Leon Draisaitl','Jaromir Jagr','Steven Stamkos','Patrick Kane']:
         for c in (k1, k2):
             if key(n) in c.e: c.e[key(n)][1] = 0
@@ -1060,15 +1086,23 @@ if os.path.exists(D + 'nhl_teams_2016.json'):
     for ab, names in NT.items():
         if ab in FR and FR[ab] not in ('Arizona Coyotes', 'Utah Mammoth'):
             for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
-    winfam('nhl_team', 'Name anyone who has played for the {v} since the 2016-17 season.', 'Regular season, 2016-17 to today.', npeople, v)
+    if os.path.exists(D + 'nhl_teams_2010.json'):   # Sarah (Dec 7-8): since 2016 is too few for every sport, go back to 2010
+        for ab, names in json.load(open(D + 'nhl_teams_2010.json')).items():
+            if ab in FR and FR[ab] in v:
+                for n in names: v[FR[ab]].add(n); npeople.setdefault(n, 3)
+    winfam('nhl_team', 'Name anyone who has played for the {v} since the 2010-11 season.', 'Regular season, 2010-11 to today.', npeople, v)
 if os.path.exists(D + 'epl_teams_2016.json'):
     ET = json.load(open(D + 'epl_teams_2016.json')); v = collections.defaultdict(set)
     for cl, names in ET.items():
         for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
-    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2016-17 season.', '2016-17 season to today. One appearance counts.', ppeople, v, 80)
+    if os.path.exists(D + 'epl_teams_2010.json'):
+        for cl, names in json.load(open(D + 'epl_teams_2010.json')).items():
+            if CLUBN.get(cl, cl) in v:
+                for n in names: v[CLUBN.get(cl, cl)].add(n); ppeople.setdefault(n, 3)
+    winfam('epl_team', 'Name a player who has played for {v} in the Premier League since the 2010-11 season.', '2010-11 season to today. One appearance counts.', ppeople, v, 80)
 mv = collections.defaultdict(set)
 for r in csv.DictReader(open(L + 'Appearances.csv')):
-    if int(r['yearID']) >= WIN:
+    if int(r['yearID']) >= 2010:   # Sarah (Dec 7-8): since 2016 is too few, go back to 2010
         f = franch.get((r['yearID'], r['teamID']))
         if f in active and r['playerID'] in P: mv[active[f]].add(mname(r['playerID']))
 for nick_, names in RT.items():
@@ -1078,13 +1112,25 @@ for nick_, names in RT.items():
 recstar = collections.Counter(line.split('|')[0] for rows_ in REC.values() for line in rows_)
 for n, c_ in recstar.items():
     if c_ >= 2: mpeople[n] = min(mpeople.get(n, 9), 1)
-winfam('mlb_team', 'Name a player who has played for the {v} since 2016.', '2016 to today, any role. One game counts.', mpeople, {k.replace(' (or Expos)', ''): x for k, x in mv.items()})
+winfam('mlb_team', 'Name a player who has played for the {v} since 2010.', '2010 to today, any role. One game counts.', mpeople, {k.replace(' (or Expos)', ''): x for k, x in mv.items()})
 if os.path.exists(D + 'nba_teams_2016.json') and 'hpeople' in globals():
     BT = json.load(open(D + 'nba_teams_2016.json'))
     for lg, fam in (('nba', 'nba_team'), ('wnba', 'wnba_team')):
         v = collections.defaultdict(set)
         for tm, names in BT[lg].items():
             for n in names: v[tm].add(hp(n))
+        if lg == 'nba' and os.path.exists(D + 'nba_teams_2010.json'):   # Sarah (Dec 7-8): "the heat question seems so few. can we say since 2010?"
+            for tm, names in json.load(open(D + 'nba_teams_2010.json')).items():
+                if tm in v:
+                    for n in names: v[tm].add(hp(HXN.get(key(n), n)))
+            winfam(fam, 'Name anyone who has played for the {v} since the 2010-11 season.', 'Regular season or playoffs, 2010-11 to today.', hpeople, v, 90)
+            continue
+        if lg == 'wnba' and os.path.exists(D + 'wnba_teams_2010.json'):
+            for tm, names in json.load(open(D + 'wnba_teams_2010.json')).items():
+                if tm in v:
+                    for n in names: v[tm].add(hp(HXN.get(key(n), n)))
+            winfam(fam, 'Name anyone who has played for the {v} since 2010.', 'Regular season or playoffs, 2010 to today.', hpeople, v, 60)
+            continue
         winfam(fam, 'Name anyone who has played for the {v} since the 2016-17 season.' if lg == 'nba' else 'Name anyone who has played for the {v} since 2016.', 'Regular season, 2016-17 to today.' if lg == 'nba' else 'Regular season, 2016 to today.', hpeople, v, 90 if lg == 'nba' else 60)
 
 FAMS = [f for f in FAMS if f['fam'] != 'mlb_state']
@@ -1120,7 +1166,11 @@ def famout(f):
     vs = [{'v': v, 'i': sorted(idx[n] for n in s if n in idx)} for v, s in f['variants'].items()]
     vs = [v for v in vs if len(v['i']) >= 12]
     tiers = {i: f['people'][n] for n, i in idx.items()}
-    vs = [v for v in vs if len(v['i']) >= f.get('min', 150) and sum(1 for i in v['i'] if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v['v'])]
+    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v)
+    if 'base' in f:   # extra answers never add a variant: keep exactly the ones the base answer sets pass
+        vs = [v for v in vs if v['v'] in f['base'] and ok(v['v'], [idx[n] for n in f['base'][v['v']] if n in idx])]
+    else:
+        vs = [v for v in vs if ok(v['v'], v['i'])]
     for v in vs: v['e'] = sum(1 for i in v['i'] if tiers[i] <= 1)
     out = dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
     if f.get('no1'): out['no1'] = {v['v']: f['no1'][v['v']] for v in vs if v['v'] in f['no1']}

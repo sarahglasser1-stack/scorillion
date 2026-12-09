@@ -480,7 +480,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
-    <button class="lb-jump" id="lbJump" hidden>🏆 <span id="lbJumpT">get on today's leaderboard</span> ▼</button>
+    <button class="lb-jump" id="lbJump" hidden>🏆 <span id="lbJumpT">see today's leaderboard</span> ▼</button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
@@ -1361,7 +1361,7 @@ const LB={
     if(b.me&&!top.some(x=>x[3]))h+=`<li class="gap">⋯</li>`+row([b.me.rank,b.me.name,b.me.score,true,b.me.streak]);
     L.innerHTML=h;
     const joined=!!b.me;$("lbForm").hidden=joined;
-    $("lbJumpT").textContent=joined?`you're #${b.me.rank.toLocaleString()} of ${(+b.n).toLocaleString()} on today's leaderboard`:"get on today's leaderboard";
+    $("lbJumpT").textContent=joined?`you're #${b.me.rank.toLocaleString()} of ${(+b.n).toLocaleString()} on today's leaderboard`:"see today's leaderboard";
     if(joined)$("lbMsg").textContent=`you're on the board · #${b.me.rank.toLocaleString()} of ${(+b.n).toLocaleString()}`},
   async show(g){const on=g.mode==="daily"&&g.date===etDate()&&!!SUPA.url&&!(window.claude&&claude.use)&&!!this.pid();
     $("lb").hidden=!on;$("lbJump").hidden=!on;if(!on)return;

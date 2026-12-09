@@ -207,8 +207,18 @@ def main():
     if total is None:  # timed out twice: keep the last good number rather than show finishers only
         total = prev_total
     total = max(int(total or 0), prev_total)  # never shrinks
+    cohorts = None  # website retention by cohort (supabase/cohorts.sql); keep the last good copy if it fails
+    try:
+        cohorts, _ = req("/rest/v1/rpc/dash_cohorts", {})
+    except urllib.error.HTTPError as e:
+        print(f"dash_cohorts failed: HTTP {e.code}", file=sys.stderr)
+    if cohorts is None:
+        try:
+            cohorts = json.load(open(a.out)).get("cohorts")
+        except (OSError, ValueError):
+            pass
     out = {"all_time_players": total, "updated_at": now.isoformat(timespec="minutes"), "rpc": rpc, "days": days, "places": places,
-           "social": social}
+           "social": social, "cohorts": cohorts}
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     tmp = a.out + ".tmp"
     json.dump(out, open(tmp, "w"), separators=(",", ":"))

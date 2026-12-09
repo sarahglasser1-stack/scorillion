@@ -1,0 +1,57 @@
+"""data/nfl_franchises.json: {current franchise code: [everyone who played for it, any era]} for the NFL division prompts.
+
+nflverse seasonal rosters 1920-2012 (players listed active, or traded mid-season) and snap counts from 2013 (anyone who
+took a snap; Super Bowl rows carry the wrong team, so they're skipped). Old codes map to today's franchise by year:
+Chicago/St. Louis/Phoenix Cardinals -> ARI, Cleveland/LA/St. Louis Rams -> LA, Baltimore Colts -> IND, Houston Oilers
+-> TEN, Oakland/LA Raiders -> LV, San Diego Chargers -> LAC, Dallas Texans -> KC, Titans of New York -> NYJ,
+Decatur/Chicago Staleys -> CHI, Boston Braves/Redskins -> WAS, Boston Patriots -> NE, Portsmouth Spartans -> DET,
+Steagles/Card-Pitt -> both teams. Defunct teams that share a code (1920s Detroit, 1947-50 Baltimore Colts) are left out.
+Run: python3 build/nfl_franchises.py   (about 3 minutes)
+"""
+import csv, io, json, os, sys, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wiki_cities import curl, D, NFLV, THIS_YEAR
+
+def franchise(c, y):
+    if c in ('ARI', 'ARZ', 'PHO', 'CHC') or (c == 'STL' and 1960 <= y <= 1987): return ['ARI']
+    if c in ('RAM', 'SL') or (c == 'LA' and y >= 1946) or (c == 'STL' and y >= 1995) or (c == 'CLE' and 1937 <= y <= 1945): return ['LA']
+    if c == 'IND' or (c == 'BAL' and 1953 <= y <= 1983): return ['IND']
+    if c == 'BLT' or (c == 'BAL' and y >= 1996): return ['BAL']
+    if c == 'CLV' or (c == 'CLE' and (1946 <= y <= 1995 or y >= 1999)): return ['CLE']
+    if c == 'TEN' or (c == 'HOU' and 1960 <= y <= 1996): return ['TEN']
+    if c == 'HST' or (c == 'HOU' and y >= 2002): return ['HOU']
+    if c in ('OAK', 'RAI', 'LV'): return ['LV']
+    if c in ('SD', 'LAC') or (c == 'CHR' and y == 1960): return ['LAC']
+    if c == 'KC' and y >= 1963 or c == 'TEX' and y >= 1960: return ['KC']
+    if c in ('NYT', 'NYJ'): return ['NYJ']
+    if c in ('DEC', 'CHS', 'CHB') or (c == 'CHI' and y >= 1960): return ['CHI']
+    if (c == 'WAS' and y >= 1937) or (c == 'BOS' and 1932 <= y <= 1936): return ['WAS']
+    if c == 'NE' or (c == 'BOS' and 1960 <= y <= 1970): return ['NE']
+    if c == 'P-P': return ['PHI', 'PIT']
+    if c == 'C-P': return ['ARI', 'PIT']
+    if c == 'NYG' and y >= 1925 or c == 'NY' and y >= 1925: return ['NYG']
+    if c == 'DET' and y >= 1934 or c == 'POR' and 1930 <= y <= 1933: return ['DET']
+    if c == 'DAL' and y >= 1960 or c == 'COW': return ['DAL']
+    if c == 'PHI' and y >= 1933: return ['PHI']
+    if c == 'PIT' and y >= 1933: return ['PIT']
+    if c == 'MIN' and y >= 1961: return ['MIN']
+    if c == 'CIN' and y >= 1968: return ['CIN']
+    if c == 'BUF' and y >= 1960: return ['BUF']
+    if c == 'MIA' and y >= 1966: return ['MIA']
+    if c == 'SF' and y >= 1946: return ['SF']
+    if c in ('GB', 'ATL', 'NO', 'DEN', 'SEA', 'TB', 'CAR', 'JAX'): return [c]
+    return []
+
+if __name__ == '__main__':
+    out = collections.defaultdict(set)
+    for y in range(1920, THIS_YEAR + 1):
+        if y >= 2013:
+            for r in csv.DictReader(io.StringIO(curl(NFLV + f'snap_counts/snap_counts_{y}.csv'))):
+                if r['game_type'] != 'SB':
+                    for f in franchise(r['team'], y): out[f].add(r['player'])
+        else:
+            for r in csv.DictReader(io.StringIO(curl(NFLV + f'rosters/roster_{y}.csv'))):
+                if r['status'] in ('ACT', 'TRC', 'TRD', 'TRT', 'TRL'):
+                    for f in franchise(r['team'], y): out[f].add(r['full_name'])
+    json.dump({k: sorted(v) for k, v in sorted(out.items())}, open(D + 'nfl_franchises.json', 'w'), ensure_ascii=False, indent=0)
+    print({k: len(v) for k, v in sorted(out.items())})

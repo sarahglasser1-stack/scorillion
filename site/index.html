@@ -564,7 +564,10 @@ const TIERS=[
 const MISS={name:"BRICK", pts:0, emoji:"🧱", color:"var(--red)"};
 // one signature line per tier, same every time, so people remember it
 const SNARK=["Your grandma had that one.","By the book. Nothing fancy.","Every team needs one.","Front offices are calling.","I see you.","Seek help (respectfully)."];
-const SNARK_MISS="Airball. Shot clock violation.";
+// brick lines, picked by round (index = round). A 2nd brick in a row in rounds 2-5 gets BRICK_TWICE instead.
+const SNARK_MISS=["Short memory. Next one's falling.","Shake it off. Heat check incoming.","Even the greats brick. Next shot.","Short memory. Next one's falling.","Shake it off. Heat check incoming.","Almost there. Finish strong.","Run it back tomorrow."];
+const BRICK_TWICE="Two bricks don't make a slump.";
+function brickLine(results,round){const prev=results[round-1];if(round>=1&&round<=4&&prev&&prev.tier<0)return BRICK_TWICE;return SNARK_MISS[Math.min(round,SNARK_MISS.length-1)]}
 const RANKS=[[0,"WAIVER WIRE"],[100,"PRACTICE SQUAD"],[151,"ROTATION PLAYER"],[251,"STARTER"],[351,"ALL-STAR"],[450,"MVP"],[600,"HALL OF FAMER"]];
 const MARKS=[ // [ft, text, side, zone?]
  [10,"── regulation rim height","l"],[45,"top of an NFL upright ──","r"],[90,"── about where AT&T Stadium's videoboard hangs","l"],
@@ -1105,7 +1108,7 @@ function finish(entry){
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+entry.n+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;
-    $("rSnark").textContent=entry?SNARK[entry.t]:SNARK_MISS;
+    $("rSnark").textContent=entry?SNARK[entry.t]:brickLine(G.results,G.round);
     $("rLadder").innerHTML=TIERS.map((t,i)=>`<span class="${entry&&entry.t===i?"on":""}">${t.name} · ${t.pts}</span>`).join("");
     $("nextBtn").textContent=G.round===ROUNDS-1?"FINAL SCORE ▲":"NEXT UP ▲";
     pips(G.results,-1); $("hudScore").textContent=total(G.results); busy=false;

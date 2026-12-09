@@ -1,25 +1,41 @@
 -- Website retention by cohort (run once in the Supabase SQL editor; read only for the game).
 -- cohort = the first day a device played (the guess log starts with game #4 on Dec 7).
--- For each cohort and each later day: how many of those devices played that day. No player ids leave the database.
+-- Two views, both counted per device:
+--   players   = everyone who started (played at least one prompt): how many came back on each later day
+--   finishers = only devices that finished all 7 rounds on their first day: how many of them came back
+-- Plus a day-to-day line: of each day's finishers, how many played the next day, and how many finished it too.
 -- dash_pd keeps one row per device per day, so the numbers survive the nightly trim of the guess log.
-create table if not exists public.dash_pd (player text not null, day text not null, primary key (player, day));
+-- No player ids leave the database.
+create table if not exists public.dash_pd (player text not null, day text not null, done boolean not null default false,
+  primary key (player, day));
 alter table public.dash_pd enable row level security;  -- no policies: only the functions below read it
 
 -- backfill everything in the guess log today (the SQL editor has no short timeout)
-insert into public.dash_pd select distinct player, day from public.guesses
-  where mode = 'daily' and player is not null on conflict do nothing;
+insert into public.dash_pd
+  select player, day, bool_or(round = 6) from public.guesses
+  where mode = 'daily' and player is not null group by 1, 2
+on conflict (player, day) do update set done = dash_pd.done or excluded.done;
 
 create or replace function public.dash_cohorts_compute()
 returns void language plpgsql security definer set search_path = public as $$
 declare d0 text := to_char((now() at time zone 'America/New_York')::date - 1, 'YYYY-MM-DD');
 begin
-  insert into dash_pd select distinct player, day from guesses
-    where day >= d0 and mode = 'daily' and player is not null on conflict do nothing;
+  insert into dash_pd
+    select player, day, bool_or(round = 6) from guesses
+    where day >= d0 and mode = 'daily' and player is not null group by 1, 2
+  on conflict (player, day) do update set done = dash_pd.done or excluded.done;
   insert into dash_cache(day, stats)
-  select 'cohorts', coalesce(jsonb_agg(jsonb_build_object('cohort', c, 'day', day, 'players', n) order by c, day), '[]')
-  from (select f.c, p.day, count(*) as n
-        from dash_pd p join (select player, min(day) as c from dash_pd group by player) f using (player)
-        group by 1, 2) x
+  select 'cohorts', jsonb_build_object(
+    'cohorts', (select coalesce(jsonb_agg(jsonb_build_object('cohort', c, 'day', day, 'players', n, 'finishers', nf) order by c, day), '[]')
+      from (select f.c, p.day, count(*) as n, count(*) filter (where f.fin) as nf
+            from dash_pd p
+            join (select distinct on (player) player, day as c, done as fin from dash_pd order by player, day) f using (player)
+            group by 1, 2) x),
+    'flow', (select coalesce(jsonb_agg(jsonb_build_object('day', day, 'finishers', pf, 'back_next_day', rf, 'finished_next_day', ff) order by day), '[]')
+      from (select t.day, count(*) as pf, count(p.player) as rf, count(*) filter (where p.done) as ff
+            from dash_pd t
+            left join dash_pd p on p.player = t.player and p.day = to_char(t.day::date + 1, 'YYYY-MM-DD')
+            where t.done group by 1) y))
   on conflict (day) do update set stats = excluded.stats, computed_at = now();
 end $$;
 revoke all on function public.dash_cohorts_compute() from public;

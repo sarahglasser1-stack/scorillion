@@ -511,6 +511,13 @@ if os.path.exists(D + 'oly_wiki_lists.json'):
             for x in forms:
                 if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
             for x in forms: idx.setdefault(key(x), k)
+        # Sarah, Dec 9: official medalists only. Drop anyone whose only medals were stripped (not in Wikipedia's current
+        # medalist tables, but struck through there or named on "List of stripped Olympic medals"): Marion Jones, Savinova...
+        W = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8'))
+        official = {key(x) for p_ in pairs for x in p_}
+        gone = {key(x) for x in W.get(c.id + ':stripped', []) + W.get('stripped', [])}
+        for k_ in [k_ for k_, e in c.e.items() if any(key(x) in gone for x in [e[0]] + e[2:]) and not any(key(x) in official for x in [e[0]] + e[2:])]:
+            del c.e[k_]
 # Olympic sports ever + templates
 osp = Cat('oly_sports', 'Olympic history', 'Name a sport that has been on the Olympic program, ever.', 'Including the ones they dropped (tug of war, art competitions).')
 spc = collections.Counter(r['Sport'] for r in oly)

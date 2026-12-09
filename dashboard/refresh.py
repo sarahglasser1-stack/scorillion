@@ -11,7 +11,7 @@ Data comes from Supabase with the game's public key:
     day, so older days are kept from the previous stats.json instead of being re-read (they would shrink).
 Social view counts come from social.json beside the output (written by hand or by the X scan).
 """
-import argparse, datetime as dt, json, os, statistics, sys, urllib.error, urllib.request
+import argparse, datetime as dt, json, os, time, statistics, sys, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
 
 URL = "https://erpedzvregwvjrbhsdes.supabase.co"
@@ -26,8 +26,14 @@ H = {"apikey": KEY, "Content-Type": "application/json"}
 def req(path, body=None, headers=None):
     r = urllib.request.Request(URL + path, data=json.dumps(body).encode() if body is not None else None,
                                headers={**H, **(headers or {})}, method="POST" if body is not None else "GET")
-    with urllib.request.urlopen(r, timeout=60) as f:
-        return json.load(f), f.headers
+    for attempt in range(3):  # busy days can hit the statement timeout (500 / 57014); a retry usually lands
+        try:
+            with urllib.request.urlopen(r, timeout=60) as f:
+                return json.load(f), f.headers
+        except urllib.error.HTTPError as e:
+            if e.code not in (500, 502, 503, 504) or attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
 
 
 def dash_day(day):
@@ -104,11 +110,14 @@ def main():
         row = dash_day(ds) if rpc else None
         if row is not None and "_error" in row:
             row = None
-            if ds == today.isoformat():
-                prev = old.get(ds) or {}
-                row = {**prev, **summarize(ds, plays_today(ds)), "src": "plays"}
+            prev = old.get(ds) or {}
+            if ds == today.isoformat() and prev:
+                # keep the last good counts; refresh only the score stats from today's saved scores
+                sc = summarize(ds, plays_today(ds))
+                row = {**prev, **{k: sc[k] for k in ("high", "low", "avg", "median", "p10", "p90", "perfect", "scores") if k in sc},
+                       "finished": max(prev.get("finished") or 0, sc.get("finished") or 0)}
             else:
-                row = old.get(ds)
+                row = prev or None
         elif row is None:
             rpc = False
             if ds == today.isoformat():
@@ -131,6 +140,16 @@ def main():
             ticks = ticks + [[now.strftime("%H:%M"), row.get("players", 0)]]
             row["ticks"] = ticks[-200:]
         if row and rpc:
+            try:
+                # Dec 7's cached dash_day already holds these (cached before the split), and it's a huge day
+                geo = {} if ds < "2026-12-08" else req("/rest/v1/rpc/dash_geo", {"d": ds})[0]
+                row.update(geo or {})
+            except urllib.error.HTTPError as e:  # older functions, or a timeout: keep what we had
+                prev = old.get(ds) or {}
+                for k in ("tz", "ref", "prompts"):
+                    if k in prev and k not in row:
+                        row[k] = prev[k]
+                print(f"dash_geo({ds}) failed: HTTP {e.code}", file=sys.stderr)
             try:
                 flow, _ = req("/rest/v1/rpc/dash_flow", {"d": ds})
                 row.update(flow or {})
@@ -162,22 +181,32 @@ def main():
         countries[cc] = countries.get(cc, 0) + n
         if reg:
             us[reg[0]] = us.get(reg[0], 0) + n
-        points.append({"tz": z, "lat": lat, "lon": lon, "n": n})
+        points.append({"tz": z, "cc": cc, "lat": lat, "lon": lon, "n": n})
     places = {"players": sum(known.values()), "unknown": sum(n for z, n in tzs.items() if z not in known),
               "countries": sorted(({"cc": c, "name": zones["countries"].get(c, c), "n": n} for c, n in countries.items()),
                                   key=lambda x: -x["n"]),
-              "us": us, "points": sorted(points, key=lambda x: -x["n"])[:200]}
+              "us": us, "points": sorted(points, key=lambda x: -x["n"])[:400]}
 
     social = {}
     try:
         social = json.load(open(os.path.join(os.path.dirname(a.out), "social.json")))
     except (OSError, ValueError):
         pass
-    try:  # different people who ever tried it (guess log + saved scores), each counted once
-        total, _ = req("/rest/v1/rpc/dash_total", {})
-    except urllib.error.HTTPError:
-        _, hd = req("/rest/v1/plays?select=id&limit=1", headers={"Prefer": "count=exact"})
-        total = int((hd.get("Content-Range") or "*/0").split("/")[-1] or 0)  # finishers only
+    prev_total = 0
+    try:
+        prev_total = int(json.load(open(a.out)).get("all_time_players") or 0)
+    except (OSError, ValueError, TypeError):
+        pass
+    total = None
+    for _try in range(2):  # different people who ever tried it (guess log + saved scores), each counted once
+        try:
+            total, _ = req("/rest/v1/rpc/dash_total", {})
+            break
+        except urllib.error.HTTPError:
+            time.sleep(2)
+    if total is None:  # timed out twice: keep the last good number rather than show finishers only
+        total = prev_total
+    total = max(int(total or 0), prev_total)  # never shrinks
     out = {"all_time_players": total, "updated_at": now.isoformat(timespec="minutes"), "rpc": rpc, "days": days, "places": places,
            "social": social}
     os.makedirs(os.path.dirname(a.out), exist_ok=True)

@@ -286,8 +286,20 @@ body.in-end #altPlate{visibility:hidden}
 .btn.ghost{background:var(--panel)}
 #copied{font-size:18px;color:var(--turf);min-height:1.2em;margin:-8px 0 0}
 .end-btns{display:flex;gap:18px;flex-wrap:wrap}
+/* browser pings card (end screen) */
+.ping{padding:18px 20px 20px;font-size:20px;line-height:1.35}
+.ping .k{font-size:15px;letter-spacing:.3em;color:var(--dim);margin-bottom:8px}
+.ping h3{font-family:var(--f-logo);font-weight:400;font-size:15px;line-height:1.5;color:var(--amber);text-shadow:2px 2px 0 var(--red);margin:0 0 10px}
+.ping p{margin:0 0 14px}.ping p:last-child{margin-bottom:0}.ping .dim{color:var(--dim);font-size:17px}
+.ping .row{display:flex;gap:16px;align-items:center;margin-bottom:12px}.ping .row:last-child{margin-bottom:0}
+.ping .row .btn{flex:1}
+.ping .sm{all:unset;cursor:pointer;font-size:17px;letter-spacing:.16em;color:var(--dim);padding:6px 4px}
+.ping .sm:focus-visible{outline:2px solid var(--amber)}
+.ping .steps{margin:0 0 14px;padding:0;list-style:none}.ping .steps li{margin:4px 0}.ping .steps b{color:var(--amber);font-weight:400}
+.ping.on h3{color:var(--turf);text-shadow:2px 2px 0 var(--turf-deep)}
 .end-btns .btn{flex:1 1 200px}
 .end-btns .btn.ghost{flex:0 1 160px}
+#picBtn.btn.ghost{flex:1 1 100%}
 #nextDay{font-size:18px;color:var(--dim);letter-spacing:.2em;margin:-10px 0 0}#nextDay b{color:var(--t1);font-weight:400}
 
 @media (max-width:520px){
@@ -357,6 +369,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <button id="mHome">HOME</button>
+  <button id="mBox">BOX SCORE</button>
   <button id="mAbout">ABOUT</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
 </nav>
@@ -390,7 +403,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
         <ul>
           <li>Every prompt has hundreds, often thousands, of right answers.</li>
           <li>The answer everybody says is a warm-up and barely moves the ball. The one nobody thought of sends it into orbit.</li>
-          <li>Close isn't wrong: typos and single names get a "did you mean" you can confirm or edit.</li>
+          <li>First and last name. Typos get a "did you mean", and nicknames like SGA or Megatron count.</li>
           <li>Wrong guesses just bounce. Keep firing until the clock hits zero.</li>
         </ul>
         <div class="ladder" id="ladder"></div>
@@ -447,8 +460,10 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="end-btns">
       <button class="btn go" id="copyBtn">COPY RESULT</button>
+      <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
     <p id="copied" aria-live="polite"></p>
+    <div class="ring ping" id="ping" hidden aria-live="polite"></div>
     <pre id="shareText" hidden></pre>
 
     <div class="sec"><h2>THE BOX SCORE <span>TAP A ROUND FOR OTHER ANSWERS</span></h2><div id="boxScore"></div></div>
@@ -464,6 +479,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   </div>
 </section>
 
+<script src="share-card.js" defer></script>
 <script>
 /* ================= CONFIG ================= */
 const DAILY_KEY="scorillion-daily-v2"; // bump to reset everyone's saved daily result
@@ -484,18 +500,49 @@ const BIG_TEAMS={
   wc_team:["United States","Brazil","Argentina","England"],
   nhl_alltime:["Toronto Maple Leafs","Montreal Canadiens","New York Rangers","Boston Bruins","Chicago Blackhawks","Detroit Red Wings"],
   nhl_team:[], wnba_alltime:[], wnba_team:[]};
-const mixOK=p=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v));
+const mixOK=(p,d)=>!(p.kind==="fam"&&BIG_TEAMS[p.fam]&&!BIG_TEAMS[p.fam].includes(p.v)&&!(d>=MIX2_FROM&&(socFam(p,d)||(MIX2_TEAMS[p.fam]||[]).includes(p.v)||(d>=21&&(MIX21_TEAMS[p.fam]||[]).includes(p.v)))));
 const MIX_CAP={football:3,basketball:3,baseball:1};
 // From EASY_FROM on (Sarah, Dec 6: "Olympic medalist in judo" was too hard): the one non-football/basketball/baseball
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
-  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc"]);
-const OTHER_FAM={oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
+  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed"]);
+// From day 21 the "other" slot also takes these, so 100 days pass without an exact repeat (Sarah's goal; hockey kept to a few)
+const OTHER_OK21=new Set(["booth","moment","suits","a_finalcoach","oly_winter","oly_5med","oly_3gold","wteams","f1_pod","k_ht","k_g","k_hof"]);
+const OTHER_FAM21={oly_sport:v=>["alpine skiing","speed skating","diving","wrestling","cycling","fencing"].includes(v), oly_games:()=>true,
+  oly_country:v=>["Great Britain","Australia","Germany","Japan","Norway"].includes(v)};
+const OTHER_FAM={city:()=>true, oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
   oly_games:v=>/Summer/.test(v), wc_tour:v=>+v.slice(0,4)>=2014, wc_team:v=>["United States","Brazil","Argentina","England"].includes(v),
   epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v), epl_team:v=>BIG_TEAMS.epl_team.includes(v), nhl_alltime:v=>BIG_TEAMS.nhl_alltime.includes(v)};
-const easyOK=p=>{
-  if(MIX_CAP[p.s]==null) return p.kind==="cat"?OTHER_OK.has(p.id):!!(OTHER_FAM[p.fam]&&OTHER_FAM[p.fam](p.v));
+// From MIX2_FROM on (Sarah, Dec 8; moved up to Dec 9 = day 5 at her ask the same day: "80% US and 20% international, a bit less football, more baseball and soccer"):
+// 2 football, 2 basketball, 1 baseball (2 only when nothing else fits), 1 soccer from an easy list, 1 of everything else.
+// From NO1_FROM (Dec 9) single-year draft prompts name the class by its No. 1 pick, which doesn't count (Sarah, Dec 8:
+// "name someone picked in the 2015 NFL draft (the Jameis Winston draft) and obv jameis wouldn't count").
+const NO1_FROM=5;
+const MIX2_FROM=5, MIX_CAP2={football:2,basketball:2,baseball:1,soccer:1};
+const SOCCER_OK21=new Set(["s_red","s_clubs4"]);   // day 21+
+const SOCCER_OK=new Set(["epl","wc","wc_win","s_gk","wsoccer","clubs","wc_nations","wc_roster","wc_ko","wc_brace","s_brace","s_ht","l_epl","s_g30","s_g50","s_a200","s_a300","wc_3","pl_deb00"]);
+const SOCCER_FAM={epl_nat:()=>true, epl_decade:()=>true, wc_team:v=>["United States","Brazil","Argentina","England","France","Germany","Spain","Italy","Netherlands"].includes(v),
+  wc_tour:v=>+v.slice(0,4)>=2006, epl_alltime:v=>BIG_TEAMS.epl_alltime.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United",
+  epl_team:v=>BIG_TEAMS.epl_team.includes(v)||v==="Tottenham Hotspur"||v==="Newcastle United"};
+// From day 21 (Dec 25) the easy soccer slot also takes the biggest clubs all-time and more World Cup nations and tournaments,
+// so 100 days pass without an exact repeat (Sarah's goal). Earlier days keep the lists above.
+const SOCCER_FAM21={club_alltime:v=>["Real Madrid","Barcelona","Juventus","AC Milan","Inter Milan","Bayern Munich","Borussia Dortmund","Paris Saint-Germain",
+    "Atlético Madrid","Ajax","Celtic","LA Galaxy","Inter Miami","Boca Juniors","Roma","Napoli","Benfica","Club América"].includes(v),
+  wc_team:v=>["Mexico","Portugal","Belgium","Croatia","Japan","Uruguay","Colombia","Canada","South Korea","Australia","Sweden","Denmark","Norway"].includes(v),
+  wc_tour:v=>+v.slice(0,4)>=1994, soc_pair:()=>true, pl_city:()=>true};
+const socFam=(p,d)=>!!((SOCCER_FAM[p.fam]&&SOCCER_FAM[p.fam](p.v))||(d>=21&&SOCCER_FAM21[p.fam]&&SOCCER_FAM21[p.fam](p.v)));
+// more big basketball teams join from MIX2_FROM, since basketball now has 2 slots every game
+// day 21+: more big college football programs
+const MIX21_TEAMS={nfl_college:["Oklahoma","UCLA","Auburn","Washington","Wisconsin","Oregon","Cal","Michigan State","North Carolina",
+  "Arkansas","Ole Miss","South Carolina","Boston College","BYU"]};
+const MIX2_TEAMS={nba_alltime:["Rockets","Pistons","Suns","Bucks","Nets","Nuggets","Thunder (or SuperSonics)"],
+  nba_team:["Houston Rockets","Milwaukee Bucks","Phoenix Suns","Dallas Mavericks","San Antonio Spurs","Oklahoma City Thunder","Denver Nuggets"],
+  wnba_alltime:["New York Liberty","Indiana Fever","Las Vegas Aces","Los Angeles Sparks"]};
+const capFor=d=>d>=MIX2_FROM?MIX_CAP2:MIX_CAP;
+const easyOK=(p,d)=>{
+  if(d>=MIX2_FROM&&p.s==="soccer") return p.kind==="cat"?SOCCER_OK.has(p.id)||(d>=21&&SOCCER_OK21.has(p.id)):socFam(p,d);
+  if(MIX_CAP[p.s]==null) return p.kind==="cat"?OTHER_OK.has(p.id)||(d>=21&&OTHER_OK21.has(p.id)):!!((OTHER_FAM[p.fam]&&OTHER_FAM[p.fam](p.v))||(d>=21&&OTHER_FAM21[p.fam]&&OTHER_FAM21[p.fam](p.v)));
   const y=parseInt(String(p.v||""),10);
   if(p.kind==="fam"&&/_decade$/.test(p.fam)&&y&&y<1980) return false;
   if(p.fam==="nfl_posdec"&&/19[5-7]0s/.test(p.v)) return false;
@@ -564,10 +611,11 @@ function buildIndex(entries){
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 // prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
 const TEAMNAMES=new Set("teams wteams nbateams nhlteams minors".split(" "));
-const NONPERSON=new Set("teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
+const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
+  if(idx.pid==="balls"&&/^(a|the)?(sports?)?balls?$/.test(k)) return {type:"miss"};   // "ball" alone names no ball
   const toks=norm(input).split(" ").filter(Boolean);
   const pick=list=>{if(!list.length)return null;const l=list.slice().sort((a,b)=>a.t-b.t);
     if(l.length===1||(l[0].t<=1&&l[1].t>=l[0].t+2))return {type:"suggest",e:l[0]};return {type:"ambiguous"}};
@@ -682,6 +730,72 @@ const APP=(()=>{
       store.set(REM,on); $("mRemind").textContent="REMINDER: "+(on?"10 AM":"OFF"); api.remind()}};
   return api;
 })();
+/* ================= PINGS =================
+   Browser pings on the web (the app has its own reminder above): a 10 AM ping, plus at most one more
+   (3 PM gem alert or 8 PM streak saver), and none once you've played that day. the "pings" Edge Function sends them every hour (supabase/functions/pings, supabase/push.sql).
+   iPhones only allow pings from the home-screen app, so a Safari tab on iPhone gets the add-to-home-screen steps. */
+const PUSH=(()=>{
+  // the public half of the push keys, made by the "pings" Edge Function and kept in Supabase
+  const pubKey=async()=>{const r=await rpc("push_public",{});if(!r.ok)throw r.status;const k=await r.json();if(!k)throw"no key";return k};
+  const hosted=/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname);
+  const ok=!APP.native&&hosted&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const home=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const needsHome=!APP.native&&hosted&&ios&&!home;
+  const ON="scorillion-ping", NAH="scorillion-ping-nah";
+  const b64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+  const rpc=(fn,body)=>fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"America/New_York"}catch(e){return "America/New_York"}};
+  const current=async()=>(await navigator.serviceWorker.ready).pushManager.getSubscription();
+  const label=()=>{$("mRemind").textContent="REMINDER: "+(api.on()?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")};
+  const api={ok,needsHome,
+    on:()=>ok&&!!store.get(ON)&&Notification.permission==="granted",
+    // what the morning ping talks about: last daily game, streak, score, how you did vs everyone
+    stats(){const d=store.get(DAILY_KEY);if(!d||!d.date)return{};const sc=(store.get("scorillion-scores")||{})[d.date];
+      return{last_day:d.date,streak:streak(),last_score:sc==null?null:Math.min(5000,sc),last_pct:d.date===etDate()&&window._pct!=null?window._pct:null}},
+    async save(){const s=await current();if(!s)return;
+      await rpc("push_save",{sub:s.toJSON(),player:store.get("scorillion_pid")||null,tz:tz(),...api.stats()}).catch(()=>{})},
+    sync(){if(api.on())api.save()},
+    async turnOn(){
+      if(Notification.permission==="denied")return"blocked";
+      if(!navigator.serviceWorker.controller&&!(await navigator.serviceWorker.getRegistration()))await navigator.serviceWorker.register("sw.js");
+      const p=await Notification.requestPermission();if(p!=="granted")return"blocked";
+      try{const r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+        if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(await pubKey())});
+      }catch(e){return"failed"}
+      store.set(ON,1);await api.save();return"on"},
+    async turnOff(){store.set(ON,0);try{const s=await current();if(s){await rpc("push_drop",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}},
+    menu(){if(!ok)return;$("mRemind").hidden=false;label();
+      $("mRemind").onclick=async()=>{if(api.on())await api.turnOff();else{$("mRemind").textContent="REMINDER: …";await api.turnOn()}label();if(!$("end").hidden)api.card(null)}},
+    // the card under SHARE/COPY on the end screen of the daily game
+    card(g){const el=$("ping");if(g&&g.mode!=="daily"){el.hidden=true;return}
+      const nah=store.get(NAH),snoozed=nah&&Date.now()-nah<7*864e5;
+      if(api.on()){if(el.dataset.state==="on")return;el.hidden=true;return}
+      if((!ok&&!needsHome)||snoozed){el.hidden=true;return}
+      el.className="ring ping";el.dataset.state="";el.hidden=false;
+      if(!ok){ // iPhone in a Safari tab
+        el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>WANT A PING?</h3>
+          <p>on iphone, pings only work from the home screen app. takes 10 seconds:</p>
+          <ol class="steps"><li><b>1</b> tap share <b>⍐</b> at the bottom of safari</li><li><b>2</b> tap <b>add to home screen</b></li><li><b>3</b> open scorillion from your home screen, finish a game, tap turn on</li></ol>
+          <div class="row"><button class="sm" id="pingNah">GOT IT</button></div>`;
+      }else if(Notification.permission==="denied"){
+        el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>PINGS ARE BLOCKED</h3>
+          <p class="dim">your browser has notifications off for scorillion. turn them on in its site settings, then tap the menu's reminder.</p>
+          <div class="row"><button class="sm" id="pingNah">OK</button></div>`;
+      }else{
+        el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>WANT A PING?</h3>
+          <p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+          <div class="row"><button class="btn" id="pingOn">TURN ON</button><button class="sm" id="pingNah">NAH</button></div>
+          <p class="dim">no pings once you've played that day. turn it off anytime in the menu.</p>`;
+        $("pingOn").onclick=async()=>{$("pingOn").textContent="…";const r=await api.turnOn();label();
+          if(r==="on"){el.className="ring quiet ping on";el.dataset.state="on";
+            el.innerHTML=`<div class="k">TOMORROW'S GAME</div><h3>PINGS ON</h3><p>see you at 10 am. keep the streak alive.</p>`}
+          else{api.card(null);if(r==="failed"&&$("pingOn")){$("pingOn").closest(".row").nextElementSibling.textContent="couldn't turn pings on in this browser. try chrome, or the home screen app."}}};
+      }
+      const n=$("pingNah");if(n)n.onclick=()=>{store.set(NAH,Date.now());el.hidden=true};
+    }};
+  return api;
+})();
 /* ================= DATA ================= */
 let INDEX=null; const cache=new Map();
 async function getJSON(path){
@@ -701,10 +815,24 @@ async function loadPrompt(p){
   // exactly one gem, One in a Scorillion (100), set in the data at build time. Nothing here is random.
   return entries;
 }
+// From NOTE_FROM (Dec 9) the question itself states the rule the answer list uses, since the hint is never shown
+// (Sarah, Dec 8: "clarify any weird stipulations like that"). Keyed by cat id or fam; today's game keeps its wording.
+const NOTE_FROM=5;
+const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
+  put("h_td h_r20 h_a15 h_t8 h_b7 h_pr2020 h_s6 h_p30r15 h_a12 h_t7 h_p35","(1983-84 onwards)");
+  put("f_rush150 f_rec150 f_td3 f_ptd3 f_scrim200 f_rec12 f_rush100 f_rec100 f_pass300 f_s1000r f_s1000c f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd qb_10td qb_rtd wr_rtd rb_ctd rb_10td te_5td","(1999 onwards)");
+  put("qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr wr_r2 wr_r3 wr_undr rb_r2 rb_r3 rb_undr te_r2 te_r3 te_undr n_te n_lb n_db n_dl n_undrafted n_top5 n_late n_k n_w340 n_h80 n_short n_saf nfl_r1 nfl_r1pos nfl_round nfl_draftteam","(1974 onwards)");
+  put("h_tech h_flag","(2002-03 onwards)"); put("k_susp","(2009-10 onwards)"); put("b_ped","(2005 onwards)"); put("c_d3fb","(2001 onwards)");
+  put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
+  return m})();
+function noteQ(q,key){if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");
+  const t=QNOTE[key];return t&&!q.includes("(")?q.replace(/\.$/," "+t+"."):q}
 function allPrompts(){
-  const out=[];
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:c.q,hint:c.hint});
-  for(const f of INDEX.fams) for(const [v,n,e,d] of f.v) out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:f.q.replace("{v}",v),hint:f.hint,id:f.fam+":"+v});
+  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, nq=(q,k)=>noteOn?noteQ(q,k):q;
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
+  const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
+  for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 
@@ -738,17 +866,17 @@ function slateFor(day){
   const lastVr={};
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
-    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p))&&(d<EASY_FROM||easyOK(p)));   // x: deep cuts (D3 All-Americans) play once
+    const all=every.filter(p=>p.d<=d&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
     const fams=new Set(),s=[];let nf=0;
-    const grp=p=>mix&&MIX_CAP[p.s]&&p.kind==="fam"?p.fam:grp0(p);       // mix days: two different NFL templates may share a game
+    const CAP=capFor(d), grp=p=>mix&&CAP[p.s]&&p.kind==="fam"?p.fam:grp0(p);       // mix days: two different NFL templates may share a game
     const fits=(p,lv)=>{
       const sp=s.map(x=>x.s), n=sp.filter(x=>x===p.s).length, last=sp[sp.length-1];
-      if(p.s===last) return false;                                   // never back-to-back sports
+      if(p.s===last&&d<MIX2_FROM) return false;                      // never back-to-back sports (from MIX2_FROM the ordering below handles it)
       if(mix){                                                       // football and basketball first, some MLB, one of everything else
-        const cap=MIX_CAP[p.s]; if(cap!=null){if(n>=(lv>2&&p.s==="baseball"?2:cap)) return false}
-        else if(sp.filter(x=>MIX_CAP[x]==null).length>=(lv>2?2:1)) return false;
+        const cap=CAP[p.s]; if(cap!=null){if(n>=(lv>2&&p.s==="baseball"?2:cap)) return false; if(d>=MIX2_FROM&&lv<3&&sp.filter(x=>CAP[x]!=null).length>=6) return false}
+        else if(sp.filter(x=>CAP[x]==null).length>=(lv>2?2:1)) return false;
       } else {
       if(n>=(BIG.has(p.s)?(lv>2?3:2):1)) return false;                // a big sport at most twice a day
       if(lv<2&&!BIG.has(p.s)&&sp.filter(x=>!BIG.has(x)).length>=2) return false; // 5+ of 7 from the big five
@@ -761,14 +889,16 @@ function slateFor(day){
       if(roster(p)&&lv<3&&s.filter(roster).length>=(mix?1:2)) return false;   // at most two "played for / drafted by" prompts a game
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
-      return p.kind==="cat"||nf<(lv>2?7:5);
+      return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
     while(s.length<ROUNDS){
-      let i=-1;for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
+      let i=-1;
+      for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
       if(i<0)break;
       const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p);
     }
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
+    for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{})){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
     // easiest first, hardest last, still never the same sport twice in a row
     const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const rest=s.slice().sort((a,b)=>W(b)-W(a)), ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
@@ -777,8 +907,24 @@ function slateFor(day){
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
     out=ord;
   }
-  return out;
+  return editSlate(out,day,every);
 }
+// Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
+// swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
+const SLATE_EDIT={
+  5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},
+  6:{swap:{"wnba_alltime:Las Vegas Aces":"city_lv"}},
+  7:{swap:{"epl_decade:2000s":"pl_deb00"}},
+  8:{swap:{"oly_sport:boxing":"oly_nomed"}},
+  9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle"}},
+  10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la"}},
+  11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf"},order:["wc_3","h_b7","nfl_college:Florida","h_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+};
+function editSlate(s,day,every){const E=SLATE_EDIT[day]; if(!E) return s;
+  const byId=id=>every.find(p=>p.id===id);
+  let o=s.map(p=>{const n=E.swap&&E.swap[p.id]&&byId(E.swap[p.id]);return n||p});
+  if(E.order){const r=E.order.map(id=>o.find(p=>p.id===id)); if(r.every(Boolean)&&r.length===o.length) o=r}
+  return o}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ================= SCENE ================= */
@@ -909,7 +1055,8 @@ async function startRound(){
   $("pill").hidden=true; pending=null;
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
-  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
+  if(p.no1){const nk=p.no1.split("|").map(keyOf); entries=entries.filter(x=>!nk.includes(keyOf(x.n)))}   // the No. 1 pick names the draft, so it doesn't count
+  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.pid=p.id; G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
   inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);
   G.t0=performance.now(); G.log=[];
@@ -967,7 +1114,7 @@ function rankOf(t){let r=RANKS[0][1];for(const [m,n] of RANKS)if(t>=m)r=n;return
 const BANDS=[[0,150,"🥱","Preseason form. Back tomorrow."],[151,250,"📈","Solid starter. You know more than the box score."],
  [251,350,"🫟","Certified ball knower."],[351,449,"🔥","The scouts want your notes."],[450,99999,"🐐","First-ballot hall of famer."]];
 const PRIOR={mu:230,sd:85};
-let CROWD=null; // {scores:[], picks:[Map key->count] , n}
+let CROWD=null; // {hist:[[score,count]], others, picks:[Map key->count], n}
 // Shared scores: the claude.ai artifact uses its built-in db; scorillion.io uses Supabase.
 // SUPA.url and SUPA.key are the project's public URL and publishable (anon) key, safe to ship.
 const SUPA={url:"https://erpedzvregwvjrbhsdes.supabase.co",key:"sb_publishable_eWPAIdDAMwGxU_uIjakQEQ_2nm0jR0R"};
@@ -981,7 +1128,9 @@ async function crowdDb(){
   const H={apikey:SUPA.key,"Content-Type":"application/json"};
   return{id,
     put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
-    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()}};
+    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()},
+    // live summary computed in the database (supabase/score_curve.sql): ~2 KB instead of ~75 KB of rows
+    sum:async(day,pids,mine)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/score_curve",{method:"POST",headers:H,body:JSON.stringify({d:day,me:id,pids,mine})});if(!r.ok)throw r.status;return r.json()}};
 }
 // Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
 // (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous
@@ -1015,21 +1164,30 @@ async function saveAndFetchCrowd(g){
     if(g.fresh) await c.put({day,num:g.num,score:total(g.results),picks:g.results.map(r=>r.key||""),ids:g.results.map(r=>r.id||"")});
   }catch(e){}
   try{
-    const rows=await Promise.race([c.day(day),new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
-    const scores=[],picks=g.results.map(()=>new Map());
+    const race=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);
+    const picks=g.results.map(()=>new Map());
+    if(c.sum){try{
+      const s=await race(c.sum(day,g.results.map(r=>r.id||""),g.results.map(r=>r.key||"")));
+      if(s&&Array.isArray(s.h)){(s.k||[]).forEach(([i,k,n])=>{if(picks[i])picks[i].set(k,n)});
+        const hist=s.h.map(([v,n])=>[+v,+n]),others=hist.reduce((a,x)=>a+x[1],0);return {hist,others,picks,n:others+1}}
+    }catch(e){}} // function not set up yet: fall back to downloading the rows
+    const rows=await race(c.day(day));
+    const cnt=new Map();let others=0;
     rows.forEach(x=>{if(!x||typeof x.score!=="number")return;
-      if(x.id!==c.id){scores.push(x.score);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});
-    return {scores,picks,n:scores.length+1};
+      if(x.id!==c.id){others++;cnt.set(x.score,(cnt.get(x.score)||0)+1);(x.picks||[]).forEach((k,i)=>{if(k&&picks[i]&&(x.ids||[])[i]===g.results[i].id)picks[i].set(k,(picks[i].get(k)||0)+1)})}});
+    return {hist:[...cnt],others,picks,n:others+1};
   }catch(e){return null}
 }
 function drawCurve(score,crowd){
   const svg=$("curve"),W=720,H=230,L=10,R=710,base=180,top=20;
-  const all=crowd&&crowd.n>=25?crowd.scores.concat([score]):null;
-  const xmax=Math.max(700,Math.ceil(Math.max(score,...(all||[0]))/100)*100+100);
+  // all = [score, how many players] for everyone today plus you; the curve is the same smoothed shape as before
+  const all=crowd&&crowd.n>=25?crowd.hist.concat([[score,1]]):null;
+  const xmax=Math.max(700,Math.ceil(Math.max(score,...(all||[[0]]).map(x=>x[0]))/100)*100+100);
   const X=v=>L+(R-L)*Math.min(v,xmax)/xmax;
   let dens;
-  if(all){const n=all.length,sd=Math.max(30,1.06*Math.sqrt(all.reduce((a,v)=>a+(v-all.reduce((x,y)=>x+y,0)/n)**2,0)/n)*(n**-0.2));
-    dens=x=>all.reduce((a,v)=>a+Math.exp(-(((x-v)/sd)**2)/2),0);}
+  if(all){const n=all.reduce((a,x)=>a+x[1],0),mean=all.reduce((a,x)=>a+x[0]*x[1],0)/n,
+      sd=Math.max(30,1.06*Math.sqrt(all.reduce((a,x)=>a+x[1]*(x[0]-mean)**2,0)/n)*(n**-0.2));
+    dens=x=>all.reduce((a,v)=>a+v[1]*Math.exp(-(((x-v[0])/sd)**2)/2),0);}
   else dens=x=>Math.exp(-(((x-PRIOR.mu)/PRIOR.sd)**2)/2);
   const pts=[];let mx=0;for(let i=0;i<=120;i++){const x=xmax*i/120,y=dens(x);pts.push([x,y]);mx=Math.max(mx,y)}
   const Y=y=>base-(base-top)*y/mx;
@@ -1043,7 +1201,7 @@ function drawCurve(score,crowd){
    <line x1="${X(score)}" x2="${X(score)}" y1="${ys}" y2="${base}" stroke="#f2eedf" stroke-width="3"/>
    <rect x="${X(score)-7}" y="${ys-7}" width="14" height="14" fill="#ff5a4e" stroke="#f2eedf" stroke-width="2"/>
    <text x="${X(score)}" y="${base+28}" fill="#f2eedf" font-size="17" text-anchor="middle" letter-spacing="2">YOU</text>`;
-  if(all){const below=crowd.scores.filter(v=>v<score).length;$("endVs").textContent=`YOU DID BETTER THAN ${Math.min(99,Math.floor(100*below/crowd.scores.length))}% OF PLAYERS`}
+  if(all){const below=crowd.hist.reduce((a,x)=>a+(x[0]<score?x[1]:0),0);window._pct=Math.min(99,Math.floor(100*below/crowd.others));$("endVs").textContent=`YOU DID BETTER THAN ${window._pct}% OF PLAYERS`}
   else $("endVs").textContent="";
 }
 function drawClimb(rs){
@@ -1098,7 +1256,7 @@ async function drawBox(g,crowd){
 }
 function logStats(){const h=store.get("scorillion-scores")||{};const v=Object.values(h);if(!v.length)return "";
   return `STREAK <b>${streak()}</b> · PLAYED <b>${v.length}</b> · AVG <b>${Math.round(v.reduce((a,b)=>a+b,0)/v.length)}</b> · BEST <b>${Math.max(...v)}</b>`}
-function renderEnd(g){ window._tl=null; tierLines(null);
+function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   const t=total(g.results), ft=t*FT_PER_PT;
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h)}
   $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:"FINAL";
@@ -1106,11 +1264,12 @@ function renderEnd(g){ window._tl=null; tierLines(null);
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
   $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
+  window._endG=g; $("picBtn").hidden=false;
   $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
-  show("end"); $("end").scrollTop=0;
-  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c)});
+  show("end"); $("end").scrollTop=0; PUSH.card(g);
+  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
   const h=+parts.find(p=>p.type==="hour").value%24,m=+parts.find(p=>p.type==="minute").value,l=24*60-(h*60+m);return `${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`}
@@ -1130,6 +1289,8 @@ $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
 $("mHome").onclick=()=>{menuOpen(false);$("about").hidden=true;clearInterval(timer);initLobby()};
 $("mAbout").onclick=()=>{menuOpen(false);$("about").hidden=false;$("aboutClose").focus()};
+if(location.hash==="#about"){$("about").hidden=false;history.replaceState(null,"",location.pathname)}  // ABOUT from the box score page
+$("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 $("aboutClose").onclick=()=>{$("about").hidden=true};
 $("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("about").hidden=true}});
@@ -1140,6 +1301,25 @@ $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){sto
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
     body:JSON.stringify({player:id,day:(s&&s.date)||etDate(),num:(s&&s.num)||null})}).catch(()=>{})}catch(e){}}
+// share pic (Sarah, Dec 8): spoiler-free 9:16 story image of the game, on every device (she picked story only).
+// Phones: share sheet with the image + the emoji text. Anywhere that can't share files: download the png.
+async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;logShare();
+  const done=m=>{$("copied").textContent=m},t=total(g.results);
+  const cv=document.createElement("canvas");await ShareCard.ready();
+  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
+    results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
+    tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
+  const name=`scorillion-${g.num||"game"}.png`;
+  // the app: save the png to the phone's cache folder, then hand it to the native share sheet
+  if(APP.native){try{const {uri}=await APP.call("Filesystem","writeFile",{path:name,data:cv.toDataURL("image/png").split(",")[1],directory:"CACHE"});
+      await APP.call("Share","share",{files:[uri],text:$("shareText").textContent,dialogTitle:"share your scorillion"});return done("")}
+    catch(e){return done(/cancel/i.test(String(e&&e.message||e))?"":"Couldn't open the share sheet. Try COPY RESULT.")}}
+  const blob=await ShareCard.blob(cv),file=new File([blob],name,{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:$("shareText").textContent});return done("")}}
+  catch(e){if(e&&e.name==="AbortError")return done("")}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);done("Saved the pic. Post it anywhere.")}
+$("picBtn").onclick=sharePic;
 $("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
   if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
@@ -1294,9 +1474,10 @@ if(APP.native){
   $("copyBtn").textContent="SHARE RESULT";
   $("privText").innerHTML=$("privText").innerHTML.replace("in this browser","on this phone").replace("clear this site's data in your browser","delete the app");
   APP.remind();
-}else if(/(^|\.)scorillion\.io$|github\.io$/.test(location.hostname)){
-  // web: work offline (and from the home screen)
+}else if(/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname)){
+  // web: work offline (and from the home screen), and browser pings
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  PUSH.menu(); PUSH.sync();
 }
 
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();

@@ -70,22 +70,7 @@ begin
     'p90', (select percentile_disc(0.9) within group (order by score) from done),
     'perfect', (select count(*) from done where score >= 700),
     'scores', (select coalesce(jsonb_object_agg(b, n), '{}') from
-                (select (score / 50) * 50 as b, count(*) as n from done group by 1) x),
-    'answer_ms_avg', (select round(avg(ms)) from r where answer is not null),
-    'answer_ms_median', (select percentile_disc(0.5) within group (order by ms) from r where answer is not null),
-    'brick_pct', (select round(100.0 * count(*) filter (where answer is null) / nullif(count(*), 0), 1) from r),
-    'hours_et', (select coalesce(jsonb_object_agg(h, n), '{}') from
-                (select extract(hour from first_at at time zone 'America/New_York')::int as h, count(*) as n
-                 from p group by 1) x),
-    'ref', (select coalesce(jsonb_object_agg(z, n), '{}') from
-                (select coalesce(ref, '?') as z, count(*) as n from p group by 1) x),
-    'tz', (select coalesce(jsonb_object_agg(z, n), '{}') from
-                (select coalesce(tz, '?') as z, count(*) as n from p group by 1) x),
-    'prompts', (select coalesce(jsonb_agg(x order by x.round), '[]') from
-                (select prompt, min(round) as round, count(*) as plays,
-                        round(avg(ms) filter (where answer is not null)) as ms_avg,
-                        round(100.0 * count(*) filter (where answer is null) / count(*), 1) as brick_pct
-                 from r group by prompt) x)
+                (select (score / 50) * 50 as b, count(*) as n from done group by 1) x)
   ) into out;
 
   if d < today and now() at time zone 'America/New_York' > (d::date + 1) + interval '1 hour' then
@@ -147,3 +132,46 @@ begin
 end $$;
 revoke all on function public.dash_flow(text) from public;
 grant execute on function public.dash_flow(text) to anon;
+
+-- The rest of a day's totals (time zones, where players came from, per-prompt stats), split out of
+-- dash_day so each call stays under the public key's 3-second limit on busy days.
+create or replace function public.dash_geo(d text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  today text := to_char(now() at time zone 'America/New_York', 'YYYY-MM-DD');
+  out jsonb;
+begin
+  if d !~ '^\d{4}-\d{2}-\d{2}$' then return null; end if;
+  select stats into out from dash_cache where day = d || ':geo';
+  if out is not null then return out; end if;
+  with r as (
+    select distinct on (player, round) player, round, prompt, ms, answer, tz, ref, created_at
+    from guesses where day = d and mode = 'daily'
+    order by player, round, created_at
+  ),
+  p as (select player, max(tz) as tz, max(ref) as ref, min(created_at) as first_at from r group by player)
+  select jsonb_build_object(
+    'answer_ms_avg', (select round(avg(ms)) from r where answer is not null),
+    'answer_ms_median', (select percentile_disc(0.5) within group (order by ms) from r where answer is not null),
+    'brick_pct', (select round(100.0 * count(*) filter (where answer is null) / nullif(count(*), 0), 1) from r),
+    'hours_et', (select coalesce(jsonb_object_agg(h, n), '{}') from
+                (select extract(hour from first_at at time zone 'America/New_York')::int as h, count(*) as n
+                 from p group by 1) x),
+    'ref', (select coalesce(jsonb_object_agg(z, n), '{}') from
+                (select coalesce(ref, '?') as z, count(*) as n from p group by 1) x),
+    'tz', (select coalesce(jsonb_object_agg(z, n), '{}') from
+                (select coalesce(tz, '?') as z, count(*) as n from p group by 1) x),
+    'prompts', (select coalesce(jsonb_agg(x order by x.round), '[]') from
+                (select prompt, min(round) as round, count(*) as plays,
+                        round(avg(ms) filter (where answer is not null)) as ms_avg,
+                        round(100.0 * count(*) filter (where answer is null) / count(*), 1) as brick_pct
+                 from r group by prompt) x)
+  ) into out;
+  if d < today and now() at time zone 'America/New_York' > (d::date + 1) + interval '1 hour' then
+    insert into dash_cache(day, stats) values (d || ':geo', out) on conflict (day) do nothing;
+  end if;
+  return out;
+end $$;
+revoke all on function public.dash_geo(text) from public;
+grant execute on function public.dash_geo(text) to anon;

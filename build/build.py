@@ -1,5 +1,5 @@
 """Build Ballion's data.json from hand lists + real sports databases."""
-import csv, json, re, unicodedata, sys, collections, os
+import csv, json, re, unicodedata, sys, collections, os, math, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -1172,7 +1172,9 @@ def famout(f):
     else:
         vs = [v for v in vs if ok(v['v'], v['i'])]
     for v in vs: v['e'] = sum(1 for i in v['i'] if tiers[i] <= 1)
-    return dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
+    out = dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
+    if f.get('no1'): out['no1'] = {v['v']: f['no1'][v['v']] for v in vs if v['v'] in f['no1']}
+    return out
 def retier(c):
     es = list(c.e.values()); n = len(es)
     if sum(1 for e in es if e[1] >= 3) >= 0.15 * n: return
@@ -1222,7 +1224,7 @@ for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) | ({'x': 1} if c.get('x') else {}) for c in outc],
-           fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} for f in outf if f['v']])
+           fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} | ({'no1': f['no1']} if f.get('no1') else {}) for f in outf if f['v']])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.
 # build/added.json lists them; check.py refuses any other new prompt.
@@ -1281,6 +1283,52 @@ def _honors():
     return top, major
 HON_TOP, HON_MAJOR = _honors()
 REVIEW = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os.path.join(HERE, 'review.json')) else {}
+# ---------- steadier signals (Sarah, 2026-12-08: "let's keep evolving this") ----------
+# 3) data/langs.json (build/langs.py): how many Wikipedia languages cover each article. Bursts and namesakes don't
+#    write foreign-language pages, so it steadies the reads: rank = log(reads) + LANG_W * log(languages).
+# 4) data/fame_year.json (build/fame_year.py): 12 months of reads, busiest month dropped. Used instead of the
+#    60-day number wherever it's in.
+# 5) data/crowd.json (build/crowd.py): what players really picked. A name that 0.3%+ of players ended on in an
+#    earlier prompt at least as big as this one (same sport) is no sleeper here; 1%+ no deeper than glue guy;
+#    3%+ no deeper than layup. Only plays from days before the prompt's own day count.
+# 3-5 apply from game day NEW_FROM on; earlier days keep the tiers they were played with.
+# Each signal is used for a prompt only once 85% of its looked-up names have it, so names are judged alike.
+def _load(f): return json.load(open(os.path.join(ROOT, 'data', f))) if os.path.exists(os.path.join(ROOT, 'data', f)) else {}
+LANGS, YEAR, CROWD, NGRAM, LINKS = _load('langs.json'), _load('fame_year.json'), _load('crowd.json'), _load('ngram.json'), _load('links.json')
+LANG_W, LINK_W = .5, .25   # links (Wikipedia "what links here", data/links.json) weigh less: team and draft navboxes pad them
+SLATES = json.load(open(os.path.join(HERE, 'slates.json'))) if os.path.exists(os.path.join(HERE, 'slates.json')) else []
+DAY_OF = {}
+for d_, ps_ in enumerate(SLATES):
+    for p_ in ps_: DAY_OF.setdefault(p_, d_)
+NEW_FROM = 5   # first game day (Dec 9) using signals 3-5; days before it keep the tiers they were played with
+def fresh(pid): return DAY_OF.get(pid, 10 ** 6) >= NEW_FROM
+SIZE = {c['id']: len(c['e']) for c in outc} | {f['fam'] + ':' + v['v']: len(v['i']) for f in outf for v in f['v']}
+CROWD_FAM = collections.defaultdict(list)   # (sport group, name key) -> [(share, players, prompt size)]
+for d_, day_ in CROWD.items():
+    for p_, x_ in day_.items():
+        if not x_.get('n') or p_ not in SIZE: continue
+        dn_ = (datetime.date.fromisoformat(d_) - datetime.date(2026, 12, 4)).days
+        for nm_, k_ in x_['a'].items(): CROWD_FAM[(fgroup(p_), key(nm_))].append((k_ / x_['n'], k_, SIZE[p_], p_, dn_))
+# 6) data/popular.json: who fans buy and vote for right now (league jersey-sales lists, All-Star fan vote leaders).
+#    On a recent top-selling jersey list: no deeper than glue guy. Leading the fan vote: no deeper than buzzer-beater.
+POP = _load('popular.json')
+POP_CAP = collections.defaultdict(lambda: 4)
+for kind_, cap_ in (('votes', 3), ('jersey', 2)):
+    for g_, lists_ in POP.get(kind_, {}).items():
+        for names_ in lists_.values():
+            for nm_ in names_: POP_CAP[(g_, key(nm_))] = min(POP_CAP[(g_, key(nm_))], cap_)
+def same_team(a, b):
+    """Two prompts about the same team or school (nba_team:Miami Heat and nba_alltime:Heat): fans who knew a
+    name on one know him on the other, whatever the list sizes (Sarah, Dec 8: Tyler Johnson, picked by 366 Heat
+    players, was a sleeper)."""
+    if ':' not in a or ':' not in b: return False
+    va, vb = norm(a.split(':', 1)[1]), norm(b.split(':', 1)[1])
+    return min(len(va), len(vb)) >= 4 and (va.endswith(vb) or vb.endswith(va))
+def crowd_cap(pid, g, name, n):
+    # only plays from days before this prompt's day, so a day's tiers never move once it's live
+    day = DAY_OF.get(pid, 10 ** 6)
+    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if dn < day and k >= 5 and (p == pid or sz >= n or same_team(p, pid))), default=0)
+    return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
     g = fgroup(pid); n = len(names)
@@ -1291,10 +1339,27 @@ def rarity(pid, names, old):
     matched = [i for i in want if v[i] is not None]
     ready = g != 'thing' and want and sum(1 for i in want if fam[i]) >= .85 * len(want) and len(matched) >= .5 * len(want)
     if ready:
+        ttl = {i: fam[i][0] for i in matched}
+        if fresh(pid) and sum(1 for i in matched if ttl[i] in YEAR) >= .85 * len(matched):
+            for i in matched:
+                if ttl[i] in YEAR: v[i] = YEAR[ttl[i]]
+        sc = {i: math.log10(v[i] + 1) for i in matched}
+        # every looked-up title needs a count: a star still waiting on his lookup would otherwise drop behind journeymen
+        if fresh(pid) and all(ttl[i] in LANGS for i in matched):
+            for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
+        if fresh(pid) and all(ttl[i] in LINKS for i in matched):
+            for i in matched: sc[i] += LINK_W * math.log10(LINKS.get(ttl[i], 0) + 1)
         c = cutoffs(n)
-        for r, i in enumerate(sorted(matched, key=lambda i: (-v[i], old[i], names[i]))):
+        for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
             if old[i] == 0: t[i] = min(t[i], 1)          # hand-picked superstars never read as deep
+        # 7) data/ngram.json (build/ngram.py): how often the name is printed in books, 1950-2022. It only lifts, by one
+        #    step at most: a sleeper printed 3+ times per billion words of books becomes a buzzer-beater. Books are full of namesakes (every Ben Heller ever), so only names whose Wikipedia page is their own
+        #    (no "(running back)" tag) and that have pages in 10+ languages count.
+        if fresh(pid) and sum(1 for i in matched if names[i] in NGRAM) >= .85 * len(matched):
+            own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0] and LANGS.get(ttl[i], 0) >= 10]
+            for i in own:
+                if NGRAM[names[i]] >= 3 and t[i] == 4: t[i] = 3     # 3+ per billion words: Adam Dunn 6.8, Bob Cousy 13, Pace Mannion 0.1
     if ready or pid in REVIEW:
         for i in range(n):
             # only for honored players people still read about (100+ reads a day): an old Hall of Famer or MVP
@@ -1303,13 +1368,15 @@ def rarity(pid, names, old):
             k = key(names[i])
             if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
             elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)
+    if ready and fresh(pid):
+        for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n), POP_CAP[(g, key(names[i]))])
     rv = REVIEW.get(pid, {})
     for i in range(n):
         if names[i] in rv: t[i] = max(0, min(4, int(rv[names[i]])))
     gem = None
     if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
     elif ready:
-        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-v[i], names[i]))
+        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-sc[i], names[i]))
         # Sarah, 2026-12-08: the 100 is the least-known name on the prompt, i.e. the sleeper whose Wikipedia page is read least
         # (names with no page we could pin down aren't eligible, so the gem is always a real, checkable player)
         # a name whose page needs a "(running back)"-style tag shares it with someone else (Andrew Jackson), so it's skipped

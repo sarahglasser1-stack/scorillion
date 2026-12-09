@@ -1,0 +1,26 @@
+{
+  "_about": "Who fans buy and vote for right now (Sarah, Dec 8). Jersey lists: no deeper than glue guy; All-Star fan vote leaders: no deeper than buzzer-beater. Sources are the leagues' own releases as reported; recheck each season.",
+  "jersey": {
+    "basketball": {
+      "NBA top-selling jerseys 2025-26 (pr.nba.com/stephen-curry-knicks-sales-2025-26-season)": ["Stephen Curry", "Luka Doncic", "Jalen Brunson", "Victor Wembanyama", "LeBron James", "Anthony Edwards", "Jayson Tatum", "Shai Gilgeous-Alexander", "Cooper Flagg", "Nikola Jokic", "Kevin Durant", "Tyrese Maxey", "Devin Booker", "Cade Cunningham", "LaMelo Ball"],
+      "NBA top-selling jerseys 2024-25 (nba.com/news/top-selling-jerseys-2024-25-nba-season)": ["Luka Doncic", "Stephen Curry", "LeBron James", "Jayson Tatum", "Jalen Brunson", "Victor Wembanyama", "Anthony Edwards", "Ja Morant", "Shai Gilgeous-Alexander", "Nikola Jokic", "Giannis Antetokounmpo"],
+      "NBA top-selling jerseys 2023-24, second half (nba.com/news/top-selling-jerseys-2023-24-season-2)": ["Stephen Curry", "LeBron James", "Jayson Tatum", "Victor Wembanyama", "Giannis Antetokounmpo", "Luka Doncic", "Devin Booker", "Kevin Durant", "Damian Lillard", "Tyrese Maxey", "Ja Morant", "Joel Embiid", "Nikola Jokic", "LaMelo Ball", "Jalen Brunson"]
+    },
+    "football": {
+      "NFLPA top 50 player sales, Mar 2025-Feb 2026, ranks 1-23, 25, 48 (nflpa.com)": ["Josh Allen", "Drake Maye", "Saquon Barkley", "Jaxon Smith-Njigba", "Jayden Daniels", "Patrick Mahomes", "Jalen Hurts", "Caleb Williams", "Jordan Love", "Micah Parsons", "Bo Nix", "Christian McCaffrey", "Justin Jefferson", "Aidan Hutchinson", "T.J. Watt", "Jahmyr Gibbs", "Amon-Ra St. Brown", "Brock Purdy", "Lamar Jackson", "C.J. Stroud", "CeeDee Lamb", "Cooper DeJean", "George Kittle", "Fred Warner", "Nick Bosa", "Shedeur Sanders", "Travis Hunter"]
+    },
+    "baseball": {
+      "MLB top 20 jerseys 2025 (mlb.com/news/most-popular-mlb-jerseys-in-2025-season)": ["Shohei Ohtani", "Aaron Judge", "Freddie Freeman", "Mookie Betts", "Francisco Lindor", "Juan Soto", "Rafael Devers", "Bryce Harper", "Jose Altuve", "Fernando Tatis Jr.", "Ronald Acuna Jr.", "Clayton Kershaw", "Jarren Duran", "Elly De La Cruz", "Vladimir Guerrero Jr.", "Pete Crow-Armstrong", "Pete Alonso", "Paul Skenes", "Manny Machado", "Cal Raleigh"],
+      "MLB top 20 jerseys 2024, known ranks (mlb.com/news/most-popular-mlb-jerseys-for-2024)": ["Shohei Ohtani", "Bryce Harper", "Aaron Judge", "Mookie Betts", "Francisco Lindor", "Ronald Acuna Jr.", "Juan Soto", "Jose Altuve", "Fernando Tatis Jr.", "Nolan Arenado", "Corey Seager", "Vladimir Guerrero Jr.", "Trea Turner", "Freddie Freeman", "Clayton Kershaw"]
+    }
+  },
+  "votes": {
+    "basketball": {
+      "NBA All-Star fan voting 2026, second returns leaders (nba.com/news/2026-all-star-voting-second-results)": ["Luka Doncic", "Nikola Jokic", "Stephen Curry", "Giannis Antetokounmpo", "Jalen Brunson", "Tyrese Maxey"],
+      "WNBA All-Star fan voting 2026 returns leaders (wnba.com/news/2026-all-star-voting-second-returns)": ["Aliyah Boston", "Caitlin Clark", "A'ja Wilson", "Paige Bueckers"]
+    },
+    "baseball": {
+      "MLB All-Star Phase 1 2026, second update leaders (mlb.com/news/2026-mlb-all-star-ballot-second-update)": ["Shohei Ohtani", "Ernie Clement", "Yordan Alvarez", "Aaron Judge", "Mike Trout", "Bobby Witt Jr."]
+    }
+  }
+}

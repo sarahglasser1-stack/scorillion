@@ -6,7 +6,8 @@ reads get wrong (news bursts, namesakes, retired stars). Fixes go in build/revie
 {"prompt id": {"name": tier}} with tiers 0 warm-up, 1 layup, 2 glue guy, 3 buzzer-beater, 4 sleeper.
 
   list   prints each of the day's prompts: every name rated warm-up to buzzer-beater, plus honored players
-         rated sleeper, with their Wikipedia reads, so the reviewer can spot misfits.
+         rated sleeper, with their Wikipedia reads, language editions and how often players picked them on
+         other prompts, so the reviewer can spot misfits.
   check  flags what still looks wrong after the review (run after build.py). Exit code 1 if anything is flagged.
 Day defaults to tomorrow (America/New_York); day 0 = 2026-12-04.
 """
@@ -42,10 +43,18 @@ def entries(pid):
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'list'
     day = day_arg()
+    if cmd == 'list':   # fresh pick counts first (build/crowd.py), so tonight's build sees today's plays too
+        try:
+            sys.path.insert(0, HERE); import crowd; crowd.main()
+        except Exception as e: print('crowd counts not refreshed:', e)
     slates = json.load(open(os.path.join(HERE, 'slates.json')))
     fame = json.load(open(os.path.join(ROOT, 'data', 'fame.json')))
     review = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os.path.join(HERE, 'review.json')) else {}
     aw = json.load(open(os.path.join(ROOT, 'data', 'awards.json')))
+    # steadier signals (build/langs.py, build/crowd.py): Wikipedia languages per article, and the share of players
+    # who ended on the name in any other prompt so far
+    ld = lambda f: json.load(open(os.path.join(ROOT, 'data', f))) if os.path.exists(os.path.join(ROOT, 'data', f)) else {}
+    langs, crowd = ld('langs.json'), ld('crowd.json')
     HOFS = {'football': 'hof_nfl', 'basketball': 'hof_nba', 'hockey': 'hof_nhl'}
     MVPS = {'football': 'nflmvp sb_mvp', 'basketball': 'nbamvp fmvp', 'baseball': 'mlbmvp wsmvp', 'hockey': 'hart smythe'}
     idx = json.load(open(os.path.join(SITE, 'index.json')))
@@ -70,7 +79,10 @@ def main():
             tag = ('HOF ' if norm(n) in hof else '') + ('MVP ' if norm(n) in mvp else '')
             mark = ' (reviewed)' if n in rv else ''
             if cmd == 'list':
-                print(f'  {TN[t]:13} {n:28} reads/day {-r:>8}  {tag}{mark}')
+                ti = next((fame[n + '|' + g2][0] for g2 in ('football', 'basketball', 'baseball', 'hockey', 'soccer', 'any') if (fame.get(n + '|' + g2) or [None])[0]), None)
+                ln = f"langs {langs[ti]:>3}" if ti in langs else 'langs   ?'
+                pk = max((x['a'][n] / x['n'] for dd in crowd.values() for p_, x in dd.items() if p_ != pid and n in x['a'] and x['n']), default=0)
+                print(f"  {TN[t]:13} {n:28} reads/day {-r:>8}  {ln}  {'picked %4.1f%%' % (100 * pk) if pk else '':13} {tag}{mark}")
             if cmd == 'check':
                 bad = None
                 if t >= 4 and t != 5 and tag and (-r) >= 100 and n not in rv: bad = 'honored player rated sleeper'

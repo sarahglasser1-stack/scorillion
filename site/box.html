@@ -82,7 +82,7 @@ body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <button class="hudbtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-<nav id="menu" hidden><a href="./">HOME</a><a href="box.html" aria-current="page">BOX SCORE</a><a href="./#about">ABOUT</a></nav>
+<nav id="menu" hidden><a href="./">HOME</a><a href="box.html" aria-current="page">BOX SCORE</a><a href="./#leaderboard">LEADERBOARD</a><a href="./#reminder" id="mRemind" hidden>REMINDER: OFF</a><a href="./#about">ABOUT</a></nav>
 <section class="band">
   <div class="top">
     <div><h1>scorillion box score</h1><p class="sub" id="lede">every game so far, by the numbers.</p></div>
@@ -256,6 +256,10 @@ async function load(){
   }catch(e){$("status").className="status err";$("status").textContent="couldn't reach the scoreboard. try again in a minute."}
 }
 load();setInterval(load,5*60e3);
+// same menu as the game (Sarah, Dec 10). The reminder switch itself lives on the game page; this shows its state and takes you there.
+try{const hosted=/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname),native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  if(!native&&hosted&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window){const m=$("mRemind");m.hidden=false;
+    m.textContent="REMINDER: "+(JSON.parse(localStorage.getItem("scorillion-ping")||"null")&&Notification.permission==="granted"?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")}}catch(e){}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});

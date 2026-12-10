@@ -46,7 +46,9 @@ WIKI = {
            'Las Vegas Stars (baseball) players', 'Las Vegas Wranglers players', 'Las Vegas Thunder players', 'Las Vegas Lights FC players',
            'Las Vegas Outlaws (XFL) players', 'Las Vegas Outlaws (arena football) players', 'Vegas Vipers players', 'Las Vegas Posse players',
            'Las Vegas Gladiators players', 'Las Vegas Sting players', 'Las Vegas Silver Bandits players', 'Las Vegas Dustdevils players',
-           'Las Vegas Seagulls players', 'Las Vegas Quicksilvers players', 'Las Vegas Locomotives players'],
+           'Las Vegas Seagulls players', 'Las Vegas Quicksilvers players', 'Las Vegas Locomotives players',
+           'Vegas Knight Hawks players', 'Vegas Thrill players', 'Vegas Vanguards players', 'Las Vegas Coyotes players',
+           'Las Vegas Flash players'],
     'la': ['Los Angeles Lakers players', 'Los Angeles Clippers players', 'Los Angeles Rams players', 'Los Angeles Raiders players',
            'Los Angeles Chargers players', 'Los Angeles Dodgers players', 'Los Angeles Angels players', 'Los Angeles Kings players',
            'Los Angeles Sparks players', 'LA Galaxy players', 'Los Angeles FC players', 'Chivas USA players', 'Angel City FC players',
@@ -184,6 +186,22 @@ NFL = {'lv': [('LV', 2020, THIS_YEAR)],
        'clt': [('CAR', 1995, THIS_YEAR)], 'nsh': [('TEN', 1997, THIS_YEAR)], 'nola': [('NO', 1967, THIS_YEAR)]}
 
 
+# Teams with no player category: the roster on the team's own article (Sarah, Dec 9: lacrosse, team tennis, women's hockey)
+ROSTERS = {'lv': ['Las Vegas Desert Dogs', 'Vegas Rollers', 'Vegas Vanguards']}
+
+
+def roster(title):
+    """Player names from a team article's roster (NLL {{player}}, Ice hockey team player first/last, bulleted [[links]])."""
+    t = curl('https://en.wikipedia.org/w/index.php?action=raw&title=' + urllib.parse.quote(title.replace(' ', '_')))
+    names = [re.sub(r'\[\[(?:[^]|]*\|)?([^]]*)\]\]', r'\1', m).strip() for m in re.findall(r'\{\{player\|[^|}]*\|[^|}]*\|([^}]*)\}\}', t)]
+    for b in re.findall(r'\{\{Ice hockey team player(.*?)\n\}\}', t, re.S):
+        f, l = re.search(r'first\s*=\s*([^|\n]*)', b), re.search(r'last\s*=\s*([^|\n]*)', b)
+        if f and l: names.append(f.group(1).strip() + ' ' + l.group(1).strip())
+    i = t.find('roster'); sec = t[i:t.find('==References', i)] if i >= 0 else ''
+    names += [m for m in re.findall(r'^\*.*?\[\[(?:[^]|]*\|)?([^]]*)\]\]\s*$', sec, re.M) if 'Coach' not in m]
+    return sorted({n for n in names if n and len(n.split()) > 1})
+
+
 def nfl(city):
     names = set()
     for y in sorted({y for _, a, b in NFL.get(city, []) for y in range(a, b + 1)}):
@@ -218,6 +236,7 @@ if __name__ == '__main__':
     for city in [c for c in (only or WIKI) if c in WIKI]:
         out[city] = {c: category(c) for c in WIKI[city]}
         out[city]['nflverse'] = nfl(city)
+        for t in ROSTERS.get(city, []): out[city]['roster: ' + t] = roster(t)
         print(city, {k: len(v) for k, v in out[city].items()}, flush=True)
     if not only or 'lv' in only: out['lv']['espn_aces'] = aces()
     if not only or 'clubs' in only:

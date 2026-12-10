@@ -1379,8 +1379,8 @@ const LB={
     this.day=g.date;$("lbMsg").textContent="";$("lbMsg").classList.remove("bad");$("lbOpen").hidden=false;this.joined=false;
     const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;
     try{this.draw(await this.rpc("board_top",{d:g.date,me:this.pid()}),g.date)}catch(e){$("lb").hidden=true;$("lbJump").hidden=true;return}
-    // Sarah (Dec 9): pop the username box up 2 seconds after the end screen opens, once a day, if you're not on the board yet
-    if(!this.joined&&store.get("scorillion_lbpop")!==g.date){const t0=this.t0||0,wait=Math.max(300,2000-(performance.now()-t0));
+    // Sarah (Dec 9): pop the username box up 1 second after the end screen opens, once a day, if you're not on the board yet
+    if(!this.joined&&store.get("scorillion_lbpop")!==g.date){const t0=this.t0||0,wait=Math.max(200,1000-(performance.now()-t0));
       clearTimeout(this._pt);this._pt=setTimeout(()=>{if($("end").hidden||this.joined||this.day!==g.date)return;store.set("scorillion_lbpop",g.date);this.open()},wait)}},
   open(){const d=$("lbPop");$("lbErr").textContent="";if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");setTimeout(()=>$("lbName").focus(),60)},
   close(){const d=$("lbPop");if(d.close&&d.open)d.close();else d.removeAttribute("open")},

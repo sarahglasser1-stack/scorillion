@@ -18,7 +18,7 @@
 create table if not exists public.board (
   day text not null check (day ~ '^\d{4}-\d{2}-\d{2}$'),
   player text not null check (length(player) between 8 and 64),
-  name text not null check (name ~ '^[a-z0-9_.]{3,15}$'),
+  name text not null check (name ~ '^[a-z0-9_.]{2,15}$'),
   score int not null check (score between 0 and 5000),
   streak int not null default 1 check (streak between 1 and 1000),
   hidden boolean not null default false,
@@ -93,7 +93,7 @@ revoke all on function public.board_top(text, text) from public;
 grant execute on function public.board_top(text, text) to anon;
 
 -- add the caller to today's board. Returns {ok:true, ...board_top} or {ok:false, why:'...'}.
---   why: day (not today's game), name (3-15 letters/numbers/_/.), clean (filtered), score (no saved game today),
+--   why: day (not today's game), name (2-15 letters/numbers/_/.), clean (filtered), score (no saved game today),
 --        taken (someone has that name today), hidden (taken off the board)
 create or replace function public.board_join(d text, me text, nm text, st int default 1)
 returns jsonb
@@ -107,7 +107,7 @@ declare
 begin
   if d is distinct from board_today() then return jsonb_build_object('ok', false, 'why', 'day'); end if;
   if me is null or length(me) not between 8 and 64 then return jsonb_build_object('ok', false, 'why', 'score'); end if;
-  if n !~ '^[a-z0-9_.]{3,15}$' then return jsonb_build_object('ok', false, 'why', 'name'); end if;
+  if n !~ '^[a-z0-9_.]{2,15}$' then return jsonb_build_object('ok', false, 'why', 'name'); end if;
   if not board_clean(n) then return jsonb_build_object('ok', false, 'why', 'clean'); end if;
   select * into cur from board where day = d and player = me;
   if found and cur.hidden then return jsonb_build_object('ok', false, 'why', 'hidden'); end if;

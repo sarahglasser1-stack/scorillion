@@ -1382,12 +1382,13 @@ const LB={
     // Sarah (Dec 9): pop the username box up after the end screen opens, once a day, if you're not on the board yet
     // (Sarah, Dec 9 7:19 PM: not while the score is still sliding in) waits for the end screen to finish rising, then 2 more seconds
     if(!this.joined&&store.get("scorillion_lbpop")!==g.date){clearTimeout(this._pt);const t0=performance.now();
-      const go=()=>{if($("end").hidden||this.joined||this.day!==g.date)return;store.set("scorillion_lbpop",g.date);this.open()};
+      const go=()=>{if($("end").hidden||this.joined||this.day!==g.date||store.get("scorillion_lbpop")===g.date)return;store.set("scorillion_lbpop",g.date);this.open()};
       const settle=()=>{if($("end").style.transform&&performance.now()-t0<6000){this._pt=setTimeout(settle,100);return}this._pt=setTimeout(go,2000)};settle()}},
+  noPop(){clearTimeout(this._pt);this._pt=null;if(this.day)store.set("scorillion_lbpop",this.day)},
   open(){const d=$("lbPop");$("lbErr").textContent="";if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");setTimeout(()=>$("lbName").focus(),60)},
   close(){const d=$("lbPop");if(d.close&&d.open)d.close();else d.removeAttribute("open")},
   async join(ev){ev.preventDefault();const m=$("lbErr"),v=$("lbName").value.trim().toLowerCase();m.classList.remove("bad");
-    if(!/^[a-z0-9_.]{3,15}$/.test(v)){m.textContent=this.why.name;m.classList.add("bad");return}
+    if(!/^[a-z0-9_.]{2,15}$/.test(v)){m.textContent=this.why.name;m.classList.add("bad");return}
     m.classList.remove("bad");m.textContent="adding you…";
     try{const r=await this.rpc("board_join",{d:this.day,me:this.pid(),nm:v,st:streak()});
       if(!r||!r.ok){m.textContent=this.why[r&&r.why]||"couldn't add you, try again";m.classList.add("bad");return}
@@ -1464,7 +1465,8 @@ async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;l
   catch(e){if(e&&e.name==="AbortError")return done("")}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);done("Saved the pic. Post it anywhere.")}
-$("picBtn").onclick=sharePic;
+// (Sarah, Dec 9) sharing stays exactly as it was: tapping SHARE PIC or COPY RESULT cancels the leaderboard pop-up
+$("picBtn").onclick=()=>{LB.noPop();return sharePic()};$("copyBtn").addEventListener("click",()=>LB.noPop(),true);
 $("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
   if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand

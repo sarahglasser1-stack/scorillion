@@ -3,7 +3,7 @@
    fmt "story" = 1080x1920 (9:16, what the game uses), "wide" = 1920x1080 (16:9, kept for later). */
 (function(){
 const C={bg:"#0c1433",deep:"#060a16",chalk:"#f2eedf",dim:"#8d97b5",faint:"#4b5677",amber:"#ffc83a",red:"#ff5a4e",shadow:"#3a0d12",
-  tiers:["#93a2c1","#7be0fb","#ec5f59","#ff9f43","#c3a8ff","#f8d377"]};
+  tiers:["#93a2c1","#7be0fb","#ec5f59","#ff9f43","#c3a8ff","#f8d377"],brick:"#3d4f6e"};
 const PX='"Press Start 2P", monospace', VT='"VT323", monospace';
 function ls(ctx,v){if("letterSpacing" in ctx)ctx.letterSpacing=v+"px"}
 function stack(ctx,txt,x,y,d){ // the logo's stacked red shadow
@@ -15,11 +15,11 @@ function bg(ctx,W,H){
   g.addColorStop(0,"rgba(255,200,58,.16)");g.addColorStop(1,"rgba(255,200,58,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.fillStyle="rgba(255,255,255,.025)";for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1); // scanlines
 }
-// the climb: one bar per round, taller = rarer, colored by tier, brick = red stub
+// the climb: one bar per round, taller = rarer, colored by tier, brick = slate stub
 function climb(ctx,rs,x,y,w,h,emoji){
   const n=rs.length,gap=w/n,bw=Math.min(gap*.46,96);
   rs.forEach((r,i)=>{const cx=x+gap*i+gap/2,miss=r.tier<0,bh=miss?h*.04:h*(.1+.9*Math.sqrt(r.pts/100));
-    const col=miss?C.red:C.tiers[r.tier];
+    const col=miss?C.brick:C.tiers[r.tier];
     ctx.fillStyle="rgba(0,0,0,.35)";ctx.fillRect(cx-bw/2+6,y+h-bh+6,bw,bh);
     ctx.fillStyle=col;ctx.fillRect(cx-bw/2,y+h-bh,bw,bh);
     ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(cx-bw/2,y+h-bh,bw,Math.min(8,bh)); // pixel highlight

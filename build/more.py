@@ -124,18 +124,33 @@ def add(g):
 
     # ---------- MLB (Lahman through 2021 + MLB Stats API 2022 to now) ----------
     bat, pit, P, mname, mtier, mpeople, REC = g['bat'], g['pit'], g['P'], g['mname'], g['mtier'], g['mpeople'], g.get('REC', {})
-    car = collections.defaultdict(collections.Counter); tier = {}; nm = {}
+    # career totals per player (Lahman playerID), not per name: two pitchers named Jim Bagby (127 + 97 wins) are not one
+    # 150-game winner (Sarah, Dec 9: no false answers). 2021+ rows only carry a name, so they join the one Lahman player of
+    # that name who was active 2015-2020; any other name starts its own total.
+    car = collections.defaultdict(collections.Counter); tier = {}; nm = {}; late = {}; recent = {}; pitchers = set()
+    def rec_key(n, pitching):
+        if not recent:
+            for k in late:
+                if late[k] >= 2015: recent.setdefault(key(nm[k]), []).append(k)
+            recent[None] = []
+        ids = recent.get(key(n), [])
+        if len(ids) > 1: ids = [k for k in ids if (k in pitchers) == pitching]   # Will Smith the closer vs Will Smith the catcher
+        return ids[0] if len(ids) == 1 else 'rec:' + key(n)
     for (pid, y), st in bat.items():
-        if pid in P: k = key(mname(pid)); car[k].update({'H': st['H'], 'HR': st['HR'], 'RBI': st['RBI'], 'SB': st['SB'], '2B': st['2B']}); tier[k] = mtier(pid); nm[k] = mname(pid)
+        if pid in P: k = pid; car[k].update({'H': st['H'], 'HR': st['HR'], 'RBI': st['RBI'], 'SB': st['SB'], '2B': st['2B']}); tier[k] = mtier(pid); nm[k] = mname(pid); late[k] = max(late.get(k, 0), int(y))
     for (pid, y), st in pit.items():
-        if pid in P: k = key(mname(pid)); car[k].update({'W': st['W'], 'SO': st['SO'], 'SV': st['SV']}); tier[k] = mtier(pid); nm[k] = mname(pid)
+        if pid in P: k = pid; pitchers.add(pid); car[k].update({'W': st['W'], 'SO': st['SO'], 'SV': st['SV']}); tier[k] = mtier(pid); nm[k] = mname(pid); late[k] = max(late.get(k, 0), int(y))
     for yk, rows_ in REC.items():
         if int(yk[-4:]) < 2021: continue  # Lahman stops at 2020
         for line in rows_:
-            f = line.split('|'); k = key(f[0]); nm.setdefault(k, f[0]); tier.setdefault(k, mpeople.get(f[0], 3))
+            f = line.split('|'); k = rec_key(f[0], not yk.startswith('hitting')); nm.setdefault(k, f[0]); tier.setdefault(k, mpeople.get(f[0], 3))
             if yk.startswith('hitting'): car[k].update({'HR': int(f[1]), 'SB': int(f[2]), 'H': int(f[3]), 'RBI': int(f[4]), '2B': int(f[7])})
             else: car[k].update({'SO': int(f[1]), 'W': int(f[2]), 'SV': int(f[3])})
-    def career(stat, n): return [(nm[k], tier[k]) for k, c in car.items() if c[stat] >= n]
+    def career(stat, n):
+        out = {}
+        for k, c in car.items():
+            if c[stat] >= n: out.setdefault(nm[k], tier[k])
+        return list(out.items())
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 2,000 career hits.', 'Regular season, any era.', career('H', 2000),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
     cat('b_c300hr', 'Career milestones', 'Name an MLB player with 300 career home runs.', 'Regular season, any era.', career('HR', 300), fam='mlb_hr',

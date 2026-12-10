@@ -292,6 +292,15 @@ body.in-end #altPlate{visibility:hidden}
 .btn.lb-cta{width:100%;font-size:22px;color:var(--amber);white-space:normal;line-height:1.2}
 #lbJump{margin-top:-8px}
 #lbOpen{margin-top:16px}
+.btn.arch-cta{width:100%;font-size:20px;margin-top:-14px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px #2a3760,0 4px 0 4px #141c33}
+#arch{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));background:rgba(3,5,12,.82)}
+.arch-card{position:relative;max-height:min(80vh,720px);display:flex;flex-direction:column}
+.arch-list{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
+.arch-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:baseline;padding:12px 6px;border-top:1px solid #1d2747;font-size:22px;color:var(--chalk)}
+.arch-list li:first-child button{border-top:0}
+.arch-list button:hover,.arch-list button:focus-visible{background:var(--panel-2);color:var(--amber)}
+.arch-list .dt{font-size:17px;color:var(--faint);letter-spacing:.1em}
+.arch-list .sc{color:var(--turf);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}.arch-list .sc.go{color:var(--amber)}
 .lb-pop{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:var(--panel);color:var(--chalk);
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 40px rgba(255,200,58,.3)}
 .lb-pop::backdrop{background:rgba(2,4,10,.78)}
@@ -401,6 +410,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <nav class="ring quiet" id="menu" hidden>
   <button id="mHome">HOME</button>
   <button id="mBox">BOX SCORE</button>
+  <button id="mArch">ARCHIVE</button>
   <button id="mAbout">ABOUT</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
 </nav>
@@ -414,6 +424,13 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p class="dim">found a bug or a wrong answer? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">find us @scorillion</a></p>
     <p class="dim">Personal project. Not affiliated with Underdog</p>
     <button class="btn" id="aboutClose">GOT IT</button>
+  </div>
+</div>
+<div id="arch" hidden role="dialog" aria-modal="true" aria-labelledby="archH">
+  <div class="ring about-card arch-card">
+    <button class="lb-x" id="archClose" aria-label="close">✕</button>
+    <h2 id="archH">📼 THE ARCHIVE</h2>
+    <ol class="arch-list" id="archList"></ol>
   </div>
 </div>
 
@@ -486,6 +503,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
     <button class="btn lb-cta" id="lbJump" hidden>🏆 <span id="lbJumpT">ENTER USERNAME FOR LEADERBOARD</span></button>
+    <button class="btn ghost arch-cta" id="archBtn">📼 PLAY THE ARCHIVE</button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
@@ -925,7 +943,8 @@ function pickSlate(rand){
   for(let i=out.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[out[i],out[j]]=[out[j],out[i]]}
   return out;
 }
-function streak(){const h=new Set(store.get("scorillion-history")||[]);let d=new Date(),n=0;
+// an archive game counts as showing up that day (Sarah, Dec 9)
+function streak(){const h=new Set([...(store.get("scorillion-history")||[]),...(store.get("scorillion-archdays")||[])]);let d=new Date(),n=0;
   if(!h.has(etDate(d))) d=new Date(d.getTime()-864e5);
   while(h.has(etDate(d))){n++;d=new Date(d.getTime()-864e5)}return n}
 // From ORDER2_FROM (Dec 10), Sarah Dec 9: no "harder and harder" feel. Round 1 is still the easiest, then easy and hard
@@ -1115,15 +1134,16 @@ function show(which){for(const id of ["lobby","game","end"])$(id).hidden=id!==wh
   $("ball").hidden=which==="lobby"; $("you").hidden=which==="lobby"; AMB.on=false;
   document.body.classList.toggle("in-lobby",which==="lobby");document.body.classList.toggle("in-end",which==="end");fitStadium()}
 
-async function startGame(mode){
+async function startGame(mode,num){
   if(!INDEX) return;
-  const slate = mode==="daily" ? slateFor(gameNumber()-1+SLATE_SHIFT) : pickSlate(Math.random);
+  const slate = mode==="daily" ? slateFor(gameNumber()-1+SLATE_SHIFT) : mode==="archive" ? slateFor(num-1+SLATE_SHIFT) : pickSlate(Math.random);
   $("loadNote").textContent="RACKING THE BALLS…";
   try{ await Promise.all(slate.slice(0,2).map(loadPrompt)); }catch(e){ $("loadNote").textContent="Couldn't load the prompts. Check your connection and tap play again."; return; }
   $("loadNote").textContent="";
   slate.slice(2).forEach(p=>loadPrompt(p).catch(()=>{}));
-  G={mode,slate,round:0,results:[],date:etDate(),num:gameNumber()};
-  curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:"UNLIMITED";
+  // archive: the day it's played stays today (guesses log mode "archive", num = the old game), never the daily board or counts
+  G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:gameNumber()};
+  curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?"ARCHIVE #"+G.num:"UNLIMITED";
   startRound();
 }
 async function startRound(){
@@ -1407,15 +1427,15 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   try{const cur=new Map(allPrompts().map(p=>[p.id,p.q]));for(const r of g.results){const q=cur.get(r.id);if(q)r.q=q}}catch(e){}
   const t=total(g.results), ft=t*FT_PER_PT;
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h)}
-  $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:"FINAL";
+  $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?"FINAL · ARCHIVE · GAME #"+g.num:"FINAL";
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
-  $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
+  $("shareText").textContent=`SCORILLION #${g.num}${g.mode==="archive"?" (archive)":""} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
   window._endG=g; $("picBtn").hidden=false;
   $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
-  setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
+  setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?"ARCHIVE #":"GAME #")+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
   $("lb").hidden=true;$("lbJump").hidden=true;LB.t0=performance.now();
   if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
@@ -1440,12 +1460,25 @@ $("mHome").onclick=()=>{menuOpen(false);$("about").hidden=true;clearInterval(tim
 $("mAbout").onclick=()=>{menuOpen(false);$("about").hidden=false;$("aboutClose").focus()};
 if(location.hash==="#about"){$("about").hidden=false;history.replaceState(null,"",location.pathname)}  // ABOUT from the box score page
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
+// THE ARCHIVE (Sarah, Dec 9): every past game, newest first. Your daily or archive score shows if you've played it.
+const ARCH={open(){const today=gameNumber(),daily=store.get("scorillion-scores")||{},mine=store.get("scorillion-archive")||{};
+    const day=n=>new Date(Date.parse(LAUNCH+"T12:00:00Z")+(n-1)*864e5),fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase();
+    const rows=[];for(let n=today-1;n>=1;n--){const d=day(n),iso=d.toISOString().slice(0,10),sc=daily[iso]!=null?daily[iso]:mine[n];
+      rows.push(`<li><button data-n="${n}"><span>GAME ${n} <span class="dt">· ${fmt(d)}</span></span><span></span><span class="sc${sc==null?" go":""}">${sc==null?"PLAY ▶":(+sc).toLocaleString()+" PTS"}</span></button></li>`)}
+    $("archList").innerHTML=rows.join("")||`<li class="dt">no past games yet. check back tomorrow</li>`;
+    $("arch").hidden=false;setTimeout(()=>{const b=$("archList").querySelector("button");if(b)b.focus()},40)},
+  close(){$("arch").hidden=true}};
+$("mArch").onclick=()=>{menuOpen(false);ARCH.open()};$("archBtn").onclick=()=>{LB.noPop();ARCH.open()};
+$("archClose").onclick=()=>ARCH.close();$("arch").onclick=e=>{if(e.target===$("arch"))ARCH.close()};
+$("archList").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;ARCH.close();clearInterval(timer);startGame("archive",+b.dataset.n)};
 $("aboutClose").onclick=()=>{$("about").hidden=true};
 $("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("about").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("about").hidden=true;$("arch").hidden=true}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
-$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
+$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive"){const a=store.get("scorillion-archive")||{};a[G.num]=total(G.results);store.set("scorillion-archive",a);
+      const ad=store.get("scorillion-archdays")||[];if(!ad.includes(G.date)){ad.push(G.date);store.set("scorillion-archdays",ad.slice(-400))}}
+    if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
 // count share taps for the dashboard (anonymous id, day, nothing else). Fire and forget.
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -1455,7 +1488,7 @@ function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)r
 async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;logShare();
   const done=m=>{$("copied").textContent=m},t=total(g.results);
   const cv=document.createElement("canvas");await ShareCard.ready();
-  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
+  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:g.mode==="archive"?`game #${g.num} · archive`:"practice",total:t,rank:rankOf(t).toLowerCase(),
     results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
     tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
   const name=`scorillion-${g.num||"game"}.png`;

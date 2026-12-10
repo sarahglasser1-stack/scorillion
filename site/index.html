@@ -660,7 +660,8 @@ function buildIndex(entries){
     if(toks.length<2){single.add(keyOf(e.n));continue}
     const f=toks[0], l=toks.slice(1).join("");
     e._f=f; e._l=l; e._l1=toks[toks.length-1];
-    if(toks.length>2&&!/-/.test(e.n)){const fl=toks[0]+toks[toks.length-1];if(!exact.has(fl)){exact.set(fl,e);fuzzKeys.push(fl)}}
+    // first + last for middle-named people (juan ramirez); never for clubs, where it makes junk like "fc united" from FC Hansa United
+    if(toks.length>2&&!/-/.test(e.n)&&!/^(fc|ac|afc|as|sc|cf|ss|cd|ud|sv|fk|bk|if|rc|sk|nk|ks|vfb|vfl|tsv|ssc|acf|ad|sd|cs|ca|cr|ec|se|\d+)$/.test(toks[0])&&!/^(united|city|town|rovers|athletic|wanderers|county|albion|fc|club|\d+)$/.test(toks[toks.length-1])){const fl=toks[0]+toks[toks.length-1];if(!exact.has(fl)){exact.set(fl,e);fuzzKeys.push(fl)}}
     (byFirst.get(f)||byFirst.set(f,[]).get(f)).push(e);
     (byLast.get(toks[toks.length-1])||byLast.set(toks[toks.length-1],[]).get(toks[toks.length-1])).push(e);
   }
@@ -708,12 +709,13 @@ function judge(idx,input,noNick){
        const m=l.filter(e=>[e.n,...e.a].some(x=>{if(keyOf(norm(x).replace(G," "))!==k2)return false;const w=vw(x);return [...mine].some(y=>w.has(y))}));G.lastIndex=0;
        return {type:"hit",e:firstOf(m.length?m:l)}}
      const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
-     for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max)continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
+     for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max||(c.length>k2.length&&c.endsWith(k2)))continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
      best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}
   if(toks.length>=2){
     const t0=toks[0], tl=toks[toks.length-1];
     // full first name + start of the last name (lebron jam), or start of the first + full last (leb james)
-    let c=(idx.byFirst.get(t0)||[]).filter(e=>tl.length>=2&&(e._l1.startsWith(tl)||e._l.startsWith(toks.slice(1).join(""))));
+    // "fc", "ac", "real"... are club words, not first names: "fc united" is not FC Q United
+    let c=(idx.things&&/^(fc|ac|afc|as|sc|cf|ss|cd|ud|sv|fk|bk|if|rc|sk|nk|ks|real|sporting|club)$/.test(t0)?[]:idx.byFirst.get(t0)||[]).filter(e=>tl.length>=2&&(e._l1.startsWith(tl)||e._l.startsWith(toks.slice(1).join(""))));
     if(!c.length) c=(idx.byLast.get(tl)||[]).filter(e=>t0.length>=2&&e._f.startsWith(t0));
     const r=pick(c); if(r) return r;
   }
@@ -746,6 +748,8 @@ function judge(idx,input,noNick){
       return sameStart(t0,n.f)&&lev(t0,n.f,3)<=(n.f.length>=7?2:n.f.length>=4?1:0)};
     for(const key of idx.fuzzKeys){if(Math.abs(key.length-k.length)>max)continue;const d=lev(k,key,Math.min(max,bd));
       if(d<=max&&!halves(idx.exact.get(key),key))continue;
+      // a missing whole word is not a typo: "united" is not FC Q United
+      {const n=idx.things&&!idx.teamNames&&idx.ktok.get(key);if(n&&key.length>k.length&&(key===n.f+k||key===k+n.l1))continue}
       if(d<bd||(d===bd&&best&&idx.exact.get(key).t<best.t)){bd=d;best=idx.exact.get(key);bk=key}}
     // a slip in a married/other name asks with that name (sophia wolson -> "did you mean Sophia Wilson?")
     if(best&&bd<=max) return {type:"suggest",e:best,as:(idx.shown&&idx.shown.get(bk))||null};
@@ -757,7 +761,8 @@ function judge(idx,input,noNick){
     const t0=toks[0],tr=toks.slice(1).join(""),tl=toks[toks.length-1],c=new Set();
     for(const es of idx.byLast.values())for(const e of es)if(e._f&&cl(t0,e._f)&&(cl(tr,e._l)||cl(tl,e._l1)))c.add(e);
     if(c.size===1)return {type:"suggest",e:[...c][0]}}
-  if(toks.length===1&&idx.things&&k.length>=4){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
+  // one generic club word ("united", "city", "real") names no club in particular
+  if(toks.length===1&&idx.things&&k.length>=4&&(idx.teamNames||!/^(united|city|town|rovers|athletic|wanderers|county|albion|real|sporting|olympique|dynamo|dinamo|club|stars|star|sports|sport)$/.test(k))){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length)return {type:"hit",e:firstOf(l)}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
   // last name spot on, first name way off ("darren smythe"): did you mean Durham Smythe? (Sarah, Dec 7). Several with that last name: check the first name

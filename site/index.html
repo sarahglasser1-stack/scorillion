@@ -761,7 +761,7 @@ function judge(idx,input,noNick){
   if(k.length>=6){ // a typo on the full name
     const core=keyOf(norm(input).replace(/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|garden|bowl|fc|club)\b/g," "))||k;
     const max=core.length>=12?3:core.length>=9?2:1;
-    let best=null,bd=max+1,bk=null;
+    let best=null,bd=max+1,bs=max+2,bk=null;
     // with a first and last name typed, each half has to be close on its own: "mike trout" is not a typo of
     // Michael Grove (3 letters off in a 5-letter last name), "jackie robinson" is not Chuckie Robinson
     const two=toks.length>=2, t0=toks[0], tl=toks.slice(1).join("");
@@ -769,11 +769,13 @@ function judge(idx,input,noNick){
       // first name spot on: a short last name may take two phone slips too (lebron jamrd -> LeBron James)
       const L=t0===n.f?kbLev:lev,dl=Math.min(L(tl,n.l,2),L(toks[toks.length-1],n.l1,2));if(dl>(n.l1.length>=10?2:n.l1.length>=4?1:.5))return false;
       return sameStart(t0,n.f)&&lev(t0,n.f,3)<=(n.f.length>=7?2:n.f.length>=4?1:.5)};
-    for(const key of idx.fuzzKeys){if(Math.abs(key.length-k.length)>max)continue;const d=lev(k,key,Math.min(max,bd));
+    for(const key of idx.fuzzKeys){if(Math.abs(key.length-k.length)>max)continue;const d=lev(k,key,Math.min(max,bs));
       if(d<=max&&!halves(idx.exact.get(key),key))continue;
       // a missing whole word is not a typo: "united" is not FC Q United
       {const n=idx.things&&!idx.teamNames&&idx.ktok.get(key);if(n&&key.length>k.length&&(key===n.f+k||key===k+n.l1))continue}
-      if(d<bd||(d===bd&&best&&idx.exact.get(key).t<best.t)){bd=d;best=idx.exact.get(key);bk=key}}
+      // a half-typo phone slip toward a deep cut must not beat a plain slip toward a famous answer ("arsena" is Arsenal, not Ardena)
+      const sc=d+(idx.exact.get(key).t>=4?.5:0);
+      if(d<=max&&(sc<bs||(sc===bs&&best&&idx.exact.get(key).t<best.t))){bd=d;bs=sc;best=idx.exact.get(key);bk=key}}
     // a slip in a married/other name asks with that name (sophia wolson -> "did you mean Sophia Wilson?")
     if(best&&bd<=max) return {type:"suggest",e:best,as:(idx.shown&&idx.shown.get(bk))||null};
   }

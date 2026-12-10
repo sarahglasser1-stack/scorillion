@@ -26,6 +26,7 @@ import base64, html, json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+BASE = HERE
 W, H = 1080, 1350
 
 def b64(p):
@@ -66,6 +67,8 @@ b{font-weight:400;color:var(--amber)}
 .row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed rgba(242,238,223,.14);padding-bottom:22px}
 .tn{font-family:PS;font-size:30px;letter-spacing:.02em}
 .tp{font-size:56px;color:var(--chalk)}
+.phone{flex:none;width:460px;height:960px;border-radius:64px;padding:16px;background:#05070f;box-shadow:0 0 0 3px #2a3354,0 30px 80px rgba(0,0,0,.55)}
+.phone img{width:100%;height:100%;border-radius:50px;object-fit:fill;display:block}
 .url{font-family:PS;font-size:46px;color:var(--amber);text-shadow:4px 4px 0 var(--red);margin-top:70px}
 """
 
@@ -127,6 +130,15 @@ def slide_html(s, i, n):
         if s.get("url"):
             inner += f'<div class="url" style="margin-top:40px">{rich(s["url"])}</div>'
         body = f'<div class="body">{inner}</div>'
+    elif lay == "phone":
+        # Dec 10: a real phone screenshot of the site in a phone frame, text on the left
+        img = b64(BASE / s["image"])
+        txt = (f'<div class="kick">{rich(s["kicker"])}</div>' if s.get("kicker") else "") + lines(s["lines"], "sm")
+        if s.get("note"):
+            txt += f'<div class="note">{rich(s["note"])}</div>'
+        body = (f'<div class="body" style="flex-direction:row;align-items:center;gap:48px">'
+                f'<div style="flex:1">{txt}</div>'
+                f'<div class="phone"><img src="data:image/png;base64,{img}"></div></div>')
     elif lay == "cta":
         inner = goat(7, extra="margin:0 auto 64px") + lines(s["lines"], "mid")
         inner += f'<div class="url">{rich(s.get("url","scorillion.io"))}</div>'
@@ -160,7 +172,9 @@ def doc(body, w=W, h=H):
     return f"<!doctype html><html><head><meta charset=utf-8><style>{CSS}html,body{{width:{w}px;height:{h}px}}</style></head><body>{body}</body></html>"
 
 def render_post(spec_path):
+    global BASE
     spec_path = Path(spec_path)
+    BASE = spec_path.parent
     spec = json.loads(spec_path.read_text())
     slides = spec["slides"]
     n = len(slides)

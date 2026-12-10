@@ -1,9 +1,50 @@
 {
   "slides": [
-    {"layout": "title", "goat": true, "lines": ["*2 new*", "*features.*"], "sub": "swipe for both"},
-    {"layout": "fact", "kicker": "new: the leaderboard", "lines": ["finish today's game.", "", "enter a *username*.", "", "see where you rank."], "note": "keep your streak going. resets at 12 am et."},
-    {"layout": "fact", "kicker": "new: the box score", "lines": ["every round.", "", "every answer.", "", "tap a round to see *what everyone else said*."]},
-    {"layout": "cta", "lines": ["what else do you", "*want to see?*"], "url": "scorillion.io"}
+    {
+      "layout": "title",
+      "goat": true,
+      "lines": [
+        "*2 new*",
+        "*features.*"
+      ],
+      "sub": "swipe for both"
+    },
+    {
+      "layout": "phone",
+      "image": "shot-leaderboard.png",
+      "kicker": "new: the leaderboard",
+      "lines": [
+        "finish today's game.",
+        "",
+        "enter a *username*.",
+        "",
+        "see where you rank."
+      ],
+      "note": "keep your streak going. resets at 12 am et."
+    },
+    {
+      "layout": "phone",
+      "image": "shot-boxscore.png",
+      "kicker": "new: the box score",
+      "lines": [
+        "how many played.",
+        "",
+        "the median.",
+        "",
+        "the hardest prompts.",
+        "",
+        "where you all play from."
+      ],
+      "note": "in the menu, updated all day."
+    },
+    {
+      "layout": "cta",
+      "lines": [
+        "what else do you",
+        "*want to see?*"
+      ],
+      "url": "scorillion.io"
+    }
   ],
   "caption": "2 new features: the leaderboard and the box score. what else do you want to see?"
 }

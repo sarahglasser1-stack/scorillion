@@ -136,9 +136,9 @@ def add(g):
             if yk.startswith('hitting'): car[k].update({'HR': int(f[1]), 'SB': int(f[2]), 'H': int(f[3]), 'RBI': int(f[4]), '2B': int(f[7])})
             else: car[k].update({'SO': int(f[1]), 'W': int(f[2]), 'SV': int(f[3])})
     def career(stat, n): return [(nm[k], tier[k]) for k, c in car.items() if c[stat] >= n]
-    cat('b_c2000h', 'Career milestones', 'Name an MLB player with 2,000 career hits.', 'Regular season, any era.', career('H', 2000),
+    cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
-    cat('b_c300hr', 'Career milestones', 'Name an MLB player with 300 career home runs.', 'Regular season, any era.', career('HR', 300), fam='mlb_hr',
+    cat('b_c300hr', 'Career milestones', 'Name an MLB player with 250 career home runs.', 'Regular season, any era.', career('HR', 250), fam='mlb_hr',
         warm=['Barry Bonds', 'Hank Aaron', 'Babe Ruth', 'Albert Pujols', 'Alex Rodriguez', 'Ken Griffey Jr.', 'David Ortiz'])
     cat('b_c1000rbi', 'Career milestones', 'Name an MLB player with 1,000 career RBIs.', 'Regular season, any era.', career('RBI', 1000),
         warm=['Hank Aaron', 'Babe Ruth', 'Albert Pujols', 'Alex Rodriguez', 'Lou Gehrig', 'David Ortiz'])
@@ -200,8 +200,8 @@ def add(g):
             warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso'])
 
     # ================= batch 2 =================
-    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
-        [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 15],
+    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 12 points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
+        [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 12],
         warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Allen Iverson'])
     if NR:
         cat('k_g300', 'Snipers', 'Name an NHL player with 300 career goals.', hk, [(f[1], nt(f)) for f in sk if int(f[4] or 0) >= 300],
@@ -445,13 +445,13 @@ def add(g):
         if r['draft_round'] in RN: rnd[RN[r['draft_round']]].add(r['display_name'])
     FAMS.append(dict(fam='nfl_round', label='NFL Draft', q='Name an NFL player drafted in the {v} round.', hint='1974 draft to now.', people=g['people'], variants=rnd, known=5))
     # MLB careers
-    cat('b_c400d', 'Career milestones', 'Name an MLB player with 400 career doubles.', 'Regular season, any era.', career('2B', 400),
+    cat('b_c400d', 'Career milestones', 'Name an MLB player with 300 career doubles.', 'Regular season, any era.', career('2B', 300),
         warm=['Tris Speaker', 'Pete Rose', 'Stan Musial', 'Albert Pujols', 'Miguel Cabrera', 'David Ortiz', 'Freddie Freeman'])
-    cat('b_c300sb', 'Career milestones', 'Name an MLB player with 300 career stolen bases.', 'Regular season, any era.', career('SB', 300),
+    cat('b_c300sb', 'Career milestones', 'Name an MLB player with 200 career stolen bases.', 'Regular season, any era.', career('SB', 200),
         warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Tim Raines', 'Ichiro Suzuki', 'Jose Reyes', 'Barry Bonds'])
-    cat('b_c100sv', 'Career milestones', 'Name an MLB pitcher with 100 career saves.', 'Regular season, any era.', career('SV', 100),
+    cat('b_c100sv', 'Career milestones', 'Name an MLB pitcher with 75 career saves.', 'Regular season, any era.', career('SV', 75),
         warm=['Mariano Rivera', 'Trevor Hoffman', 'Lee Smith', 'Dennis Eckersley', 'Craig Kimbrel', 'Kenley Jansen', 'Billy Wagner'])
-    cat('b_c1500k', 'Career milestones', 'Name an MLB pitcher with 1,500 career strikeouts.', 'Regular season, any era.', career('SO', 1500), fam='b_c2000k',
+    cat('b_c1500k', 'Career milestones', 'Name an MLB pitcher with 1,000 career strikeouts.', 'Regular season, any era.', career('SO', 1000), fam='b_c2000k',
         warm=['Nolan Ryan', 'Randy Johnson', 'Clayton Kershaw', 'Justin Verlander', 'Max Scherzer', 'Gerrit Cole', 'Chris Sale'])
     # ================= batch 6 (from Dec 25): ejections, penalties, fines =================
     if os.path.exists(D + 'epl_red.json'):

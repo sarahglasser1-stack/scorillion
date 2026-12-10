@@ -1,6 +1,12 @@
 {
   "slides": [
     {
+      "layout": "question",
+      "kicker": "you asked. we added it.",
+      "question": "more *soccer*. more *europe*.",
+      "hint": "swipe for yesterday's deep cut."
+    },
+    {
       "layout": "fact",
       "kicker": "yesterday's deep cut",
       "lines": [
@@ -14,5 +20,5 @@
       "note": "5th place in its first ever serie a season, 2001-02."
     }
   ],
-  "caption": "real madrid is a warm-up. chievo verona is a 100"
+  "caption": "you asked for more soccer so we added it. real madrid is a warm-up. chievo verona is a 100"
 }

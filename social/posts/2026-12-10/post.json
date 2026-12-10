@@ -1,11 +1,9 @@
 {
   "slides": [
-    {
-      "layout": "question",
-      "kicker": "you asked. we added it.",
-      "question": "name a *european soccer club*.",
-      "hint": "more soccer, more europe. any league, any era."
-    }
+    {"layout": "title", "goat": true, "lines": ["*2 new*", "*features.*"], "sub": "swipe for both"},
+    {"layout": "fact", "kicker": "new: the leaderboard", "lines": ["finish today's game.", "", "enter a *username*.", "", "see where you rank."], "note": "keep your streak going. resets at 12 am et."},
+    {"layout": "fact", "kicker": "new: the box score", "lines": ["every round.", "", "every answer.", "", "tap a round to see *what everyone else said*."]},
+    {"layout": "cta", "lines": ["what else do you", "*want to see?*"], "url": "scorillion.io"}
   ],
-  "caption": "you asked for more soccer so we added it. name a european soccer club. any league, any era. go deep"
+  "caption": "2 new features: the leaderboard and the box score. what else do you want to see?"
 }

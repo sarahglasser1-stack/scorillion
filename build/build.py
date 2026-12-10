@@ -80,6 +80,90 @@ for c in CATS:
     if c.id == 'nba_hand': c.id = 'nba'; c.fam = 'nba_as'
     if c.id == 'mlb_hand': c.id = 'mlb'; c.fam = 'mlb_as'
 
+# Sarah, Dec 9: hand lists get a real source (build/wiki_lists.py, build/wiki_cats.py). A source name whose words match an
+# existing answer in another order (Ko Jin-young / Jin Young Ko) becomes that answer's alias instead of a second answer.
+def add_source(cid, names, tier=4, strict=False):
+    c = [x for x in CATS if x.id == cid][0]
+    tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
+    have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
+    for n, al in names:
+        e = next((have[tok(x)] for x in ([n] if strict else [n] + list(al)) if tok(x) in have), None)
+        if e is None: c.add(n, tier); e = have[tok(n)] = c.e[key(n)]
+        for x in [n] + list(al):
+            if strict and have.get(tok(x), e) is not e: continue   # "Arsenal" (FK Arsenal Tivat's short name) stays Arsenal's
+            if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
+            have.setdefault(tok(x), e)
+def source_names(f):
+    out = {}
+    for v in json.load(open(f)).values():
+        for n in v: out.setdefault(n, set()).update(v[n] if isinstance(v, dict) else ())
+    return sorted(out.items())
+if os.path.exists(D + 'nick_wiki.json'): add_source('nick', [(n, ()) for n in json.load(open(D + 'nick_wiki.json'))['nick']])
+def rivalry_names(f):
+    """Wikipedia rivalry category articles -> (name, aliases): "Celtics–Lakers rivalry" also answers to
+    Celtics vs Lakers / Lakers vs Celtics / Celtics Lakers; "Holy War (BYU–Utah)" to Holy War and BYU vs Utah."""
+    out = {}
+    import html
+    for cat, titles in json.load(open(f)).items():
+        cat = html.unescape(cat); titles = [html.unescape(t) for t in titles]
+        if re.search(r'high school|chess|esports|squash|video game|television|culture|Sport in', cat, re.I): continue
+        for t in titles:
+            if re.search(r'^\d|^(List|History|Template|Portal)|Test,| series$|\bfinal\b|knockout|season|team in| in \d{4}|Festival|stadium|League$|Cup$ ', t): continue
+            if re.search(r'\d{4}', t) and not re.search(r'rivalry|derby', t, re.I): continue
+            core = re.sub(r'\s+(?:(?:college |men\'s |women\'s |international |club )?(?:football|basketball|soccer|hockey|ice hockey|baseball|rugby union|rugby league|rugby|sports|cricket)\s+)?(rivalry|rivalries)$', '', t).strip()
+            al = set()
+            m = re.match(r'^(.*?)\s*\(([^)]+)\)$', core)
+            if m and not re.search(r'[A-Za-z]', m.group(2)): m = None; core = re.sub(r'\s*\([^)]*\)$', '', core)
+            pair = m.group(2) if m else core
+            if m: al.add(m.group(1))
+            if pair.count('–') == 1 and len(pair) < 60:
+                a, b = [x.strip() for x in pair.split('–')]
+                al |= {f'{a} vs {b}', f'{b} vs {a}', f'{a} {b}', f'{b} {a}', f'{a}-{b}'}
+            if core != t: al.add(core)
+            out.setdefault(t, set()).update(x for x in al if x and x != t)
+    return sorted(out.items())
+if os.path.exists(D + 'rivalry_wiki.json'): add_source('rivalry', rivalry_names(D + 'rivalry_wiki.json'))
+def club_names(f):
+    """build/wiki_clubs.py: clubs in top-flight season tables + league club categories. "Arsenal F.C.|Arsenal" ->
+    Arsenal (aliases Arsenal F.C.); "FC Basel" also answers to Basel."""
+    d = json.load(open(f)); out = {}
+    links = [x for L in d.get('seasons', {}).values() for v in L.values() for x in v] + [x for v in d.get('cats', {}).values() for x in v] + [x for v in d.get('lists', {}).values() for x in v]
+    for x in links:
+        tgt, _, disp = x.partition('|')
+        tgt = re.sub(r'^:[a-z]{2}:', '', tgt).strip(); full = re.sub(r'\s*\([^)]*\)$', '', tgt).strip()
+        if not full or re.search(r'^:?(List|Template|Category)|football clubs$|national|League|Division|season', full) or re.search(r'football clubs$', full, re.I): continue
+        if re.search(r'\s(B|C|II|III|Reserves|U\d\d)$|^Jong ', full): continue   # reserve / B teams
+        full = re.sub(r'^(?:Football Club|Futbol Club|Fußball-Club)\s+', '', full)
+        name = re.sub(r'\s+(F\.C\.|A\.F\.C\.|FC|AFC|C\.F\.|CF|F\.K\.|S\.C\.|Football Club|Football|Club)$', '', full).strip()
+        if len(name) < 4 or name.lower() in ('football', 'united', 'city', 'town', 'club', 'athletic', 'sporting', 'rovers', 'wanderers', 'real', 'calcio'): continue
+        al = out.setdefault(name, set())
+        if full != name: al.add(full)
+        if disp and disp.strip() != name: al.add(re.sub(r"'''?", '', disp).strip())
+        m = re.match(r'^(?:1\. FC|FC|SC|SV|FK|NK|SK|AC|AS|KS|PFC|MFK|HNK|GNK|RNK|AFC|CF|CD|UD|RC|RCD|SD|US|SSC|SS|ACF|VfL|VfB|TSG|BSC|KSV|KV|KRC|RSC|R\.|IF|IK|BK|FF|PAOK|AO|GS|FCSB)\s+(.{4,})$', name)
+        if m: al.add(m.group(1))
+        m = re.match(r'^(.{4,}?)\s+(?:IF|IS|IK|BK|FF|SK|JK|J\.K\.|S\.K\.|A\.Ş\.|CF|C\.F\.|SAD|KV|FK|BV|SC|AC|FC|1909|1905|05)$', name)
+        if m: al.add(m.group(1))
+        m = re.match(r'^(?:C\.F\.|S\.C\.|A\.C\.|F\.C\.|Stade Malherbe|Stade|Olympique de|Olympique|Racing Club de|Real Club|Club)\s+(.{4,})$', name)
+        if m: al.add(m.group(1))
+    return sorted((n, {a for a in al if a and a != n}) for n, al in out.items())
+if os.path.exists(D + 'clubs_wiki.json'): add_source('clubs', club_names(D + 'clubs_wiki.json'), strict=True)
+for _cid, _f in (('golf', 'golf'), ('tennis', 'tennis'), ('nba', 'nba_as'), ('d1hoops', 'd1hoops')):
+    if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'))
+# "plays in NCAA Division I" is present tense: programs that left D1 (Hartford, Centenary...) no longer count
+if os.path.exists(D + 'd1hoops_wiki.json'):
+    _c = [x for x in CATS if x.id == 'd1hoops'][0]
+    _tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
+    _ok = {_tok(x) for n, al in source_names(D + 'd1hoops_wiki.json') for x in [n] + list(al)}
+    for _k in [k for k, e in _c.e.items() if not any(_tok(x) in _ok for x in [e[0]] + e[2:])]: del _c.e[_k]
+# Women's soccer = every player in Wikipedia's women's league,
+# World Cup and national-team player categories (build/wiki_cats.py wsoccer).
+if os.path.exists(D + 'wsoccer_wiki.json'):
+    _ws = [c for c in CATS if c.id == 'wsoccer'][0]
+    for t in sorted({t for v in json.load(open(D + 'wsoccer_wiki.json')).values() for t in v}):
+        if re.match(r'(List of|Template|Wikipedia|Portal)', t): continue
+        n = re.sub(r'\s*\([^)]*\)$', '', t).strip()
+        if len(n.split()) >= 2 or (len(n) >= 4 and n[0].isupper()): _ws.add(n, 4)
+
 FAMS = []  # templated families
 
 # ---------- NBA: every player (nba_api static) ----------
@@ -195,6 +279,13 @@ def mtier(pid):
     if a >= 5: return 2
     if a >= 1 or G[pid] >= 1500: return 3
     return 4
+# Sarah, Dec 9: the "MLB All-Star or Hall of Famer" prompt (hand list) gets every Lahman All-Star and Hall of Fame
+# player, plus 2021+ All-Star rosters from Wikipedia (build/wiki_lists.py mlb_as)
+_mas = [x for x in CATS if x.id == 'mlb'][0]
+for pid in set(AS) | HOF:
+    if pid in P and P[pid]['nameFirst'].strip(): _mas.add(mname(pid), mtier(pid))
+if os.path.exists(D + 'mlb_as_wiki.json'):
+    add_source('mlb', [(n, ()) for v in json.load(open(D + 'mlb_as_wiki.json')).values() for n in v], 3)
 mall = Cat('mlb_all', 'MLB', 'Name anyone who has played in Major League Baseball.', 'Every big leaguer since 1871 counts. Yes, even the cup-of-coffee guys.')
 for e in hand_entries('mlb'): mall.add(e[0], e[1], e[2:])
 for pid in P:
@@ -344,8 +435,31 @@ def _oclean(n):
     return n
 # oly.csv lost every non-ASCII letter ('Ireen Wst'); put them back from Olympedia names (data/oly_names_fix.json)
 OFIX = json.load(open(D + 'oly_names_fix.json', encoding='utf-8'))
+# Dec 9: oly.csv has full legal names, and first + last drops the name people know (Yolanda Gail Devers -> "Yolanda Devers",
+# William Bruce Jenner, Delorez Florence Griffith Joyner). oraw_alts() gives the middle-name forms; a star listed in ostar
+# under one of them takes that name, and the cats also accept every form.
+def _oraw(n):
+    n = re.sub(r'\s*\(.*?\)', '', n); n = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', '', n).replace('"', '').strip()
+    return n.split()
+def oraw_alts(raw):
+    t = _oraw(raw)
+    if len(t) < 3: return []
+    mid = [w for w in t[1:-1] if len(w.strip('.')) > 1 and not re.search(r'(vich|vych|ovna|evna|yevna|ivna|ich|oglu|ogly|kyzy)$', w, re.I)]
+    a = [w + ' ' + t[-1] for w in mid] + [w + ' ' + t[-2] for w in mid if w != t[-2]] + [t[0] + ' ' + t[-2]]
+    return [x for x in dict.fromkeys(a) if x.split()[0] != x.split()[-1]]
+STARK = {}
+for t, s in ostar.items():
+    for x in s.split(';'):
+        x = x.strip()
+        if x and 'dupe' not in x: STARK.setdefault(key(x), x)
 def oclean(n):
-    n = _oclean(n); return OFIX.get(n, n)
+    raw = n; n = OFIX.get(_oclean(n), _oclean(n))
+    if key(n) not in STARK and fl_key(n) not in ostar_name:
+        t = _oraw(raw)
+        for a in oraw_alts(raw) + [' '.join(t[1:]), ' '.join(t[1:-1][-1:] + t[-1:])]:
+            if key(a) in STARK: return STARK[key(a)]
+    return n
+OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Steffi Graf': ['Stephanie Graf'], 'Florence Griffith Joyner': ['Flo-Jo', 'Flo Jo', 'FloJo', 'Florence Griffith-Joyner']}
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
@@ -367,9 +481,13 @@ def ocat(cid, label, q, hint, pred):
     for i, ms in med.items():
         r = ath[i]
         if pred(r, ms):
-            n = oclean(r['Name']); al = oalts(n)
+            n = oclean(r['Name']); al = oalts(n) + [x for x in oraw_alts(r['Name']) if key(x) != key(n)] + OAKA.get(n, [])
+            if n != OFIX.get(_oclean(r['Name']), _oclean(r['Name'])): al = [OFIX.get(_oclean(r['Name']), _oclean(r['Name']))] + al
             if fl_key(n) in ostar_name and ostar_name[fl_key(n)] != n: al = [n] + al; n = ostar_name[fl_key(n)]
             c.add(n, otier(i), al)
+    names = {key(e[0]) for e in c.e.values()}
+    for e in c.e.values():   # a middle-name form never shadows another medalist's own name
+        e[2:] = [x for x in e[2:] if key(x) not in names or key(x) == key(e[0])]
     return c
 CATS.append(ocat('oly_gold', 'Olympic gold', 'Name an Olympic gold medalist.', 'Summer or Winter, any sport, 1896 to Milano Cortina 2026.', lambda r, ms: any(m[2] == 'Gold' for m in ms)))
 CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: r['Sport'] == 'Athletics'))
@@ -431,6 +549,66 @@ for c in CATS:
         ok = {'oly_gold': 'G' in r['m'], 'oly_track': 'ATH' in cs, 'oly_swim': bool(cs & {'SWM','DIV','OWS'}),
               'oly_gym': bool(cs & {'GAR','GRY','GTR'}), 'oly_winter': bool(cs & WINTER)}.get(c.id, False)
         if ok: c.add(r['n'], t, oalts(r['n']))
+# Dec 9 (Sarah): Wikipedia's medalist lists fix oly.csv's names. It lost accented letters ("Flix Snchez") and keeps
+# legal/married names ("Grete Andersen-Waitz", "Seb Coe"), so "Félix Sánchez", "Grete Waitz" or "Sebastian Coe" missed.
+# Each list name joins its medalist as the shown name (accent repair) or an alias; medalists only Wikipedia has are added.
+if os.path.exists(D + 'oly_wiki_lists.json'):
+    import unicodedata
+    def _ascii_only(s): return ''.join(ch for ch in s if ord(ch) < 128)
+    def _norm(s): return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    def _toks(s): return [w for w in re.split(r'[\s\-]+', re.sub(r"[.,'’]", '', _norm(s) if s == _ascii_only(s) else s.lower())) if w and w not in ('jr', 'sr', 'ii', 'iii')]
+    regions = {v for v in noc.values() if v} | {'Soviet Union', 'East Germany', 'West Germany', 'Great Britain', 'Unified Team', 'United States', 'Czechoslovakia', 'Yugoslavia'}
+    for c in CATS:
+        pairs = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8')).get(c.id)
+        if not pairs: continue
+        idx = {}; bylast = collections.defaultdict(set); firsts = collections.defaultdict(set)
+        for k, e in c.e.items():
+            for n in [e[0]] + e[2:]:
+                idx.setdefault(key(n), k); tt = _toks(n)
+                if len(tt) > 1:
+                    firsts[k].add(tt[0])
+                    for w in tt[1:]: bylast[w].add(k)
+        for title, shown in pairs:
+            if title in regions or shown in regions: continue
+            forms = [x for x in dict.fromkeys([title, shown]) if len(x.split()) > 1]
+            k = next((idx[key(x)] for x in forms if key(x) in idx), None)
+            if k is None:   # garbled accents ("Flix Snchez"), married/legal names ("Grete Andersen-Waitz"), short forms ("Seb Coe")
+                cands = set()
+                for x in forms:
+                    for v in (x, _ascii_only(x), _norm(x)):
+                        tt = _toks(v)
+                        if len(tt) < 2: continue
+                        for kk in bylast.get(tt[-1], ()):
+                            if any(f.startswith(tt[0][:3]) or tt[0].startswith(f[:3]) for f in firsts[kk]): cands.add(kk)
+                if not cands:   # transliterations: "Yuriy Sedykh" = "Yuriy Siedykh", "Myer Prinstein" = "Meyer Prinstein"
+                    import difflib
+                    R = lambda x, y: difflib.SequenceMatcher(None, x, y).ratio()
+                    for x in forms:
+                        tt = _toks(_norm(x))
+                        if len(tt) < 2: continue
+                        for kk, e in c.e.items():
+                            for f in (_toks(_norm(n)) for n in [e[0]] + e[2:]):
+                                if len(f) > 1 and (f[0][:3] == tt[0][:3] and R(f[-1], tt[-1]) > .8 or f[-1] == tt[-1] and R(f[0], tt[0]) > .7):
+                                    cands.add(kk); break
+                if len(cands) == 1:
+                    k = cands.pop()
+                    if _ascii_only(title) == c.e[k][0] != title:   # oly.csv's garbled spelling gives way to the real one
+                        e = c.e[k]; e[0] = title; e[2:] = [a for a in e[2:] if a != title]
+            if k is None:
+                c.add(title, osf.get(key(title), 4), [x for x in forms if x != title]); continue
+            e = c.e[k]
+            if key(title) != key(e[0]):   # show the name Wikipedia uses ("Sebastian Coe", "Ruth Beitia"); keep the old one as an alias
+                old_n = e[0]; e[0] = title; e[2:] = [x for x in e[2:] if key(x) != key(title)] + [old_n]
+            for x in forms:
+                if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
+            for x in forms: idx.setdefault(key(x), k)
+        # Sarah, Dec 9: official medalists only. Drop anyone whose only medals were stripped (not in Wikipedia's current
+        # medalist tables, but struck through there or named on "List of stripped Olympic medals"): Marion Jones, Savinova...
+        W = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8'))
+        official = {key(x) for p_ in pairs for x in p_}
+        gone = {key(x) for x in W.get(c.id + ':stripped', []) + W.get('stripped', [])}
+        for k_ in [k_ for k_, e in c.e.items() if any(key(x) in gone for x in [e[0]] + e[2:]) and not any(key(x) in official for x in [e[0]] + e[2:])]:
+            del c.e[k_]
 # Olympic sports ever + templates
 osp = Cat('oly_sports', 'Olympic history', 'Name a sport that has been on the Olympic program, ever.', 'Including the ones they dropped (tug of war, art competitions).')
 spc = collections.Counter(r['Sport'] for r in oly)
@@ -708,6 +886,11 @@ if NB:
             pt = 1 if r['ppg'] >= 22 else 2 if r['ppg'] >= 15 or (r['ppg'] >= 11 and r['yrs'] >= 12) else 3 if r['ppg'] >= 8 or r['yrs'] >= 8 else 4
             t = min(t, pt)
         return t if t < 9 else 4
+    # Sarah, Dec 9: no hand-only lists. The WNBA prompt takes every player in WNBA.com's all-time index.
+    for c in CATS:
+        if c.id == 'wnba':
+            for n, r in hrows.items():
+                if r['lg'] == 'wnba': c.add(n, htier(n))
     hpeople = {}
     def hp(n):
         if n not in hpeople: hpeople[n] = htier(n)

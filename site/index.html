@@ -290,8 +290,7 @@ body.in-end #altPlate{visibility:hidden}
 .end-btns{display:flex;gap:18px;flex-wrap:wrap}
 /* daily leaderboard (end screen) */
 .btn.lb-cta{width:100%;font-size:22px;color:var(--amber);white-space:normal;line-height:1.2}
-#lbJump{margin-top:-8px}
-#lbOpen{margin-top:16px}
+#lbViewJoin{margin-top:4px}
 .lb-pop{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:var(--panel);color:var(--chalk);
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 40px rgba(255,200,58,.3)}
 .lb-pop::backdrop{background:rgba(2,4,10,.78)}
@@ -412,6 +411,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p class="lb-fine" id="lbViewN">RESETS 12 AM ET</p>
     <ol class="lb-list" id="lbViewList"></ol>
     <p class="lb-msg" id="lbViewMsg"></p>
+    <button type="button" class="btn lb-cta" id="lbViewJoin" hidden>🏆 ENTER USERNAME</button>
   </form>
 </dialog>
 <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutH">
@@ -495,7 +495,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
-    <button class="btn lb-cta" id="lbJump" hidden>🏆 <span id="lbJumpT">ENTER USERNAME FOR LEADERBOARD</span></button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
@@ -510,7 +509,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <div class="sec lb" id="lb" hidden>
       <h2>LEADERBOARD <span>RESETS 12 AM ET</span></h2>
       <ol class="lb-list" id="lbList"></ol>
-      <button class="btn lb-cta" id="lbOpen">🏆 ENTER USERNAME</button>
       <p class="lb-msg" id="lbMsg" aria-live="polite"></p>
     </div>
     <dialog class="lb-pop" id="lbPop" aria-labelledby="lbPopH">
@@ -1391,14 +1389,13 @@ const LB={
     if(!top.length)h=`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
     if(b.me&&!top.some(x=>x[3]))h+=`<li class="gap">⋯</li>`+row([b.me.rank,b.me.name,b.me.score,true,b.me.streak]);
     L.innerHTML=h;
-    const joined=!!b.me;this.joined=joined;$("lbOpen").hidden=joined;
-    $("lbJumpT").textContent=joined?`YOU'RE #${b.me.rank.toLocaleString()} · SEE LEADERBOARD ▼`:"ENTER USERNAME FOR LEADERBOARD";
+    const joined=!!b.me;this.joined=joined;
     if(joined)$("lbMsg").textContent=`you're on the board · #${b.me.rank.toLocaleString()} of ${(+b.n).toLocaleString()}`},
   async show(g){const on=g.mode==="daily"&&g.date===etDate()&&!!SUPA.url&&!(window.claude&&claude.use)&&!!this.pid();
-    $("lb").hidden=!on;$("lbJump").hidden=!on;if(!on)return;
-    this.day=g.date;$("lbMsg").textContent="";$("lbMsg").classList.remove("bad");$("lbOpen").hidden=false;this.joined=false;
+    $("lb").hidden=!on;if(!on)return;
+    this.day=g.date;$("lbMsg").textContent="";$("lbMsg").classList.remove("bad");this.joined=false;
     const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;
-    try{this.draw(await this.rpc("board_top",{d:g.date,me:this.pid()}),g.date)}catch(e){$("lb").hidden=true;$("lbJump").hidden=true;return}
+    try{this.draw(await this.rpc("board_top",{d:g.date,me:this.pid()}),g.date)}catch(e){$("lb").hidden=true;return}
     // Sarah (Dec 9): pop the username box up after the end screen opens, once a day, if you're not on the board yet
     // (Sarah, Dec 9 7:19 PM: not while the score is still sliding in) waits for the end screen to finish rising, then 2 more seconds
     if(!this.joined&&store.get("scorillion_lbpop")!==g.date){clearTimeout(this._pt);const t0=performance.now();
@@ -1413,11 +1410,10 @@ const LB={
     try{const r=await this.rpc("board_join",{d:this.day,me:this.pid(),nm:v,st:streak()});
       if(!r||!r.ok){m.textContent=this.why[r&&r.why]||"couldn't add you, try again";m.classList.add("bad");return}
       m.textContent="";store.set("scorillion_lbname",v);this.draw(r,this.day);this.close();
-      setTimeout(()=>$("lb").scrollIntoView({behavior:"smooth",block:"start"}),80)}
+      if(!$("end").hidden&&!$("lb").hidden)setTimeout(()=>$("lb").scrollIntoView({behavior:"smooth",block:"start"}),80);else openBoard()}
     catch(e){m.textContent="couldn't add you, try again";m.classList.add("bad")}}};
 $("lbForm").onsubmit=e=>LB.join(e);
-$("lbJump").onclick=()=>{if(LB.joined)$("lb").scrollIntoView({behavior:"smooth",block:"start"});else LB.open()};
-$("lbOpen").onclick=()=>LB.open();$("lbName").oninput=()=>{$("lbErr").textContent=""};$("lbClose").onclick=()=>LB.close();
+$("lbName").oninput=()=>{$("lbErr").textContent=""};$("lbClose").onclick=()=>LB.close();
 $("lbPop").addEventListener("click",e=>{if(e.target===$("lbPop"))LB.close()});
 function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   // the end screen shows each question as it reads now (Dec 9: "debuted" became "played"), not the copy saved with the game
@@ -1434,7 +1430,7 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
-  $("lb").hidden=true;$("lbJump").hidden=true;LB.t0=performance.now();
+  $("lb").hidden=true;LB.t0=performance.now();
   if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
@@ -1456,10 +1452,10 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 $("mHome").onclick=()=>{menuOpen(false);$("about").hidden=true;clearInterval(timer);initLobby()};
 $("mAbout").onclick=()=>{menuOpen(false);$("about").hidden=false;$("aboutClose").focus()};
 if(location.hash==="#about"){$("about").hidden=false;history.replaceState(null,"",location.pathname)}  // ABOUT from the box score page
-// Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game. Read-only; joining still happens on the end screen.
-$("mLb").onclick=async()=>{menuOpen(false);$("about").hidden=true;
-  if(!$("end").hidden&&!$("lb").hidden){$("lb").scrollIntoView({behavior:"smooth",block:"start"});return}
-  const d=$("lbView"),L=$("lbViewList"),m=$("lbViewMsg");L.innerHTML=`<li class="empty">loading…</li>`;m.textContent="";$("lbViewN").textContent="RESETS 12 AM ET";
+// Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
+// Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
+async function openBoard(){$("about").hidden=true;
+  const d=$("lbView"),L=$("lbViewList"),m=$("lbViewMsg");L.innerHTML=`<li class="empty">loading…</li>`;m.textContent="";$("lbViewN").textContent="RESETS 12 AM ET";$("lbViewJoin").hidden=true;
   if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");
   if(!SUPA.url||(window.claude&&claude.use)){L.innerHTML=`<li class="empty">the leaderboard lives on scorillion.io</li>`;return}
   try{const b=await LB.rpc("board_top",{d:etDate(),me:LB.pid()||""});const top=b.top||[];
@@ -1467,8 +1463,11 @@ $("mLb").onclick=async()=>{menuOpen(false);$("about").hidden=true;
     let h=top.length?top.map(row).join(""):`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
     if(b.me&&!top.some(x=>x[3]))h+=`<li class="gap">⋯</li>`+row([b.me.rank,b.me.name,b.me.score,true,b.me.streak]);
     L.innerHTML=h;if(+b.n)$("lbViewN").textContent=`${(+b.n).toLocaleString()} ON THE BOARD · RESETS 12 AM ET`;
-    const saved=store.get(DAILY_KEY);if(!b.me)m.textContent=saved&&saved.date===etDate()?"add your name from today's results":"finish today's game to get on the board"}
-  catch(e){L.innerHTML=`<li class="empty">couldn't load the board, try again in a sec</li>`}};
+    const saved=store.get(DAILY_KEY),played=saved&&saved.date===etDate()&&!!LB.pid();
+    if(!b.me){if(played)$("lbViewJoin").hidden=false;else m.textContent="finish today's game to get on the board"}}
+  catch(e){L.innerHTML=`<li class="empty">couldn't load the board, try again in a sec</li>`}}
+$("mLb").onclick=()=>{menuOpen(false);openBoard()};
+$("lbViewJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;$("lbView").close();LB.open()};
 $("lbView").addEventListener("click",e=>{if(e.target===$("lbView"))$("lbView").close()});
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 $("aboutClose").onclick=()=>{$("about").hidden=true};

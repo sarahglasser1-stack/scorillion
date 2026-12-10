@@ -39,7 +39,7 @@
   --chalk:#f2eedf; --dim:#8d97b5; --faint:#4b5677;
   --amber:#ffc83a; --amber-deep:#6a4a07; --turf:#4fd36a; --turf-deep:#123f20;
   --red:#ff5a4e; --ball:#f07a24;
-  --t0:#93a2c1; --t1:#7be0fb; --t2:#ec5f59; --t3:#987cf7; --t4:#c3a8ff; --t5:#f8d377;
+  --t0:#8fa3c4; --t1:#ff9f43; --t2:#4de3ff; --t3:#ff5252; --t4:#9d7bff; --t5:#ffd166; --brick:#3d4f6e; --brick-lit:#5d739c; /* tier colors = krillion.io (plankton, too clever, schooler, rare, deep cut, krillion, miss), Sarah Dec 10 */
   --f-px:"VT323", ui-monospace, Menlo, monospace;
   --f-logo:"Press Start 2P", "VT323", monospace;
   --B: 300px;   /* ball's distance from the bottom of the screen; set in JS */
@@ -611,7 +611,7 @@ const TIERS=[
  {name:"BUZZER-BEATER",    pts:60,  emoji:"🔥", color:"var(--t3)"},
  {name:"SLEEPER",          pts:85,  emoji:"👀", color:"var(--t4)"},
  {name:"ONE IN A SCORILLION", pts:100, emoji:"🐐", color:"var(--t5)"}];
-const MISS={name:"BRICK", pts:0, emoji:"🧱", color:"var(--red)"};
+const MISS={name:"BRICK", pts:0, emoji:"🧱", color:"var(--brick-lit)"};
 // one signature line per tier, same every time, so people remember it
 const SNARK=["Your grandma had that one.","By the book. Nothing fancy.","Every team needs one.","Front offices are calling.","I see you.","Seek help (respectfully)."];
 // brick lines, picked by round (index = round). A 2nd brick in a row in rounds 2-5 gets BRICK_TWICE instead.
@@ -1110,7 +1110,7 @@ function layout(){B=Math.round(window.innerHeight*.36);document.documentElement.
 /* ================= GAME ================= */
 let G=null,timer=null,pending=null,pendingAs=null,busy=false;
 function pips(results,now){const el=$("pips");el.innerHTML="";for(let i=0;i<ROUNDS;i++){const p=document.createElement("i");const r=results&&results[i];
-  if(r){p.style.background=r.tier<0?"var(--red)":TIERS[r.tier].color;p.style.boxShadow="none"}else if(i===now)p.className="now";el.appendChild(p)}}
+  if(r){p.style.background=r.tier<0?"var(--brick)":TIERS[r.tier].color;p.style.boxShadow="none"}else if(i===now)p.className="now";el.appendChild(p)}}
 const total=rs=>rs.reduce((a,r)=>a+r.pts,0);
 const emojiOf=r=>r.tier<0?MISS.emoji:TIERS[r.tier].emoji;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1299,7 +1299,7 @@ function drawCurve(score,crowd){
   else $("endVs").textContent="";
 }
 function drawClimb(rs){
-  const H=150;$("climbLog").innerHTML=rs.map((r,i)=>{const h=r.tier<0?6:Math.round(12+H*Math.sqrt(r.pts/100));const col=r.tier<0?"var(--red)":TIERS[r.tier].color;
+  const H=150;$("climbLog").innerHTML=rs.map((r,i)=>{const h=r.tier<0?6:Math.round(12+H*Math.sqrt(r.pts/100));const col=r.tier<0?"var(--brick)":TIERS[r.tier].color;
     return `<div class="col" style="--tc:${col}"><span class="em">${emojiOf(r)}</span><span class="stick" style="height:${h}px"></span><span class="n">${i+1}</span></div>`}).join("");
 }
 function drawBands(t){
@@ -1331,7 +1331,7 @@ function wireSheet(box,en,mine){
 }
 async function drawBox(g,crowd){
   const slate=g.mode==="daily"?slateFor(g.num-1+SLATE_SHIFT):null;
-  $("boxScore").innerHTML=g.results.map((r,i)=>{const col=r.tier<0?"var(--red)":TIERS[r.tier].color;
+  $("boxScore").innerHTML=g.results.map((r,i)=>{const col=r.tier<0?"var(--brick)":TIERS[r.tier].color;
     const cnt=crowd&&r.key?(crowd.picks[i].get(r.key)||0):null;
     const line=r.key==null?"Clock expired.":cnt==null?"":`<b>${cnt.toLocaleString()}</b> other player${cnt===1?"":"s"} chose this`;
     return `<div class="box-row" style="--tc:${col}"><button aria-expanded="false" data-i="${i}"><span class="i">${i+1}</span><span class="e">${emojiOf(r)}</span>
@@ -1436,7 +1436,7 @@ function initLobby(){ window._tl=null; tierLines(null);
   $("gameNum").textContent="GAME #"+gameNumber()+" · STREAK "+streak(); $("pipLabel").textContent="GAME #"+gameNumber();
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
-$("ladder").innerHTML=TIERS.map(t=>`<span>${t.emoji}</span><span style="color:${t.color}">${t.name}</span><span class="p">${t.pts} pts · ${(t.pts*FT_PER_PT).toLocaleString()} ft</span>`).join("")+`<span>${MISS.emoji}</span><span style="color:var(--red)">BRICK</span><span class="p">0 pts</span>`;
+$("ladder").innerHTML=TIERS.map(t=>`<span>${t.emoji}</span><span style="color:${t.color}">${t.name}</span><span class="p">${t.pts} pts · ${(t.pts*FT_PER_PT).toLocaleString()} ft</span>`).join("")+`<span>${MISS.emoji}</span><span style="color:var(--brick-lit)">BRICK</span><span class="p">0 pts</span>`;
 $("howBtn").onclick=()=>{const h=$("how");h.hidden=!h.hidden;$("howBtn").setAttribute("aria-expanded",String(!h.hidden));$("howBtn").textContent=(h.hidden?"► ":"▼ ")+"HOW TO PLAY"};
 $("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate())renderEnd({mode:"daily",num:s.num,date:s.date,results:s.results});else startGame("daily")};
 $("lobbyBtn").onclick=initLobby; 

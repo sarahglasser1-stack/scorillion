@@ -50,6 +50,11 @@ def add(g):
             f = line.split('|')
             if len(f) >= 11 and f[4].strip() not in ('USA', '', 'None'):
                 intl.append(((f[0] + ' ' + f[1]).strip(), htier((f[0] + ' ' + f[1]).strip())))
+        # Sarah, Dec 9: every country. NBA.com lists one nationality, so foreign-born players it calls USA come from Wikipedia
+        if os.path.exists(D + 'nba_born_abroad.json'):
+            hk_ = {key(n): n for n in hrows if hrows[n]['lg'] == 'nba'}; have_ = {key(n) for n, _ in intl}
+            for n in json.load(open(D + 'nba_born_abroad.json', encoding='utf-8'))['names']:
+                if key(n) in hk_ and key(n) not in have_: intl.append((hk_[key(n)], htier(hk_[key(n)]))); have_.add(key(n))
         cat('h_intl', 'Global game', 'Name an NBA player from outside the U.S.', 'Country as NBA.com lists it.', intl,
             warm=['Dirk Nowitzki', 'Giannis Antetokounmpo', 'Nikola Jokic', 'Luka Doncic', 'Victor Wembanyama', 'Hakeem Olajuwon', 'Yao Ming', 'Steve Nash'])
         cat('h_15yr', 'Lifers', 'Name an NBA or WNBA player who played 15+ seasons.', 'Seasons in the league, any teams, any era.',
@@ -79,6 +84,10 @@ def add(g):
         cat('k_gp1000', 'Iron men', 'Name an NHL player who played 1,000 games.', hk, [(f[1], nt(f)) for f in NR if int(f[3] or 0) >= 1000],
             warm=['Wayne Gretzky', 'Gordie Howe', 'Jaromir Jagr', 'Sidney Crosby', 'Alex Ovechkin', 'Patrick Marleau', 'Joe Thornton'])
         cat('k_p500', 'Point getters', 'Name an NHL player with 500 career points.', hk, [(f[1], nt(f)) for f in sk if int(f[6] or 0) >= 500],
+            warm=['Wayne Gretzky', 'Mario Lemieux', 'Sidney Crosby', 'Alex Ovechkin', 'Connor McDavid', 'Jaromir Jagr'])
+        # Sarah, Dec 9: career prompts state their time span in the question
+        cat('k_p300', 'Point getters', 'Name an NHL player with 300+ career points (regular season, 1917-18 to now).', hk,
+            [(f[1], nt(f)) for f in sk if int(f[6] or 0) >= 300], fam='k_p500',
             warm=['Wayne Gretzky', 'Mario Lemieux', 'Sidney Crosby', 'Alex Ovechkin', 'Connor McDavid', 'Jaromir Jagr'])
         cat('k_gw200', 'Goalies', 'Name an NHL goalie with 200 career wins.', hk, [(f[1], nt(f)) for f in gl if int(f[4] or 0) >= 200], fam='k_g',
             warm=['Patrick Roy', 'Martin Brodeur', 'Marc-Andre Fleury', 'Henrik Lundqvist', 'Dominik Hasek'])
@@ -1659,6 +1668,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_gw200 nhl_decade conf_nhle conf_nhlw',
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair',
          'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

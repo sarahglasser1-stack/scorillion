@@ -290,7 +290,26 @@ body.in-end #altPlate{visibility:hidden}
 .end-btns{display:flex;gap:18px;flex-wrap:wrap}
 /* daily leaderboard (end screen) */
 .btn.lb-cta{width:100%;font-size:22px;color:var(--amber);white-space:normal;line-height:1.2}
-#lbViewJoin{margin-top:4px}
+/* full leaderboard page (Sarah, Dec 10) */
+#lbPage{position:fixed;inset:0;z-index:6;overflow-y:auto;background:radial-gradient(1200px 600px at 50% -200px,#0c1433,var(--bg));-webkit-overflow-scrolling:touch}
+.lbp-bar{position:sticky;top:0;z-index:1;height:calc(env(safe-area-inset-top,0px) + 128px);background:linear-gradient(#060a16 78%,rgba(6,10,22,0))}
+.lbp-bar .lb-x{top:calc(env(safe-area-inset-top,0px) + 80px);right:max(14px,calc(50% - 300px))}
+.lbp{position:relative;max-width:620px;margin:0 auto;padding:4px 18px 60px}
+#lbPageNear li .r{color:var(--faint)}
+#lbPageH{font-family:var(--f-logo);font-weight:400;font-size:clamp(20px,5.4vw,30px);line-height:1.3;color:var(--amber);text-shadow:2px 2px 0 var(--red),4px 4px 0 var(--red),6px 6px 0 #3a0d12;margin:0 0 10px}
+.lbp-sub{font-size:18px;letter-spacing:.16em;color:var(--dim);margin:0 0 22px}
+.lbp-you{background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 22px rgba(255,200,58,.25);padding:16px 18px;margin:0 6px 30px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}
+.lbp-you .k{font-size:17px;letter-spacing:.2em;color:var(--dim);grid-column:1/-1}
+.lbp-you .rk{white-space:nowrap;font-family:var(--f-logo);font-size:clamp(20px,5.4vw,30px);color:var(--amber);text-shadow:2px 2px 0 var(--red)}
+.lbp-you .rk small{font-family:var(--f-px);font-size:24px;color:var(--chalk);text-shadow:none;letter-spacing:.08em}
+.lbp-you .pc{font-size:20px;color:var(--turf);text-align:right}
+#lbPageJoin{display:block;width:calc(100% - 12px);margin:0 6px 30px}
+#lbPageJoin[hidden]{display:none}
+.lbp-h{font-size:18px;letter-spacing:.24em;color:var(--dim);font-weight:400;margin:0 0 6px;display:flex;gap:10px;align-items:center}.lbp-h::after{content:"";flex:1;border-top:2px dotted #2a3760}
+.lbp-gap{text-align:center;color:var(--faint);font-size:18px;letter-spacing:.14em;padding:10px 0 14px}
+#lbPageMore{display:block;width:calc(100% - 12px);margin:18px 6px 0}#lbPageMore[hidden]{display:none}
+.lbp-note{font-size:17px;color:var(--faint);letter-spacing:.08em;text-align:center;margin-top:26px}
+.lbp .lb-list li.where .nm{color:var(--amber)}
 .lb-pop{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:var(--panel);color:var(--chalk);
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 40px rgba(255,200,58,.3)}
 .lb-pop::backdrop{background:rgba(2,4,10,.78)}
@@ -415,16 +434,21 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <button class="btn go" type="submit">ADD ME ▲</button>
   </form>
 </dialog>
-<dialog class="lb-pop" id="lbView" aria-labelledby="lbViewH">
-  <form method="dialog">
-    <button type="submit" class="lb-x" aria-label="close">✕</button>
-    <h3 id="lbViewH">🏆 TODAY'S LEADERBOARD</h3>
-    <p class="lb-fine" id="lbViewN">RESETS 12 AM ET</p>
-    <ol class="lb-list" id="lbViewList"></ol>
-    <p class="lb-msg" id="lbViewMsg"></p>
-    <button type="button" class="btn lb-cta" id="lbViewJoin" hidden>🏆 ENTER USERNAME</button>
-  </form>
-</dialog>
+<section id="lbPage" hidden aria-labelledby="lbPageH">
+  <div class="lbp-bar"><button type="button" class="lb-x" id="lbPageX" aria-label="close">✕</button></div>
+  <div class="lbp">
+    <h2 id="lbPageH">🏆 LEADERBOARD</h2>
+    <p class="lbp-sub" id="lbPageSub">RESETS 12 AM ET</p>
+    <div id="lbPageMe"></div>
+    <button type="button" class="btn" id="lbPageJoin" hidden>🏆 ENTER USERNAME</button>
+    <p class="lb-msg" id="lbPageMsg"></p>
+    <h3 class="lbp-h">TOP 10</h3><ol class="lb-list" id="lbPageTop"></ol>
+    <div class="lbp-gap" id="lbPageGap" hidden></div>
+    <h3 class="lbp-h" id="lbPageNearH" hidden>AROUND YOU</h3><ol class="lb-list" id="lbPageNear"></ol>
+    <button type="button" class="btn small" id="lbPageMore" hidden>SHOW MORE ▼</button>
+    <p class="lbp-note">resets at midnight et · new game, new board</p>
+  </div>
+</section>
 <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutH">
   <div class="ring about-card">
     <h2 id="aboutH">ABOUT SCORILLION</h2>
@@ -1452,7 +1476,7 @@ const LB={
     try{const r=await this.rpc("board_join",{d:this.day,me:this.pid(),nm:v,st:streak()});
       if(!r||!r.ok){m.textContent=this.why[r&&r.why]||"couldn't add you, try again";m.classList.add("bad");return}
       m.textContent="";store.set("scorillion_lbname",v);this.draw(r,this.day);this.close();
-      if(!$("end").hidden&&!$("lb").hidden)setTimeout(()=>$("lb").scrollIntoView({behavior:"smooth",block:"start"}),80);else openBoard()}
+      openBoard(true)}
     catch(e){m.textContent="couldn't add you, try again";m.classList.add("bad")}}};
 $("lbForm").onsubmit=e=>LB.join(e);
 $("lbName").oninput=()=>{$("lbErr").textContent=""};$("lbClose").onclick=()=>LB.close();
@@ -1491,29 +1515,55 @@ $("lobbyBtn").onclick=initLobby;
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
-$("mHome").onclick=()=>{menuOpen(false);$("about").hidden=true;clearInterval(timer);initLobby()};
-$("mAbout").onclick=()=>{menuOpen(false);$("about").hidden=false;$("aboutClose").focus()};
+$("mHome").onclick=()=>{menuOpen(false);closeBoard();$("about").hidden=true;clearInterval(timer);initLobby()};
+$("mAbout").onclick=()=>{menuOpen(false);closeBoard();$("about").hidden=false;$("aboutClose").focus()};
 if(location.hash==="#about"){$("about").hidden=false;history.replaceState(null,"",location.pathname)}  // ABOUT from the box score page
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
-async function openBoard(){$("about").hidden=true;
-  const d=$("lbView"),L=$("lbViewList"),m=$("lbViewMsg");L.innerHTML=`<li class="empty">loading…</li>`;m.textContent="";$("lbViewN").textContent="RESETS 12 AM ET";$("lbViewJoin").hidden=true;
-  if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");
-  if(!SUPA.url||(window.claude&&claude.use)){L.innerHTML=`<li class="empty">the leaderboard lives on scorillion.io</li>`;return}
-  try{const b=await LB.rpc("board_top",{d:etDate(),me:LB.pid()||""});const top=b.top||[];
-    const row=([r,n,sc,me,st])=>`<li class="${me?"me":""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`;
-    let h=top.length?top.map(row).join(""):`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
-    if(b.me&&!top.some(x=>x[3]))h+=`<li class="gap">⋯</li>`+row([b.me.rank,b.me.name,b.me.score,true,b.me.streak]);
-    L.innerHTML=h;if(+b.n)$("lbViewN").textContent=`${(+b.n).toLocaleString()} ON THE BOARD · RESETS 12 AM ET`;
-    const saved=store.get(DAILY_KEY),played=saved&&saved.date===etDate()&&!!LB.pid();
-    if(!b.me){if(played)$("lbViewJoin").hidden=false;else m.textContent="finish today's game to get on the board"}}
-  catch(e){L.innerHTML=`<li class="empty">couldn't load the board, try again in a sec</li>`}}
-$("mLb").onclick=()=>{menuOpen(false);openBoard()};
+// Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.
+// Needs board_page (supabase/leaderboard-page.sql). Until that's run, the page falls back to the top 10 + your own row.
+const LBP={rows:(xs,cls)=>xs.map(([r,n,sc,me,st])=>`<li class="${me?"me":""} ${cls||""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`).join(""),
+  next:null,me:false};
+function closeBoard(){$("lbPage").hidden=true}
+async function openBoard(scrollMe){$("about").hidden=true;const P=$("lbPage");P.hidden=false;P.scrollTop=0;
+  const T=$("lbPageTop"),N=$("lbPageNear"),m=$("lbPageMsg");T.innerHTML=`<li class="empty">loading…</li>`;N.innerHTML="";m.textContent="";
+  $("lbPageMe").innerHTML="";$("lbPageJoin").hidden=true;$("lbPageGap").hidden=true;$("lbPageNearH").hidden=true;$("lbPageMore").hidden=true;LBP.next=null;
+  $("lbPageSub").textContent=(gameNumber?`GAME #${gameNumber()} · `:"")+"RESETS 12 AM ET";
+  if(!SUPA.url||(window.claude&&claude.use)){T.innerHTML=`<li class="empty">the leaderboard lives on scorillion.io</li>`;return}
+  const day=etDate(),pid=LB.pid()||"",saved=store.get(DAILY_KEY),played=saved&&saved.date===day&&!!pid;
+  const mine=played?((store.get("scorillion-scores")||{})[day]??total(saved.results||[])):null;
+  let b;try{b=await LB.rpc("board_top",{d:day,me:pid})}catch(e){T.innerHTML=`<li class="empty">couldn't load the board, try again in a sec</li>`;return}
+  const top=b.top||[],n=+b.n||0;
+  T.innerHTML=top.length?LBP.rows(top):`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
+  if(n)$("lbPageSub").textContent=`GAME #${gameNumber()} · ${n.toLocaleString()} ON THE BOARD · RESETS 12 AM ET`;
+  if(b.me){const pct=Math.max(1,Math.ceil(100*b.me.rank/Math.max(n,1)));
+    $("lbPageMe").innerHTML=`<div class="lbp-you"><span class="k">YOU'RE</span><span class="rk">#${(+b.me.rank).toLocaleString()} <small>of ${n.toLocaleString()}</small></span><span class="pc">top ${pct}%<br>${(+b.me.score).toLocaleString()} pts · 🔥${b.me.streak||1}</span></div>`}
+  else if(played)$("lbPageJoin").hidden=false;else m.textContent="finish today's game to get on the board";
+  if(n<=10)return;
+  // the rows around you (or around where your score would land)
+  let pg=null;try{pg=await LB.rpc("board_page",{d:day,me:pid,start:null,lim:11,sc:b.me?null:mine})}catch(e){}
+  if(!pg){ // board_page not set up yet: just your own row under the top 10
+    if(b.me&&!top.some(x=>x[3])){$("lbPageGap").hidden=false;$("lbPageGap").textContent="⋯";N.innerHTML=LBP.rows([[b.me.rank,b.me.name,b.me.score,true,b.me.streak]])}
+    return}
+  const rows=pg.rows||[],s0=+pg.start||11;
+  const ghost=!b.me&&mine!=null; // "where you'd land": slot a placeholder row in at your score
+  let html=LBP.rows(rows);
+  if(ghost){const i=rows.findIndex(x=>+x[2]<=mine),r=rows.filter(x=>+x[2]>mine).length;const at=i<0?rows.length:i;
+    html=LBP.rows(rows.slice(0,at))+LBP.rows([[s0+r,"your "+mine+" here",mine,true,streak()]],"where")+LBP.rows(rows.slice(at))}
+  if(rows.length||ghost){const skipped=s0-11;$("lbPageGap").hidden=skipped<=0;$("lbPageGap").textContent=`⋯ ${skipped.toLocaleString()} MORE ⋯`;
+    $("lbPageNearH").hidden=false;$("lbPageNearH").textContent=b.me?"AROUND YOU":ghost?"WHERE YOU'D LAND":"NEXT UP";N.innerHTML=html}
+  LBP.next=s0+rows.length;$("lbPageMore").hidden=LBP.next>n;
+  if(scrollMe&&b.me){const me=N.querySelector("li.me");if(me)setTimeout(()=>me.scrollIntoView({block:"center",behavior:"smooth"}),60)}}
+$("lbPageMore").onclick=async()=>{const btn=$("lbPageMore");if(!LBP.next)return;btn.textContent="LOADING…";
+  try{const pg=await LB.rpc("board_page",{d:etDate(),me:LB.pid()||"",start:LBP.next,lim:25,sc:null});const rows=pg.rows||[];
+    $("lbPageNear").insertAdjacentHTML("beforeend",LBP.rows(rows));LBP.next+=rows.length;btn.hidden=!rows.length||LBP.next>(+pg.n||0)}
+  catch(e){}btn.textContent="SHOW MORE ▼"};
+$("lbPageX").onclick=closeBoard;
+$("mLb").onclick=()=>{menuOpen(false);openBoard(true)};
 // LEADERBOARD / REMINDER from the box score page's menu (Sarah, Dec 10: same menu on every page)
-if(location.hash==="#leaderboard"){history.replaceState(null,"",location.pathname);setTimeout(openBoard,300)}
+if(location.hash==="#leaderboard"){history.replaceState(null,"",location.pathname);setTimeout(()=>openBoard(true),300)}
 if(location.hash==="#reminder"){history.replaceState(null,"",location.pathname);setTimeout(()=>menuOpen(true),300)}
-$("lbViewJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;$("lbView").close();LB.open()};
-$("lbView").addEventListener("click",e=>{if(e.target===$("lbView"))$("lbView").close()});
+$("lbPageJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;LB.open()};
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 $("aboutClose").onclick=()=>{$("about").hidden=true};
 $("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};

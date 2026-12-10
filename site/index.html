@@ -404,6 +404,17 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <button id="mRemind" hidden>REMINDER: OFF</button>
   <button id="mAbout">ABOUT</button>
 </nav>
+<!-- lives outside #end so ENTER USERNAME works from menu > LEADERBOARD on any screen (Sarah, Dec 10) -->
+<dialog class="lb-pop" id="lbPop" aria-labelledby="lbPopH">
+  <form class="lb-join" id="lbForm" autocomplete="off">
+    <button type="button" class="lb-x" id="lbClose" aria-label="close">✕</button>
+    <h3 id="lbPopH">🏆 GET ON TODAY'S LEADERBOARD</h3>
+    <label for="lbName" class="sr-lb">username</label>
+    <input id="lbName" maxlength="15" placeholder="enter username" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+    <p class="lb-msg bad" id="lbErr" aria-live="polite"></p>
+    <button class="btn go" type="submit">ADD ME ▲</button>
+  </form>
+</dialog>
 <dialog class="lb-pop" id="lbView" aria-labelledby="lbViewH">
   <form method="dialog">
     <button type="submit" class="lb-x" aria-label="close">✕</button>
@@ -511,16 +522,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <ol class="lb-list" id="lbList"></ol>
       <p class="lb-msg" id="lbMsg" aria-live="polite"></p>
     </div>
-    <dialog class="lb-pop" id="lbPop" aria-labelledby="lbPopH">
-      <form class="lb-join" id="lbForm" autocomplete="off">
-        <button type="button" class="lb-x" id="lbClose" aria-label="close">✕</button>
-        <h3 id="lbPopH">🏆 GET ON TODAY'S LEADERBOARD</h3>
-        <label for="lbName" class="sr-lb">username</label>
-        <input id="lbName" maxlength="15" placeholder="enter username" autocapitalize="none" spellcheck="false" enterkeyhint="go">
-        <p class="lb-msg bad" id="lbErr" aria-live="polite"></p>
-        <button class="btn go" type="submit">ADD ME ▲</button>
-      </form>
-    </dialog>
     <div class="ring ping" id="ping" hidden aria-live="polite"></div>
     <pre id="shareText" hidden></pre>
 

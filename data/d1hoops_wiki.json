@@ -1,0 +1,1460 @@
+{
+"d1": {
+"Albany": [
+"Albany Great Danes",
+"Great Danes"
+],
+"Binghamton": [
+"Bearcats",
+"Binghamton Bearcats"
+],
+"Bryant": [
+"Bryant Bulldogs",
+"Bulldogs"
+],
+"Maine": [
+"Black Bears",
+"Maine Black Bears"
+],
+"UMBC": [
+"Retrievers",
+"UMBC Retrievers"
+],
+"UMass Lowell": [
+"River Hawks",
+"UMass Lowell River Hawks"
+],
+"New Hampshire": [
+"New Hampshire Wildcats",
+"Wildcats"
+],
+"NJIT": [
+"Highlanders",
+"NJIT Highlanders"
+],
+"Vermont": [
+"Catamounts",
+"Vermont Catamounts"
+],
+"Charlotte": [
+"49ers",
+"Charlotte 49ers"
+],
+"East Carolina": [
+"East Carolina Pirates",
+"Pirates"
+],
+"Florida Atlantic": [
+"Florida Atlantic Owls",
+"Owls"
+],
+"Memphis": [
+"Memphis Tigers",
+"Tigers"
+],
+"North Texas": [
+"Mean Green",
+"North Texas Mean Green"
+],
+"Rice": [
+"Owls",
+"Rice Owls"
+],
+"South Florida": [
+"Bulls",
+"South Florida Bulls"
+],
+"Temple": [
+"Owls",
+"Temple Owls"
+],
+"UAB": [
+"Blazers",
+"UAB Blazers"
+],
+"UTSA": [
+"Roadrunners",
+"UTSA Roadrunners"
+],
+"Tulane": [
+"Green Wave",
+"Tulane Green Wave"
+],
+"Tulsa": [
+"Golden Hurricane",
+"Tulsa Golden Hurricane"
+],
+"Wichita State": [
+"Shockers",
+"Wichita State Shockers"
+],
+"Boston College": [
+"Boston College Eagles",
+"Eagles"
+],
+"California": [
+"California Golden Bears",
+"Golden Bears"
+],
+"Clemson": [
+"Clemson Tigers",
+"Tigers"
+],
+"Duke": [
+"Blue Devils",
+"Duke Blue Devils"
+],
+"Florida State": [
+"Florida State Seminoles",
+"Seminoles"
+],
+"Georgia Tech": [
+"Georgia Tech Yellow Jackets",
+"Yellow Jackets"
+],
+"Louisville": [
+"Cardinals",
+"Louisville Cardinals"
+],
+"Miami": [
+"Hurricanes",
+"Miami Hurricanes",
+"Miami RedHawks",
+"RedHawks"
+],
+"North Carolina": [
+"North Carolina Tar Heels",
+"Tar Heels"
+],
+"NC State": [
+"NC State Wolfpack",
+"Wolfpack"
+],
+"Notre Dame": [
+"Fighting Irish",
+"Notre Dame Fighting Irish"
+],
+"Pittsburgh": [
+"Panthers",
+"Pittsburgh Panthers"
+],
+"SMU": [
+"Mustangs",
+"SMU Mustangs"
+],
+"Stanford": [
+"Cardinal",
+"Stanford Cardinal"
+],
+"Syracuse": [
+"Orange",
+"Syracuse Orange"
+],
+"Virginia": [
+"Cavaliers",
+"Virginia Cavaliers"
+],
+"Virginia Tech": [
+"Hokies",
+"Virginia Tech Hokies"
+],
+"Wake Forest": [
+"Demon Deacons",
+"Wake Forest Demon Deacons"
+],
+"Bellarmine": [
+"Bellarmine Knights",
+"Knights"
+],
+"Florida Gulf Coast": [
+"Eagles",
+"Florida Gulf Coast Eagles"
+],
+"Jacksonville": [
+"Dolphins",
+"Jacksonville Dolphins"
+],
+"Lipscomb": [
+"Bisons",
+"Lipscomb Bisons"
+],
+"North Florida": [
+"North Florida Ospreys",
+"Ospreys"
+],
+"Queens": [
+"Queens Royals",
+"Royals"
+],
+"Stetson": [
+"Hatters",
+"Stetson Hatters"
+],
+"West Florida": [
+"Argonauts",
+"West Florida Argonauts"
+],
+"Davidson": [
+"Davidson Wildcats",
+"Wildcats"
+],
+"Dayton": [
+"Dayton Flyers",
+"Flyers"
+],
+"Duquesne": [
+"Dukes",
+"Duquesne Dukes"
+],
+"Fordham": [
+"Fordham Rams",
+"Rams"
+],
+"George Mason": [
+"George Mason Patriots",
+"Patriots"
+],
+"George Washington": [
+"George Washington Revolutionaries",
+"Revolutionaries"
+],
+"La Salle": [
+"Explorers",
+"La Salle Explorers"
+],
+"Loyola": [
+"Greyhounds",
+"Loyola Greyhounds",
+"Loyola Ramblers",
+"Ramblers"
+],
+"Rhode Island": [
+"Rams",
+"Rhode Island Rams"
+],
+"Richmond": [
+"Richmond Spiders",
+"Spiders"
+],
+"St. Bonaventure": [
+"Bonnies",
+"St. Bonaventure Bonnies"
+],
+"Saint Joseph's": [
+"Hawks",
+"Saint Joseph's Hawks"
+],
+"Saint Louis": [
+"Billikens",
+"Saint Louis Billikens"
+],
+"VCU": [
+"Rams",
+"VCU Rams"
+],
+"Butler": [
+"Bulldogs",
+"Butler Bulldogs"
+],
+"Creighton": [
+"Bluejays",
+"Creighton Bluejays"
+],
+"DePaul": [
+"Blue Demons",
+"DePaul Blue Demons"
+],
+"Georgetown": [
+"Georgetown Hoyas",
+"Hoyas"
+],
+"Marquette": [
+"Golden Eagles",
+"Marquette Golden Eagles"
+],
+"Providence": [
+"Friars",
+"Providence Friars"
+],
+"St. John's": [
+"Red Storm",
+"St. John's Red Storm"
+],
+"Seton Hall": [
+"Pirates",
+"Seton Hall Pirates"
+],
+"UConn": [
+"Huskies",
+"UConn Huskies"
+],
+"Villanova": [
+"Villanova Wildcats",
+"Wildcats"
+],
+"Xavier": [
+"Musketeers",
+"Xavier Musketeers"
+],
+"Eastern Washington": [
+"Eagles",
+"Eastern Washington Eagles"
+],
+"Idaho": [
+"Idaho Vandals",
+"Vandals"
+],
+"Idaho State": [
+"Bengals",
+"Idaho State Bengals"
+],
+"Montana": [
+"Grizzlies",
+"Montana Grizzlies"
+],
+"Montana State": [
+"Bobcats",
+"Montana State Bobcats"
+],
+"Northern Arizona": [
+"Lumberjacks",
+"Northern Arizona Lumberjacks"
+],
+"Northern Colorado": [
+"Bears",
+"Northern Colorado Bears"
+],
+"Portland State": [
+"Portland State Vikings",
+"Vikings"
+],
+"Southern Utah": [
+"Southern Utah Thunderbirds",
+"Thunderbirds"
+],
+"Utah Tech": [
+"Trailblazers",
+"Utah Tech Trailblazers"
+],
+"Weber State": [
+"Weber State Wildcats",
+"Wildcats"
+],
+"Charleston Southern": [
+"Buccaneers",
+"Charleston Southern Buccaneers"
+],
+"Gardner–Webb": [
+"Gardner–Webb Runnin' Bulldogs",
+"Runnin' Bulldogs"
+],
+"High Point": [
+"High Point Panthers",
+"Panthers"
+],
+"Longwood": [
+"Lancers",
+"Longwood Lancers"
+],
+"Presbyterian": [
+"Blue Hose",
+"Presbyterian Blue Hose"
+],
+"Radford": [
+"Highlanders",
+"Radford Highlanders"
+],
+"UNC Asheville": [
+"Bulldogs",
+"UNC Asheville Bulldogs"
+],
+"USC Upstate": [
+"Spartans",
+"USC Upstate Spartans"
+],
+"Winthrop": [
+"Eagles",
+"Winthrop Eagles"
+],
+"UCLA": [
+"Bruins",
+"UCLA Bruins"
+],
+"Illinois": [
+"Fighting Illini",
+"Illinois Fighting Illini"
+],
+"Indiana": [
+"Hoosiers",
+"Indiana Hoosiers"
+],
+"Iowa": [
+"Hawkeyes",
+"Iowa Hawkeyes"
+],
+"Maryland": [
+"Maryland Terrapins",
+"Terrapins"
+],
+"Michigan": [
+"Michigan Wolverines",
+"Wolverines"
+],
+"Michigan State": [
+"Michigan State Spartans",
+"Spartans"
+],
+"Minnesota": [
+"Golden Gophers",
+"Minnesota Golden Gophers"
+],
+"Nebraska": [
+"Cornhuskers",
+"Nebraska Cornhuskers"
+],
+"Northwestern": [
+"Northwestern Wildcats",
+"Wildcats"
+],
+"Ohio State": [
+"Buckeyes",
+"Ohio State Buckeyes"
+],
+"Oregon": [
+"Ducks",
+"Oregon Ducks"
+],
+"Penn State": [
+"Nittany Lions",
+"Penn State Nittany Lions"
+],
+"Purdue": [
+"Boilermakers",
+"Purdue Boilermakers"
+],
+"Rutgers": [
+"Rutgers Scarlet Knights",
+"Scarlet Knights"
+],
+"USC": [
+"Trojans",
+"USC Trojans"
+],
+"Washington": [
+"Huskies",
+"Washington Huskies"
+],
+"Wisconsin": [
+"Badgers",
+"Wisconsin Badgers"
+],
+"Arizona": [
+"Arizona Wildcats",
+"Wildcats"
+],
+"Arizona State": [
+"Arizona State Sun Devils",
+"Sun Devils"
+],
+"Baylor": [
+"Baylor Bears",
+"Bears"
+],
+"BYU": [
+"BYU Cougars",
+"Cougars"
+],
+"UCF": [
+"Knights",
+"UCF Knights"
+],
+"Cincinnati": [
+"Bearcats",
+"Cincinnati Bearcats"
+],
+"Colorado": [
+"Buffaloes",
+"Colorado Buffaloes"
+],
+"Houston": [
+"Cougars",
+"Houston Cougars"
+],
+"Iowa State": [
+"Cyclones",
+"Iowa State Cyclones"
+],
+"Kansas": [
+"Jayhawks",
+"Kansas Jayhawks"
+],
+"Kansas State": [
+"Kansas State Wildcats",
+"Wildcats"
+],
+"Oklahoma State": [
+"Cowboys",
+"Oklahoma State Cowboys"
+],
+"TCU": [
+"Horned Frogs",
+"TCU Horned Frogs"
+],
+"Texas Tech": [
+"Red Raiders",
+"Texas Tech Red Raiders"
+],
+"Utah": [
+"Utah Utes",
+"Utes"
+],
+"West Virginia": [
+"Mountaineers",
+"West Virginia Mountaineers"
+],
+"California Baptist": [
+"California Baptist Lancers",
+"Lancers"
+],
+"Cal Poly": [
+"Cal Poly Mustangs",
+"Mustangs"
+],
+"Cal State Bakersfield": [
+"Cal State Bakersfield Roadrunners",
+"Roadrunners"
+],
+"Cal State Fullerton": [
+"Cal State Fullerton Titans",
+"Titans"
+],
+"Cal State Northridge": [
+"Cal State Northridge Matadors",
+"Matadors"
+],
+"Long Beach State Beach": [
+"The Beach"
+],
+"Sacramento State": [
+"Hornets",
+"Sacramento State Hornets"
+],
+"UC Irvine": [
+"Anteaters",
+"UC Irvine Anteaters"
+],
+"UC Riverside": [
+"Highlanders",
+"UC Riverside Highlanders"
+],
+"UC San Diego": [
+"Tritons",
+"UC San Diego Tritons"
+],
+"UC Santa Barbara": [
+"Gauchos",
+"UC Santa Barbara Gauchos"
+],
+"Utah Valley": [
+"Utah Valley Wolverines",
+"Wolverines"
+],
+"Campbell": [
+"Campbell Fighting Camels",
+"Fighting Camels"
+],
+"Charleston": [
+"Charleston Cougars",
+"Cougars"
+],
+"Drexel": [
+"Dragons",
+"Drexel Dragons"
+],
+"Elon": [
+"Elon Phoenix",
+"Phoenix"
+],
+"Hampton": [
+"Hampton Pirates",
+"Pirates"
+],
+"Hofstra": [
+"Hofstra Pride",
+"Pride"
+],
+"Monmouth": [
+"Hawks",
+"Monmouth Hawks"
+],
+"North Carolina A&T": [
+"Aggies",
+"North Carolina A&T Aggies"
+],
+"Northeastern": [
+"Huskies",
+"Northeastern Huskies"
+],
+"Stony Brook": [
+"Seawolves",
+"Stony Brook Seawolves"
+],
+"Towson": [
+"Tigers",
+"Towson Tigers"
+],
+"UNC Wilmington": [
+"Seahawks",
+"UNC Wilmington Seahawks"
+],
+"William & Mary": [
+"Tribe",
+"William & Mary Tribe"
+],
+"Delaware": [
+"Delaware Fightin' Blue Hens",
+"Fightin' Blue Hens"
+],
+"FIU": [
+"FIU Panthers",
+"Panthers"
+],
+"Jacksonville State": [
+"Gamecocks",
+"Jacksonville State Gamecocks"
+],
+"Kennesaw State": [
+"Kennesaw State Owls",
+"Owls"
+],
+"Liberty": [
+"Flames",
+"Liberty Flames"
+],
+"Middle Tennessee": [
+"Blue Raiders",
+"Middle Tennessee Blue Raiders"
+],
+"Missouri State": [
+"Bears",
+"Missouri State Bears"
+],
+"New Mexico State": [
+"Aggies",
+"New Mexico State Aggies"
+],
+"Sam Houston": [
+"Bearkats",
+"Sam Houston Bearkats"
+],
+"Western Kentucky": [
+"Hilltoppers",
+"Western Kentucky Hilltoppers"
+],
+"Cleveland State": [
+"Cleveland State Vikings",
+"Vikings"
+],
+"Detroit Mercy": [
+"Detroit Mercy Titans",
+"Titans"
+],
+"IU Indy": [
+"IU Indy Jaguars",
+"IUPUI",
+"Jaguars"
+],
+"Milwaukee": [
+"Milwaukee Panthers",
+"Panthers"
+],
+"Northern Illinois": [
+"Huskies",
+"Northern Illinois Huskies"
+],
+"Northern Kentucky": [
+"Norse",
+"Northern Kentucky Norse"
+],
+"Oakland": [
+"Golden Grizzlies",
+"Oakland Golden Grizzlies"
+],
+"Purdue Fort Wayne": [
+"Mastodons",
+"Purdue Fort Wayne Mastodons"
+],
+"Robert Morris": [
+"Colonials",
+"Robert Morris Colonials"
+],
+"Green Bay": [
+"Green Bay Phoenix",
+"Phoenix"
+],
+"Wright State": [
+"Raiders",
+"Wright State Raiders"
+],
+"Youngstown State": [
+"Penguins",
+"Youngstown State Penguins"
+],
+"Brown": [
+"Bears",
+"Brown Bears"
+],
+"Columbia": [
+"Columbia Lions",
+"Lions"
+],
+"Cornell": [
+"Big Red",
+"Cornell Big Red"
+],
+"Dartmouth": [
+"Big Green",
+"Dartmouth Big Green"
+],
+"Harvard": [
+"Crimson",
+"Harvard Crimson"
+],
+"Penn": [
+"Penn Quakers",
+"Quakers"
+],
+"Princeton": [
+"Princeton Tigers",
+"Tigers"
+],
+"Yale": [
+"Bulldogs",
+"Yale Bulldogs"
+],
+"Canisius": [
+"Canisius Golden Griffins",
+"Golden Griffins"
+],
+"Fairfield": [
+"Fairfield Stags",
+"Stags"
+],
+"Iona": [
+"Gaels",
+"Iona Gaels"
+],
+"Manhattan": [
+"Jaspers",
+"Manhattan Jaspers"
+],
+"Marist": [
+"Marist Red Foxes",
+"Red Foxes"
+],
+"Merrimack": [
+"Merrimack Warriors",
+"Warriors"
+],
+"Mount St. Mary's": [
+"Mount St. Mary's Mountaineers",
+"Mountaineers"
+],
+"Niagara": [
+"Niagara Purple Eagles",
+"Purple Eagles"
+],
+"Quinnipiac": [
+"Bobcats",
+"Quinnipiac Bobcats"
+],
+"Rider": [
+"Broncs",
+"Rider Broncs"
+],
+"Sacred Heart": [
+"Pioneers",
+"Sacred Heart Pioneers"
+],
+"Saint Peter's": [
+"Peacocks",
+"Saint Peter's Peacocks"
+],
+"Siena": [
+"Saints",
+"Siena Saints"
+],
+"Akron": [
+"Akron Zips",
+"Zips"
+],
+"Ball State": [
+"Ball State Cardinals",
+"Cardinals"
+],
+"Bowling Green": [
+"Bowling Green Falcons",
+"Falcons"
+],
+"Buffalo": [
+"Buffalo Bulls",
+"Bulls"
+],
+"Central Michigan": [
+"Central Michigan Chippewas",
+"Chippewas"
+],
+"Eastern Michigan": [
+"Eagles",
+"Eastern Michigan Eagles"
+],
+"Kent State": [
+"Golden Flashes",
+"Kent State Golden Flashes"
+],
+"UMass": [
+"Minutemen",
+"UMass Minutemen"
+],
+"Ohio": [
+"Bobcats",
+"Ohio Bobcats"
+],
+"Toledo": [
+"Rockets",
+"Toledo Rockets"
+],
+"Western Michigan": [
+"Broncos",
+"Western Michigan Broncos"
+],
+"Coppin State": [
+"Coppin State Eagles",
+"Eagles"
+],
+"Delaware State": [
+"Delaware State Hornets",
+"Hornets"
+],
+"Howard": [
+"Bison",
+"Howard Bison"
+],
+"Maryland Eastern Shore": [
+"Hawks",
+"Maryland Eastern Shore Hawks"
+],
+"Morgan State": [
+"Bears",
+"Morgan State Bears"
+],
+"Norfolk State": [
+"Norfolk State Spartans",
+"Spartans"
+],
+"North Carolina Central": [
+"Eagles",
+"North Carolina Central Eagles"
+],
+"South Carolina State": [
+"Bulldogs",
+"South Carolina State Bulldogs"
+],
+"Belmont": [
+"Belmont Bruins",
+"Bruins"
+],
+"Bradley": [
+"Bradley Braves",
+"Braves"
+],
+"Drake": [
+"Bulldogs",
+"Drake Bulldogs"
+],
+"Evansville": [
+"Evansville Purple Aces",
+"Purple Aces"
+],
+"Illinois State": [
+"Illinois State Redbirds",
+"Redbirds"
+],
+"Indiana State": [
+"Indiana State Sycamores",
+"Sycamores"
+],
+"Murray State": [
+"Murray State Racers",
+"Racers"
+],
+"Northern Iowa": [
+"Northern Iowa Panthers",
+"Panthers"
+],
+"Southern Illinois": [
+"Salukis",
+"Southern Illinois Salukis"
+],
+"UIC": [
+"Flames",
+"UIC Flames"
+],
+"Valparaiso": [
+"Beacons",
+"Valparaiso Beacons"
+],
+"Air Force": [
+"Air Force Falcons",
+"Falcons"
+],
+"Grand Canyon": [
+"Antelopes",
+"Grand Canyon Antelopes"
+],
+"Hawaii": [
+"Hawaii Rainbow Warriors",
+"Rainbow Warriors"
+],
+"Nevada": [
+"Nevada Wolf Pack",
+"Wolf Pack"
+],
+"New Mexico": [
+"Lobos",
+"New Mexico Lobos"
+],
+"San Jose State": [
+"San Jose State Spartans",
+"Spartans"
+],
+"UC Davis": [
+"Aggies",
+"UC Davis Aggies"
+],
+"UNLV": [
+"Runnin' Rebels",
+"UNLV Runnin' Rebels"
+],
+"UTEP": [
+"Miners",
+"UTEP Miners"
+],
+"Wyoming": [
+"Cowboys",
+"Wyoming Cowboys"
+],
+"Central Connecticut": [
+"Blue Devils",
+"Central Connecticut Blue Devils"
+],
+"Chicago State": [
+"Chicago State Cougars",
+"Cougars"
+],
+"Fairleigh Dickinson": [
+"Fairleigh Dickinson Knights",
+"Knights"
+],
+"Le Moyne": [
+"Dolphins",
+"Le Moyne Dolphins"
+],
+"LIU": [
+"LIU Sharks",
+"Sharks"
+],
+"New Haven": [
+"Chargers",
+"New Haven Chargers"
+],
+"Stonehill": [
+"Skyhawks",
+"Stonehill Skyhawks"
+],
+"Wagner": [
+"Seahawks",
+"Wagner Seahawks"
+],
+"Eastern Illinois": [
+"Eastern Illinois Panthers",
+"Panthers"
+],
+"Lindenwood": [
+"Lindenwood Lions",
+"Lions"
+],
+"Morehead State": [
+"Eagles",
+"Morehead State Eagles"
+],
+"Southeast Missouri State": [
+"Redhawks",
+"Southeast Missouri State Redhawks"
+],
+"SIU Edwardsville": [
+"Cougars",
+"SIU Edwardsville Cougars"
+],
+"Southern Indiana": [
+"Screaming Eagles",
+"Southern Indiana Screaming Eagles"
+],
+"UT Martin": [
+"Skyhawks",
+"UT Martin Skyhawks"
+],
+"Tennessee State": [
+"Tennessee State Tigers",
+"Tigers"
+],
+"Western Illinois": [
+"Leathernecks",
+"Western Illinois Leathernecks"
+],
+"Boise State": [
+"Boise State Broncos",
+"Broncos"
+],
+"Colorado State": [
+"Colorado State Rams",
+"Rams"
+],
+"Fresno State": [
+"Bulldogs",
+"Fresno State Bulldogs"
+],
+"Gonzaga": [
+"Bulldogs",
+"Gonzaga Bulldogs"
+],
+"Oregon State": [
+"Beavers",
+"Oregon State Beavers"
+],
+"San Diego State": [
+"Aztecs",
+"San Diego State Aztecs"
+],
+"Texas State": [
+"Bobcats",
+"Texas State Bobcats"
+],
+"Utah State": [
+"Aggies",
+"Utah State Aggies"
+],
+"Washington State": [
+"Cougars",
+"Washington State Cougars"
+],
+"American": [
+"American Eagles",
+"Eagles"
+],
+"Army": [
+"Army Black Knights",
+"Black Knights"
+],
+"Boston University": [
+"Boston University Terriers",
+"Terriers"
+],
+"Bucknell": [
+"Bison",
+"Bucknell Bison"
+],
+"Colgate": [
+"Colgate Raiders",
+"Raiders"
+],
+"Holy Cross": [
+"Crusaders",
+"Holy Cross Crusaders"
+],
+"Lafayette": [
+"Lafayette Leopards",
+"Leopards"
+],
+"Lehigh": [
+"Lehigh Mountain Hawks",
+"Mountain Hawks"
+],
+"Navy": [
+"Midshipmen",
+"Navy Midshipmen"
+],
+"Alabama": [
+"Alabama Crimson Tide",
+"Crimson Tide"
+],
+"Arkansas": [
+"Arkansas Razorbacks",
+"Razorbacks"
+],
+"Auburn": [
+"Auburn Tigers",
+"Tigers"
+],
+"Florida": [
+"Florida Gators",
+"Gators"
+],
+"Georgia": [
+"Bulldogs",
+"Georgia Bulldogs"
+],
+"Kentucky": [
+"Kentucky Wildcats",
+"Wildcats"
+],
+"LSU": [
+"LSU Tigers",
+"Tigers"
+],
+"Ole Miss": [
+"Ole Miss Rebels",
+"Rebels"
+],
+"Mississippi State": [
+"Bulldogs",
+"Mississippi State Bulldogs"
+],
+"Missouri": [
+"Missouri Tigers",
+"Tigers"
+],
+"Oklahoma": [
+"Oklahoma Sooners",
+"Sooners"
+],
+"South Carolina": [
+"Gamecocks",
+"South Carolina Gamecocks"
+],
+"Tennessee": [
+"Tennessee Volunteers",
+"Volunteers"
+],
+"Texas": [
+"Longhorns",
+"Texas Longhorns"
+],
+"Texas A&M": [
+"Aggies",
+"Texas A&M Aggies"
+],
+"Vanderbilt": [
+"Commodores",
+"Vanderbilt Commodores"
+],
+"Chattanooga": [
+"Chattanooga Mocs",
+"Mocs"
+],
+"The Citadel": [
+"Bulldogs",
+"The Citadel Bulldogs"
+],
+"East Tennessee State": [
+"Buccaneers",
+"East Tennessee State Buccaneers"
+],
+"Furman": [
+"Furman Paladins",
+"Paladins"
+],
+"Mercer": [
+"Bears",
+"Mercer Bears"
+],
+"Samford": [
+"Bulldogs",
+"Samford Bulldogs"
+],
+"Tennessee Tech": [
+"Golden Eagles",
+"Tennessee Tech Golden Eagles"
+],
+"UNC Greensboro": [
+"Spartans",
+"UNC Greensboro Spartans"
+],
+"VMI": [
+"Keydets",
+"VMI Keydets"
+],
+"Western Carolina": [
+"Catamounts",
+"Western Carolina Catamounts"
+],
+"Wofford": [
+"Terriers",
+"Wofford Terriers"
+],
+"East Texas A&M": [
+"East Texas A&M Lions",
+"Lions"
+],
+"Houston Christian": [
+"Houston Christian Huskies",
+"Huskies"
+],
+"Incarnate Word": [
+"Cardinals",
+"Incarnate Word Cardinals"
+],
+"Lamar": [
+"Cardinals",
+"Lamar Cardinals"
+],
+"LSU New Orleans": [
+"LSU New Orleans Privateers",
+"Privateers"
+],
+"McNeese": [
+"Cowboys",
+"McNeese Cowboys"
+],
+"Nicholls": [
+"Colonels",
+"Nicholls Colonels"
+],
+"Northwestern State": [
+"Demons",
+"Northwestern State Demons"
+],
+"Southeastern Louisiana": [
+"Lions",
+"Southeastern Louisiana Lions"
+],
+"Stephen F. Austin": [
+"Lumberjacks",
+"Stephen F. Austin Lumberjacks"
+],
+"Texas A&M–Corpus Christi": [
+"Islanders",
+"Texas A&M–Corpus Christi Islanders"
+],
+"UT Rio Grande Valley": [
+"UT Rio Grande Valley Vaqueros",
+"Vaqueros"
+],
+"Alabama A&M": [
+"Alabama A&M Bulldogs",
+"Bulldogs"
+],
+"Alabama State": [
+"Alabama State Hornets",
+"Hornets"
+],
+"Alcorn State": [
+"Alcorn State Braves",
+"Braves"
+],
+"Arkansas–Pine Bluff": [
+"Arkansas–Pine Bluff Golden Lions",
+"Golden Lions"
+],
+"Bethune–Cookman": [
+"Bethune–Cookman Wildcats",
+"Wildcats"
+],
+"Florida A&M": [
+"Florida A&M Rattlers",
+"Rattlers"
+],
+"Grambling State": [
+"Grambling",
+"Grambling State Tigers",
+"Tigers"
+],
+"Jackson State": [
+"Jackson State Tigers",
+"Tigers"
+],
+"Mississippi Valley State": [
+"Delta Devils",
+"Mississippi Valley State Delta Devils"
+],
+"Prairie View A&M": [
+"Panthers",
+"Prairie View A&M Panthers"
+],
+"Southern": [
+"Jaguars",
+"Southern Jaguars"
+],
+"Texas Southern": [
+"Texas Southern Tigers",
+"Tigers"
+],
+"Kansas City": [
+"Kansas City Roos",
+"Roos"
+],
+"North Dakota": [
+"Fighting Hawks",
+"North Dakota Fighting Hawks"
+],
+"North Dakota State": [
+"Bison",
+"North Dakota State Bison"
+],
+"Omaha": [
+"Mavericks",
+"Omaha Mavericks"
+],
+"Oral Roberts": [
+"Golden Eagles",
+"Oral Roberts Golden Eagles"
+],
+"St. Thomas Tommies (Minnesota)": [
+"Tommies"
+],
+"South Dakota": [
+"Coyotes",
+"South Dakota Coyotes"
+],
+"South Dakota State": [
+"Jackrabbits",
+"South Dakota State Jackrabbits"
+],
+"Appalachian State": [
+"Appalachian State Mountaineers",
+"Mountaineers"
+],
+"Arkansas State": [
+"Arkansas State Red Wolves",
+"Red Wolves"
+],
+"Coastal Carolina": [
+"Chanticleers",
+"Coastal Carolina Chanticleers"
+],
+"Georgia Southern": [
+"Eagles",
+"Georgia Southern Eagles"
+],
+"Georgia State": [
+"Georgia State Panthers",
+"Panthers"
+],
+"James Madison": [
+"Dukes",
+"James Madison Dukes"
+],
+"Louisiana": [
+"Louisiana Ragin' Cajuns",
+"Ragin' Cajuns"
+],
+"Louisiana–Monroe": [
+"Louisiana–Monroe Warhawks",
+"Warhawks"
+],
+"Louisiana Tech": [
+"Bulldogs",
+"Louisiana Tech Bulldogs"
+],
+"Marshall": [
+"Marshall Thundering Herd",
+"Thundering Herd"
+],
+"Old Dominion": [
+"Monarchs",
+"Old Dominion Monarchs"
+],
+"South Alabama": [
+"Jaguars",
+"South Alabama Jaguars"
+],
+"Southern Miss": [
+"Golden Eagles",
+"Southern Miss Golden Eagles"
+],
+"Troy": [
+"Trojans",
+"Troy Trojans"
+],
+"Abilene Christian": [
+"Abilene Christian Wildcats",
+"Wildcats"
+],
+"Austin Peay": [
+"Austin Peay Governors",
+"Governors"
+],
+"Central Arkansas": [
+"Bears",
+"Central Arkansas Bears"
+],
+"Eastern Kentucky": [
+"Colonels",
+"Eastern Kentucky Colonels"
+],
+"Little Rock": [
+"Little Rock Trojans",
+"Trojans"
+],
+"North Alabama": [
+"Lions",
+"North Alabama Lions"
+],
+"Tarleton State": [
+"Tarleton State Texans",
+"Texans"
+],
+"UT Arlington": [
+"Mavericks",
+"UT Arlington Mavericks"
+],
+"West Georgia": [
+"West Georgia Wolves",
+"Wolves"
+],
+"Denver": [
+"Denver Pioneers",
+"Pioneers"
+],
+"Loyola Marymount": [
+"Lions",
+"Loyola Marymount Lions"
+],
+"Pacific": [
+"Pacific Tigers",
+"Tigers"
+],
+"Pepperdine": [
+"Pepperdine Waves",
+"Waves"
+],
+"Portland": [
+"Pilots",
+"Portland Pilots"
+],
+"Saint Mary's": [
+"Gaels",
+"Saint Mary's Gaels"
+],
+"San Diego": [
+"San Diego Toreros",
+"Toreros"
+],
+"San Francisco": [
+"Dons",
+"San Francisco Dons"
+],
+"Santa Clara": [
+"Broncos",
+"Santa Clara Broncos"
+],
+"Seattle": [
+"Redhawks",
+"Seattle Redhawks"
+],
+"Mercyhurst": [
+"Lakers",
+"Mercyhurst Lakers"
+]
+}
+}

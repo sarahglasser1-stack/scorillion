@@ -643,7 +643,25 @@ function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 function sameStart(a,b){return a[0]===b[0]||(a[0]===b[1]&&a[1]===b[0])||skel(a)===skel(b)}
 const keyOf=s=>norm(s).replace(/ /g,"");
 // edit distance where two swapped letters count as one typo (jrodan -> jordan)
-function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,p=new Array(b.length+1);for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let c=[i],m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;pp=p;p=c}return p[b.length]}
+function rawLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,p=new Array(b.length+1);for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let c=[i],m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;pp=p;p=c}return p[b.length]}
+// phone keyboards (Sarah, Dec 10: "typing is harder" on a phone): the slips thumbs actually make cost half a typo,
+// so two of them in one name still reads as one typo. Half: the key next door (hendersin, chimpamzee), a doubled
+// letter (milller), a neighbor key hit along with the right one (bedkman), one letter of a double dropped (haland).
+// Anything else (a far-off letter, a missing letter, two swapped) is still a whole typo.
+// Short names (under 6 letters) only get the discount for a single slip: two cheap slips in a short name too often
+// land on a different real person (chris -> curtis, tony -> romy).
+const KB_ROWS=["qwertyuiop","asdfghjkl","zxcvbnm"],KB=(()=>{const pos={};KB_ROWS.forEach((r,y)=>[...r].forEach((ch,x)=>pos[ch]=[x+[0,.5,1.5][y],y]));
+  const adj=new Set();for(const a in pos)for(const b in pos){if(a===b)continue;const[ax,ay]=pos[a],[bx,by]=pos[b];if((ay===by&&Math.abs(ax-bx)===1)||(Math.abs(ay-by)===1&&Math.abs(ax-bx)<=.5))adj.add(a+b)}return adj})();
+const near=(x,y)=>!!x&&!!y&&KB.has(x+y);
+function lev(a,b,max){const r=rawLev(a,b,Math.max(max,2));if(r<=1||Math.min(a.length,b.length)>=6)return Math.min(r,kbLev(a,b,max));return r>max?max+1:r}
+function kbLev(a,b,max){if(Math.abs(a.length-b.length)>max*2)return max+1;let pp=null,p=new Array(b.length+1);p[0]=0;for(let j=1;j<=b.length;j++)p[j]=p[j-1]+(j>1&&b[j-1]===b[j-2]?.5:1);
+  for(let i=1;i<=a.length;i++){const x=a[i-1],extra=(i>1&&x===a[i-2])||x===a[i];let c=[p[0]+(extra||near(x,a[i-2])||near(x,a[i])?.5:1)],m=c[0];
+    for(let j=1;j<=b.length;j++){const y=b[j-1];
+      const del=p[j]+(extra||near(x,y)||near(x,b[j])?.5:1),               // typed an extra letter
+            ins=c[j-1]+(j>1&&y===b[j-2]?.5:1),                             // left a letter out
+            sub=p[j-1]+(x===y?0:near(x,y)?.5:1);                           // hit the wrong key
+      c[j]=Math.min(del,ins,sub);if(pp&&j>1&&x===b[j-2]&&a[i-2]===y)c[j]=Math.min(c[j],pp[j-2]+1);if(c[j]<m)m=c[j]}
+    if(m>max)return max+1;pp=p;p=c}return p[b.length]}
 const NICKS=(()=>{const g="mike michael mikey|steph stephen steve steven|chris christopher christian|bill william will billy willie|bob robert rob bobby robbie|jim james jimmy jamie|joe joseph joey|tom thomas tommy|dan daniel danny|matt matthew|nick nicholas nicky|tony anthony|alex alexander alexandre alejandro|ben benjamin benny|sam samuel sammy|dave david|rick richard ricky rich dick|zach zachary zack|ken kenneth kenny|ron ronald ronnie|greg gregory|jeff jeffrey|pat patrick|andy andrew drew|kat katherine kate katie|ed edward eddie|fred frederick freddie|larry lawrence|jon jonathan john johnny|al albert alan allen|charlie charles chuck|josh joshua|nate nathan nathaniel|jake jacob|tim timothy|vince vincent|gabe gabriel|liz elizabeth beth|meg megan|sue susan|max maximilian".split("|");const m={};for(const grp of g){const ws=grp.split(" ");for(const w of ws)m[w]=ws.filter(x=>x!==w)}return m})();
 function skel(k){if(!k)return "";let s=k.replace(/ph/g,"f").replace(/ck/g,"k").replace(/qu/g,"k").replace(/x/g,"ks").replace(/c(?=[eiy])/g,"s").replace(/dj/g,"j").replace(/th/g,"t").replace(/sch/g,"sh").replace(/c/g,"k").replace(/q/g,"k").replace(/z/g,"s").replace(/y/g,"i").replace(/w/g,"v").replace(/h/g,"");
   s=s[0]+s.slice(1).replace(/[aeiou]/g,"");return s.replace(/(.)\1+/g,"$1")}
@@ -654,7 +672,7 @@ function buildIndex(entries){
   const exact=new Map(), fuzzKeys=[], ktok=new Map(), shown=new Map(), byFirst=new Map(), byLast=new Map(), single=new Set(), sk=new Map();
   const sorted=entries.slice().sort((a,b)=>a.t-b.t);
   for(const e of sorted){
-    for(const s of [e.n,...e.a,...(AKA.get(keyOf(e.n))||[]),e.n.replace(/\s*\(.*?\)/g,"")]){const k=keyOf(s);if(k&&!exact.has(k)){exact.set(k,e);fuzzKeys.push(k);if(k!==keyOf(e.n)&&lev(k,keyOf(e.n),4)>=4)shown.set(k,String(s)); // a real other name (married, renamed), not a listed misspelling
+    for(const s of [e.n,...e.a,...(AKA.get(keyOf(e.n))||[]),e.n.replace(/\s*\(.*?\)/g,"")]){const k=keyOf(s);if(k&&!exact.has(k)){exact.set(k,e);fuzzKeys.push(k);if(k!==keyOf(e.n)&&rawLev(k,keyOf(e.n),4)>=4)shown.set(k,String(s)); // a real other name (married, renamed), not a listed misspelling
       // each listed name's own first/last, so a slip in a married/other name (sophia wolson -> Sophia Wilson) is judged against that name
       const tt=norm(String(s).replace(/\(.*?\)/g,"")).split(" ").filter(Boolean);if(tt.length>=2)ktok.set(k,{f:tt[0],l:tt.slice(1).join(""),l1:tt[tt.length-1]})}const q=skel(k);if(q.length>=4){const l=sk.get(q);if(l){if(!l.includes(e))l.push(e)}else sk.set(q,[e])}}
     const toks=norm(e.n.replace(/\(.*?\)/g,"")).split(" ").filter(Boolean);
@@ -729,11 +747,11 @@ function judge(idx,input,noNick){
     const r=pick(l);if(r)return r}}
   // last name right or one letter off, first name close (eric haaland -> Erling Haaland)
   if(toks.length>=2){const t0=toks[0],tl=toks[toks.length-1];const c=[];
-    for(const lk of idx.lastKeys){if(Math.abs(lk.length-tl.length)>1)continue;if(lk!==tl&&(tl.length<5||lev(tl,lk,1)>1))continue;
+    for(const lk of idx.lastKeys){if(Math.abs(lk.length-tl.length)>1)continue;if(lk!==tl&&lev(tl,lk,1)>(tl.length<5?.5:1))continue;
       for(const e of idx.byLast.get(lk)){const f=e._f;const d=lev(t0,f,3);if(d<=Math.min(2,Math.max(1,Math.floor(f.length/3)))&&sameStart(t0,f))c.push(e)
         // last name spot on: a first name that sounds the same (shea/shay whitcomb, jon/john) or has one slipped
         // letter, even the first one (ahay whitcomb), is clearly them. Only ever a suggestion, so it still asks first.
-        else if(lk===tl&&f.length>=3&&((d<=2&&skel(t0)===skel(f))||(d<=1&&f.length>=4&&t0.length>=4)))c.push(e)}}
+        else if(lk===tl&&f.length>=3&&((d<=2&&skel(t0)===skel(f))||(d<=1&&f.length>=4&&t0.length>=4)||(d<=.5&&t0.length===f.length)))c.push(e)}}
     const r=pick([...new Set(c)]);if(r)return r}
   if(k.length>=6){ // a typo on the full name
     const core=keyOf(norm(input).replace(/\b(stadium|stadio|stade|estadio|arena|field|park|ballpark|center|centre|dome|coliseum|garden|bowl|fc|club)\b/g," "))||k;
@@ -743,8 +761,9 @@ function judge(idx,input,noNick){
     // Michael Grove (3 letters off in a 5-letter last name), "jackie robinson" is not Chuckie Robinson
     const two=toks.length>=2, t0=toks[0], tl=toks.slice(1).join("");
     const halves=(e,key)=>{const n=(idx.ktok&&idx.ktok.get(key))||(e._f?{f:e._f,l:e._l,l1:e._l1}:null);if(!two||!n)return true;
-      const dl=Math.min(lev(tl,n.l,2),lev(toks[toks.length-1],n.l1,2));if(dl>(n.l1.length>=10?2:n.l1.length>=4?1:0))return false;
-      return sameStart(t0,n.f)&&lev(t0,n.f,3)<=(n.f.length>=7?2:n.f.length>=4?1:0)};
+      // first name spot on: a short last name may take two phone slips too (lebron jamrd -> LeBron James)
+      const L=t0===n.f?kbLev:lev,dl=Math.min(L(tl,n.l,2),L(toks[toks.length-1],n.l1,2));if(dl>(n.l1.length>=10?2:n.l1.length>=4?1:.5))return false;
+      return sameStart(t0,n.f)&&lev(t0,n.f,3)<=(n.f.length>=7?2:n.f.length>=4?1:.5)};
     for(const key of idx.fuzzKeys){if(Math.abs(key.length-k.length)>max)continue;const d=lev(k,key,Math.min(max,bd));
       if(d<=max&&!halves(idx.exact.get(key),key))continue;
       if(d<bd||(d===bd&&best&&idx.exact.get(key).t<best.t)){bd=d;best=idx.exact.get(key);bk=key}}
@@ -768,6 +787,11 @@ function judge(idx,input,noNick){
   // one word that is a last name with a slip ("brunsin"): still ask for the full name rather than a flat no
   if(toks.length===1&&!idx.things&&k.length>=5){const max=k.length>=9?2:1;
     for(const lk of idx.lastKeys)if(Math.abs(lk.length-k.length)<=max&&lk[0]===k[0]&&lev(k,lk,max)<=max)return {type:"partial"}}
+  // a Jr./Sr. typed with a slip ("jrt.", "jd.") or glued on with the space bar next door ("whitenjr"): try without it
+  if(!noNick&&toks.length>=2){const last=toks[toks.length-1];let alt=null;
+    if(toks.length>=3&&last.length<=4&&(lev(last,"jr",1)<=.5||lev(last,"sr",1)<=.5||lev(last,"iii",1)<=.5))alt=toks.slice(0,-1).join(" ");
+    else{const m=last.match(/^(.{3,}?)[ bvncm]?(jr|sr|iii)$/);if(m)alt=toks.slice(0,-1).concat(m[1]).join(" ")}
+    if(alt){const r=judge(idx,alt,true);if(r.type==="hit"||r.type==="suggest")return {type:"suggest",e:r.e,as:r.as||null}}}
   return {type:"miss"};
 }
 // a name two venues share ("american airlines", "rogers", "state farm") is right either way (Sarah, Dec 7): credit the better-known one

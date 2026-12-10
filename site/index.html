@@ -1398,10 +1398,11 @@ const LB={
     try{this.draw(await this.rpc("board_top",{d:g.date,me:this.pid()}),g.date)}catch(e){$("lb").hidden=true;return}
     // Sarah (Dec 9): pop the username box up after the end screen opens, once a day, if you're not on the board yet
     // (Sarah, Dec 9 7:19 PM: not while the score is still sliding in) waits for the end screen to finish rising, then 2 more seconds
-    if(!this.joined&&store.get("scorillion_lbpop")!==g.date){clearTimeout(this._pt);const t0=performance.now();
-      const go=()=>{if($("end").hidden||this.joined||this.day!==g.date||store.get("scorillion_lbpop")===g.date)return;store.set("scorillion_lbpop",g.date);this.open()};
+    // Sarah (Dec 10): every time, not once a day. People play in different browsers on different days and that's fine. Only skipped once you're on the board.
+    if(!this.joined){clearTimeout(this._pt);const t0=performance.now();
+      const go=()=>{if($("end").hidden||this.joined||this.day!==g.date)return;this.open()};
       const settle=()=>{if($("end").style.transform&&performance.now()-t0<6000){this._pt=setTimeout(settle,100);return}this._pt=setTimeout(go,2000)};settle()}},
-  noPop(){clearTimeout(this._pt);this._pt=null;if(this.day)store.set("scorillion_lbpop",this.day)},
+  noPop(){clearTimeout(this._pt);this._pt=null},
   open(){const d=$("lbPop");$("lbErr").textContent="";if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");setTimeout(()=>$("lbName").focus(),60)},
   close(){const d=$("lbPop");if(d.close&&d.open)d.close();else d.removeAttribute("open")},
   async join(ev){ev.preventDefault();const m=$("lbErr"),v=$("lbName").value.trim().toLowerCase();m.classList.remove("bad");
@@ -1467,6 +1468,9 @@ async function openBoard(){$("about").hidden=true;
     if(!b.me){if(played)$("lbViewJoin").hidden=false;else m.textContent="finish today's game to get on the board"}}
   catch(e){L.innerHTML=`<li class="empty">couldn't load the board, try again in a sec</li>`}}
 $("mLb").onclick=()=>{menuOpen(false);openBoard()};
+// LEADERBOARD / REMINDER from the box score page's menu (Sarah, Dec 10: same menu on every page)
+if(location.hash==="#leaderboard"){history.replaceState(null,"",location.pathname);setTimeout(openBoard,300)}
+if(location.hash==="#reminder"){history.replaceState(null,"",location.pathname);setTimeout(()=>menuOpen(true),300)}
 $("lbViewJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;$("lbView").close();LB.open()};
 $("lbView").addEventListener("click",e=>{if(e.target===$("lbView"))$("lbView").close()});
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};

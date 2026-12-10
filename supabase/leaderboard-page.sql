@@ -18,7 +18,7 @@ begin
   if s is null then
     select 1 + count(*) into c from board b
       where b.day = d and not b.hidden
-        and b.score > coalesce((select m.score from board m where m.day = d and m.player = me and not m.hidden), sc, 0);
+        and b.score > coalesce((select m.score from board m where m.day = d and m.player = me and not m.hidden), sc, 2147483647); -- not on the board and no score: start at 11
     s := greatest(11, c - l / 2);
   end if;
   s := greatest(1, s);

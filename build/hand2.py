@@ -161,7 +161,8 @@ C("wsoccer","Women's soccer","Name a women's soccer player. NWSL, WSL, internati
 
 # Wikipedia's per-sport lists (build/wiki_vgames.py -> data/vgames_wiki.json) as the deepest tier, plus hand extras
 # games with no article of their own, listed on Wikipedia's platform lists (List of Wii games)
-VG_EXTRA = ("Jerry Rice & Nitus' Dog Football|Jerry Rice and Nitus' Dog Football|Jerry Rice Dog Football|Nitus' Dog Football|Dog Football;"
+VG_EXTRA = ("AND 1 Streetball|AND1 Streetball|And 1 Street Ball|AND1 Street Ball|And One Streetball;"
+            "Jerry Rice & Nitus' Dog Football|Jerry Rice and Nitus' Dog Football|Jerry Rice Dog Football|Nitus' Dog Football|Dog Football;"
             "Rugby Challenge|Rugby Challenge 2|Rugby Challenge 3|Rugby Challenge 4;Rugby League Live|Rugby League Live 2|Rugby League Live 3|Rugby League Live 4;"
             "Mario & Sonic at the Olympic Winter Games|Mario and Sonic at the Winter Olympic Games|Mario & Sonic at the Winter Olympic Games;Jonah Lomu Rugby;"
             "Don Bradman Cricket|Don Bradman Cricket 14|Don Bradman Cricket 17|Don Bradman;Brian Lara Cricket|Brian Lara International Cricket 2005;Stick Cricket;"

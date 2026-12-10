@@ -730,6 +730,9 @@ function judge(idx,input,noNick){
      const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
      for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max||(c.length>k2.length&&c.endsWith(k2)))continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
      best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}
+  // a lone initial (or two, "jj") plus a last name ("p williams", "j. smith") names nobody (Sarah, Dec 10): never guess which one.
+  // Real initial names (TJ Watt, CJ Stroud, AJ Green) already counted above as listed names.
+  if(!idx.things&&toks.length>=2&&(toks[0].length===1||(toks[0].length===2&&!idx.byFirst.has(toks[0])&&!NICKS[toks[0]]))) return idx.byLast.has(toks[toks.length-1])?{type:"first"}:{type:"miss"};
   if(toks.length>=2){
     const t0=toks[0], tl=toks[toks.length-1];
     // full first name + start of the last name (lebron jam), or start of the first + full last (leb james)

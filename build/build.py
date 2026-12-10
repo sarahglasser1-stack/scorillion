@@ -82,12 +82,19 @@ for c in CATS:
 
 # Sarah, Dec 9: hand lists get a real source (build/wiki_lists.py, build/wiki_cats.py). A source name whose words match an
 # existing answer in another order (Ko Jin-young / Jin Young Ko) becomes that answer's alias instead of a second answer.
+NOT_SAME_CLUB = {'AFC Wimbledon', 'A.F.C. Blackpool', 'A.F.C. Liverpool', 'FC Lyon', "FC Rànger's", 'BK Derby', 'CD Villa'}   # separate clubs that share a core name
 def add_source(cid, names, tier=4, strict=False):
     c = [x for x in CATS if x.id == cid][0]
     tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
     have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
+    # strict sources: "FC Bayern Munich" / "SSC Napoli" are the hand entry's club under its formal name, not a new
+    # deep cut (else the formal name scored 85 while "Bayern" scored 10); club-type words are dropped to compare
+    TYPE = r'\b(fc|cf|afc|sc|ac|ssc|sv|bk|fk|if|cd|ud|sd|rc|rcd|as|ss|us|calcio|football club|de)\b'
+    tok2 = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', re.sub(TYPE, ' ', norm(n).replace('-', ' ').replace('.', ' ')))))
+    hand2 = {tok2(e[0]): e for e in c.e.values() if tok2(e[0]) and e[1] < 4} if strict else {}   # primary names of tiered hand entries only
     for n, al in names:
         e = next((have[tok(x)] for x in ([n] if strict else [n] + list(al)) if tok(x) in have), None)
+        if e is None and strict and tok2(n) and n not in NOT_SAME_CLUB: e = hand2.get(tok2(n))
         if e is None: c.add(n, tier); e = have[tok(n)] = c.e[key(n)]
         for x in [n] + list(al):
             if strict and have.get(tok(x), e) is not e: continue   # "Arsenal" (FK Arsenal Tivat's short name) stays Arsenal's

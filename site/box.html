@@ -258,8 +258,10 @@ async function load(){
 load();setInterval(load,5*60e3);
 // same menu as the game (Sarah, Dec 10). The reminder switch itself lives on the game page; this shows its state and takes you there.
 try{const hosted=/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname),native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),home=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   if(!native&&hosted&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window){const m=$("mRemind");m.hidden=false;
-    m.textContent="REMINDER: "+(JSON.parse(localStorage.getItem("scorillion-ping")||"null")&&Notification.permission==="granted"?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")}}catch(e){}
+    m.textContent="REMINDER: "+(JSON.parse(localStorage.getItem("scorillion-ping")||"null")&&Notification.permission==="granted"?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")}
+  else if(!native&&hosted&&ios&&!home){const m=$("mRemind");m.hidden=false;m.textContent="REMINDER"}}catch(e){}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});

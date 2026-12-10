@@ -222,7 +222,7 @@ function drawDeep(){
   const days=[...new Set((S.deep||[]).map(d=>d.day))].sort();const last=days[days.length-1];
   if(!last){$("deep").innerHTML=`<p class="note">fills in after midnight, once today's game is done</p>`;return}
   const dd=S.days.find(d=>d.day===last)||{},order=Object.fromEntries((dd.prompts||[]).map(p=>[p.prompt,p.round]));
-  const cuts=S.deep.filter(d=>d.day===last).sort((a,b)=>(order[a.prompt]??9)-(order[b.prompt]??9));
+  const cuts=S.deep.filter(d=>d.day===last&&(!dd.prompts||d.prompt in order)).sort((a,b)=>(order[a.prompt]??9)-(order[b.prompt]??9));
   $("deepSub").textContent=`game #${dd.num||""} (${dlabel(last)}): the right answer the fewest players found on each prompt. the one in a scorillion doesn't count.`;
   $("deep").innerHTML=cuts.map(c=>{const [tn,tc]=TIERS[c.tier]||["",""];return `<div class="cut"><span class="q">round ${(order[c.prompt]??0)+1} · ${esc(c.q||c.prompt)}</span><span class="a">${esc(c.answer)}</span><span class="t" style="color:${tc}">${tn} · found by ${fmt(c.n)}</span></div>`}).join("");
 }
@@ -248,7 +248,7 @@ async function load(){
     const names={},fams={};for(const c of idx.cats||[])names[c.id]=c.q;for(const f of idx.fams||[])fams[f.fam]=f.q;
     const qn=pid=>{const [fam,...v]=pid.split(":");return names[pid]||(fams[fam]?fams[fam].replace("{v}",v.join(":")):pid)};
     for(const c of r.deep||[])c.q=qn(c.prompt);
-    for(const d of r.days){const [y,m,dd]=d.day.split("-").map(Number);d.num=Math.round((Date.UTC(y,m-1,dd)-LAUNCH)/864e5)+1;for(const p of d.prompts||[])p.q=qn(p.prompt)}
+    for(const d of r.days){const [y,m,dd]=d.day.split("-").map(Number);d.num=Math.round((Date.UTC(y,m-1,dd)-LAUNCH)/864e5)+1;for(const p of d.prompts||[])p.q=qn(p.prompt);/* players on an old cached copy log prompts that weren't in that day's game: keep only prompts played by at least a fifth as many people as the top one */const top=Math.max(0,...(d.prompts||[]).map(p=>p.plays||0));if(top)d.prompts=d.prompts.filter(p=>(p.plays||0)>=top/5)}
     if(!r.days.length){$("status").textContent="the first numbers land after a few minutes of play. check back soon.";return}
     S={updated_at:r.updated_at,days:r.days,places:places(r.tz||{}),tz_score:r.tz_score||{},deep:r.deep||[],all_time:r.all_time};render();
   }catch(e){$("status").className="status err";$("status").textContent="couldn't reach the scoreboard. try again in a minute."}

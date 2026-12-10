@@ -435,8 +435,31 @@ def _oclean(n):
     return n
 # oly.csv lost every non-ASCII letter ('Ireen Wst'); put them back from Olympedia names (data/oly_names_fix.json)
 OFIX = json.load(open(D + 'oly_names_fix.json', encoding='utf-8'))
+# Dec 9: oly.csv has full legal names, and first + last drops the name people know (Yolanda Gail Devers -> "Yolanda Devers",
+# William Bruce Jenner, Delorez Florence Griffith Joyner). oraw_alts() gives the middle-name forms; a star listed in ostar
+# under one of them takes that name, and the cats also accept every form.
+def _oraw(n):
+    n = re.sub(r'\s*\(.*?\)', '', n); n = re.sub(r',\s*(Jr\.?|Sr\.?|II|III|IV)$', '', n).replace('"', '').strip()
+    return n.split()
+def oraw_alts(raw):
+    t = _oraw(raw)
+    if len(t) < 3: return []
+    mid = [w for w in t[1:-1] if len(w.strip('.')) > 1 and not re.search(r'(vich|vych|ovna|evna|yevna|ivna|ich|oglu|ogly|kyzy)$', w, re.I)]
+    a = [w + ' ' + t[-1] for w in mid] + [w + ' ' + t[-2] for w in mid if w != t[-2]] + [t[0] + ' ' + t[-2]]
+    return [x for x in dict.fromkeys(a) if x.split()[0] != x.split()[-1]]
+STARK = {}
+for t, s in ostar.items():
+    for x in s.split(';'):
+        x = x.strip()
+        if x and 'dupe' not in x: STARK.setdefault(key(x), x)
 def oclean(n):
-    n = _oclean(n); return OFIX.get(n, n)
+    raw = n; n = OFIX.get(_oclean(n), _oclean(n))
+    if key(n) not in STARK and fl_key(n) not in ostar_name:
+        t = _oraw(raw)
+        for a in oraw_alts(raw) + [' '.join(t[1:]), ' '.join(t[1:-1][-1:] + t[-1:])]:
+            if key(a) in STARK: return STARK[key(a)]
+    return n
+OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Steffi Graf': ['Stephanie Graf'], 'Florence Griffith Joyner': ['Flo-Jo', 'Flo Jo', 'FloJo', 'Florence Griffith-Joyner']}
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
@@ -458,9 +481,13 @@ def ocat(cid, label, q, hint, pred):
     for i, ms in med.items():
         r = ath[i]
         if pred(r, ms):
-            n = oclean(r['Name']); al = oalts(n)
+            n = oclean(r['Name']); al = oalts(n) + [x for x in oraw_alts(r['Name']) if key(x) != key(n)] + OAKA.get(n, [])
+            if n != OFIX.get(_oclean(r['Name']), _oclean(r['Name'])): al = [OFIX.get(_oclean(r['Name']), _oclean(r['Name']))] + al
             if fl_key(n) in ostar_name and ostar_name[fl_key(n)] != n: al = [n] + al; n = ostar_name[fl_key(n)]
             c.add(n, otier(i), al)
+    names = {key(e[0]) for e in c.e.values()}
+    for e in c.e.values():   # a middle-name form never shadows another medalist's own name
+        e[2:] = [x for x in e[2:] if key(x) not in names or key(x) == key(e[0])]
     return c
 CATS.append(ocat('oly_gold', 'Olympic gold', 'Name an Olympic gold medalist.', 'Summer or Winter, any sport, 1896 to Milano Cortina 2026.', lambda r, ms: any(m[2] == 'Gold' for m in ms)))
 CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: r['Sport'] == 'Athletics'))
@@ -522,6 +549,66 @@ for c in CATS:
         ok = {'oly_gold': 'G' in r['m'], 'oly_track': 'ATH' in cs, 'oly_swim': bool(cs & {'SWM','DIV','OWS'}),
               'oly_gym': bool(cs & {'GAR','GRY','GTR'}), 'oly_winter': bool(cs & WINTER)}.get(c.id, False)
         if ok: c.add(r['n'], t, oalts(r['n']))
+# Dec 9 (Sarah): Wikipedia's medalist lists fix oly.csv's names. It lost accented letters ("Flix Snchez") and keeps
+# legal/married names ("Grete Andersen-Waitz", "Seb Coe"), so "Félix Sánchez", "Grete Waitz" or "Sebastian Coe" missed.
+# Each list name joins its medalist as the shown name (accent repair) or an alias; medalists only Wikipedia has are added.
+if os.path.exists(D + 'oly_wiki_lists.json'):
+    import unicodedata
+    def _ascii_only(s): return ''.join(ch for ch in s if ord(ch) < 128)
+    def _norm(s): return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    def _toks(s): return [w for w in re.split(r'[\s\-]+', re.sub(r"[.,'’]", '', _norm(s) if s == _ascii_only(s) else s.lower())) if w and w not in ('jr', 'sr', 'ii', 'iii')]
+    regions = {v for v in noc.values() if v} | {'Soviet Union', 'East Germany', 'West Germany', 'Great Britain', 'Unified Team', 'United States', 'Czechoslovakia', 'Yugoslavia'}
+    for c in CATS:
+        pairs = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8')).get(c.id)
+        if not pairs: continue
+        idx = {}; bylast = collections.defaultdict(set); firsts = collections.defaultdict(set)
+        for k, e in c.e.items():
+            for n in [e[0]] + e[2:]:
+                idx.setdefault(key(n), k); tt = _toks(n)
+                if len(tt) > 1:
+                    firsts[k].add(tt[0])
+                    for w in tt[1:]: bylast[w].add(k)
+        for title, shown in pairs:
+            if title in regions or shown in regions: continue
+            forms = [x for x in dict.fromkeys([title, shown]) if len(x.split()) > 1]
+            k = next((idx[key(x)] for x in forms if key(x) in idx), None)
+            if k is None:   # garbled accents ("Flix Snchez"), married/legal names ("Grete Andersen-Waitz"), short forms ("Seb Coe")
+                cands = set()
+                for x in forms:
+                    for v in (x, _ascii_only(x), _norm(x)):
+                        tt = _toks(v)
+                        if len(tt) < 2: continue
+                        for kk in bylast.get(tt[-1], ()):
+                            if any(f.startswith(tt[0][:3]) or tt[0].startswith(f[:3]) for f in firsts[kk]): cands.add(kk)
+                if not cands:   # transliterations: "Yuriy Sedykh" = "Yuriy Siedykh", "Myer Prinstein" = "Meyer Prinstein"
+                    import difflib
+                    R = lambda x, y: difflib.SequenceMatcher(None, x, y).ratio()
+                    for x in forms:
+                        tt = _toks(_norm(x))
+                        if len(tt) < 2: continue
+                        for kk, e in c.e.items():
+                            for f in (_toks(_norm(n)) for n in [e[0]] + e[2:]):
+                                if len(f) > 1 and (f[0][:3] == tt[0][:3] and R(f[-1], tt[-1]) > .8 or f[-1] == tt[-1] and R(f[0], tt[0]) > .7):
+                                    cands.add(kk); break
+                if len(cands) == 1:
+                    k = cands.pop()
+                    if _ascii_only(title) == c.e[k][0] != title:   # oly.csv's garbled spelling gives way to the real one
+                        e = c.e[k]; e[0] = title; e[2:] = [a for a in e[2:] if a != title]
+            if k is None:
+                c.add(title, osf.get(key(title), 4), [x for x in forms if x != title]); continue
+            e = c.e[k]
+            if key(title) != key(e[0]):   # show the name Wikipedia uses ("Sebastian Coe", "Ruth Beitia"); keep the old one as an alias
+                old_n = e[0]; e[0] = title; e[2:] = [x for x in e[2:] if key(x) != key(title)] + [old_n]
+            for x in forms:
+                if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
+            for x in forms: idx.setdefault(key(x), k)
+        # Sarah, Dec 9: official medalists only. Drop anyone whose only medals were stripped (not in Wikipedia's current
+        # medalist tables, but struck through there or named on "List of stripped Olympic medals"): Marion Jones, Savinova...
+        W = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8'))
+        official = {key(x) for p_ in pairs for x in p_}
+        gone = {key(x) for x in W.get(c.id + ':stripped', []) + W.get('stripped', [])}
+        for k_ in [k_ for k_, e in c.e.items() if any(key(x) in gone for x in [e[0]] + e[2:]) and not any(key(x) in official for x in [e[0]] + e[2:])]:
+            del c.e[k_]
 # Olympic sports ever + templates
 osp = Cat('oly_sports', 'Olympic history', 'Name a sport that has been on the Olympic program, ever.', 'Including the ones they dropped (tug of war, art competitions).')
 spc = collections.Counter(r['Sport'] for r in oly)

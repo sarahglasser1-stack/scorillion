@@ -1379,9 +1379,11 @@ const LB={
     this.day=g.date;$("lbMsg").textContent="";$("lbMsg").classList.remove("bad");$("lbOpen").hidden=false;this.joined=false;
     const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;
     try{this.draw(await this.rpc("board_top",{d:g.date,me:this.pid()}),g.date)}catch(e){$("lb").hidden=true;$("lbJump").hidden=true;return}
-    // Sarah (Dec 9): pop the username box up 1 second after the end screen opens, once a day, if you're not on the board yet
-    if(!this.joined&&store.get("scorillion_lbpop")!==g.date){const t0=this.t0||0,wait=Math.max(200,1000-(performance.now()-t0));
-      clearTimeout(this._pt);this._pt=setTimeout(()=>{if($("end").hidden||this.joined||this.day!==g.date)return;store.set("scorillion_lbpop",g.date);this.open()},wait)}},
+    // Sarah (Dec 9): pop the username box up after the end screen opens, once a day, if you're not on the board yet
+    // (Sarah, Dec 9 7:19 PM: not while the score is still sliding in) waits for the end screen to finish rising, then 2 more seconds
+    if(!this.joined&&store.get("scorillion_lbpop")!==g.date){clearTimeout(this._pt);const t0=performance.now();
+      const go=()=>{if($("end").hidden||this.joined||this.day!==g.date)return;store.set("scorillion_lbpop",g.date);this.open()};
+      const settle=()=>{if($("end").style.transform&&performance.now()-t0<6000){this._pt=setTimeout(settle,100);return}this._pt=setTimeout(go,2000)};settle()}},
   open(){const d=$("lbPop");$("lbErr").textContent="";if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute("open","");setTimeout(()=>$("lbName").focus(),60)},
   close(){const d=$("lbPop");if(d.close&&d.open)d.close();else d.removeAttribute("open")},
   async join(ev){ev.preventDefault();const m=$("lbErr"),v=$("lbName").value.trim().toLowerCase();m.classList.remove("bad");

@@ -1,0 +1,101 @@
+// Supabase Edge Function "stripe-webhook" (Dec 11, built for Sarah; not live until she releases the archive).
+// Stripe calls this after a purchase, a renewal, a cancellation or a refund. It checks Stripe's signature first
+// (anything unsigned is refused), then records who may play the archive in archive_access / archive_devices.
+// Nothing the browser says counts: the purchase is only real once Stripe tells us here.
+//
+// Deploy with JWT verification OFF (Stripe has no Supabase token; the Stripe signature is the check).
+// Secrets (Supabase > Edge Functions > Secrets, set by Sarah, never pasted anywhere else):
+//   STRIPE_SECRET_KEY      a RESTRICTED key (read Checkout Sessions, Subscriptions, Customers is enough)
+//   STRIPE_WEBHOOK_SECRET  the "whsec_..." signing secret of the webhook endpoint pointing here
+// Stripe events to send: checkout.session.completed, customer.subscription.updated,
+//   customer.subscription.deleted, charge.refunded
+import Stripe from "npm:stripe@17.7.0";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { httpClient: Stripe.createFetchHttpClient() });
+const crypto = Stripe.createSubtleCryptoProvider();
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false },
+});
+
+const iso = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null);
+// newer Stripe API versions keep the period end on the subscription item, older ones on the subscription
+// deno-lint-ignore no-explicit-any
+const periodEnd = (sub: any) => sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end ?? null;
+const ACTIVE = new Set(["active", "trialing", "past_due"]);   // past_due: Stripe is still retrying the card
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("POST only", { status: 405 });
+  const sig = req.headers.get("Stripe-Signature");
+  const raw = await req.text();
+  let event: Stripe.Event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(raw, sig ?? "", Deno.env.get("STRIPE_WEBHOOK_SECRET")!, undefined, crypto);
+  } catch (_e) {
+    return new Response("bad signature", { status: 400 });
+  }
+  // once per event, even when Stripe retries
+  const { error: dup } = await db.from("stripe_events").insert({ id: event.id, type: event.type });
+  if (dup?.code === "23505") return new Response("already handled", { status: 200 });
+  if (dup) return new Response("db error", { status: 500 });   // Stripe retries later
+
+  try {
+    await handle(event);
+  } catch (e) {
+    await db.from("stripe_events").delete().eq("id", event.id);   // let Stripe's retry run it again
+    console.error(event.type, e);
+    return new Response("error", { status: 500 });
+  }
+  return new Response("ok", { status: 200 });
+});
+
+async function handle(event: Stripe.Event) {
+  switch (event.type) {
+    case "checkout.session.completed": {
+      const s = event.data.object as Stripe.Checkout.Session;
+      if (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") return;
+      const email = (s.customer_details?.email ?? s.customer_email ?? "").toLowerCase().trim();
+      if (!email) throw new Error("no email on session " + s.id);
+      const customer = typeof s.customer === "string" ? s.customer : s.customer?.id ?? null;
+      let row: { kind: "once" | "sub"; active_until: string | null };
+      if (s.mode === "subscription" && s.subscription) {
+        const sub = await stripe.subscriptions.retrieve(typeof s.subscription === "string" ? s.subscription : s.subscription.id);
+        row = { kind: "sub", active_until: iso(periodEnd(sub)) };
+      } else {
+        row = { kind: "once", active_until: null };   // one-time unlock: forever
+      }
+      // keep a forever unlock if this email already has one
+      const { data: had } = await db.from("archive_access").select("kind, active_until").eq("email", email).maybeSingle();
+      if (had && had.kind === "once" && had.active_until === null) row = { kind: "once", active_until: null };
+      const { error } = await db.from("archive_access").upsert({ email, stripe_customer: customer, ...row, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      // the device that paid (the page puts its anonymous player id in the Payment Link as client_reference_id)
+      const pid = s.client_reference_id ?? "";
+      if (pid.length >= 8 && pid.length <= 64) await db.from("archive_devices").upsert({ player: pid, email });
+      // a login for this email, so a sign-in link can restore the archive on a new device (public sign-ups stay off)
+      const { error: uerr } = await db.auth.admin.createUser({ email, email_confirm: true });
+      if (uerr && !/already|exists|registered/i.test(uerr.message)) console.error("createUser", uerr.message);
+      return;
+    }
+    case "customer.subscription.updated":
+    case "customer.subscription.deleted": {
+      const sub = event.data.object as Stripe.Subscription;
+      const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+      const until = event.type === "customer.subscription.deleted" || !ACTIVE.has(sub.status)
+        ? new Date().toISOString() : iso(periodEnd(sub));
+      await db.from("archive_access").update({ active_until: until, updated_at: new Date().toISOString() })
+        .eq("stripe_customer", customer).eq("kind", "sub");
+      return;
+    }
+    case "charge.refunded": {
+      const c = event.data.object as Stripe.Charge;
+      if (!c.refunded) return;   // partial refund: keep access
+      const customer = typeof c.customer === "string" ? c.customer : c.customer?.id ?? null;
+      const email = (c.billing_details?.email ?? c.receipt_email ?? "").toLowerCase();
+      const q = db.from("archive_access").update({ active_until: new Date().toISOString(), updated_at: new Date().toISOString() });
+      if (customer) await q.eq("stripe_customer", customer);
+      else if (email) await q.eq("email", email);
+      return;
+    }
+  }
+}

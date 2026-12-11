@@ -1387,7 +1387,7 @@ async function startRound(){
   const risen=new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion: reduce)").matches?0:850));
   $("qNum").textContent=p.label.toUpperCase();
   $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers fly higher\u00a0▲";
-  pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=`PROMPT ${G.round+1} OF ${ROUNDS}`;
+  pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=G.mode==="archive"?`ARCHIVE #${G.num} · ${G.round+1} OF ${ROUNDS}`:`PROMPT ${G.round+1} OF ${ROUNDS}`;
   $("pill").hidden=true; pending=null; pendingAs=null;
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }

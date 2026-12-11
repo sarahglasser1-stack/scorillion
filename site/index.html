@@ -873,6 +873,12 @@ function judge(idx,input,noNick){
   // one generic club word ("united", "city", "real") names no club in particular
   if(toks.length===1&&idx.things&&k.length>=4&&(idx.teamNames||!/^(united|city|town|rovers|athletic|wanderers|county|albion|real|sporting|olympique|dynamo|dinamo|club|stars|star|sports|sport)$/.test(k))){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length)return {type:"hit",e:firstOf(l)}}
+  // a rare last name alone (Sarah, Dec 10): "siakam" asks "did you mean Pascal Siakam?", "smith" never does. Only when 30 or
+  // fewer athletes share it, the best-known one (data/lastnames.json, Wikipedia reads) is the one answer here with that
+  // surname, and that answer is well known on this question: "trout" on pitchers is Mike Trout's, not Dizzy Trout's.
+  if(toks.length===1&&!idx.things&&!idx.byFirst.has(k)&&!NICKS[k]&&typeof LASTN!=="undefined"&&LASTN&&LASTN[k]&&idx.byLast.has(k)){const l=[...new Set(idx.byLast.get(k))];
+    const sp=LASTN[k].slice(2).find(x=>x.startsWith(idx.sport+":")),who=sp?sp.slice(sp.indexOf(":")+1):LASTN[k][1];
+    if(who&&l.length===1&&l[0].t<=2&&keyOf(l[0].n)===keyOf(who))return {type:"suggest",e:l[0]}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
   // last name spot on, first name way off ("darren smythe"): did you mean Durham Smythe? (Sarah, Dec 7). Several with that last name: check the first name
   if(toks.length>=2&&!idx.things&&toks[toks.length-1].length>=4&&idx.byLast.has(toks[toks.length-1])){
@@ -1010,13 +1016,13 @@ const PUSH=(()=>{
   return api;
 })();
 /* ================= DATA ================= */
-let INDEX=null; const cache=new Map();
+let INDEX=null, LASTN=null; const cache=new Map();
 async function getJSON(path){
   const get=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
   if(APP.native) return get(APP.live+path).catch(()=>get(path));
   return get(path);
 }
-async function loadIndex(){ INDEX=await getJSON("data/index.json"); }
+async function loadIndex(){ INDEX=await getJSON("data/index.json"); getJSON("data/lastnames.json").then(d=>{LASTN=d}).catch(()=>{}); }
 async function loadPrompt(p){
   const id=p.kind==="cat"?"c_"+p.id:"f_"+p.fam;
   if(!cache.has(id)) cache.set(id, getJSON("data/"+id+".json"));
@@ -1326,7 +1332,7 @@ async function startRound(){
   const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
   if(p.no1){const nk=p.no1.split("|").map(keyOf); entries=entries.filter(x=>!nk.includes(keyOf(x.n)))}   // the No. 1 pick names the draft, so it doesn't count
-  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.pid=p.id; G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
+  G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.pid=p.id; G.idx.sport=((p.kind==="cat"?INDEX.cats.find(c=>c.id===p.id):(INDEX.fams||[]).find(f=>f.fam===p.fam))||{}).s; G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
   inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);
   G.t0=performance.now(); G.log=[];

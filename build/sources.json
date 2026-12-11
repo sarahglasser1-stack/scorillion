@@ -32,5 +32,11 @@
  "moment": "hand: rebuild from a real source before its next day",
  "action": "hand: rebuild from a real source before its next day",
  "cue": "hand: rebuild from a real source before its next day",
- "worldclubs": "hand: rebuild from a real source before its next day"
+ "worldclubs": "hand: rebuild from a real source before its next day",
+ "nfl_college": "nflverse players.csv (data/nfl_players.csv): college_name, 1974 onwards",
+ "n_w180": "nflverse players.csv (data/nfl_players.csv): listed weight",
+ "n_pres": "nflverse players.csv (data/nfl_players.csv): last name, matched to Wikipedia 'List of presidents of the United States' (build/wiki_presidents.py)",
+ "n_color": "nflverse players.csv (data/nfl_players.csv): last name, matched to the 11 basic English color terms (Berlin and Kay)",
+ "n_age35": "nflverse players.csv (data/nfl_players.csv): birth date and last season",
+ "n_age21": "nflverse players.csv (data/nfl_players.csv): birth date and first season"
 }

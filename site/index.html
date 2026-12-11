@@ -463,7 +463,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <button id="mBox">BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
-  <button id="mAbout">ABOUT</button>
 </nav>
 <!-- lives outside #end so ENTER USERNAME works from menu > LEADERBOARD on any screen (Sarah, Dec 10) -->
 <dialog class="lb-pop" id="lbPop" aria-labelledby="lbPopH">
@@ -513,7 +512,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <ol class="me-games" id="meGames"></ol>
     <p class="dim">streaks count days in a row, new game at midnight ET. everything here lives in this browser, so no login. a new phone or a private window starts fresh.</p>
     <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
-    <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button><a href="about.html#how-to-play">HOW TO PLAY</a></div>
+    <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
   </div>
 </section>
 
@@ -1647,7 +1646,7 @@ document.querySelectorAll(".pgX").forEach(b=>b.onclick=closePage);
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{if(history.state&&history.state.pg)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}setTimeout(()=>$("playDaily").click(),60)});
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
-$("mAbout").onclick=()=>{location.href="about.html"};
+
 $("mMe").onclick=()=>go("my-scorillion");
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.

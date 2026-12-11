@@ -696,6 +696,14 @@ const easyOK=(p,d)=>{
 };
 // From LADDER_FROM on: steps of the same stat (100-yard game, 150-yard game...) sit at least LADDER_GAP days apart
 const LADDER_FROM=21, LADDER_GAP=14;
+// Sarah, Dec 11: the "rare" kinds (Olympics, championships/titles, soccer teams) never land on back-to-back days.
+// From RARE_FROM the rotation enforces it; days before that were fixed by hand swaps (SLATE_EDIT 10-19).
+const RARE_FROM=21;
+const rareG=p=>{if(!p)return null;const id=p.kind==="fam"?p.fam:p.id;
+  if(p.s==="olympics"||/^oly_/.test(id))return "oly";
+  if(/(champ|ring|^n_sb|sbteam|wc_win|fmvp|finalcoach|_finals$|mlb_ws|bowlwin|bowl10|r_wshof|r_sbhof)/.test(id))return "title";
+  if(/^(club_alltime|epl_alltime|epl_team|wc_team|pl_city)$/.test(id))return "club";
+  return null};
 // Sarah (Dec 7): a broad prompt never comes back as-is; after 4+ weeks it returns as a slight variation (vr) of itself.
 // Parent <-> variation sit VAR_GAP days apart, two variations of the same parent LADDER_GAP apart.
 const VAR_GAP=28;
@@ -1134,13 +1142,13 @@ function slateFor(day){
   const BIG=new Set(["basketball","football","baseball","soccer","olympics","athletes"]);
   const lastId={}, lastGrp={}, uses={}; let out=null;
   const famN={}, famV={}; for(const p of every) if(p.kind==="cat"){famN[p.fam]=(famN[p.fam]||0)+1; if(p.vr) famV[p.fam]=1}
-  const lastVr={};
+  const lastVr={}, byId={}; for(const p of every) byId[p.id]=p; let prevRare=new Set();
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
     const all=every.filter(p=>p.d<=d&&!draftCut(p,d)&&!pairCut(p,d)&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
     const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
-    const fams=new Set(),s=[];let nf=0;
+    const fams=new Set(),s=[];let nf=0; const minUse=Math.min(...q.map(p=>uses[p.id]||0));
     const CAP=capFor(d), grp=p=>mix&&CAP[p.s]&&p.kind==="fam"?p.fam:grp0(p);       // mix days: two different NFL templates may share a game
     const fits=(p,lv)=>{
       const sp=s.map(x=>x.s), n=sp.filter(x=>x===p.s).length, last=sp[sp.length-1];
@@ -1153,6 +1161,8 @@ function slateFor(day){
       if(lv<2&&!BIG.has(p.s)&&sp.filter(x=>!BIG.has(x)).length>=2) return false; // 5+ of 7 from the big five
       if((p.s==="niche"||p.s==="motor")&&sp.some(x=>x==="niche"||x==="motor")) return false;
       }
+      if(d>=RARE_FROM&&lv<3&&prevRare.has(rareG(p))) return false;
+      if(d>=RARE_FROM&&lv<3&&(uses[p.id]||0)>minUse) return false;   // ...but never by bringing back a prompt that already played   // no Olympics / titles / soccer-team prompts on back-to-back days
       if(fams.has(grp(p))||fams.has(p.fam)) return false;            // never two of a kind in one game
       const team=x=>x.kind==="fam"&&/(_team|draftteam)$/.test(x.fam);
       if(team(p)&&lv<3&&s.some(team)) return false;                  // "played for the X" is hard: one per game
@@ -1170,6 +1180,7 @@ function slateFor(day){
     }
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
     for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{})){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
+    {const sw=(SLATE_EDIT[d]||{}).swap||{};prevRare=new Set(s.map(p=>sw[p.id]?byId[sw[p.id]]:p).map(rareG).filter(Boolean))}
     // easiest first, hardest last, still never the same sport twice in a row
     const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const byW=s.slice().sort((a,b)=>W(b)-W(a)), rest=d>=ORDER2_FROM&&byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW, ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
@@ -1194,14 +1205,16 @@ const SLATE_EDIT={
   7:{swap:{"epl_decade:2000s":"pl_deb00","nba_drdec:2020s":"nba_conf:NBA Eastern Conference","h_ppg15":"h_champ"},order:["h_champ","mlb_alltime:Cubs","f_rec150","nba_conf:NBA Eastern Conference","nfl_ol","pl_deb00","a_fmvp"]},   // Sarah, Dec 11: champions first   // Dec 11: the 15-ppg list used this season's average for active players; rings instead until it is rebuilt from career stats
   8:{swap:{"oly_sport:boxing":"oly_ball","h_s6":"hn_s6","epl_decade:2010s":"cfb_bowlwin","nfl_posdec:wide receiver who debuted in the 2020s":"n_short"}},   // Dec 11 (Sarah, cards): ball-sport Olympians for never-medaled (saved for later), bowl winners for the PL decade   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle","nfl_college:Tennessee":"nfl_posdec:wide receiver who debuted in the 2020s"}},   // Dec 11 (Sarah): height question moved up to Dec 12, its WRs here
-  10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la"}},
+  10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad75"}},   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
   11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7"},order:["wc_3","hn_b7","nfl_college:Florida","hn_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)"}},   // Sarah, Dec 10: no "both" pairs
   13:{swap:{"h_pr2020":"hn_pr2020"}},
   14:{swap:{"nfl_class:2010":"nfl_div:NFC East"}},
   15:{swap:{"nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
+  16:{swap:{"oly_sport:athletics":"f1_pod"}},   // Dec 11: athletics repeated Dec 10's track and field, and Dec 19 is Olympic too
   17:{swap:{"h_15yr":"hn_15yr","nfl_college:Alabama":"nfl_college:Tennessee"}},
-  19:{swap:{"h_t8":"hn_t8"}},
+  18:{swap:{"epl_team:Arsenal":"s_clubs4"}},   // Dec 11: no soccer-team prompts on back-to-back days (Liverpool Dec 21, Spain Dec 23)
+  19:{swap:{"h_t8":"hn_t8","brands":"oly_sport:gymnastics"}},
   20:{swap:{"h_p35":"hn_p35","h_p30r15":"hn_p30r15"}},
 };
 function editSlate(s,day,every){const E=SLATE_EDIT[day]; if(!E) return s;

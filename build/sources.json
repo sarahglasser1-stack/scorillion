@@ -79,5 +79,8 @@
  "r_asnoring": "NBA champions (Wikipedia NBA Finals rosters, h_champ) x NBA All-Stars (nba list), set difference",
  "r_wshof": "World Series rosters (Lahman + MLB, mlb_ws) x Baseball Hall of Fame (b_hof)",
  "r_sbhof": "Super Bowl winners (n_sbwin) x Pro Football Hall of Fame (n_hof)",
- "r_stad75": "Wikipedia 'List of stadiums by capacity' (build/wiki_stadium_cap.py), 75,000+"
+ "r_stad75": "Wikipedia 'List of stadiums by capacity' (build/wiki_stadium_cap.py), 75,000+",
+ "cfb_d1": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)",
+ "cfb_d2": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)",
+ "cfb_d3": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)"
 }

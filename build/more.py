@@ -1938,10 +1938,48 @@ def add(g):
                  'Current FBS schools, all-time bowl wins.', w10, min(w10, key=lambda k: games[k]))
         team_cat('cfb_champ', 'National champs', 'Name a school with a major college football national title (1869 through the 2025 season).',
                  'Any title from a major NCAA-listed selector, or one the school claims.', [{'Miami (FL)': 'Miami (Florida)'}.get(x, x) for x in CFBW['champs']], 'Centre')
+    # Questions with a rule built in (Sarah, Dec 11, from Krillion): an inclusion or exclusion between two sourced lists,
+    # or a size cutoff. Each list keeps its own source; tiers take the better-known of the two.
+    allc2 = {c.id: c for c in CATS + new}
+    def both(cid, lab, q, hint, a_id, b_id, keep, fam=None, warm=()):
+        A, B = allc2.get(a_id), allc2.get(b_id)
+        if not A or not B: return
+        bk = {key(x) for e in B.e.values() for x in [e[0]] + [y for y in e[2:] if isinstance(y, str)]}
+        c = Cat(cid, lab, q, hint, fam=fam)
+        for k_, e in A.e.items():
+            inb = any(key(x) in bk for x in [e[0]] + [y for y in e[2:] if isinstance(y, str)])
+            if inb == keep:
+                be = B.e.get(k_)
+                c.add(e[0], min(e[1], be[1]) if be else e[1], [y for y in e[2:] if isinstance(y, str)])
+        for n_ in warm:
+            if key(n_) in c.e: c.e[key(n_)][1] = 0
+        c.min, c.known = 50, 3
+        new.append(c)
+    both('r_ringnoas', 'Role players', 'Name an NBA champion who never made an All-Star team (1947-2026).', 'Won a title, zero All-Star selections.',
+         'h_champ', 'nba', False, warm=['Robert Horry', 'Derek Fisher', 'Steve Kerr', 'Andre Iguodala', 'Danny Green', 'Kevon Looney'])
+    both('r_asnoring', 'Ringless', 'Name an NBA All-Star who never won an NBA title (1951-2026 All-Star Games).', 'At least one All-Star selection, zero championships.',
+         'nba', 'h_champ', False, warm=['Charles Barkley', 'Karl Malone', 'John Stockton', 'Patrick Ewing', 'Allen Iverson', 'Chris Paul', 'Reggie Miller'])
+    both('r_wshof', 'Rings and plaques', 'Name a World Series champion who is in the Baseball Hall of Fame.', 'On a title team (1903 to now) and inducted as a player.',
+         'mlb_ws', 'b_hof', True, warm=['Babe Ruth', 'Derek Jeter', 'Mariano Rivera', 'Lou Gehrig', 'Mickey Mantle', 'David Ortiz'])
+    both('r_sbhof', 'Rings and plaques', 'Name a Super Bowl champion who is in the Pro Football Hall of Fame (1966-2025 seasons).', 'Won a Super Bowl as a player and inducted.',
+         'n_sbwin', 'n_hof', True, warm=['Joe Montana', 'Jerry Rice', 'Peyton Manning', 'Terry Bradshaw', 'Emmitt Smith', 'Troy Aikman'])
+    SCAP = json.load(open(D + 'stadium_capacity.json', encoding='utf-8')) if os.path.exists(D + 'stadium_capacity.json') else None
+    vc = allc2.get('venue')
+    if SCAP and vc:
+        vk = {key(x): e for e in vc.e.values() for x in [e[0]] + [y for y in e[2:] if isinstance(y, str)]}
+        c = Cat('r_stad75', 'Big houses', 'Name a stadium that seats 75,000 or more.', "Any sport, any country, by Wikipedia's list of stadiums by capacity.")
+        for shown, art, cap in SCAP:
+            if cap < 75000: continue
+            art_ = re.sub(r'\s*\([^)]*\)$', '', art)
+            ve = vk.get(key(shown)) or vk.get(key(art_))
+            al = [x for x in {shown, art_} | set(y for y in (ve[2:] if ve else []) if isinstance(y, str)) if x != (ve[0] if ve else shown)]
+            c.add(ve[0] if ve else shown, ve[1] if ve else 3, al)
+        c.min, c.known = 50, 3
+        new.append(c)
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
-         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ n_sbwin n_sbapp n_sbring2 nfl_sbteam', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
+         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof',
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

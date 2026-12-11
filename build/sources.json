@@ -74,5 +74,10 @@
  "n_sbwin": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
  "n_sbapp": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
  "n_sbring2": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
- "nfl_sbteam": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)"
+ "nfl_sbteam": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
+ "r_ringnoas": "NBA champions (Wikipedia NBA Finals rosters, h_champ) x NBA All-Stars (nba list), set difference",
+ "r_asnoring": "NBA champions (Wikipedia NBA Finals rosters, h_champ) x NBA All-Stars (nba list), set difference",
+ "r_wshof": "World Series rosters (Lahman + MLB, mlb_ws) x Baseball Hall of Fame (b_hof)",
+ "r_sbhof": "Super Bowl winners (n_sbwin) x Pro Football Hall of Fame (n_hof)",
+ "r_stad75": "Wikipedia 'List of stadiums by capacity' (build/wiki_stadium_cap.py), 75,000+"
 }

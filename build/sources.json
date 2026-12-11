@@ -82,5 +82,6 @@
  "r_stad75": "Wikipedia 'List of stadiums by capacity' (build/wiki_stadium_cap.py), 75,000+",
  "cfb_d1": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)",
  "cfb_d2": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)",
- "cfb_d3": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)"
+ "cfb_d3": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py)",
+ "oly_ball": "Olympedia via KeithGalli/Olympics-Dataset results.csv + bios.csv (1896-Beijing 2022, Youth Games excluded) + Wikipedia '<sport> players at the 2024 Summer Olympics' categories (build/oly_ball.py)"
 }

@@ -649,7 +649,7 @@ const MIX_CAP={football:3,basketball:3,baseball:1};
 // slot only uses broadly known prompts, and decade/draft-class prompts start at 1980/2000.
 const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
-  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed"]);
+  "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed","oly_ball"]);
 // From day 21 the "other" slot also takes these, so 100 days pass without an exact repeat (Sarah's goal; hockey kept to a few)
 const OTHER_OK21=new Set(["booth","moment","suits","a_finalcoach","oly_winter","oly_5med","oly_3gold","wteams","f1_pod","k_ht","k_g","k_hof"]);
 const OTHER_FAM21={oly_sport:v=>["alpine skiing","speed skating","diving","wrestling","cycling","fencing"].includes(v), oly_games:()=>true,
@@ -1192,7 +1192,7 @@ const SLATE_EDIT={
   5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},
   6:{swap:{"wnba_alltime:Las Vegas Aces":"city_lv","nfl_decade:1990s":"k_p300"}},   // Sarah, Dec 9: hockey instead of NFL 1990s
   7:{swap:{"epl_decade:2000s":"pl_deb00","nba_drdec:2020s":"nba_conf:NBA Eastern Conference","h_ppg15":"h_champ"},order:["h_champ","mlb_alltime:Cubs","f_rec150","nba_conf:NBA Eastern Conference","nfl_ol","pl_deb00","a_fmvp"]},   // Sarah, Dec 11: champions first   // Dec 11: the 15-ppg list used this season's average for active players; rings instead until it is rebuilt from career stats
-  8:{swap:{"oly_sport:boxing":"oly_nomed","h_s6":"hn_s6"}},   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
+  8:{swap:{"oly_sport:boxing":"oly_ball","h_s6":"hn_s6","epl_decade:2010s":"cfb_bowlwin"}},   // Dec 11 (Sarah, cards): ball-sport Olympians for never-medaled (saved for later), bowl winners for the PL decade   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle"}},
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la"}},
   11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7"},order:["wc_3","hn_b7","nfl_college:Florida","hn_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},

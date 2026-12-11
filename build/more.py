@@ -1701,7 +1701,8 @@ def add(g):
         won = later | {key(n) for n in ON['medaled']}
         nm = {}
         for n in ON['nomed']:
-            if key(n) not in later: nm.setdefault(key(n), (n, g['oalts'](n)))
+            # a name shared with any medalist doesn't count (Dec 11, Sarah: "Muhammad Ali" passed via a 2016 namesake), nor the lone "China"
+            if key(n) not in won and n != 'China': nm.setdefault(key(n), (n, [a_ for a_ in g['oalts'](n) if key(a_) not in won]))
         junk = re.compile(r'\d{4}|season|team|national|squad|competition|tournament|championship', re.I)
         for games, names in json.load(open(D + 'oly_competitors_recent.json', encoding='utf-8')).items():
             for n in names:
@@ -1715,6 +1716,17 @@ def add(g):
             elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', 'oly_nomed', n)
         for n, al in {'Eddie Edwards': ['Eddie the Eagle'], 'Mary Decker-Slaney': ['Mary Decker', 'Mary Slaney'], 'Eric Moussambani': ['Eric the Eel']}.items():
             if key(n) in c_.e: c_.e[key(n)] += [a for a in al if a not in c_.e[key(n)]]
+        new.append(c_)
+    # Olympians who played a ball sport (Sarah, Dec 11): Olympedia 1896 to Beijing 2022 + Paris 2024 Wikipedia categories (build/oly_ball.py)
+    if os.path.exists(D + 'oly_ball.json'):
+        c_ = Cat('oly_ball', 'Olympians', 'Name an Olympian who played a ball sport (1896-2024 Games).',
+                 'Football, basketball, volleyball, handball, water polo, field hockey, tennis, table tennis, golf, rugby, baseball, softball, polo and more. Not badminton or ice hockey.', fam='oly_ball')
+        for n, sps in json.load(open(D + 'oly_ball.json', encoding='utf-8'))['people']: c_.add(n, btier(n), g['oalts'](n))
+        for n in ['LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Lionel Messi', 'Neymar', 'Serena Williams',
+                  'Roger Federer', 'Rafael Nadal', 'Novak Djokovic', 'Andy Murray', 'Venus Williams', 'Rory McIlroy', 'Scottie Scheffler', 'Mark McGwire',
+                  'Alex Morgan', 'Megan Rapinoe', 'Abby Wambach', 'Mia Hamm', 'Diana Taurasi', 'Sue Bird', 'Kerri Walsh Jennings', 'Misty May-Treanor']:
+            if key(n) in c_.e: c_.e[key(n)][1] = 0
+            elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', 'oly_ball', n)
         new.append(c_)
 
     # ---------- Sarah, Dec 10: NBA and WNBA are separate games, and "played for both" pairs are out (day 21+) ----------
@@ -2008,4 +2020,4 @@ def add(g):
 
 SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}

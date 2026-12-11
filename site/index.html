@@ -356,10 +356,10 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .lbp .lb-list li.where .nm{color:var(--amber)}
 /* the archive (Sarah, Dec 10): every past game as its own page */
 #archLobby{margin:0}
-/* Sarah, Dec 11: under COPY / SHARE, big and impossible to miss, in its own color (turf green, not the amber of everything else) */
-.btn.arch-cta{width:100%;font-size:24px;padding:16px 18px;margin:2px 0 0;background:var(--turf);color:var(--ink);text-shadow:none;
-  box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep),0 0 30px rgba(79,211,106,.45)}
-.btn.arch-cta:hover{background:#6be283}.btn.arch-cta:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
+/* Sarah, Dec 11: under COPY / SHARE, skinny, no emoji, in its own color (turf green, not the amber of everything else) */
+.btn.arch-cta{width:100%;font-size:16px;padding:7px 14px;margin:2px 0 0;background:var(--turf);color:var(--ink);text-shadow:none;
+  box-shadow:0 0 0 2px var(--ink),0 3px 0 2px var(--turf-deep)}
+.btn.arch-cta:hover{background:#6be283}.btn.arch-cta:active{box-shadow:0 0 0 2px var(--ink),0 1px 0 2px var(--turf-deep)}
 .arch-list{list-style:none;margin:0 0 8px;padding:0}
 .arch-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:14px 8px;border-top:1px solid #1d2747;color:var(--chalk)}
 .arch-list li:first-child button{border-top:0}
@@ -581,7 +581,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="meta">7 prompts · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers fly higher</span></div>
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
-    <button class="btn arch-cta" id="archLobby" hidden>📼 PLAY THE ARCHIVE ▶</button>
+    <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE ▶</button>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>
@@ -642,7 +642,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="btn go" id="copyBtn">COPY RESULT</button>
       <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
-    <button class="btn arch-cta" id="archBtn" hidden>📼 PLAY THE ARCHIVE ▶</button>
+    <button class="btn arch-cta" id="archBtn" hidden>PLAY THE ARCHIVE ▶</button>
     <p id="copied" aria-live="polite"></p>
 
     <div class="sec lb" id="lb" hidden>

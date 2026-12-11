@@ -368,6 +368,7 @@ body.in-end #altPlate{visibility:hidden}
 .arch-pay details summary::before{content:"► ";color:var(--amber)}
 .arch-pay form{display:flex;gap:10px;margin:10px 0 0;flex-wrap:wrap}.arch-pay input{flex:1;min-width:200px;font:inherit;font-size:20px;padding:10px 12px;background:var(--bg);color:var(--chalk);border:2px solid #2a3760}
 .arch-pay .btn.small{width:auto;margin:0;font-size:18px}
+.arch-pay .ap-g{margin:10px 0 4px}.arch-pay .ap-g b{font-family:var(--f-logo);color:var(--chalk)}
 .ap-msg{font-size:17px;color:var(--turf);margin:10px 0 0;min-height:1em}.ap-msg.bad{color:var(--red)}
 .ap-ok{font-size:18px;letter-spacing:.12em;color:var(--turf);margin:-8px 0 18px}
 .lb-pop{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:var(--panel);color:var(--chalk);
@@ -548,7 +549,10 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <p class="ap-p">every past scorillion, same 7 prompts as the day it dropped. a new one gets added every night.</p>
       <div id="archBuy"></div>
       <p class="ap-fine">secure checkout by stripe. no account needed.</p>
-      <details id="archRestore"><summary>ALREADY UNLOCKED? GET A SIGN-IN LINK</summary>
+      <details id="archRestore"><summary>UNLOCKED ON ANOTHER DEVICE?</summary>
+        <p class="ap-fine">sign in with the email you paid with and this device unlocks too.</p>
+        <button type="button" class="btn ghost ap-g" id="archGoogle"><span>SIGN IN WITH GOOGLE</span><b>G</b></button>
+        <p class="ap-fine">or get a sign-in link by email:</p>
         <form id="archRForm"><input id="archEmail" type="email" placeholder="the email you paid with" autocomplete="email" required><button class="btn small" type="submit">SEND LINK</button></form>
         <p class="ap-msg" id="archRMsg" aria-live="polite"></p></details>
     </div>
@@ -1805,7 +1809,7 @@ const ARCH={st:null,
     $("archOk").hidden=!st.paid;if(st.paid)$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
     $("archUnlock").hidden=!!st.paid;
     if(!st.paid){$("archBuy").innerHTML=ARCH_PAY.filter(o=>o.url||!ARCHIVE_ON).map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");
-      if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in link expired. send a new one"}
+      if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}
     const today=gameNumber(),now=new Set(slateFor(today-1+SLATE_SHIFT).map(p=>p.id)),daily=store.get("scorillion-scores")||{},mine=this.results();
@@ -1827,6 +1831,9 @@ const ARCH={st:null,
     if(a){const by=new Map(allPrompts().map(p=>[p.id,p]));setTimeout(()=>renderEnd({mode:"archive",num:n,date:a.date,results:a.results,slate:(a.ids||[]).map(id=>by.get(id))}),60)}
     else setTimeout(()=>startGame("archive",n),60)}};
 $("archBuy").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)ARCH.buy(ARCH_PAY[+b.dataset.i])};
+// Google sign-in (same idea as Krillion's account sign-in, Sarah Dec 11): a paid email gets a login from the webhook, and
+// Supabase links a Google account with that same email to it. Comes back to the page with a token, like the email link.
+$("archGoogle").onclick=()=>{location.href=SUPA.url+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname)};
 // sign-in link to restore the archive on a new device. Only emails that paid have a login (the webhook makes it;
 // public sign-ups stay off), and the answer is the same either way so nobody can test which emails paid.
 $("archRForm").onsubmit=async e=>{e.preventDefault();const m=$("archRMsg"),em=$("archEmail").value.trim().toLowerCase();m.className="ap-msg";

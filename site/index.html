@@ -122,11 +122,18 @@ body.in-end #menu{top:calc(env(safe-area-inset-top,0px) + 64px)}
 #menu button{all:unset;cursor:pointer;padding:10px 18px;font-family:var(--f-px);font-size:22px;letter-spacing:.2em;color:var(--chalk)}
 #menu button:hover,#menu button:focus-visible{background:var(--panel-2);color:var(--amber)}
 #menu button::before{content:"► ";color:var(--amber)}
-#about{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));background:rgba(3,5,12,.82);overflow-y:auto}
-.about-card{width:min(480px,100%);padding:20px 22px 22px;font-size:20px;line-height:1.35}
-.about-card h2{font-family:var(--f-logo);font-weight:400;font-size:clamp(14px,4vw,18px);line-height:1.4;color:var(--amber);text-shadow:2px 2px 0 var(--red);margin:0 0 12px}
-.about-card p{margin:0 0 12px}.about-card .dim{color:var(--dim);font-size:17px}.about-card a{color:var(--amber)}
-.about-card .btn{margin-top:6px;width:100%}
+/* menu pages (Sarah, Dec 10: every menu item is its own page, with its own #link so back works) */
+.pg p,.pg li{font-size:21px;line-height:1.4}.pg p{margin:0 0 16px}.pg .dim{color:var(--dim);font-size:18px}.pg a{color:var(--amber)}
+.pg ul{margin:0 0 18px;padding-left:22px}.pg li{margin:0 0 8px}
+.pg .btn,.pg .btn.go{display:block;box-sizing:border-box;width:calc(100% - 12px);margin:8px 6px 14px}.pg .btn[hidden]{display:none}
+.pg-links{display:flex;flex-direction:column;gap:4px;margin:26px 0 0}
+.pg-links button,.pg-links a{all:unset;cursor:pointer;font-size:22px;letter-spacing:.18em;color:var(--chalk);padding:8px 0}
+.pg-links button::before,.pg-links a::before{content:"► ";color:var(--amber)}.pg-links button:hover,.pg-links a:hover{color:var(--amber)}
+.pg .ladder{margin:6px 0 18px}
+.pg-state{font-family:var(--f-logo);font-size:clamp(16px,4.4vw,22px);color:var(--turf);text-shadow:2px 2px 0 #0b3a14;margin:0 0 18px}.pg-state.off{color:var(--dim);text-shadow:none}
+.pg-links+.btn{margin-top:28px}
+.pg .lbp-h{margin:28px 0 12px}
+.pg .steps{list-style:none;padding:0}.pg .steps b{color:var(--amber)}
 
 /* ---------- panels ---------- */
 .ring{background:var(--panel);
@@ -291,12 +298,12 @@ body.in-end #altPlate{visibility:hidden}
 /* daily leaderboard (end screen) */
 .btn.lb-cta{width:100%;font-size:22px;color:var(--amber);white-space:normal;line-height:1.2}
 /* full leaderboard page (Sarah, Dec 10) */
-#lbPage{position:fixed;inset:0;z-index:6;overflow-y:auto;background:radial-gradient(1200px 600px at 50% -200px,#0c1433,var(--bg));-webkit-overflow-scrolling:touch}
+#lbPage,.page{position:fixed;inset:0;z-index:6;overflow-y:auto;background:radial-gradient(1200px 600px at 50% -200px,#0c1433,var(--bg));-webkit-overflow-scrolling:touch}
 .lbp-bar{position:sticky;top:0;z-index:1;height:calc(env(safe-area-inset-top,0px) + 128px);background:linear-gradient(#060a16 78%,rgba(6,10,22,0))}
 .lbp-bar .lb-x{top:calc(env(safe-area-inset-top,0px) + 80px);right:max(14px,calc(50% - 300px))}
 .lbp{position:relative;max-width:620px;margin:0 auto;padding:4px 18px 60px}
 #lbPageNear li .r{color:var(--faint)}
-#lbPageH{font-family:var(--f-logo);font-weight:400;font-size:clamp(20px,5.4vw,30px);line-height:1.3;color:var(--amber);text-shadow:2px 2px 0 var(--red),4px 4px 0 var(--red),6px 6px 0 #3a0d12;margin:0 0 10px}
+#lbPageH,.page h2{font-family:var(--f-logo);font-weight:400;font-size:clamp(20px,5.4vw,30px);line-height:1.3;color:var(--amber);text-shadow:2px 2px 0 var(--red),4px 4px 0 var(--red),6px 6px 0 #3a0d12;margin:0 0 10px}
 .lbp-sub{font-size:18px;letter-spacing:.16em;color:var(--dim);margin:0 0 22px}
 .lbp-you{background:var(--panel);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 22px rgba(255,200,58,.25);padding:16px 18px;margin:0 6px 30px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}
 .lbp-you .k{font-size:17px;letter-spacing:.2em;color:var(--dim);grid-column:1/-1}
@@ -435,7 +442,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   </form>
 </dialog>
 <section id="lbPage" hidden aria-labelledby="lbPageH">
-  <div class="lbp-bar"><button type="button" class="lb-x" id="lbPageX" aria-label="close">✕</button></div>
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" id="lbPageX" aria-label="close">✕</button></div>
   <div class="lbp">
     <h2 id="lbPageH">🏆 LEADERBOARD</h2>
     <p class="lbp-sub" id="lbPageSub">RESETS 12 AM ET</p>
@@ -449,18 +456,39 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p class="lbp-note">resets at midnight et · new game, new board</p>
   </div>
 </section>
-<div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutH">
-  <div class="ring about-card">
+<section class="page" id="aboutPage" hidden aria-labelledby="aboutH">
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
+  <div class="lbp pg">
     <h2 id="aboutH">ABOUT SCORILLION</h2>
     <p>the daily sports trivia game for real ball knowers.</p>
     <p>7 prompts. 25 seconds each. same for everyone.</p>
     <p>every prompt has hundreds of right answers. say what everybody says and you barely leave the ground. name the deep cut nobody thought of and you're in orbit. 🐐</p>
     <p>new game every night at midnight ET.</p>
+    <h3 class="lbp-h" id="howH">HOW TO PLAY</h3>
+    <p>Seven prompts a day, same for everyone. You get 25 seconds and one answer per prompt.</p>
+    <ul>
+      <li>Every prompt has hundreds, often thousands, of right answers.</li>
+      <li>The answer everybody says is a warm-up and barely moves the ball. The one nobody thought of sends it into orbit.</li>
+      <li>First and last name. Typos get a "did you mean", and nicknames like SGA or Megatron count.</li>
+      <li>Wrong guesses just bounce. Keep firing until the clock hits zero.</li>
+    </ul>
+    <h3 class="lbp-h">THE LADDER</h3>
+    <div class="ladder" id="ladder"></div>
+    <p class="dim">every answer comes from real databases (every NBA, NFL and MLB player, World Cup squad, Olympic medalist and F1 grid). rarity comes from how often people actually read about each answer, so the names everyone knows are warm-ups and the deep cuts climb. each prompt has exactly one 🐐 one in a scorillion: a deep cut real fans can still land.</p>
     <p class="dim">found a bug or a wrong answer? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">find us @scorillion</a></p>
     <p class="dim">Personal project. Not affiliated with Underdog</p>
-    <button class="btn" id="aboutClose">GOT IT</button>
+    <div class="pg-links"><a href="box.html">BOX SCORE</a><button type="button" data-go="leaderboard">LEADERBOARD</button><a href="privacy.html">PRIVACY</a></div>
+    <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
   </div>
-</div>
+</section>
+<section class="page" id="remindPage" hidden aria-labelledby="remindH">
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
+  <div class="lbp pg">
+    <h2 id="remindH">🔔 REMINDER</h2>
+    <div id="remindBody"></div>
+    <div class="pg-links"><button type="button" data-go="about">ABOUT + HOW TO PLAY</button><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
+  </div>
+</section>
 
 <!-- LOBBY -->
 <section id="lobby">
@@ -474,18 +502,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     </div>
     <p id="loadNote" aria-live="polite"></p>
     <div>
-      <button class="toggle" id="howBtn" aria-expanded="false">► HOW TO PLAY</button>
-      <div class="ring quiet howto" id="how" hidden>
-        Seven prompts a day, same for everyone. You get 25 seconds and one answer per prompt.
-        <ul>
-          <li>Every prompt has hundreds, often thousands, of right answers.</li>
-          <li>The answer everybody says is a warm-up and barely moves the ball. The one nobody thought of sends it into orbit.</li>
-          <li>First and last name. Typos get a "did you mean", and nicknames like SGA or Megatron count.</li>
-          <li>Wrong guesses just bounce. Keep firing until the clock hits zero.</li>
-        </ul>
-        <div class="ladder" id="ladder"></div>
-        <p style="font-size:15px;color:var(--dim);margin:12px 0 0">every answer comes from real databases (every NBA, NFL and MLB player, World Cup squad, Olympic medalist and F1 grid). rarity comes from how often people actually read about each answer, so the names everyone knows are warm-ups and the deep cuts climb. each prompt has exactly one 🐐 one in a scorillion: a deep cut real fans can still land.</p>
-      </div>
+      <button class="toggle" id="howBtn">► HOW TO PLAY</button>
     </div>
   </div>
 </section>
@@ -898,8 +915,26 @@ const PUSH=(()=>{
       }catch(e){return"failed"}
       store.set(ON,1);await api.save();return"on"},
     async turnOff(){store.set(ON,0);try{const s=await current();if(s){await rpc("push_drop",{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}},
-    menu(){if(!ok)return;$("mRemind").hidden=false;label();
-      $("mRemind").onclick=async()=>{if(api.on())await api.turnOff();else{$("mRemind").textContent="REMINDER: …";quiet=(await api.turnOn())==="quiet"}label();if(!$("end").hidden)api.card(null)}},
+    menu(){if(!ok&&!needsHome)return;$("mRemind").hidden=false;if(ok)label();else $("mRemind").textContent="REMINDER";
+      $("mRemind").onclick=()=>go("reminder")},
+    // the reminder page (menu > REMINDER, scorillion.io/#reminder)
+    page(){const el=$("remindBody");
+      if(!ok&&!needsHome){el.innerHTML=`<p>pings work in a web browser on scorillion.io. in the app, turn on notifications in your phone's settings.</p>`;return}
+      if(!ok){el.innerHTML=`<p class="pg-state off">OFF</p><p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+        <p>on iphone, pings only work from the home screen app. takes 10 seconds:</p>
+        <ol class="steps"><li><b>1</b> tap share <b>⍐</b> at the bottom of safari</li><li><b>2</b> tap <b>add to home screen</b></li><li><b>3</b> open scorillion from your home screen, then menu, reminder, turn on</li></ol>`;return}
+      const on=api.on(),den=Notification.permission==="denied";
+      el.innerHTML=`<p class="pg-state ${on?"":"off"}">${on?"ON · 10 AM YOUR TIME":den?"BLOCKED":"OFF"}</p>
+        <p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+        <p class="dim">no pings once you've played that day. one tap to turn it off.</p>
+        ${den?`<p class="dim">your browser has notifications off for scorillion. turn them on in its site settings, then come back here.</p>`:`<button class="btn ${on?"":"go"}" type="button" id="remindTog">${on?"TURN OFF":"TURN ON"}</button>`}
+        <p class="dim" id="remindNote" aria-live="polite"></p>`;
+      const t=$("remindTog");if(t)t.onclick=async()=>{t.textContent="…";
+        if(on)await api.turnOff();else{const r=await api.turnOn();quiet=r==="quiet";
+          if(r!=="on"){api.page();const n=$("remindNote");
+            if(n&&r==="quiet")n.textContent="your browser hid the question in the address bar. click the bell up top, pick allow, then tap turn on again.";
+            if(n&&r==="failed")n.textContent="couldn't turn pings on in this browser. try chrome, or the home screen app.";label();return}}
+        label();api.page();if(!$("end").hidden)api.card(null)}},
     // the card under SHARE/COPY on the end screen of the daily game
     card(g){const el=$("ping");if(g&&g.mode!=="daily"){el.hidden=true;return}
       const nah=store.get(NAH),snoozed=nah&&Date.now()-nah<7*864e5;
@@ -1476,7 +1511,7 @@ const LB={
     try{const r=await this.rpc("board_join",{d:this.day,me:this.pid(),nm:v,st:streak()});
       if(!r||!r.ok){m.textContent=this.why[r&&r.why]||"couldn't add you, try again";m.classList.add("bad");return}
       m.textContent="";store.set("scorillion_lbname",v);this.draw(r,this.day);this.close();
-      openBoard(true)}
+      go("leaderboard",true)}
     catch(e){m.textContent="couldn't add you, try again";m.classList.add("bad")}}};
 $("lbForm").onsubmit=e=>LB.join(e);
 $("lbName").oninput=()=>{$("lbErr").textContent=""};$("lbClose").onclick=()=>LB.close();
@@ -1509,23 +1544,43 @@ function initLobby(){ window._tl=null; tierLines(null);
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
 $("ladder").innerHTML=TIERS.map(t=>`<span>${t.emoji}</span><span style="color:${t.color}">${t.name}</span><span class="p">${t.pts} pts · ${(t.pts*FT_PER_PT).toLocaleString()} ft</span>`).join("")+`<span>${MISS.emoji}</span><span style="color:var(--brick-lit)">BRICK</span><span class="p">0 pts</span>`;
-$("howBtn").onclick=()=>{const h=$("how");h.hidden=!h.hidden;$("howBtn").setAttribute("aria-expanded",String(!h.hidden));$("howBtn").textContent=(h.hidden?"► ":"▼ ")+"HOW TO PLAY"};
+$("howBtn").onclick=()=>go("how-to-play");
 $("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate())renderEnd({mode:"daily",num:s.num,date:s.date,results:s.results});else startGame("daily")};
 $("lobbyBtn").onclick=initLobby; 
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
-$("mHome").onclick=()=>{menuOpen(false);closeBoard();$("about").hidden=true;clearInterval(timer);initLobby()};
-$("mAbout").onclick=()=>{menuOpen(false);closeBoard();$("about").hidden=false;$("aboutClose").focus()};
-if(location.hash==="#about"){$("about").hidden=false;history.replaceState(null,"",location.pathname)}  // ABOUT from the box score page
+/* Pages (Sarah, Dec 10): every menu item is its own full page with its own link (scorillion.io/#about,
+   #how-to-play, #reminder, #leaderboard), so the back button works and each one shows up in Google Analytics.
+   GA4's enhanced measurement sends a page_view on each history change; the page title tells them apart. */
+const PAGES={"about":["aboutPage","About"],"how-to-play":["aboutPage","How to play"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"]};
+const BASE_TITLE=document.title;
+const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:""};
+function route(scrollMe){const pg=pageNow();
+  const on=pg?PAGES[pg][0]:"";for(const k in PAGES)$(PAGES[k][0]).hidden=PAGES[k][0]!==on;
+  document.title=pg?"Scorillion · "+PAGES[pg][1].toLowerCase():BASE_TITLE;
+  if(pg){const el=$(PAGES[pg][0]);el.scrollTop=0;const x=el.querySelector(".lb-x");if(x)x.focus({preventScroll:true});if(pg==="how-to-play")setTimeout(()=>{const h=$("howH");el.scrollTop=Math.max(0,h.offsetTop-140)},30)}
+  document.querySelectorAll("[data-play]").forEach(b=>b.textContent=$("playDaily").textContent);
+  if(pg==="leaderboard")openBoard(scrollMe!==false);
+  if(pg==="reminder")PUSH.page()}
+function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
+  document.title="Scorillion · "+PAGES[pg][1].toLowerCase(); // set before the URL changes so GA4 logs the right title
+  history.pushState({pg:1},"","#"+pg);route(scrollMe)}
+function closePage(){if(!pageNow())return;if(history.state&&history.state.pg)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}}
+window.addEventListener("popstate",()=>route());
+window.addEventListener("hashchange",()=>route());
+document.querySelectorAll(".pgX").forEach(b=>b.onclick=closePage);
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{if(history.state&&history.state.pg)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}setTimeout(()=>$("playDaily").click(),60)});
+$("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
+$("mAbout").onclick=()=>go("about");
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
 // Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.
 // Needs board_page (supabase/leaderboard-page.sql). Until that's run, the page falls back to the top 10 + your own row.
 const LBP={rows:(xs,cls)=>xs.map(([r,n,sc,me,st])=>`<li class="${me?"me":""} ${cls||""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`).join(""),
   next:null,me:false};
-function closeBoard(){$("lbPage").hidden=true}
-async function openBoard(scrollMe){$("about").hidden=true;const P=$("lbPage");P.hidden=false;P.scrollTop=0;
+async function openBoard(scrollMe){const P=$("lbPage");P.scrollTop=0;
   const T=$("lbPageTop"),N=$("lbPageNear"),m=$("lbPageMsg");T.innerHTML=`<li class="empty">loading…</li>`;N.innerHTML="";m.textContent="";
   $("lbPageMe").innerHTML="";$("lbPageJoin").hidden=true;$("lbPageGap").hidden=true;$("lbPageNearH").hidden=true;$("lbPageMore").hidden=true;LBP.next=null;
   $("lbPageSub").textContent=(gameNumber?`GAME #${gameNumber()} · `:"")+"RESETS 12 AM ET";
@@ -1558,16 +1613,13 @@ $("lbPageMore").onclick=async()=>{const btn=$("lbPageMore");if(!LBP.next)return;
   try{const pg=await LB.rpc("board_page",{d:etDate(),me:LB.pid()||"",start:LBP.next,lim:25,sc:null});const rows=pg.rows||[];
     $("lbPageNear").insertAdjacentHTML("beforeend",LBP.rows(rows));LBP.next+=rows.length;btn.hidden=!rows.length||LBP.next>(+pg.n||0)}
   catch(e){}btn.textContent="SHOW MORE ▼"};
-$("lbPageX").onclick=closeBoard;
-$("mLb").onclick=()=>{menuOpen(false);openBoard(true)};
+$("mLb").onclick=()=>go("leaderboard");
 // LEADERBOARD / REMINDER from the box score page's menu (Sarah, Dec 10: same menu on every page)
-if(location.hash==="#leaderboard"){history.replaceState(null,"",location.pathname);setTimeout(()=>openBoard(true),300)}
-if(location.hash==="#reminder"){history.replaceState(null,"",location.pathname);setTimeout(()=>menuOpen(true),300)}
+// a page link opened straight (shared link, or from the box score page's menu)
+if(pageNow())setTimeout(()=>route(true),300);
 $("lbPageJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;LB.open()};
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
-$("aboutClose").onclick=()=>{$("about").hidden=true};
-$("about").onclick=e=>{if(e.target===$("about"))$("about").hidden=true};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuOpen(false);$("about").hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
 $("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};

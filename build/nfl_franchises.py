@@ -50,12 +50,13 @@ if __name__ == '__main__':
     out = collections.defaultdict(set)
     side = collections.defaultdict(lambda: collections.defaultdict(set))   # franchise -> 'O'/'D' -> names (Sarah, Dec 10: offense x team, defense x team)
     first = {}   # franchise -> first season with a roster
+    seasons = collections.defaultdict(lambda: collections.defaultdict(set))   # franchise -> season -> names, Super Bowl era (title prompts, Sarah Dec 11)
     for y in range(1920, THIS_YEAR + 1):
         if y >= 2013:
             for r in csv.DictReader(io.StringIO(curl(NFLV + f'snap_counts/snap_counts_{y}.csv'))):
                 if r['game_type'] != 'SB':
                     for f in franchise(r['team'], y):
-                        out[f].add(r['player'])
+                        out[f].add(r['player']); seasons[f][y].add(r['player'])
                         # snap counts say which side he actually played: offense or defense snaps
                         if float(r.get('offense_snaps') or 0) > 0: side[f]['O'].add(r['player'])
                         if float(r.get('defense_snaps') or 0) > 0: side[f]['D'].add(r['player'])
@@ -64,9 +65,11 @@ if __name__ == '__main__':
                 if r['status'] in ('ACT', 'TRC', 'TRD', 'TRT', 'TRL'):
                     for f in franchise(r['team'], y):
                         out[f].add(r['full_name']); first[f] = min(first.get(f, y), y)
+                        if y >= 1966: seasons[f][y].add(r['full_name'])
                         sd = SIDE.get((r.get('position') or '').upper())
                         if sd: side[f][sd].add(r['full_name'])
     json.dump({k: sorted(v) for k, v in sorted(out.items())}, open(D + 'nfl_franchises.json', 'w'), ensure_ascii=False, indent=0)
     json.dump({k: {'first': first.get(k), 'O': sorted(v['O']), 'D': sorted(v['D'])} for k, v in sorted(side.items())}, open(D + 'nfl_franchise_side.json', 'w'), ensure_ascii=False, indent=0)
+    json.dump({k: {str(y): sorted(n) for y, n in sorted(v.items())} for k, v in sorted(seasons.items())}, open(D + 'nfl_franchise_seasons.json', 'w'), ensure_ascii=False, indent=0)
     print({k: (len(v['O']), len(v['D'])) for k, v in sorted(side.items())})
     print({k: len(v) for k, v in sorted(out.items())})

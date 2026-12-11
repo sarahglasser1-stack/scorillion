@@ -70,5 +70,9 @@
  "cfb_champ": "Wikipedia 'College football national championships in NCAA Division I FBS': major-selector titles by school + claims by school (build/wiki_cfb.py)",
  "nba_college": "NBA.com / WNBA.com player college field + Wikipedia school men's/women's basketball player categories (build/wiki_college_pros.py), names kept only if on the league's player list",
  "wnba_college": "NBA.com / WNBA.com player college field + Wikipedia school men's/women's basketball player categories (build/wiki_college_pros.py), names kept only if on the league's player list",
- "mlb_college": "Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories (build/wiki_college_mlb.py), names kept only if on the MLB all-time list"
+ "mlb_college": "Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories (build/wiki_college_mlb.py), names kept only if on the MLB all-time list",
+ "n_sbwin": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
+ "n_sbapp": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
+ "n_sbring2": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)",
+ "nfl_sbteam": "Wikipedia 'List of Super Bowl champions' (build/wiki_nfl_titles.py) x nflverse season rosters 1966-2012 + snap counts 2013 on (build/nfl_franchises.py)"
 }

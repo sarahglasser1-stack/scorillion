@@ -1815,6 +1815,42 @@ def add(g):
             FAMS.append(dict(fam='nfl_side_' + sd.lower(), label='NFL ' + ('offense' if sd == 'O' else 'defense') + ' by team',
                              q=f'Name {art} {word} player who has played for the {{v}}.', hint='Played on that side of the ball for the franchise.',
                              people=people_of(vv), variants=vv, min=50, known=0))
+    # Super Bowl titles (Sarah, Dec 11): Wikipedia "List of Super Bowl champions" x nflverse season rosters 1966-2012
+    # (active or traded mid-season) and snap counts 2013 on (took a snap that season), by franchise (build/nfl_franchises.py)
+    SBL = json.load(open(D + 'nfl_sb.json', encoding='utf-8')) if os.path.exists(D + 'nfl_sb.json') else None
+    FSZ = json.load(open(D + 'nfl_franchise_seasons.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_seasons.json') else None
+    if SBL and FSZ:
+        TC = {'Baltimore Colts': 'IND', 'Indianapolis Colts': 'IND', 'Oakland Raiders': 'LV', 'Los Angeles Raiders': 'LV', 'Las Vegas Raiders': 'LV',
+              'St. Louis Rams': 'LA', 'Los Angeles Rams': 'LA', 'Washington Redskins': 'WAS', 'Washington Commanders': 'WAS', 'San Diego Chargers': 'LAC',
+              'Los Angeles Chargers': 'LAC', 'Tennessee Titans': 'TEN', 'Arizona Cardinals': 'ARI', 'Arizona Cardinals': 'ARI'}
+        NFLC = {'Atlanta Falcons': 'ATL', 'Baltimore Ravens': 'BAL', 'Buffalo Bills': 'BUF', 'Carolina Panthers': 'CAR', 'Chicago Bears': 'CHI',
+                'Cincinnati Bengals': 'CIN', 'Dallas Cowboys': 'DAL', 'Denver Broncos': 'DEN', 'Green Bay Packers': 'GB', 'Kansas City Chiefs': 'KC',
+                'Miami Dolphins': 'MIA', 'Minnesota Vikings': 'MIN', 'New England Patriots': 'NE', 'New Orleans Saints': 'NO', 'New York Giants': 'NYG',
+                'New York Jets': 'NYJ', 'Philadelphia Eagles': 'PHI', 'Pittsburgh Steelers': 'PIT', 'San Francisco 49ers': 'SF', 'Seattle Seahawks': 'SEA',
+                'Tampa Bay Buccaneers': 'TB'} | TC
+        NOWN = {'IND': 'Colts', 'LV': 'Raiders', 'LA': 'Rams', 'WAS': 'Washington Redskins', 'LAC': 'Chargers', 'TEN': 'Titans'}
+        rings, app, byteam = collections.Counter(), set(), collections.defaultdict(set)
+        y1 = max(y for y, w, l in SBL)
+        for y, w, l in SBL:
+            for tm, won in ((w, 1), (l, 0)):
+                c_ = NFLC.get(tm)
+                ns = set(FSZ.get(c_, {}).get(str(y), ())) if c_ else set()
+                if c_ and not ns: print('  no roster', y, tm)
+                app |= ns
+                if won:
+                    for n_ in ns: rings[n_] += 1
+                    byteam[NOWN.get(c_, tm.split()[-1] if tm != 'San Francisco 49ers' else '49ers')] |= ns
+        pt = lambda n_: g['people'].get(n_, 4)
+        span = f'(1966-{y1} seasons)'
+        cat('n_sbwin', 'Super Bowl', f'Name a player who won a Super Bowl {span}.', 'Played for the winning team that season.', [(n_, pt(n_)) for n_ in rings], fam='n_sbwin',
+            warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning', 'Jalen Hurts', 'Eli Manning'])
+        cat('n_sbapp', 'Super Bowl', f'Name a player who won an AFC or NFC title {span}.', 'Played for either Super Bowl team that season; pre-1970 AFL and NFL champions count.',
+            [(n_, pt(n_)) for n_ in app], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning'])
+        cat('n_sbring2', 'Super Bowl', f'Name a player who won two or more Super Bowls {span}.', 'Played for the winning team in two or more seasons.',
+            [(n_, pt(n_)) for n_, k_ in rings.items() if k_ >= 2], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Joe Montana', 'Jerry Rice'])
+        FAMS.append(dict(fam='nfl_sbteam', label='Super Bowl', q='Name a player who won a Super Bowl with the {v}' + f' {span}.', hint='Played for that team in a season it won the Super Bowl.',
+                         people={n_: pt(n_) for v_ in byteam.values() for n_ in v_}, variants=dict(byteam), min=50, known=0))
+
     # College to pro, one school per prompt (Sarah, Dec 11): NBA.com / WNBA.com college field + Wikipedia school player
     # categories (build/wiki_college_pros.py, catches transfers), kept only when the name is on the league's own list.
     CW = json.load(open(D + 'college_wiki.json', encoding='utf-8')) if NB and os.path.exists(D + 'college_wiki.json') else None
@@ -1908,4 +1944,4 @@ def add(g):
 
 SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ n_sbwin n_sbapp n_sbring2 nfl_sbteam', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

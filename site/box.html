@@ -82,7 +82,7 @@ body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <button class="hudbtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-<nav id="menu" hidden><a href="./">HOME</a><a href="box.html" aria-current="page">BOX SCORE</a><a href="./#leaderboard">LEADERBOARD</a><a href="./#reminder" id="mRemind" hidden>REMINDER: OFF</a><a href="./#about">ABOUT</a></nav>
+<nav id="menu" hidden><a href="./">HOME</a><a href="box.html" aria-current="page">BOX SCORE</a><a href="./#leaderboard">LEADERBOARD</a><a href="./#archive">ARCHIVE</a><a href="./#reminder" id="mRemind" hidden>REMINDER: OFF</a></nav>
 <section class="band">
   <div class="top">
     <div><h1>scorillion box score</h1><p class="sub" id="lede">every game so far, by the numbers.</p></div>
@@ -119,7 +119,7 @@ body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
   <div class="rows" id="deep" style="gap:12px"></div>
 </div></section>
 
-<section class="band"><footer id="foot">Counted from the game's anonymous log. Location is the device time zone only, never GPS or IP. <a href="privacy.html">privacy</a></footer></section>
+<section class="band"><footer id="foot">Counted from the game's anonymous log. Location is the device time zone only, never GPS or IP. </footer><footer style="text-align:center;font-size:14px;letter-spacing:.14em;margin-top:10px"><a href="about.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">ABOUT</a><a href="faq.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">FAQ</a><a href="privacy.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">PRIVACY</a><a href="contact.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">CONTACT</a></footer></section>
 
 <script>
 {

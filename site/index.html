@@ -355,8 +355,11 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .lbp-note{font-size:17px;color:var(--faint);letter-spacing:.08em;text-align:center;margin-top:26px}
 .lbp .lb-list li.where .nm{color:var(--amber)}
 /* the archive (Sarah, Dec 10): every past game as its own page */
-#archLobby{font-size:20px;color:var(--amber)}
-.btn.arch-cta{width:100%;font-size:20px;color:var(--amber);margin:4px 0 0}
+#archLobby{margin:0}
+/* Sarah, Dec 11: under COPY / SHARE, big and impossible to miss, in its own color (turf green, not the amber of everything else) */
+.btn.arch-cta{width:100%;font-size:24px;padding:16px 18px;margin:2px 0 0;background:var(--turf);color:var(--ink);text-shadow:none;
+  box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep),0 0 30px rgba(79,211,106,.45)}
+.btn.arch-cta:hover{background:#6be283}.btn.arch-cta:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
 .arch-list{list-style:none;margin:0 0 8px;padding:0}
 .arch-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:14px 8px;border-top:1px solid #1d2747;color:var(--chalk)}
 .arch-list li:first-child button{border-top:0}
@@ -578,7 +581,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="meta">7 prompts · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers fly higher</span></div>
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
-    <button class="btn ghost" id="archLobby" hidden>📼 PLAY THE ARCHIVE</button>
+    <button class="btn arch-cta" id="archLobby" hidden>📼 PLAY THE ARCHIVE ▶</button>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>
@@ -639,8 +642,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="btn go" id="copyBtn">COPY RESULT</button>
       <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
+    <button class="btn arch-cta" id="archBtn" hidden>📼 PLAY THE ARCHIVE ▶</button>
     <p id="copied" aria-live="polite"></p>
-    <button class="btn ghost arch-cta" id="archBtn" hidden>📼 PLAY THE ARCHIVE</button>
 
     <div class="sec lb" id="lb" hidden>
       <h2>LEADERBOARD <span>RESETS 12 AM ET</span></h2>
@@ -1663,7 +1666,8 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?"ARCHIVE #":"GAME #")+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
   $("lb").hidden=true;LB.t0=performance.now();
-  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
+  // g.ret = coming back to a game already finished today: no leaderboard box or name pop-up (Sarah, Dec 11)
+  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!g.ret)LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
   const h=+parts.find(p=>p.type==="hour").value%24,m=+parts.find(p=>p.type==="minute").value,l=24*60-(h*60+m);return `${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`}
@@ -1675,7 +1679,7 @@ function initLobby(){ window._tl=null; tierLines(null);
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
 $("howBtn").onclick=()=>{location.href="about.html#how-to-play"};
-$("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate())renderEnd({mode:"daily",num:s.num,date:s.date,results:s.results});else startGame("daily")};
+$("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate())renderEnd({mode:"daily",num:s.num,date:s.date,results:s.results,ret:true});else startGame("daily")};
 $("lobbyBtn").onclick=initLobby; 
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
@@ -2027,6 +2031,9 @@ if(APP.native){
 
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
-loadIndex().then(()=>{$("loadNote").textContent="";applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
+loadIndex().then(()=>{$("loadNote").textContent="";
+  // Sarah, Dec 11: already played today? open straight to your results (no "today's results" tap), like Krillion's return visit
+  {const v=store.get(DAILY_KEY);if(v&&v.date===etDate()&&!pageNow()&&!$("lobby").hidden&&!staleDay())renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results,ret:true})}
+  applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
   .catch(()=>{$("loadNote").textContent="Couldn't load the prompt book. Refresh to try again."});
 </script>

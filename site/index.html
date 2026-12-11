@@ -359,7 +359,8 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .lbp-note{font-size:17px;color:var(--faint);letter-spacing:.08em;text-align:center;margin-top:26px}
 .lbp .lb-list li.where .nm{color:var(--amber)}
 /* the archive (Sarah, Dec 10): every past game as its own page */
-#archLobby{margin:0}
+#archLobby{margin:6px 0 0;box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)} /* Sarah, Dec 11: same edges as PLAY BALL so it lines up */
+#archLobby:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
 /* Sarah, Dec 11: under COPY / SHARE, skinny, no emoji, in its own color (turf green, not the amber of everything else) */
 #mRemind{display:none!important} /* Sarah, Dec 11: no REMINDER in the menu; the end-screen card still offers it */
 .btn.arch-cta{width:100%;font-size:16px;padding:7px 14px;margin:2px 0 0;background:var(--turf);color:var(--ink);text-shadow:none;

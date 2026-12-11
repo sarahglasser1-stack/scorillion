@@ -1415,8 +1415,11 @@ async function crowdDb(){
   let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
   const H={apikey:SUPA.key,"Content-Type":"application/json"};
   return{id,
-    put:(doc)=>fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})}),
-    day:async(day)=>{const r=await fetch(SUPA.url+"/rest/v1/plays?select=id,score,picks,ids&limit=1000&day=eq."+encodeURIComponent(day),{headers:H});if(!r.ok)throw r.status;return r.json()},
+    // saved through play_save() (supabase/security.sql): the plays table itself is closed to the public.
+    // Until that function is installed (404), fall back to the old direct save.
+    put:async(doc)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/play_save",{method:"POST",headers:H,body:JSON.stringify({id,...doc})});
+      if(r.status===404)return fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})});return r},
+    day:async()=>{throw "closed"},   // other players' rows aren't public; the curve comes from score_curve below
     // live summary computed in the database (supabase/score_curve.sql): ~2 KB instead of ~75 KB of rows
     sum:async(day,pids,mine)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/score_curve",{method:"POST",headers:H,body:JSON.stringify({d:day,me:id,pids,mine})});if(!r.ok)throw r.status;return r.json()}};
 }
@@ -1563,12 +1566,12 @@ async function applyFix(){try{
   const c=await crowdDb(); if(c) await c.put({day:s.date,num:s.num,score:total(s.results),picks:s.results.map(r=>r.key||""),ids:s.results.map(r=>r.id||"")});
   return true}catch(e){return false}}
 // Daily leaderboard (Dec 9, supabase/leaderboard.sql). Only scorillion.io's daily game. The page sends a username
-// and its streak; the database copies the score from this device's saved game (plays), so a score can't be typed in.
+// and its streak; the database checks the saved score against the 7 rounds in the guess log (supabase/security.sql).
 const LB={
   rpc(fn,body){return fetch(SUPA.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status;return r.json()})},
   pid(){return store.get("scorillion_pid")},
   why:{name:"try a different username",clean:"try a different username",taken:"that one's taken today, try another",
-    score:"your game is still saving, try again in a sec",day:"today's board is closed. new game, new board",hidden:"this one's off the board today"},
+    score:"your game is still saving, try again in a sec",busy:"lots of traffic right now, try again in a minute",day:"today's board is closed. new game, new board",hidden:"this one's off the board today"},
   draw(b,day){const L=$("lbList");if(!b){L.innerHTML="";return}
     const row=([r,n,sc,me,st])=>`<li class="${me?"me":""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`;
     const top=b.top||[];let h=top.map(row).join("");

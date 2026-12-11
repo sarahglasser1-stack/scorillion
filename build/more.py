@@ -4,7 +4,7 @@ Everything here is built from the same official data build.py already reads, so 
 stay as current and fact-checked as the rest of the game. Called from build.py with its globals.
 New prompt ids must also be listed in build/added.json with a future start day.
 """
-import collections, csv, json, os, re
+import collections, csv, datetime, json, os, re
 
 
 def add(g):
@@ -300,6 +300,30 @@ def add(g):
         warm=['Calais Campbell', 'Jordan Mailata', 'Jonathan Ogden', 'Too Tall Jones', 'Harold Carmichael', 'Nate Solder', 'Alejandro Villanueva', 'Joe Alt', 'Trent Brown', 'Bryant McKinnie', 'Sebastian Vollmer'])
     cat('n_short', 'Small but mighty', 'Name an NFL player listed at 5-foot-8 or shorter.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < ht(r) <= 68],
         warm=['Darren Sproles', 'Maurice Jones-Drew', 'Barry Sanders', 'Doug Flutie', 'Tyreek Hill', 'Tarik Cohen', 'Dexter McCluster'])
+    # Sarah, Dec 10: easier, fun NFL prompts (day 21+). Answers = nflverse players (1974 on); the extra lists are sourced too.
+    cat('n_w180', 'Lightweights', 'Name an NFL player listed at 180 pounds or less (1974 onwards).', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < wt(r) <= 180],
+        warm=['DeSean Jackson', 'Antonio Brown', 'Marquise Brown', 'Xavier Worthy', 'Doug Flutie', 'T.Y. Hilton', 'Tyler Lockett', 'Tutu Atwell', 'Asante Samuel Jr.'])
+    lastn = lambda r: re.sub(r'[^a-z]', '', (r['last_name'] or '').lower())
+    PRES = {re.sub(r'[^a-z]', '', last.lower()) for first, last in json.load(open(os.path.join(D, 'us_presidents.json')))}   # Wikipedia list of presidents (build/wiki_presidents.py)
+    cat('n_pres', 'Name game', 'Name an NFL player who shares a last name with a U.S. president (1974 onwards).', 'Last name only: Jackson, Johnson, Adams, Washington...',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if lastn(r) in PRES],
+        warm=['Lamar Jackson', 'Justin Jefferson', 'Davante Adams', 'Bo Jackson', 'Chad Johnson', 'DeSean Jackson', 'Calvin Johnson'])
+    # the 11 basic color terms of English (Berlin and Kay), both spellings of gray
+    COLORS = {'black', 'white', 'red', 'green', 'yellow', 'blue', 'brown', 'orange', 'pink', 'purple', 'gray', 'grey'}
+    cat('n_color', 'Name game', 'Name an NFL player whose last name is a color (black, white, red, green, yellow, blue, brown, orange, pink, purple or gray; 1974 onwards).',
+        'Last name only, Grey or Gray both count.', [(r['display_name'], nfl_tier(r)) for r in nfl if lastn(r) in COLORS],
+        warm=['Reggie White', 'A.J. Green', 'Antonio Brown', 'Jim Brown', 'Tim Brown', 'Marquise Brown', 'A.J. Brown', 'Roddy White'])
+    def age_at(r, season, md):
+        try: b = datetime.date.fromisoformat(r['birth_date'][:10]); s = datetime.date(int(season), *md)
+        except Exception: return None
+        return (s - b).days / 365.25
+    # "played at 35": on a roster in a season that ended (Dec 31) with him 35 or older; "21 or younger": under 22 when his first season began (Sept 1)
+    cat('n_age35', 'Old school', 'Name an NFL player who played at age 35 or older (1974 onwards).', 'Age by the end of his last season.',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if r['last_season'] and (age_at(r, r['last_season'], (12, 31)) or 0) >= 35],
+        warm=['Tom Brady', 'Drew Brees', 'Brett Favre', 'Peyton Manning', 'Aaron Rodgers', 'Travis Kelce', 'Jerry Rice', 'Adam Vinatieri', 'Larry Fitzgerald'])
+    cat('n_age21', 'Young guns', 'Name an NFL player who played at age 21 or younger (1974 onwards).', 'Age when his first season began.',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if r['rookie_season'] and 0 < (age_at(r, r['rookie_season'], (9, 1)) or 99) < 22],
+        warm=[])
 
     # three or more World Cups: men 1930-2026, women 1991-2023
     wpl, wname, wtier, squads, wc_extra = g['wpl'], g['wname'], g['wtier'], g['squads'], g['wc_extra']
@@ -1520,6 +1544,14 @@ def add(g):
                             ('BYU', 'BYU'), ('Utah', 'Utah'), ('Missouri', 'Missouri')]:
                 if sc in fr and lab not in f['variants']: f['variants'][lab] = set(fr[sc])
             f['known'] = 3   # the added schools have fewer household names; the first 20 all have 5+
+            # Sarah, Dec 10: one prompt each for the biggest NFL producers still missing (day 21+). Their stars are
+            # ranked by Wikipedia reads, not the hand star list, so they pass without hand-picked stars.
+            NEW13 = [('Iowa', 'Iowa'), ('Arizona State', 'Arizona State'), ('Maryland', 'Maryland'), ('Purdue', 'Purdue'), ('Illinois', 'Illinois'),
+                     ('Colorado', 'Colorado'), ('Virginia Tech', 'Virginia Tech'), ('Virginia', 'Virginia'), ('Kentucky', 'Kentucky'), ('Baylor', 'Baylor'),
+                     ('N.C. State', 'NC State'), ('Georgia Tech', 'Georgia Tech'), ('Missouri', 'Missouri')]
+            for sc, lab in NEW13:
+                if sc in fr: f['variants'][lab] = set(fr[sc])
+            f['known_v'] = {lab: 0 for sc, lab in NEW13}
     # "played for both" pairs, more NFL feats and more NBA countries (day 21+)
     if NF:
         NP = [('Cowboys', 'DAL', 'Eagles', 'PHI'), ('Cowboys', 'DAL', 'Giants', 'NYG'), ('Packers', 'GB', 'Bears', 'CHI'), ('Packers', 'GB', 'Vikings', 'MIN'),
@@ -1655,4 +1687,4 @@ def add(g):
 
 SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

@@ -863,5 +863,17 @@
 "wr_r2": 21,
 "wr_r3": 21,
 "wr_rtd": 21,
-"wr_undr": 21
+"wr_undr": 21,
+"n_w180": 21,
+"n_pres": 21,
+"n_color": 21,
+"n_age35": 21,
+"n_age21": 21,
+"nfl_college:Maryland": 21,
+"nfl_college:Purdue": 21,
+"nfl_college:Illinois": 21,
+"nfl_college:Virginia": 21,
+"nfl_college:Baylor": 21,
+"nfl_college:NC State": 21,
+"nfl_college:Georgia Tech": 21
 }

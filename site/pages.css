@@ -1,0 +1,30 @@
+/* shared look for the plain pages (about, faq, privacy, contact). Same fonts + colors as the game. */
+@font-face{font-family:"VT323";src:url(fonts/VT323.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
+:root{--bg:#060a16;--chalk:#f2eedf;--amber:#ffc83a;--dim:#8d97b5;--faint:#4f5a7a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--chalk);font:21px/1.4 "VT323",ui-monospace,Menlo,monospace;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--amber)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;width:100%;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 22px 6px}
+.logo{font-family:"Press Start 2P","VT323",monospace;font-size:18px;color:#ffc83a;text-shadow:3px 3px 0 #ff5a4e;text-decoration:none;letter-spacing:.02em}
+.play{color:var(--chalk);text-decoration:none;border:2px solid var(--amber);padding:4px 12px;letter-spacing:.16em;font-size:18px;white-space:nowrap}
+.play:hover{background:var(--amber);color:var(--bg)}
+main{flex:1;max-width:720px;width:100%;margin:0 auto;padding:18px 22px 40px}
+h1{color:var(--amber);font-size:34px;margin:8px 0 4px;letter-spacing:.06em;font-weight:normal}
+h2{color:var(--amber);font-size:24px;margin:28px 0 6px;font-weight:normal;letter-spacing:.04em}
+p,li{margin:0 0 10px}ul{padding-left:22px}
+.dim{color:var(--dim)}
+.ladder{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;margin:8px 0 14px;font-size:19px}
+.ladder .p{text-align:right;color:var(--dim)}
+details{border-top:1px solid #1a2238;padding:10px 0}
+details:last-of-type{border-bottom:1px solid #1a2238}
+summary{cursor:pointer;color:var(--chalk);font-size:22px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"► ";color:var(--amber)}
+details[open] summary::before{content:"▼ "}
+details p{margin:8px 0 4px 22px;color:#d6d2c4}
+.foot{max-width:720px;width:100%;margin:0 auto;padding:14px 22px max(18px,env(safe-area-inset-bottom));font-size:14px;letter-spacing:.12em;color:var(--faint);text-align:center;text-transform:uppercase}
+.foot a{color:var(--faint);text-decoration:none;margin:0 6px}
+.foot a:hover,.foot a[aria-current]{color:var(--dim)}
+.foot small{display:block;margin-top:4px;font-size:13px;letter-spacing:.08em}

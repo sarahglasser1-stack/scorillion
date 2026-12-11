@@ -703,7 +703,7 @@ const rareG=p=>{if(!p)return [];const id=p.kind==="fam"?p.fam:p.id, g=[];
   if(p.s==="olympics"||/^oly_/.test(id))g.push("oly");
   if(/(champ|ring|^n_sb|sbteam|wc_win|fmvp|finalcoach|_finals$|mlb_ws|bowlwin|bowl10|r_wshof|r_sbhof)/.test(id))g.push("title");
   if(/^(club_alltime|epl_alltime|epl_team|wc_team|pl_city)$/.test(id))g.push("club");
-  if(/^wc(_|$)/.test(id))g.push("wc");   // World Cup questions too (Dec 11)
+  if(/^wc(_|$)/.test(id))g.push("club");   // World Cup questions count as soccer-team questions (Dec 11)
   return g};
 // Sarah (Dec 7): a broad prompt never comes back as-is; after 4+ weeks it returns as a slight variation (vr) of itself.
 // Parent <-> variation sit VAR_GAP days apart, two variations of the same parent LADDER_GAP apart.
@@ -1207,13 +1207,13 @@ const SLATE_EDIT={
   8:{swap:{"oly_sport:boxing":"oly_ball","h_s6":"hn_s6","epl_decade:2010s":"cfb_bowlwin","nfl_posdec:wide receiver who debuted in the 2020s":"n_short","nfl_draftteam:Cowboys":"nfl_draftteam:Chargers"}},   // Dec 11 (Sarah, cards): ball-sport Olympians for never-medaled (saved for later), bowl winners for the PL decade   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle","nfl_college:Tennessee":"nfl_posdec:wide receiver who debuted in the 2020s"}},   // Dec 11 (Sarah): height question moved up to Dec 12, its WRs here
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad75"}},   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
-  11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"epl_alltime:West Ham United"},order:["epl_alltime:West Ham United","hn_b7","nfl_college:Florida","hn_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+  11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","nfl_college:Florida","hn_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)"}},   // Sarah, Dec 10: no "both" pairs
-  13:{swap:{"h_pr2020":"hn_pr2020","wc_team:France":"epl_alltime:Everton"}},   // Dec 11: World Cup questions spread out (no two days running)
+  13:{swap:{"h_pr2020":"hn_pr2020","wc_team:France":"n_color"}},   // Dec 11: World Cup questions spread out (no two days running)
   14:{swap:{"nfl_class:2010":"nfl_div:NFC East"}},
-  15:{swap:{"wc_ko":"epl_alltime:Aston Villa","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
+  15:{swap:{"wc_ko":"b_hof","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
   16:{swap:{"oly_sport:athletics":"f1_pod"}},   // Dec 11: athletics repeated Dec 10's track and field, and Dec 19 is Olympic too
-  17:{swap:{"h_15yr":"hn_15yr","nfl_college:Alabama":"nfl_college:Tennessee"}},
+  17:{swap:{"h_15yr":"hn_15yr","nfl_college:Alabama":"nfl_college:Tennessee","epl_alltime:Liverpool":"mlb_hr"}},
   18:{swap:{"epl_team:Arsenal":"s_clubs4"}},   // Dec 11: no soccer-team prompts on back-to-back days (Liverpool Dec 21, Spain Dec 23)
   19:{swap:{"h_t8":"hn_t8","brands":"oly_sport:gymnastics"}},
   20:{swap:{"h_p35":"hn_p35","h_p30r15":"hn_p30r15"}},

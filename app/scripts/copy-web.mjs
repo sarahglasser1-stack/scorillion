@@ -1,6 +1,6 @@
 // Copies the game (../site) into www/, the folder the iOS and Android apps ship with.
 // The app plays offline from this copy and pulls fresh data from scorillion.io when it can.
-import { cpSync, rmSync } from "node:fs";
+import { cpSync, rmSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const here = p => fileURLToPath(new URL(p, import.meta.url));
 rmSync(here("../www"), { recursive: true, force: true });
@@ -9,4 +9,9 @@ cpSync(here("../../site"), here("../www"), {
   // the web-only bits: the app has its own offline copy, so it skips the service worker
   filter: src => !/[\\/](sw\.js|CNAME)$/.test(src),
 });
+// AdSense is web-only (Google doesn't allow it inside apps): drop its script from the app's copy.
+for (const f of readdirSync(here("../www")).filter(f => f.endsWith(".html"))) {
+  const p = here("../www/" + f);
+  writeFileSync(p, readFileSync(p, "utf8").replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]*><\/script>\n?/g, ""));
+}
 console.log("copied site/ -> app/www/");

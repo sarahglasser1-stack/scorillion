@@ -132,6 +132,7 @@ body.in-end #menu{top:calc(env(safe-area-inset-top,0px) + 64px)}
 .pg .ladder{margin:6px 0 18px}
 .pg-state{font-family:var(--f-logo);font-size:clamp(16px,4.4vw,22px);color:var(--turf);text-shadow:2px 2px 0 #0b3a14;margin:0 0 18px}.pg-state.off{color:var(--dim);text-shadow:none}
 .pg-links+.btn{margin-top:28px}
+.pg .lbp-h{margin:28px 0 12px}
 .pg .steps{list-style:none;padding:0}.pg .steps b{color:var(--amber)}
 
 /* ---------- panels ---------- */
@@ -463,16 +464,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p>7 prompts. 25 seconds each. same for everyone.</p>
     <p>every prompt has hundreds of right answers. say what everybody says and you barely leave the ground. name the deep cut nobody thought of and you're in orbit. 🐐</p>
     <p>new game every night at midnight ET.</p>
-    <p class="dim">found a bug or a wrong answer? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">find us @scorillion</a></p>
-    <p class="dim">Personal project. Not affiliated with Underdog</p>
-    <div class="pg-links"><button type="button" data-go="how-to-play">HOW TO PLAY</button><a href="box.html">BOX SCORE</a><button type="button" data-go="leaderboard">LEADERBOARD</button><a href="privacy.html">PRIVACY</a></div>
-    <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
-  </div>
-</section>
-<section class="page" id="howPage" hidden aria-labelledby="howH">
-  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
-  <div class="lbp pg">
-    <h2 id="howH">HOW TO PLAY</h2>
+    <h3 class="lbp-h" id="howH">HOW TO PLAY</h3>
     <p>Seven prompts a day, same for everyone. You get 25 seconds and one answer per prompt.</p>
     <ul>
       <li>Every prompt has hundreds, often thousands, of right answers.</li>
@@ -483,8 +475,10 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <h3 class="lbp-h">THE LADDER</h3>
     <div class="ladder" id="ladder"></div>
     <p class="dim">every answer comes from real databases (every NBA, NFL and MLB player, World Cup squad, Olympic medalist and F1 grid). rarity comes from how often people actually read about each answer, so the names everyone knows are warm-ups and the deep cuts climb. each prompt has exactly one 🐐 one in a scorillion: a deep cut real fans can still land.</p>
+    <p class="dim">found a bug or a wrong answer? <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">find us @scorillion</a></p>
+    <p class="dim">Personal project. Not affiliated with Underdog</p>
+    <div class="pg-links"><a href="box.html">BOX SCORE</a><button type="button" data-go="leaderboard">LEADERBOARD</button><a href="privacy.html">PRIVACY</a></div>
     <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
-    <div class="pg-links"><button type="button" data-go="about">ABOUT</button><a href="box.html">BOX SCORE</a></div>
   </div>
 </section>
 <section class="page" id="remindPage" hidden aria-labelledby="remindH">
@@ -492,7 +486,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="lbp pg">
     <h2 id="remindH">🔔 REMINDER</h2>
     <div id="remindBody"></div>
-    <div class="pg-links"><button type="button" data-go="how-to-play">HOW TO PLAY</button><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
+    <div class="pg-links"><button type="button" data-go="about">ABOUT + HOW TO PLAY</button><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
   </div>
 </section>
 
@@ -1559,13 +1553,13 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 /* Pages (Sarah, Dec 10): every menu item is its own full page with its own link (scorillion.io/#about,
    #how-to-play, #reminder, #leaderboard), so the back button works and each one shows up in Google Analytics.
    GA4's enhanced measurement sends a page_view on each history change; the page title tells them apart. */
-const PAGES={"about":["aboutPage","About"],"how-to-play":["howPage","How to play"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"]};
+const PAGES={"about":["aboutPage","About"],"how-to-play":["aboutPage","How to play"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:""};
 function route(scrollMe){const pg=pageNow();
-  for(const k in PAGES)$(PAGES[k][0]).hidden=k!==pg;
+  const on=pg?PAGES[pg][0]:"";for(const k in PAGES)$(PAGES[k][0]).hidden=PAGES[k][0]!==on;
   document.title=pg?"Scorillion · "+PAGES[pg][1].toLowerCase():BASE_TITLE;
-  if(pg){const el=$(PAGES[pg][0]);el.scrollTop=0;const x=el.querySelector(".lb-x");if(x)x.focus({preventScroll:true})}
+  if(pg){const el=$(PAGES[pg][0]);el.scrollTop=0;const x=el.querySelector(".lb-x");if(x)x.focus({preventScroll:true});if(pg==="how-to-play")setTimeout(()=>{const h=$("howH");el.scrollTop=Math.max(0,h.offsetTop-140)},30)}
   document.querySelectorAll("[data-play]").forEach(b=>b.textContent=$("playDaily").textContent);
   if(pg==="leaderboard")openBoard(scrollMe!==false);
   if(pg==="reminder")PUSH.page()}

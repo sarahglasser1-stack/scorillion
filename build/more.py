@@ -814,6 +814,9 @@ def add(g):
     # NBA champions and Finals rosters 1947-2026 (Wikipedia season articles, data/nba_finals.json; Knicks won 2026)
     if NB and os.path.exists(D + 'nba_finals.json'):
         NF = json.load(open(D + 'nba_finals.json'))
+        # in-season roster players the season article's final roster leaves out but who got a ring (Wikipedia player articles)
+        for y, n in (('2009', 'Sun Yue'),):
+            if n not in NF[y]['champ_roster']: NF[y]['champ_roster'].append(n)
         hk = {key(n): n for n in hrows}
         cn = lambda n: hk.get(key(n), n)
         tt = lambda n: htier(cn(n)) if cn(n) in hrows else 3

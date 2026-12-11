@@ -134,6 +134,31 @@ body.in-end #menu{top:calc(env(safe-area-inset-top,0px) + 64px)}
 .pg-links+.btn{margin-top:28px}
 .pg .lbp-h{margin:28px 0 12px}
 .pg .steps{list-style:none;padding:0}.pg .steps b{color:var(--amber)}
+/* my scorillion (Sarah, Dec 10): Krillion-style "on this device" stats, no login. Streak badges like Krillion's dive buddies */
+.me-grid{display:grid;grid-template-columns:repeat(2,1fr);margin:0 6px 12px;box-shadow:0 0 0 2px #26335a;background:rgba(10,16,32,.6)}
+@media(min-width:560px){.me-grid{grid-template-columns:repeat(3,1fr)}}
+.me-grid>div{padding:14px 14px 16px;box-shadow:inset 0 0 0 1px #1d2747}
+.me-grid .k{font-size:16px;letter-spacing:.16em;color:var(--dim)}
+.me-grid .v{font-family:var(--f-logo);font-size:clamp(20px,5.6vw,28px);color:var(--t1);margin-top:10px;font-variant-numeric:tabular-nums}
+.me-grid .v.hot{color:var(--amber);text-shadow:2px 2px 0 var(--red)}
+.me-next{font-size:19px;color:var(--chalk);margin:4px 6px 14px}.me-next b{color:var(--amber);font-weight:400}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 6px 22px}
+.badge{padding:14px 4px 12px;text-align:center;background:var(--panel);box-shadow:0 0 0 2px #1d2747}
+.badge .i{font-size:34px;line-height:1.2;filter:grayscale(1) brightness(.55);opacity:.5}
+.badge .n{font-size:17px;letter-spacing:.12em;color:var(--faint);margin-top:8px;line-height:1.2}
+.badge .s{font-size:15px;color:var(--faint);margin-top:4px}
+.badge.on{box-shadow:0 0 0 2px var(--amber),0 0 18px rgba(255,200,58,.18)}
+.badge.on .i{filter:none;opacity:1}.badge.on .n{color:var(--chalk)}.badge.on .s{color:var(--turf)}
+.me-games{list-style:none;margin:6px 0 10px;padding:0}
+.me-games li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px 6px;border-top:1px solid #1d2747;font-size:20px}
+.me-games li:first-child{border-top:0}
+.me-games .g{color:var(--chalk);letter-spacing:.08em}.me-games .g small{display:block;font-size:16px;color:var(--faint);letter-spacing:.12em}
+.me-games .sq{display:flex;gap:3px}.me-games .sq i{width:12px;height:12px;display:block}
+.me-games .sc{color:var(--tc,var(--t1));min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.me-games .empty{display:block;color:var(--dim);border:0}
+.logbook .newb{display:block;margin-top:10px;color:var(--amber);letter-spacing:.14em}
+.me-link{all:unset;cursor:pointer;display:inline-block;margin-top:12px;font-size:19px;letter-spacing:.18em;color:var(--chalk)}
+.me-link::before{content:"► ";color:var(--amber)}.me-link:hover{color:var(--amber)}
 
 /* ---------- panels ---------- */
 .ring{background:var(--panel);
@@ -425,6 +450,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <button id="mHome">HOME</button>
+  <button id="mMe">MY SCORILLION</button>
   <button id="mBox">BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
@@ -487,6 +513,23 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <h2 id="remindH">🔔 REMINDER</h2>
     <div id="remindBody"></div>
     <div class="pg-links"><button type="button" data-go="about">ABOUT + HOW TO PLAY</button><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
+  </div>
+</section>
+
+<section class="page" id="mePage" hidden aria-labelledby="meH">
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
+  <div class="lbp pg">
+    <h2 id="meH">MY SCORILLION</h2>
+    <p class="lbp-sub">YOUR STATS · ON THIS DEVICE</p>
+    <div class="me-grid" id="meGrid"></div>
+    <p class="me-next" id="meNext"></p>
+    <h3 class="lbp-h">BADGES</h3>
+    <div class="badges" id="meBadges"></div>
+    <h3 class="lbp-h">EVERY GAME</h3>
+    <ol class="me-games" id="meGames"></ol>
+    <p class="dim">streaks count days in a row, new game at midnight ET. everything here lives in this browser, so no login. a new phone or a private window starts fresh.</p>
+    <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
+    <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button><button type="button" data-go="how-to-play">HOW TO PLAY</button></div>
   </div>
 </section>
 
@@ -568,7 +611,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="sec"><h2>THE BOX SCORE <span>TAP A ROUND FOR OTHER ANSWERS</span></h2><div id="boxScore"></div></div>
 
-    <div class="sec"><h2>LOCKER ROOM</h2><p class="logbook" id="logbook"></p></div>
+    <div class="sec"><h2>LOCKER ROOM</h2><p class="logbook" id="logbook"></p><button type="button" class="me-link" data-go="my-scorillion">MY SCORILLION</button></div>
     <p id="nextDay"></p>
     <div class="end-btns"><button class="btn small ghost" id="lobbyBtn">HOME</button></div>
     <footer class="admin">
@@ -1042,6 +1085,34 @@ function pickSlate(rand){
 function streak(){const h=new Set(store.get("scorillion-history")||[]);let d=new Date(),n=0;
   if(!h.has(etDate(d))) d=new Date(d.getTime()-864e5);
   while(h.has(etDate(d))){n++;d=new Date(d.getTime()-864e5)}return n}
+// My Scorillion (Sarah, Dec 10). Krillion-style: everything from this browser, no login, nothing sent anywhere.
+// Badges go by BEST streak ever, so a broken streak never takes one away (Krillion's dive buddies use 5/14/30/45/60/75/100/150).
+const BADGES=[[1,"🧢","ROOKIE"],[5,"👟","STARTER"],[14,"⭐","ALL-STAR"],[30,"🏆","MVP"],[45,"🦾","IRON MAN"],[60,"💍","DYNASTY"],[75,"👑","LEGEND"],[100,"🏛️","HALL OF FAMER"],[150,"🐐","GOAT"]];
+function playedDays(){return [...new Set([...(store.get("scorillion-history")||[]),...Object.keys(store.get("scorillion-scores")||{})])].sort()}
+function bestStreak(){const ds=playedDays();let best=0,run=0,prev=null;
+  for(const d of ds){const t=Date.parse(d+"T12:00:00Z");run=(prev!==null&&Math.round((t-prev)/864e5)===1)?run+1:1;prev=t;if(run>best)best=run}
+  return Math.max(best,streak())}
+const badgesEarned=()=>{const b=bestStreak();return BADGES.filter(x=>b>=x[0])};
+const numOf=d=>Math.round((Date.parse(d+"T00:00:00Z")-Date.parse(LAUNCH+"T00:00:00Z"))/864e5)+1;
+const bandOf=t=>Math.max(0,BANDS.findIndex(b=>t>=b[0]&&t<=b[1]));
+const BAND_C=["var(--t0)","var(--t1)","var(--t2)","var(--t3)","var(--t5)"];
+// newest badge you haven't been shown yet (end screen), marked seen once shown
+function newBadge(){const e=badgesEarned();if(!e.length)return null;const top=e[e.length-1],seen=store.get("scorillion-badge-seen")||0;
+  if(top[0]>seen){store.set("scorillion-badge-seen",top[0]);return top}return null}
+function drawMe(){const sc=store.get("scorillion-scores")||{},games=store.get("scorillion-games")||{},ds=playedDays(),v=Object.values(sc);
+  const cur=streak(),best=bestStreak(),n=ds.length;
+  const tile=(k,val,hot)=>`<div><div class="k">${k}</div><div class="v${hot?" hot":""}">${val}</div></div>`;
+  $("meGrid").innerHTML=tile("STREAK","🔥"+cur,cur>0)+tile("BEST STREAK",best)+tile("GAMES",n)
+    +tile("AVG SCORE",v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):"–")+tile("BEST SCORE",v.length?Math.max(...v):"–")
+    +tile("BEST BADGE",(badgesEarned().slice(-1)[0]||["","–"])[1]);
+  const nx=BADGES.find(x=>x[0]>best);
+  $("meNext").innerHTML=nx?`next up: <b>${nx[1]} ${nx[2]}</b> at a ${nx[0]}-day streak${cur>0&&nx[0]>cur?` · ${nx[0]-cur} more day${nx[0]-cur>1?"s":""}`:""}`:"every badge unlocked. 🐐";
+  $("meBadges").innerHTML=BADGES.map(([d,e,nm])=>`<div class="badge${best>=d?" on":""}"><div class="i">${e}</div><div class="n">${nm}</div><div class="s">${best>=d?"EARNED":d===1?"first game":d+"-day streak"}</div></div>`).join("");
+  const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase();
+  $("meGames").innerHTML=ds.length?ds.slice().reverse().map(d=>{const t=sc[d],g=games[d];
+    const sq=g&&g.t?`<span class="sq">${g.t.map(x=>`<i style="background:${x<0?"var(--brick)":TIERS[x].color}"></i>`).join("")}</span>`:"<span></span>";
+    return `<li><span class="g">GAME #${(g&&g.n)||numOf(d)}<small>${fmt(d)}</small></span>${sq}<span class="sc" style="--tc:${t==null?"var(--dim)":BAND_C[bandOf(t)]}">${t==null?"–":t}</span></li>`}).join("")
+    :`<li class="empty">no games yet. today's a good day to start.</li>`}
 // From ORDER2_FROM (Dec 10), Sarah Dec 9: no "harder and harder" feel. Round 1 is still the easiest, then easy and hard
 // take turns: the hardest prompt lands in round 4 and the game ends on a middle one (indices into the easiest-first list).
 const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
@@ -1520,14 +1591,15 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   // the end screen shows each question as it reads now (Dec 9: "debuted" became "played"), not the copy saved with the game
   try{const cur=new Map(allPrompts().map(p=>[p.id,p.q]));for(const r of g.results){const q=cur.get(r.id);if(q)r.q=q}}catch(e){}
   const t=total(g.results), ft=t*FT_PER_PT;
-  if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h)}
+  if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h);
+    const gs=store.get("scorillion-games")||{};gs[g.date]={n:g.num,t:g.results.map(r=>r.tier)};store.set("scorillion-games",gs)}
   $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:"FINAL";
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
   $("shareText").textContent=`SCORILLION #${g.num} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
   window._endG=g; $("picBtn").hidden=false;
-  $("copied").textContent=""; $("logbook").innerHTML=logStats()||"First game in the books.";
+  $("copied").textContent=""; $("logbook").innerHTML=(logStats()||"First game in the books.")+(()=>{const b=g.mode==="daily"?newBadge():null;return b?`<span class="newb">NEW BADGE: ${b[1]} ${b[2]}</span>`:""})();
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent="GAME #"+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
@@ -1553,7 +1625,7 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 /* Pages (Sarah, Dec 10): every menu item is its own full page with its own link (scorillion.io/#about,
    #how-to-play, #reminder, #leaderboard), so the back button works and each one shows up in Google Analytics.
    GA4's enhanced measurement sends a page_view on each history change; the page title tells them apart. */
-const PAGES={"about":["aboutPage","About"],"how-to-play":["aboutPage","How to play"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"]};
+const PAGES={"about":["aboutPage","About"],"how-to-play":["aboutPage","How to play"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:""};
 function route(scrollMe){const pg=pageNow();
@@ -1562,7 +1634,8 @@ function route(scrollMe){const pg=pageNow();
   if(pg){const el=$(PAGES[pg][0]);el.scrollTop=0;const x=el.querySelector(".lb-x");if(x)x.focus({preventScroll:true});if(pg==="how-to-play")setTimeout(()=>{const h=$("howH");el.scrollTop=Math.max(0,h.offsetTop-140)},30)}
   document.querySelectorAll("[data-play]").forEach(b=>b.textContent=$("playDaily").textContent);
   if(pg==="leaderboard")openBoard(scrollMe!==false);
-  if(pg==="reminder")PUSH.page()}
+  if(pg==="reminder")PUSH.page();
+  if(pg==="my-scorillion")drawMe()}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
   document.title="Scorillion · "+PAGES[pg][1].toLowerCase(); // set before the URL changes so GA4 logs the right title
   history.pushState({pg:1},"","#"+pg);route(scrollMe)}
@@ -1574,6 +1647,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go)
 document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{if(history.state&&history.state.pg)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}setTimeout(()=>$("playDaily").click(),60)});
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
 $("mAbout").onclick=()=>go("about");
+$("mMe").onclick=()=>go("my-scorillion");
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
 // Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.

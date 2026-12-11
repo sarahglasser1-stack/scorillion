@@ -89,7 +89,7 @@ def add_source(cid, names, tier=4, strict=False):
     have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
     # strict sources: "FC Bayern Munich" / "SSC Napoli" are the hand entry's club under its formal name, not a new
     # deep cut (else the formal name scored 85 while "Bayern" scored 10); club-type words are dropped to compare
-    TYPE = r'\b(fc|cf|afc|sc|ac|ssc|sv|bk|fk|if|cd|ud|sd|rc|rcd|as|ss|us|calcio|football club|de)\b'
+    TYPE = r'\b(fc|cf|afc|acf|sc|ac|ssc|sv|bk|fk|if|cd|ud|sd|rc|rcd|as|ss|us|calcio|football club|de)\b'
     tok2 = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', re.sub(TYPE, ' ', norm(n).replace('-', ' ').replace('.', ' ')))))
     hand2 = {tok2(e[0]): e for e in c.e.values() if tok2(e[0]) and e[1] < 4} if strict else {}   # primary names of tiered hand entries only
     for n, al in names:

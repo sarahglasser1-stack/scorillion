@@ -4,7 +4,7 @@ Everything here is built from the same official data build.py already reads, so 
 stay as current and fact-checked as the rest of the game. Called from build.py with its globals.
 New prompt ids must also be listed in build/added.json with a future start day.
 """
-import collections, csv, json, os, re
+import collections, csv, datetime, json, os, re
 
 
 def add(g):
@@ -136,9 +136,9 @@ def add(g):
             if yk.startswith('hitting'): car[k].update({'HR': int(f[1]), 'SB': int(f[2]), 'H': int(f[3]), 'RBI': int(f[4]), '2B': int(f[7])})
             else: car[k].update({'SO': int(f[1]), 'W': int(f[2]), 'SV': int(f[3])})
     def career(stat, n): return [(nm[k], tier[k]) for k, c in car.items() if c[stat] >= n]
-    cat('b_c2000h', 'Career milestones', 'Name an MLB player with 2,000 career hits.', 'Regular season, any era.', career('H', 2000),
+    cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
-    cat('b_c300hr', 'Career milestones', 'Name an MLB player with 300 career home runs.', 'Regular season, any era.', career('HR', 300), fam='mlb_hr',
+    cat('b_c300hr', 'Career milestones', 'Name an MLB player with 250 career home runs.', 'Regular season, any era.', career('HR', 250), fam='mlb_hr',
         warm=['Barry Bonds', 'Hank Aaron', 'Babe Ruth', 'Albert Pujols', 'Alex Rodriguez', 'Ken Griffey Jr.', 'David Ortiz'])
     cat('b_c1000rbi', 'Career milestones', 'Name an MLB player with 1,000 career RBIs.', 'Regular season, any era.', career('RBI', 1000),
         warm=['Hank Aaron', 'Babe Ruth', 'Albert Pujols', 'Alex Rodriguez', 'Lou Gehrig', 'David Ortiz'])
@@ -200,8 +200,8 @@ def add(g):
             warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso'])
 
     # ================= batch 2 =================
-    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
-        [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 15],
+    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 12 points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
+        [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 12],
         warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Allen Iverson'])
     if NR:
         cat('k_g300', 'Snipers', 'Name an NHL player with 300 career goals.', hk, [(f[1], nt(f)) for f in sk if int(f[4] or 0) >= 300],
@@ -300,6 +300,30 @@ def add(g):
         warm=['Calais Campbell', 'Jordan Mailata', 'Jonathan Ogden', 'Too Tall Jones', 'Harold Carmichael', 'Nate Solder', 'Alejandro Villanueva', 'Joe Alt', 'Trent Brown', 'Bryant McKinnie', 'Sebastian Vollmer'])
     cat('n_short', 'Small but mighty', 'Name an NFL player listed at 5-foot-8 or shorter.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < ht(r) <= 68],
         warm=['Darren Sproles', 'Maurice Jones-Drew', 'Barry Sanders', 'Doug Flutie', 'Tyreek Hill', 'Tarik Cohen', 'Dexter McCluster'])
+    # Sarah, Dec 10: easier, fun NFL prompts (day 21+). Answers = nflverse players (1974 on); the extra lists are sourced too.
+    cat('n_w180', 'Lightweights', 'Name an NFL player listed at 180 pounds or less (1974 onwards).', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < wt(r) <= 180],
+        warm=['DeSean Jackson', 'Antonio Brown', 'Marquise Brown', 'Xavier Worthy', 'Doug Flutie', 'T.Y. Hilton', 'Tyler Lockett', 'Tutu Atwell', 'Asante Samuel Jr.'])
+    lastn = lambda r: re.sub(r'[^a-z]', '', (r['last_name'] or '').lower())
+    PRES = {re.sub(r'[^a-z]', '', last.lower()) for first, last in json.load(open(os.path.join(D, 'us_presidents.json')))}   # Wikipedia list of presidents (build/wiki_presidents.py)
+    cat('n_pres', 'Name game', 'Name an NFL player who shares a last name with a U.S. president (1974 onwards).', 'Last name only: Jackson, Johnson, Adams, Washington...',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if lastn(r) in PRES],
+        warm=['Lamar Jackson', 'Justin Jefferson', 'Davante Adams', 'Bo Jackson', 'Chad Johnson', 'DeSean Jackson', 'Calvin Johnson'])
+    # the 11 basic color terms of English (Berlin and Kay), both spellings of gray
+    COLORS = {'black', 'white', 'red', 'green', 'yellow', 'blue', 'brown', 'orange', 'pink', 'purple', 'gray', 'grey'}
+    cat('n_color', 'Name game', 'Name an NFL player whose last name is a color (black, white, red, green, yellow, blue, brown, orange, pink, purple or gray; 1974 onwards).',
+        'Last name only, Grey or Gray both count.', [(r['display_name'], nfl_tier(r)) for r in nfl if lastn(r) in COLORS],
+        warm=['Reggie White', 'A.J. Green', 'Antonio Brown', 'Jim Brown', 'Tim Brown', 'Marquise Brown', 'A.J. Brown', 'Roddy White'])
+    def age_at(r, season, md):
+        try: b = datetime.date.fromisoformat(r['birth_date'][:10]); s = datetime.date(int(season), *md)
+        except Exception: return None
+        return (s - b).days / 365.25
+    # "played at 35": on a roster in a season that ended (Dec 31) with him 35 or older; "21 or younger": under 22 when his first season began (Sept 1)
+    cat('n_age35', 'Old school', 'Name an NFL player who played at age 35 or older (1974 onwards).', 'Age by the end of his last season.',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if r['last_season'] and (age_at(r, r['last_season'], (12, 31)) or 0) >= 35],
+        warm=['Tom Brady', 'Drew Brees', 'Brett Favre', 'Peyton Manning', 'Aaron Rodgers', 'Travis Kelce', 'Jerry Rice', 'Adam Vinatieri', 'Larry Fitzgerald'])
+    cat('n_age21', 'Young guns', 'Name an NFL player who played at age 21 or younger (1974 onwards).', 'Age when his first season began.',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if r['rookie_season'] and 0 < (age_at(r, r['rookie_season'], (9, 1)) or 99) < 22],
+        warm=[])
 
     # three or more World Cups: men 1930-2026, women 1991-2023
     wpl, wname, wtier, squads, wc_extra = g['wpl'], g['wname'], g['wtier'], g['squads'], g['wc_extra']
@@ -445,13 +469,13 @@ def add(g):
         if r['draft_round'] in RN: rnd[RN[r['draft_round']]].add(r['display_name'])
     FAMS.append(dict(fam='nfl_round', label='NFL Draft', q='Name an NFL player drafted in the {v} round.', hint='1974 draft to now.', people=g['people'], variants=rnd, known=5))
     # MLB careers
-    cat('b_c400d', 'Career milestones', 'Name an MLB player with 400 career doubles.', 'Regular season, any era.', career('2B', 400),
+    cat('b_c400d', 'Career milestones', 'Name an MLB player with 300 career doubles.', 'Regular season, any era.', career('2B', 300),
         warm=['Tris Speaker', 'Pete Rose', 'Stan Musial', 'Albert Pujols', 'Miguel Cabrera', 'David Ortiz', 'Freddie Freeman'])
-    cat('b_c300sb', 'Career milestones', 'Name an MLB player with 300 career stolen bases.', 'Regular season, any era.', career('SB', 300),
+    cat('b_c300sb', 'Career milestones', 'Name an MLB player with 200 career stolen bases.', 'Regular season, any era.', career('SB', 200),
         warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Tim Raines', 'Ichiro Suzuki', 'Jose Reyes', 'Barry Bonds'])
-    cat('b_c100sv', 'Career milestones', 'Name an MLB pitcher with 100 career saves.', 'Regular season, any era.', career('SV', 100),
+    cat('b_c100sv', 'Career milestones', 'Name an MLB pitcher with 75 career saves.', 'Regular season, any era.', career('SV', 75),
         warm=['Mariano Rivera', 'Trevor Hoffman', 'Lee Smith', 'Dennis Eckersley', 'Craig Kimbrel', 'Kenley Jansen', 'Billy Wagner'])
-    cat('b_c1500k', 'Career milestones', 'Name an MLB pitcher with 1,500 career strikeouts.', 'Regular season, any era.', career('SO', 1500), fam='b_c2000k',
+    cat('b_c1500k', 'Career milestones', 'Name an MLB pitcher with 1,000 career strikeouts.', 'Regular season, any era.', career('SO', 1000), fam='b_c2000k',
         warm=['Nolan Ryan', 'Randy Johnson', 'Clayton Kershaw', 'Justin Verlander', 'Max Scherzer', 'Gerrit Cole', 'Chris Sale'])
     # ================= batch 6 (from Dec 25): ejections, penalties, fines =================
     if os.path.exists(D + 'epl_red.json'):
@@ -790,6 +814,9 @@ def add(g):
     # NBA champions and Finals rosters 1947-2026 (Wikipedia season articles, data/nba_finals.json; Knicks won 2026)
     if NB and os.path.exists(D + 'nba_finals.json'):
         NF = json.load(open(D + 'nba_finals.json'))
+        # in-season roster players the season article's final roster leaves out but who got a ring (Wikipedia player articles)
+        for y, n in (('2009', 'Sun Yue'),):
+            if n not in NF[y]['champ_roster']: NF[y]['champ_roster'].append(n)
         hk = {key(n): n for n in hrows}
         cn = lambda n: hk.get(key(n), n)
         tt = lambda n: htier(cn(n)) if cn(n) in hrows else 3
@@ -1520,6 +1547,14 @@ def add(g):
                             ('BYU', 'BYU'), ('Utah', 'Utah'), ('Missouri', 'Missouri')]:
                 if sc in fr and lab not in f['variants']: f['variants'][lab] = set(fr[sc])
             f['known'] = 3   # the added schools have fewer household names; the first 20 all have 5+
+            # Sarah, Dec 10: one prompt each for the biggest NFL producers still missing (day 21+). Their stars are
+            # ranked by Wikipedia reads, not the hand star list, so they pass without hand-picked stars.
+            NEW13 = [('Iowa', 'Iowa'), ('Arizona State', 'Arizona State'), ('Maryland', 'Maryland'), ('Purdue', 'Purdue'), ('Illinois', 'Illinois'),
+                     ('Colorado', 'Colorado'), ('Virginia Tech', 'Virginia Tech'), ('Virginia', 'Virginia'), ('Kentucky', 'Kentucky'), ('Baylor', 'Baylor'),
+                     ('N.C. State', 'NC State'), ('Georgia Tech', 'Georgia Tech'), ('Missouri', 'Missouri')]
+            for sc, lab in NEW13:
+                if sc in fr: f['variants'][lab] = set(fr[sc])
+            f['known_v'] = {lab: 0 for sc, lab in NEW13}
     # "played for both" pairs, more NFL feats and more NBA countries (day 21+)
     if NF:
         NP = [('Cowboys', 'DAL', 'Eagles', 'PHI'), ('Cowboys', 'DAL', 'Giants', 'NYG'), ('Packers', 'GB', 'Bears', 'CHI'), ('Packers', 'GB', 'Vikings', 'MIN'),
@@ -1574,6 +1609,38 @@ def add(g):
     if all(mpv.values()):
         FAMS.append(dict(fam='mlb_pair', label='Both sides', q='Name anyone who has played for both the {v} (any era).', hint='Played in a game for each franchise, any era.',
                          people=people_of(mpv), variants=mpv, min=40, known=3))
+    # MLB pitcher x team and position player x team, every franchise (replaces the "both" pairs; Sarah, Dec 10).
+    # Lahman 1871-2021 (per franchise: pitcher = 30%+ of his games there on the mound; position player = 30%+ elsewhere) + MLB rosters 2021 on.
+    MLBF = {'Angels': 'ANA', 'Diamondbacks': 'ARI', 'Braves': 'ATL', 'Orioles': 'BAL', 'Red Sox': 'BOS', 'Cubs': 'CHC', 'White Sox': 'CHW',
+            'Reds': 'CIN', 'Guardians': 'CLE', 'Rockies': 'COL', 'Tigers': 'DET', 'Marlins': 'FLA', 'Astros': 'HOU', 'Royals': 'KCR',
+            'Dodgers': 'LAD', 'Brewers': 'MIL', 'Twins': 'MIN', 'Mets': 'NYM', 'Yankees': 'NYY', 'Athletics': 'OAK', 'Phillies': 'PHI',
+            'Pirates': 'PIT', 'Padres': 'SDP', 'Mariners': 'SEA', 'Giants': 'SFG', 'Cardinals': 'STL', 'Rays': 'TBD', 'Rangers': 'TEX',
+            'Blue Jays': 'TOR', 'Nationals (or Expos)': 'WSN'}
+    fy, frc = {}, {}
+    for r in csv.DictReader(open(g['L'] + 'Teams.csv')):
+        fy[r['franchID']] = min(fy.get(r['franchID'], 9999), int(r['yearID'])); frc[(r['yearID'], r['teamID'])] = r['franchID']
+    gp_, ga_ = collections.Counter(), collections.Counter()   # per (name, franchise): Babe Ruth pitched for Boston, hit for New York
+    for r in csv.DictReader(open(g['L'] + 'Appearances.csv')):
+        if r['playerID'] in g['P']:
+            k_ = (g['mname'](r['playerID']), frc.get((r['yearID'], r['teamID'])))
+            gp_[k_] += int(r['G_p'] or 0); ga_[k_] += int(r['G_all'] or 0)
+    MP_, MH_ = collections.defaultdict(set), collections.defaultdict(set)
+    for (n_, f_), ga in ga_.items():
+        if gp_[(n_, f_)] >= max(1, 0.3 * ga): MP_[f_].add(n_)
+        if ga - gp_[(n_, f_)] >= max(1, 0.3 * ga): MH_[f_].add(n_)
+    RP_, RH_ = set(), set()
+    if os.path.exists(D + 'mlb_pos_recent.json'):
+        for n_, ps in json.load(open(D + 'mlb_pos_recent.json')).items():
+            if 'P' in ps or 'TWP' in ps: RP_.add(n_)
+            if any(p_ != 'P' for p_ in ps): RH_.add(n_)
+    for sd, who, lpool, rpool in (('p', 'a pitcher', MP_, RP_), ('h', 'a position player (not a pitcher)', MH_, RH_)):
+        vv = {}
+        for lab, fid in MLBF.items():
+            names = fam_v('mlb_alltime', lab)
+            if names and fid in fy: vv[f'{lab} ({fy[fid]} onwards, franchise history counts)'] = names & (lpool[fid] | rpool)
+        FAMS.append(dict(fam='mlb_side_' + sd, label='MLB ' + ('pitchers' if sd == 'p' else 'position players') + ' by team',
+                         q=f'Name {who} who has played for the {{v}}.', hint='Played in a game for the franchise, any era.',
+                         people=people_of(vv), variants=vv, min=50, known=0))
     for f in FAMS:
         if f['fam'] == 'wc_team': f['known'] = 3   # day 21+: Mexico, Portugal, Belgium... (the first 13 all clear 8)
     if NBF:
@@ -1649,10 +1716,109 @@ def add(g):
         for n, al in {'Eddie Edwards': ['Eddie the Eagle'], 'Mary Decker-Slaney': ['Mary Decker', 'Mary Slaney'], 'Eric Moussambani': ['Eric the Eel']}.items():
             if key(n) in c_.e: c_.e[key(n)] += [a for a in al if a not in c_.e[key(n)]]
         new.append(c_)
+
+    # ---------- Sarah, Dec 10: NBA and WNBA are separate games, and "played for both" pairs are out (day 21+) ----------
+    # 1) every "NBA or WNBA" prompt gets an NBA-only and a WNBA-only version: same answers, split by league
+    #    (NBA.com / WNBA.com all-time indexes, ESPN box-score leagues). WNBA versions need 50+ answers.
+    if NB:
+        HXL = collections.defaultdict(set)
+        if os.path.exists(D + 'hoops_extra.json'):
+            for k_, v_ in json.load(open(D + 'hoops_extra.json')).items():
+                for f_, ns in v_.items():
+                    if f_ != 'games':
+                        for n_ in ns: HXL[key(n_)].add(k_.split('|')[0])
+        LGK = collections.defaultdict(set)
+        for n_, r_ in hrows.items(): LGK[key(n_)].add(r_['lg'])
+        def leagues(e):
+            for src in (LGK, HXL):
+                for n_ in [e[0]] + e[2:]:
+                    if key(n_) in src: return src[key(n_)]
+            return {'nba'}   # pre-1983 greats added from Wikipedia's NBA lists
+        allc = {c.id: c for c in CATS + new}
+        SPLIT = [('h_p40', 'who scored 40 in a game', 1), ('h_p50', 'who scored 50 in a game', 1), ('h_p35', 'who scored 35 in a game', 0),
+                 ('h_td', 'with a triple-double', 1), ('h_r20', 'with a 20-rebound game', 1), ('h_a15', 'with a 15-assist game', 1),
+                 ('h_t8', 'who made 8 threes in a game', 1), ('h_b7', 'with 7 blocks in a game', 1), ('h_pr2020', 'with a 20-point, 20-rebound game', 1),
+                 ('h_s6', 'with 6 steals in a game', 0), ('h_p30r15', 'with 30 points and 15 rebounds in a game', 1),
+                 ('h_a12', 'with a 12-assist game', 0), ('h_t7', 'who made 7 threes in a game', 0), ('h_15yr', 'who played 15+ seasons', 1)]
+        for cid, phrase, wnew in SPLIT:
+            c0 = allc.get(cid)
+            if not c0: continue
+            span_n, span_w = ('(1946-47 to now)', '(1997 to now)') if cid == 'h_15yr' else ('(1983-84 onwards)', '(1997 onwards)')
+            hint_n = 'NBA regular season or playoffs.' if cid != 'h_15yr' else 'NBA seasons played.'
+            for lg, pre, art, span, ok in (('nba', 'hn_', 'an NBA', span_n, 1), ('wnba', 'wn_', 'a WNBA', span_w, wnew)):
+                if not ok: continue   # a WNBA-only version already exists (w_p35, w_s6, w_a12, w_t7)
+                c = Cat(pre + cid[2:], c0.label, f'Name {art} player {phrase} {span}.', hint_n if lg == 'nba' else 'WNBA regular season or playoffs.',
+                        fam=pre + (c0.fam[2:] if c0.fam.startswith('h_') else c0.fam))
+                for k_, e in c0.e.items():
+                    if lg in leagues(e): c.e[k_] = list(e)
+                c.min, c.known = 50, 3
+                new.append(c)
+        # 2) team x position for every NBA and WNBA team (guard / forward / center), from Wikipedia's position categories
+        POSW = json.load(open(D + 'hoops_pos_wiki.json', encoding='utf-8')) if os.path.exists(D + 'hoops_pos_wiki.json') else None
+        if POSW:
+            posk = collections.defaultdict(set)
+            for p_, titles in POSW.items():
+                for t_ in titles:
+                    n_ = re.sub(r'\s*\([^)]*\)$', '', t_)
+                    posk[key(n_)].add(p_); posk[fl_key(n_)].add(p_)
+            def pos_of(n_): return posk.get(key(n_)) or posk.get(fl_key(n_)) or set()
+            def season0(names):
+                ys = [int(hrows[n_]['frm']) for n_ in names if n_ in hrows and str(hrows[n_]['frm']).isdigit()]
+                return min(ys) if ys else None
+            def span(y, w): return f'{y}-{str(y + 1)[2:]} to now' if not w else f'{y} to now'
+            rosters = {}
+            for team, names in NB['fp'].items(): rosters[('nba', team)] = {x for x in names.split(';') if x}
+            for team, names in NB['wfp'].items():
+                tn = team.split('#')[0]
+                if tn: rosters.setdefault(('wnba', tn), set()).update(x for x in names.split(';') if x)
+            PW = {'G': 'guard', 'F': 'forward', 'C': 'center'}
+            tp = collections.defaultdict(dict); tpeople = {}
+            JOIN = json.load(open(D + 'league_joined.json', encoding='utf-8')) if os.path.exists(D + 'league_joined.json') else {}
+            for (lg, team), names in sorted(rosters.items()):
+                y0 = JOIN.get(lg, {}).get('Los Angeles Clippers' if team == 'LA Clippers' else team) or season0(names)
+                lab = f'{team} ({span(y0, lg == "wnba")})' if y0 else team
+                for p_ in 'GFC':
+                    vs = {n_ for n_ in names if p_ in pos_of(n_)}
+                    for n_ in vs: tpeople[n_] = htier(n_)
+                    tp[(lg, p_)][lab] = vs
+            for (lg, p_), variants in sorted(tp.items()):
+                FAMS.append(dict(fam=f'{lg}_tpos_{p_.lower()}', label=('NBA' if lg == 'nba' else 'WNBA') + ' by team and position',
+                                 q=f'Name a {PW[p_]} who has played for the {{v}}.', hint='Franchise history counts. Position as listed on Wikipedia.',
+                                 people=tpeople, variants=variants, min=50, known=0))
+
+    # 4) G League (and D-League) players who also played in the NBA: Wikipedia's G League player categories x NBA.com rosters (Sarah, Dec 10)
+    GLW = json.load(open(D + 'gleague_wiki.json', encoding='utf-8')) if NB and os.path.exists(D + 'gleague_wiki.json') else None
+    if GLW:
+        def fl2(n_): p_ = key(n_).split(); return (p_[0] + ' ' + p_[-1]) if len(p_) > 2 else key(n_)
+        glk = set()
+        for t_ in GLW:
+            n_ = re.sub(r'\s*\([^)]*\)$', '', t_); glk.add(key(n_)); glk.add(fl2(n_))
+        nba_names = sorted({x for names in NB['fp'].values() for x in names.split(';') if x})
+        gl = [(n_, htier(n_)) for n_ in nba_names if key(n_) in glk or fl2(n_) in glk]
+        cat('hn_gl', 'Called up', 'Name a G League player who has also played in an NBA game (2001-02 onwards).',
+            'Played for any G League or D-League team, and in at least one NBA game.', gl,
+            warm=['Danny Green', 'Fred VanVleet', 'Alex Caruso', 'Duncan Robinson', 'Jordan Clarkson', 'Pascal Siakam', 'Clint Capela'])
+        print('  hn_gl', len(gl))
+
+    # 3) NFL offense x team and defense x team, every franchise (Sarah, Dec 10), nflverse rosters 1920-2012 + snap counts 2013 on
+    SIDE = json.load(open(D + 'nfl_franchise_side.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_side.json') else None
+    if SIDE:
+        NFLN = {'ARI': 'Arizona Cardinals', 'ATL': 'Atlanta Falcons', 'BAL': 'Baltimore Ravens', 'BUF': 'Buffalo Bills', 'CAR': 'Carolina Panthers',
+                'CHI': 'Chicago Bears', 'CIN': 'Cincinnati Bengals', 'CLE': 'Cleveland Browns', 'DAL': 'Dallas Cowboys', 'DEN': 'Denver Broncos',
+                'DET': 'Detroit Lions', 'GB': 'Green Bay Packers', 'HOU': 'Houston Texans', 'IND': 'Indianapolis Colts', 'JAX': 'Jacksonville Jaguars',
+                'KC': 'Kansas City Chiefs', 'LV': 'Las Vegas Raiders', 'LAC': 'Los Angeles Chargers', 'LA': 'Los Angeles Rams', 'MIA': 'Miami Dolphins',
+                'MIN': 'Minnesota Vikings', 'NE': 'New England Patriots', 'NO': 'New Orleans Saints', 'NYG': 'New York Giants', 'NYJ': 'New York Jets',
+                'PHI': 'Philadelphia Eagles', 'PIT': 'Pittsburgh Steelers', 'SF': 'San Francisco 49ers', 'SEA': 'Seattle Seahawks',
+                'TB': 'Tampa Bay Buccaneers', 'TEN': 'Tennessee Titans', 'WAS': 'Washington Commanders'}
+        for sd, art, word in (('O', 'an', 'offensive'), ('D', 'a', 'defensive')):
+            vv = {f'{NFLN[c_]} ({x_["first"]} onwards, franchise history counts)': set(x_[sd]) for c_, x_ in SIDE.items() if c_ in NFLN}
+            FAMS.append(dict(fam='nfl_side_' + sd.lower(), label='NFL ' + ('offense' if sd == 'O' else 'defense') + ' by team',
+                             q=f'Name {art} {word} player who has played for the {{v}}.', hint='Played on that side of the ball for the franchise.',
+                             people=people_of(vv), variants=vv, min=50, known=0))
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
-         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
+         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h',
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}

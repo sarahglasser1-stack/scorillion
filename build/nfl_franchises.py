@@ -12,6 +12,10 @@ import csv, io, json, os, sys, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wiki_cities import curl, D, NFLV, THIS_YEAR
 
+# roster position -> side of the ball (rosters before 2013; two-way-era positions count where they're listed)
+SIDE = {p: 'O' for p in 'QB RB HB FB TB BB WB WR TE E SE FL OL T OT G OG C LS'.split()} | {p: 'D' for p in 'DL DE DT NT LB OLB ILB MLB DB CB S SAF FS SS'.split()}
+SIDE.pop('LS')
+
 def franchise(c, y):
     if c in ('ARI', 'ARZ', 'PHO', 'CHC') or (c == 'STL' and 1960 <= y <= 1987): return ['ARI']
     if c in ('RAM', 'SL') or (c == 'LA' and y >= 1946) or (c == 'STL' and y >= 1995) or (c == 'CLE' and 1937 <= y <= 1945): return ['LA']
@@ -44,14 +48,25 @@ def franchise(c, y):
 
 if __name__ == '__main__':
     out = collections.defaultdict(set)
+    side = collections.defaultdict(lambda: collections.defaultdict(set))   # franchise -> 'O'/'D' -> names (Sarah, Dec 10: offense x team, defense x team)
+    first = {}   # franchise -> first season with a roster
     for y in range(1920, THIS_YEAR + 1):
         if y >= 2013:
             for r in csv.DictReader(io.StringIO(curl(NFLV + f'snap_counts/snap_counts_{y}.csv'))):
                 if r['game_type'] != 'SB':
-                    for f in franchise(r['team'], y): out[f].add(r['player'])
+                    for f in franchise(r['team'], y):
+                        out[f].add(r['player'])
+                        # snap counts say which side he actually played: offense or defense snaps
+                        if float(r.get('offense_snaps') or 0) > 0: side[f]['O'].add(r['player'])
+                        if float(r.get('defense_snaps') or 0) > 0: side[f]['D'].add(r['player'])
         else:
             for r in csv.DictReader(io.StringIO(curl(NFLV + f'rosters/roster_{y}.csv'))):
                 if r['status'] in ('ACT', 'TRC', 'TRD', 'TRT', 'TRL'):
-                    for f in franchise(r['team'], y): out[f].add(r['full_name'])
+                    for f in franchise(r['team'], y):
+                        out[f].add(r['full_name']); first[f] = min(first.get(f, y), y)
+                        sd = SIDE.get((r.get('position') or '').upper())
+                        if sd: side[f][sd].add(r['full_name'])
     json.dump({k: sorted(v) for k, v in sorted(out.items())}, open(D + 'nfl_franchises.json', 'w'), ensure_ascii=False, indent=0)
+    json.dump({k: {'first': first.get(k), 'O': sorted(v['O']), 'D': sorted(v['D'])} for k, v in sorted(side.items())}, open(D + 'nfl_franchise_side.json', 'w'), ensure_ascii=False, indent=0)
+    print({k: (len(v['O']), len(v['D'])) for k, v in sorted(side.items())})
     print({k: len(v) for k, v in sorted(out.items())})

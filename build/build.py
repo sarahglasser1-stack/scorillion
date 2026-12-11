@@ -154,6 +154,15 @@ def club_names(f):
         if m: al.add(m.group(1))
     return sorted((n, {a for a in al if a and a != n}) for n, al in out.items())
 if os.path.exists(D + 'clubs_wiki.json'): add_source('clubs', club_names(D + 'clubs_wiki.json'), strict=True)
+# Dec 11 audit: "Olympiakos" is Olympiacos Piraeus's spelling, not only Olympiakos Nicosia's alias
+for c in CATS:
+    if c.id != 'clubs': continue
+    DROP = {'Olympiakos Nicosia': {'Olympiakos'}}
+    ADD = {'Olympiacos': ['Olympiakos', 'Olympiakos Piraeus', 'Olympiacos Piraeus']}
+    for e in c.e.values():
+        if e[0] in DROP: e[2:] = [x for x in e[2:] if x not in DROP[e[0]]]
+        for x in ADD.get(e[0], []):
+            if x not in e[2:]: e.append(x)
 for _cid, _f in (('golf', 'golf'), ('tennis', 'tennis'), ('nba', 'nba_as'), ('d1hoops', 'd1hoops')):
     if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'))
 # "plays in NCAA Division I" is present tense: programs that left D1 (Hartford, Centenary...) no longer count
@@ -1373,7 +1382,7 @@ def famout(f):
     vs = [{'v': v, 'i': sorted(idx[n] for n in s if n in idx)} for v, s in f['variants'].items()]
     vs = [v for v in vs if len(v['i']) >= 12]
     tiers = {i: f['people'][n] for n, i in idx.items()}
-    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v)
+    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known_v', {}).get(v, f.get('known', 8)) and not too_old(f['fam'], v)
     if 'base' in f:   # extra answers never add a variant: keep exactly the ones the base answer sets pass
         vs = [v for v in vs if v['v'] in f['base'] and ok(v['v'], [idx[n] for n in f['base'][v['v']] if n in idx])]
     else:

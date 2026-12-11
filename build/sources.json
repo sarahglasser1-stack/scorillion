@@ -64,5 +64,11 @@
  "nfl_side_o": "nflverse rosters (1920-2012, listed position) + nflverse snap counts (2013 on, snaps > 0), by franchise (build/nfl_franchises.py)",
  "nfl_side_d": "nflverse rosters (1920-2012, listed position) + nflverse snap counts (2013 on, snaps > 0), by franchise (build/nfl_franchises.py)",
  "mlb_side_p": "Lahman Appearances 1871-2021 (games pitched vs other games, per franchise) + MLB.com rosters and positions 2021 on",
- "mlb_side_h": "Lahman Appearances 1871-2021 (games pitched vs other games, per franchise) + MLB.com rosters and positions 2021 on"
+ "mlb_side_h": "Lahman Appearances 1871-2021 (games pitched vs other games, per franchise) + MLB.com rosters and positions 2021 on",
+ "cfb_bowlwin": "Wikipedia 'List of NCAA Division I FBS football bowl records' (build/wiki_cfb.py)",
+ "cfb_bowl10": "Wikipedia 'List of NCAA Division I FBS football bowl records' (build/wiki_cfb.py)",
+ "cfb_champ": "Wikipedia 'College football national championships in NCAA Division I FBS': major-selector titles by school + claims by school (build/wiki_cfb.py)",
+ "nba_college": "NBA.com / WNBA.com player college field + Wikipedia school men's/women's basketball player categories (build/wiki_college_pros.py), names kept only if on the league's player list",
+ "wnba_college": "NBA.com / WNBA.com player college field + Wikipedia school men's/women's basketball player categories (build/wiki_college_pros.py), names kept only if on the league's player list",
+ "mlb_college": "Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories (build/wiki_college_mlb.py), names kept only if on the MLB all-time list"
 }

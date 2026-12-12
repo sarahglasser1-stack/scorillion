@@ -1,4 +1,4 @@
--- Archive price split test (Sarah, Dec 12): 10% of devices see a $4.99/month subscription, 90% the $4.99 one-time unlock.
+-- Archive price split test (Sarah, Dec 12): half of devices see a $4.99/month subscription, half the $4.99 one-time unlock.
 -- The site sends its group ('once' or 'sub') on every archive_funnel row. Purchases split by archive_access.kind.
 -- Safe to run while the site is live: the new column is optional, so older page copies keep logging fine.
 alter table public.archive_funnel add column if not exists grp text check (grp in ('once', 'sub'));

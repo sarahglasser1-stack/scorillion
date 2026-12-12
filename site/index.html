@@ -1804,8 +1804,11 @@ const ARCH={st:null,
     const by=new Map(allPrompts().map(p=>[p.id,p]));const s=ids.map(id=>by.get(id));return s.every(Boolean)?s:null},
   results(){return store.get("scorillion-archive-res")||{}},
   save(g){const r=this.results();r[g.num]={date:g.date,results:g.results,ids:g.slate.map(p=>p.id)};store.set("scorillion-archive-res",r)},   // never counts toward the 🔥 streak (Sarah, Dec 10, like Krillion)
-  buy(o){if(!o.url)return;location.href=o.url+(o.url.includes("?")?"&":"?")+"client_reference_id="+encodeURIComponent(this.pid())},
-  async page(){const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()==="archive")this.page()},300);return}
+  // paywall funnel for Sarah's private dashboard (Dec 11): anonymous player id + step only, insert-only table archive_funnel
+  _fl:new Set(),
+  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step})}).catch(()=>{})}catch(e){}},
+  buy(o){if(!o.url)return;this.fl("unlock_tap");location.href=o.url+(o.url.includes("?")?"&":"?")+"client_reference_id="+encodeURIComponent(this.pid())},
+  async page(){this.fl("open");const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()==="archive")this.page()},300);return}
     const justPaid=new URLSearchParams(location.search).get("archive")==="paid";
     if(!this.st)L.innerHTML=`<li class="empty">${justPaid?"unlocking your archive…":"loading…"}</li>`;
     let st=await this.load();
@@ -1814,7 +1817,7 @@ const ARCH={st:null,
     if(justPaid&&st&&st.paid)history.replaceState(history.state,"",location.pathname+"#archive");
     if(!st){L.innerHTML=`<li class="empty">couldn't load the archive. check your connection and try again</li>`;$("archUnlock").hidden=true;return}
     $("archOk").hidden=!st.paid||!!st.free;if(st.paid)$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
-    $("archUnlock").hidden=!!st.paid;
+    $("archUnlock").hidden=!!st.paid;if(!st.paid)this.fl("unlock_seen");
     if(!st.paid){$("archBuy").innerHTML=ARCH_PAY.filter(o=>o.url||!ARCHIVE_ON).map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}

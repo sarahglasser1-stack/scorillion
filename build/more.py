@@ -1722,7 +1722,7 @@ def add(g):
         new.append(c_)
     # Olympians who played a ball sport (Sarah, Dec 11): Olympedia 1896 to Beijing 2022 + Paris 2024 Wikipedia categories (build/oly_ball.py)
     if os.path.exists(D + 'oly_ball.json'):
-        c_ = Cat('oly_ball', 'Olympians', 'Name an Olympian who played a ball sport (1896-2024 Games).',
+        c_ = Cat('oly_ball', 'Olympians', 'Name an Olympian who played a ball sport at the Olympics (1896-2024 Games).',
                  'Football, basketball, volleyball, handball, water polo, field hockey, tennis, table tennis, golf, rugby, baseball, softball, polo and more. Not badminton or ice hockey.', fam='oly_ball')
         for n, sps in json.load(open(D + 'oly_ball.json', encoding='utf-8'))['people']: c_.add(n, btier(n), g['oalts'](n))
         for n in ['LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Lionel Messi', 'Neymar', 'Serena Williams',

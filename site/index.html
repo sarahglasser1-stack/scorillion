@@ -1855,7 +1855,15 @@ const ARCH={st:null,
   save(g){const r=this.results();r[g.num]={date:g.date,results:g.results,ids:g.slate.map(p=>p.id)};store.set("scorillion-archive-res",r)},   // never counts toward the 🔥 streak (Sarah, Dec 10, like Krillion)
   // paywall funnel for Sarah's private dashboard (Dec 11): anonymous player id + step only, insert-only table archive_funnel
   _fl:new Set(),
-  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step,grp:this.grp(),cpy:this.cpy()})}).catch(()=>{})}catch(e){}},
+  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step,grp:this.grp(),cpy:this.cpy(),dev:this.dev()})}).catch(()=>{})}catch(e){}},
+  // phone / tablet / computer for the funnel (Sarah, Dec 12): touch screen + short side under 600px = phone
+  dev(){try{const t=matchMedia("(pointer:coarse)").matches,w=Math.min(screen.width,screen.height);return t?(w<600?"phone":"tablet"):"computer"}catch(e){return "computer"}},
+  // "viewed" = the archive button was really on screen (60%+ inside the viewport, not covered by a pop-up), not just loaded
+  watchBtns(){if(this._wb)return;this._wb=setInterval(()=>{for(const [id,step] of [["archLobby","btn_view_home"],["archBtn","btn_view_end"]]){if(this._fl.has(step))continue;
+      const el=$(id);if(!el||!el.offsetParent)continue;const r=el.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;
+      const vis=Math.min(r.bottom,vh)-Math.max(r.top,0);if(r.height<=0||vis<r.height*.6)continue;
+      const y=Math.min(Math.max(r.top+r.height/2,1),vh-1),hit=document.elementFromPoint(r.left+r.width/2,y);if(hit&&(hit===el||el.contains(hit)))this.fl(step)}
+    if(this._fl.has("btn_view_home")&&this._fl.has("btn_view_end")){clearInterval(this._wb)}},1200)},
   grp(){const live=[...new Set(ARCH_PAY.filter(o=>o.url).map(o=>o.grp))];if(live.length<2)return "once";let g=store.get("scorillion-arch-grp");
     if(!live.includes(g)){g=live[Math.floor(Math.random()*live.length)];store.set("scorillion-arch-grp",g)}return g},
   // Button copy test (Sarah, Dec 12): "PLAY THE ARCHIVE" vs "PLAY PAST GAMES", 50/50 on the home + results buttons.
@@ -2118,7 +2126,7 @@ drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
 loadIndex().then(()=>{$("loadNote").textContent="";
   // Sarah, Dec 12: a return visit lands on the normal home page with "TODAY'S RESULTS" (opening straight to the score was confusing)
-  if(ARCH_SHOWN&&!$("lobby").hidden&&!pageNow())ARCH.fl("btn_seen_home");   // home view for the button copy test
+  if(ARCH_SHOWN&&!$("lobby").hidden&&!pageNow())ARCH.fl("btn_seen_home");if(ARCH_SHOWN)ARCH.watchBtns();   // home view for the button copy test
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
   .catch(()=>{$("loadNote").textContent="Couldn't load the prompt book. Refresh to try again."});
 </script>

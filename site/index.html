@@ -946,6 +946,11 @@ function judge(idx,input,noNick){
   if(toks.length===1&&!idx.things&&!idx.byFirst.has(k)&&!NICKS[k]&&typeof LASTN!=="undefined"&&LASTN&&LASTN[k]&&idx.byLast.has(k)){const l=[...new Set(idx.byLast.get(k))];
     const sp=LASTN[k].slice(2).find(x=>x.startsWith(idx.sport+":")),who=sp?sp.slice(sp.indexOf(":")+1):LASTN[k][1];
     if(who&&l.length===1&&l[0].t<=2&&keyOf(l[0].n)===keyOf(who))return {type:"suggest",e:l[0]}}
+  // a last name alone that only one answer on this question has, and a well-known one there (tier 2 or easier): "brady" on
+  // playoff MVPs asks "did you mean Tom Brady?" (Sarah, Dec 11). Deep cuts still need the full name, so "soto" never turns
+  // into Geovany Soto or "fulgham" into a 100. Never for a word that is also a first name or a nickname on the question.
+  if(toks.length===1&&!idx.things&&k.length>=4&&!idx.byFirst.has(k)&&!NICKS[k]&&idx.byLast.has(k)){const l=[...new Set(idx.byLast.get(k))];
+    if(l.length===1&&l[0].t<=2)return {type:"suggest",e:l[0]}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
   // last name spot on, first name way off ("darren smythe"): did you mean Durham Smythe? (Sarah, Dec 7). Several with that last name: check the first name
   if(toks.length>=2&&!idx.things&&toks[toks.length-1].length>=4&&idx.byLast.has(toks[toks.length-1])){

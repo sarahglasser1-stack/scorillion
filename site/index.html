@@ -389,7 +389,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .arch-pay .ap-fine{font-size:15px;color:var(--faint);letter-spacing:.06em;margin:2px 0 12px}
 .arch-pay details summary{cursor:pointer;list-style:none;font-size:17px;letter-spacing:.14em;color:var(--dim);padding:6px 0}.arch-pay details summary::-webkit-details-marker{display:none}
 .arch-pay details summary::before{content:"► ";color:var(--amber)}
-.arch-pay form{display:flex;gap:10px;margin:10px 0 0;flex-wrap:wrap}.arch-pay input{flex:1;min-width:200px;font:inherit;font-size:20px;padding:10px 12px;background:var(--bg);color:var(--chalk);border:2px solid #2a3760}
+.arch-pay form{display:flex;gap:10px;margin:10px 0 0;flex-wrap:wrap}.arch-pay form[hidden]{display:none}.arch-pay input{flex:1;min-width:200px;font:inherit;font-size:20px;padding:10px 12px;background:var(--bg);color:var(--chalk);border:2px solid #2a3760}
 .arch-pay .btn.small{width:auto;margin:0;font-size:18px}
 .arch-pay .ap-g{margin:10px 0 4px}.arch-pay .ap-g b{font-family:var(--f-logo);color:var(--chalk)}
 .ap-msg{font-size:17px;color:var(--turf);margin:10px 0 0;min-height:1em}.ap-msg.bad{color:var(--red)}
@@ -554,8 +554,9 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <details id="archRestore"><summary>UNLOCKED ON ANOTHER DEVICE?</summary>
         <p class="ap-fine">use the same email you paid with.</p>
         <button type="button" class="btn ghost ap-g" id="archGoogle"><span>SIGN IN WITH GOOGLE</span><b>G</b></button>
-        <p class="ap-fine">or get a sign-in link by email:</p>
-        <form id="archRForm"><input id="archEmail" type="email" placeholder="the email you paid with" autocomplete="email" required><button class="btn small" type="submit">SEND LINK</button></form>
+        <p class="ap-fine">or get a code by email:</p>
+        <form id="archRForm"><input id="archEmail" type="email" placeholder="the email you paid with" autocomplete="email" required><button class="btn small" type="submit">SEND CODE</button></form>
+        <form id="archCForm" hidden><input id="archCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" placeholder="6-digit code" required><button class="btn small" type="submit">UNLOCK</button></form>
         <p class="ap-msg" id="archRMsg" aria-live="polite"></p></details>
     </div>
     <ol class="arch-list" id="archList"><li class="empty">loading…</li></ol>
@@ -1847,7 +1848,17 @@ $("archRForm").onsubmit=async e=>{e.preventDefault();const m=$("archRMsg"),em=$(
   m.textContent="sending…";
   try{await fetch(SUPA.url+"/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
     body:JSON.stringify({email:em,create_user:false})})}catch(err){}
-  m.textContent="if that email unlocked the archive, a sign-in link is on its way. open it on this device"};
+  $("archCForm").hidden=false;$("archCode").value="";$("archCode").focus();
+  m.textContent="if that email unlocked the archive, a code is on its way. type it here"};
+// the code from that email, typed right here (no tab switching): Supabase checks it and hands back a sign-in token
+$("archCForm").onsubmit=async e=>{e.preventDefault();const m=$("archRMsg"),em=$("archEmail").value.trim().toLowerCase(),code=$("archCode").value.replace(/\D/g,"");
+  if(code.length<6){m.className="ap-msg bad";m.textContent="that code looks short";return}
+  m.className="ap-msg";m.textContent="checking…";
+  let tok=null;try{const r=await fetch(SUPA.url+"/auth/v1/verify",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
+    body:JSON.stringify({type:"email",email:em,token:code})});if(r.ok)tok=(await r.json()).access_token||null}catch(err){}
+  if(!tok){m.className="ap-msg bad";m.textContent="that code didn't work. check it or send a new one";return}
+  ARCH.st=null;try{await ARCH.ask(tok)}catch(err){}
+  $("archCForm").hidden=true;m.textContent="";ARCH.page()};
 $("archTop").onclick=$("archList").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b||b.classList.contains("lock"))return;ARCH.open(+b.dataset.n)};
 for(const id of ["archLobby","mArch","archBtn"])$(id).hidden=!ARCH_SHOWN;
 $("mArch").onclick=()=>go("archive");$("archLobby").onclick=()=>go("archive");$("archBtn").onclick=()=>{LB.noPop();go("archive")};

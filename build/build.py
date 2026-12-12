@@ -867,7 +867,7 @@ NFLT = {'LA':'Rams','CIN':'Bengals','NE':'Patriots','PIT':'Steelers','GB':'Packe
 bydraft = collections.defaultdict(set)
 for r in nfl:
     if r['draft_team'] in NFLT: bydraft[NFLT[r['draft_team']]].add(r['display_name'])
-FAMS.append(dict(fam='nfl_draftteam', label='NFL Draft', q='Name a player the {v} drafted.', hint='Any round, any year in the database. Where they went after doesn\'t matter.',
+FAMS.append(dict(fam='nfl_draftteam', label='NFL Draft', q='Name a player the {v} drafted (1974 draft onwards).', hint='Any round, 1974 draft through 2026. Where they went after doesn\'t matter.',
                  people=people, variants=dict(bydraft), known=5))
 FAMS = [f for f in FAMS if f['fam'] != 'oly_sc']
 OKSP = {'swimming','gymnastics','athletics','basketball','soccer','ice hockey','alpine skiing','figure skating','snowboarding','speed skating','tennis','boxing','wrestling','diving','volleyball','cycling','freestyle skiing','beach volleyball','softball','baseball','golf'}

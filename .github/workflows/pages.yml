@@ -24,6 +24,11 @@ jobs:
       # never publish a data file the game can't read (it would break that prompt's day)
       - name: Check data files
         run: python3 -c "import glob, json; [json.load(open(f)) for f in glob.glob('site/data/*.json')]; print('data ok')"
+      # stamp the build so pages running older code reload before a game (site/index.html staleBuild)
+      - name: Stamp build
+        run: |
+          if grep -q '"__BUILD__"' site/index.html; then sed -i "s/\"__BUILD__\"/\"${GITHUB_SHA}\"/" site/index.html; fi
+          echo "${GITHUB_SHA}" > site/version.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

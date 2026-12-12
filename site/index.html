@@ -373,7 +373,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   box-shadow:0 0 0 2px var(--ink),0 3px 0 2px var(--turf-deep)}
 .btn.arch-cta:hover{background:#6be283}.btn.arch-cta:active{box-shadow:0 0 0 2px var(--ink),0 1px 0 2px var(--turf-deep)}
 /* Sarah, Dec 11: off the home screen (results), same size as COPY RESULT / SHARE PIC; home stays skinny */
-#archBtn.arch-cta{font-size:22px;padding:12px 18px;margin:10px 0 0;
+#archBtn.arch-cta{font-size:22px;padding:12px 18px;margin:6px 0 14px;
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)}
 #archBtn.arch-cta:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
 .arch-list{list-style:none;margin:0 0 8px;padding:0}
@@ -655,6 +655,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
+    <button class="btn arch-cta" id="archBtn" hidden>PLAY THE ARCHIVE</button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
@@ -664,7 +665,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="btn go" id="copyBtn">COPY RESULT</button>
       <button class="btn ghost" id="picBtn">SHARE PIC</button>
     </div>
-    <button class="btn arch-cta" id="archBtn" hidden>PLAY THE ARCHIVE</button>
     <p id="copied" aria-live="polite"></p>
 
     <div class="sec lb" id="lb" hidden>
@@ -1402,7 +1402,8 @@ function catWord(l){if(PROPER.test(l))return l;const w=l.split(" ");return w.map
 const choose=a=>a[Math.floor(Math.random()*a.length)];
 function show(which){for(const id of ["lobby","game","end"])$(id).hidden=id!==which;
   $("ball").hidden=which==="lobby"; $("you").hidden=which==="lobby"; AMB.on=false;
-  document.body.classList.toggle("in-lobby",which==="lobby");document.body.classList.toggle("in-end",which==="end");fitStadium()}
+  document.body.classList.toggle("in-lobby",which==="lobby");document.body.classList.toggle("in-end",which==="end");fitStadium();
+  try{if(ARCH_SHOWN&&(which==="lobby"||which==="end"))ARCH.fl(which==="lobby"?"btn_seen_home":"btn_seen_end")}catch(e){}}
 
 async function startGame(mode,num){
   if(!INDEX) return;
@@ -1849,9 +1850,12 @@ const ARCH={st:null,
   save(g){const r=this.results();r[g.num]={date:g.date,results:g.results,ids:g.slate.map(p=>p.id)};store.set("scorillion-archive-res",r)},   // never counts toward the 🔥 streak (Sarah, Dec 10, like Krillion)
   // paywall funnel for Sarah's private dashboard (Dec 11): anonymous player id + step only, insert-only table archive_funnel
   _fl:new Set(),
-  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step,grp:this.grp()})}).catch(()=>{})}catch(e){}},
+  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step,grp:this.grp(),cpy:this.cpy()})}).catch(()=>{})}catch(e){}},
   grp(){const live=[...new Set(ARCH_PAY.filter(o=>o.url).map(o=>o.grp))];if(live.length<2)return "once";let g=store.get("scorillion-arch-grp");
     if(!live.includes(g)){g=live[Math.floor(Math.random()*live.length)];store.set("scorillion-arch-grp",g)}return g},
+  // Button copy test (Sarah, Dec 12): "PLAY THE ARCHIVE" vs "PLAY PAST GAMES", 50/50 on the home + results buttons.
+  // Its OWN coin flip and storage key, separate from the price group above, so the two tests don't move together.
+  cpy(){let c=store.get("scorillion-arch-copy");if(c!=="archive"&&c!=="past"){c=Math.random()<.5?"archive":"past";store.set("scorillion-arch-copy",c)}return c},
   offers(){const g=this.grp();return ARCH_PAY.filter(o=>o.url&&o.grp===g)},
   buy(o){if(!o.url)return;this.fl("unlock_tap");location.href=o.url+(o.url.includes("?")?"&":"?")+"client_reference_id="+encodeURIComponent(this.pid())},
   async page(){this.fl("open");const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()==="archive")this.page()},300);return}
@@ -1911,7 +1915,8 @@ $("archCForm").onsubmit=async e=>{e.preventDefault();const m=$("archRMsg"),em=$(
   $("archCForm").hidden=true;m.textContent="";ARCH.page()};
 $("archTop").onclick=$("archList").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b||b.classList.contains("lock"))return;ARCH.open(+b.dataset.n)};
 for(const id of ["archLobby","mArch","archBtn"])$(id).hidden=!ARCH_SHOWN;
-$("mArch").onclick=()=>go("archive");$("archLobby").onclick=()=>go("archive");$("archBtn").onclick=()=>{LB.noPop();go("archive")};
+for(const id of ["archLobby","archBtn"])$(id).textContent=ARCH.cpy()==="past"?"PLAY PAST GAMES":"PLAY THE ARCHIVE";
+$("mArch").onclick=()=>go("archive");$("archLobby").onclick=()=>{ARCH.fl("btn_tap_home");go("archive")};$("archBtn").onclick=()=>{ARCH.fl("btn_tap_end");LB.noPop();go("archive")};
 // LEADERBOARD / REMINDER from the box score page's menu (Sarah, Dec 10: same menu on every page)
 // a page link opened straight (shared link, or from the box score page's menu)
 if(pageNow())setTimeout(()=>route(true),300);
@@ -2107,8 +2112,8 @@ if(APP.native){
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
 loadIndex().then(()=>{$("loadNote").textContent="";
-  // Sarah, Dec 11: already played today? open straight to your results (no "today's results" tap), like Krillion's return visit
-  {const v=store.get(DAILY_KEY);if(v&&v.date===etDate()&&!pageNow()&&!$("lobby").hidden&&!staleDay())renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results,ret:true})}
+  // Sarah, Dec 12: a return visit lands on the normal home page with "TODAY'S RESULTS" (opening straight to the score was confusing)
+  if(ARCH_SHOWN&&!$("lobby").hidden&&!pageNow())ARCH.fl("btn_seen_home");   // home view for the button copy test
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
   .catch(()=>{$("loadNote").textContent="Couldn't load the prompt book. Refresh to try again."});
 </script>

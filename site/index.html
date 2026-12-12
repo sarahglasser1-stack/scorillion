@@ -556,7 +556,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <div class="ap-h">UNLOCK THE ARCHIVE</div>
       <p class="ap-p">every past game + every new one.</p>
       <div id="archBuy"></div>
-      <p class="ap-fine">secure checkout by stripe. no account needed.</p>
+      <p class="ap-fine" id="archFine">secure checkout by stripe. no account needed.</p>
       <details id="archRestore"><summary>UNLOCKED ON ANOTHER DEVICE?</summary>
         <p class="ap-fine">use the same email you paid with.</p>
         <button type="button" class="btn ghost ap-g" id="archGoogle"><span>SIGN IN WITH GOOGLE</span><b>G</b></button>
@@ -1821,8 +1821,16 @@ if(!ARCH_SHOWN)delete PAGES.archive;
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
-  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK FOREVER",price:"$4.99",note:"one time · every past game, plus every new one"},   // Sarah, Dec 11: one-time only
+  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Sarah, Dec 11: one-time only
+  {url:"https://buy.stripe.com/dRm28qdlaag1bOR35i3ks01",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
+  {url:"https://buy.stripe.com/5kQ9ASftidsd2eh49m3ks02",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // C: free trial, then $4.99/month (Sarah, Dec 12)
 ];
+// Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
+// and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
+// is left out of the draw (and a device already put in it falls back into the draw), so the test can start with any links ready.
+// The group rides along on every archive_funnel row so her private dashboard can compare saw/tapped/bought per group.
+// Stripe customer portal login link (Stripe > Settings > Billing > Customer portal), where subscribers cancel. "" hides it.
+const ARCH_PORTAL="https://billing.stripe.com/p/login/9B600i0yo9bX3il6hu3ks00";
 /* The paid archive (Dec 11). Who can play is decided ONLY by the Supabase Edge Function "archive", which checks the
    purchases the Stripe webhook recorded. This page keeps no "paid" flag: it asks every time the page opens and only
    holds the answer in memory. A new device gets in with a sign-in link sent to the email that paid. */
@@ -1841,7 +1849,10 @@ const ARCH={st:null,
   save(g){const r=this.results();r[g.num]={date:g.date,results:g.results,ids:g.slate.map(p=>p.id)};store.set("scorillion-archive-res",r)},   // never counts toward the 🔥 streak (Sarah, Dec 10, like Krillion)
   // paywall funnel for Sarah's private dashboard (Dec 11): anonymous player id + step only, insert-only table archive_funnel
   _fl:new Set(),
-  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step})}).catch(()=>{})}catch(e){}},
+  fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step,grp:this.grp()})}).catch(()=>{})}catch(e){}},
+  grp(){const live=[...new Set(ARCH_PAY.filter(o=>o.url).map(o=>o.grp))];if(live.length<2)return "once";let g=store.get("scorillion-arch-grp");
+    if(!live.includes(g)){g=live[Math.floor(Math.random()*live.length)];store.set("scorillion-arch-grp",g)}return g},
+  offers(){const g=this.grp();return ARCH_PAY.filter(o=>o.url&&o.grp===g)},
   buy(o){if(!o.url)return;this.fl("unlock_tap");location.href=o.url+(o.url.includes("?")?"&":"?")+"client_reference_id="+encodeURIComponent(this.pid())},
   async page(){this.fl("open");const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()==="archive")this.page()},300);return}
     const justPaid=new URLSearchParams(location.search).get("archive")==="paid";
@@ -1851,9 +1862,11 @@ const ARCH={st:null,
     for(let i=0;justPaid&&st&&!st.paid&&i<6;i++){await new Promise(r=>setTimeout(r,2500));try{st=await this.ask()}catch(e){}}
     if(justPaid&&st&&st.paid)history.replaceState(history.state,"",location.pathname+"#archive");
     if(!st){L.innerHTML=`<li class="empty">couldn't load the archive. check your connection and try again</li>`;$("archUnlock").hidden=true;return}
-    $("archOk").hidden=!st.paid||!!st.free;if(st.paid)$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
+    $("archOk").hidden=!st.paid||!!st.free;if(st.paid){$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
+      if(ARCH_PORTAL&&!st.free&&this.grp()!=="once")$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
     $("archUnlock").hidden=!!st.paid;if(!st.paid)this.fl("unlock_seen");
-    if(!st.paid){$("archBuy").innerHTML=ARCH_PAY.filter(o=>o.url||!ARCHIVE_ON).map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");
+    if(!st.paid){$("archFine").textContent={sub:"secure checkout by stripe. renews monthly, cancel anytime.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
+      $("archBuy").innerHTML=this.offers().map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}

@@ -14,7 +14,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { httpClient: Stripe.createFetchHttpClient() });
 const crypto = Stripe.createSubtleCryptoProvider();
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+// the project's service key (newer projects list sb_secret_ keys in SUPABASE_SECRET_KEYS), same as the pings function
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+  (() => { try { return Object.values(JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"))[0] as string || ""; } catch { return ""; } })();
+const db = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_KEY, {
   auth: { persistSession: false },
 });
 
@@ -40,7 +43,7 @@ Deno.serve(async (req) => {
   if (dup) return new Response("db error", { status: 500 });   // Stripe retries later
 
   try {
-    await handle(event);
+    await handle(await full(event));
   } catch (e) {
     await db.from("stripe_events").delete().eq("id", event.id);   // let Stripe's retry run it again
     console.error(event.type, e);
@@ -48,6 +51,23 @@ Deno.serve(async (req) => {
   }
   return new Response("ok", { status: 200 });
 });
+
+// Stripe "thin" event destinations send type "v1.<event>" with only a related_object pointer (no data.object).
+// Fetch the object from Stripe and hand it on as a normal snapshot event.
+// deno-lint-ignore no-explicit-any
+async function full(event: any): Promise<Stripe.Event> {
+  if (typeof event.type !== "string" || !event.type.startsWith("v1.")) return event;
+  const type = event.type.slice(3);
+  const id = event.related_object?.id as string | undefined;
+  if (!id) throw new Error("thin event without related_object " + event.id);
+  // deno-lint-ignore no-explicit-any
+  let object: any;
+  if (type.startsWith("checkout.session.")) object = await stripe.checkout.sessions.retrieve(id);
+  else if (type.startsWith("customer.subscription.")) object = await stripe.subscriptions.retrieve(id);
+  else if (type.startsWith("charge.")) object = await stripe.charges.retrieve(id);
+  else return { ...event, type } as Stripe.Event;
+  return { ...event, type, data: { object } } as Stripe.Event;
+}
 
 async function handle(event: Stripe.Event) {
   switch (event.type) {

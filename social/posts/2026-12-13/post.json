@@ -1,0 +1,7 @@
+{
+  "slides": [
+    {"layout": "title", "goat": true, "lines": ["missed a", "*day?*"], "sub": "every past game is in the archive."},
+    {"layout": "phone", "image": "shot-archive.png", "kicker": "new: the archive", "lines": ["every past game.", "", "same 7 prompts as that day.", "", "play the ones *you missed*."], "note": "in the menu. archive games don't go on the leaderboard."}
+  ],
+  "caption": "missed a day? every past game is in the archive now"
+}

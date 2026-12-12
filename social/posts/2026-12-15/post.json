@@ -1,0 +1,7 @@
+{
+  "slides": [
+    {"layout": "title", "lines": ["*my*", "*scorillion.*"], "sub": "your streak, your badges, every game you've played."},
+    {"layout": "phone", "image": "shot-me.png", "kicker": "new: my scorillion", "lines": ["your streak.", "", "your avg and best score.", "", "badges from *rookie* to *goat*."], "note": "in the menu. lives on your phone, no login."}
+  ],
+  "caption": "my scorillion is live. your streak, your badges, every game you've played. how long is your streak"
+}

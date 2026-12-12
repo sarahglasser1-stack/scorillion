@@ -1,0 +1,2 @@
+- https://en.wikipedia.org/wiki/Larry_Sherry (1959 WS MVP, 2 wins 2 saves)
+- https://www.baseball-reference.com/bullpen/Larry_Sherry (2-0, 2 saves, 0.71 ERA; Dodgers won in 6)

@@ -15,10 +15,16 @@ for r in s[a:b].split('\n|-')[1:]:
     cells = [c.strip() for c in re.split(r'\n\|', '\n' + r.strip()) if c.strip()]
     try: bowls[link(cells[0])] = [int(cells[1]), int(cells[2]), int(cells[3])]
     except (ValueError, IndexError): pass
+# former FBS programs (Idaho, now FCS): their FBS bowl wins count on cfb_bowlwin (Sarah, Dec 12)
+bowls_former = {}
+for r in s[b:s.index('\n==', b + 10)].split('\n|-')[1:]:
+    cells = [c.strip() for c in re.split(r'\n\|', '\n' + r.strip()) if c.strip()]
+    try: bowls_former[link(cells[0])] = [int(cells[1]), int(cells[2]), int(cells[3])]
+    except (ValueError, IndexError): pass
 s = raw('College_football_national_championships_in_NCAA_Division_I_FBS')
 champs = set()
 for sec in ('===Total championship selections from major selectors by school===', '===Claims by school==='):
     a = s.index(sec); t = s[a:s.index('\n==', a + len(sec))]
     champs |= {m.group(1) for m in re.finditer(r'\[\[[^|\]]*football[^|\]]*\|([^\]]*)\]\]', t)}
-json.dump(dict(bowls=bowls, champs=sorted(champs)), open(os.path.join(ROOT, 'data', 'cfb_wiki.json'), 'w'), ensure_ascii=False, indent=0)
+json.dump(dict(bowls=bowls, bowls_former=bowls_former, champs=sorted(champs)), open(os.path.join(ROOT, 'data', 'cfb_wiki.json'), 'w'), ensure_ascii=False, indent=0)
 print(len(bowls), 'FBS programs,', len(champs), 'title schools')

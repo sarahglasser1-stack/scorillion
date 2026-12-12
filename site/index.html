@@ -1782,7 +1782,7 @@ async function openBoard(scrollMe){const P=$("lbPage");P.scrollTop=0;
   T.innerHTML=top.length?LBP.rows(top):`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
   if(n)$("lbPageSub").textContent=`GAME #${gameNumber()} · ${n.toLocaleString()} ON THE BOARD · RESETS 12 AM ET`;
   if(b.me){const pct=Math.max(1,Math.ceil(100*b.me.rank/Math.max(n,1)));
-    $("lbPageMe").innerHTML=`<div class="lbp-you"><span class="k">YOU'RE</span><span class="rk">#${(+b.me.rank).toLocaleString()} <small>of ${n.toLocaleString()}</small></span><span class="pc">top ${pct}%<br>${(+b.me.score).toLocaleString()} pts · 🔥${b.me.streak||1}</span></div>`}
+    $("lbPageMe").innerHTML=`<div class="lbp-you"><span class="k">YOU'RE</span><span class="rk">#${(+b.me.rank).toLocaleString()} <small>of ${n.toLocaleString()}</small></span><span class="pc">${pct<=10?`top ${pct}%<br>`:""}${(+b.me.score).toLocaleString()} pts · 🔥${b.me.streak||1}</span></div>`}
   else if(played)$("lbPageJoin").hidden=false;else m.textContent="finish today's game to get on the board";
   if(n<=10)return;
   // the rows around you (or around where your score would land)

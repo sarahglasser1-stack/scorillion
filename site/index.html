@@ -1824,9 +1824,8 @@ const ARCH={st:null,
     const rows=[];for(let n=today-1;n>=1;n--){const d=day(n),iso=d.toISOString().slice(0,10),a=mine[n],ds=daily[iso],ids=this.ids(n);
       if(!ids){rows.push(`<li><button data-n="${n}" class="paywall"><span class="g">GAME ${n}</span><span class="dt">${fmt(d)}</span><span class="sc">UNLOCK</span></button></li>`);continue}
       const lock=ids.some(id=>now.has(id));   // never spoil today's game
-      const free=!st.paid&&n===today-1?"<small>FREE TODAY</small>":"";
       const sc=a?`${total(a.results).toLocaleString()} PTS<small>PLAYED · REPLAY ▶</small>`
-        :ds!=null?`${(+ds).toLocaleString()} PTS<small>PLAYED THAT DAY · REPLAY ▶</small>`:"PLAY ▶"+free;
+        :ds!=null?`${(+ds).toLocaleString()} PTS<small>PLAYED THAT DAY · REPLAY ▶</small>`:"PLAY ▶";
       rows.push(`<li><button data-n="${n}" class="${lock?"lock":""}" ${lock?"aria-disabled=\"true\"":""}><span class="g">GAME ${n}</span><span class="dt">${fmt(d)}</span><span class="sc${!a&&ds==null&&!lock?" go":""}">${lock?"BACK TOMORROW":sc}</span></button></li>`)}
     // not unlocked: the free game(s) sit above the unlock card, the locked ones below it
     const T=$("archTop"),free=st.paid?[]:rows.filter(r=>!r.includes('class="paywall"'));T.hidden=!free.length;T.innerHTML=free.join("");

@@ -10,7 +10,7 @@
 // Secrets it uses: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Supabase sets both for every function).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const FREE_LATEST = 1;        // the newest N past games are free for everyone (a taste, like Krillion's free game 1)
+const FREE_LATEST = 0;        // no free past games: every archive game needs the unlock (Sarah, Dec 11)
 const MAX_DEVICES = 10;       // devices one purchase can unlock (stops one email being passed around a group chat)
 const ORIGINS = ["https://scorillion.io", "https://www.scorillion.io"];
 

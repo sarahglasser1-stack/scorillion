@@ -98,7 +98,7 @@ for c in CATS:
 # Sarah, Dec 9: hand lists get a real source (build/wiki_lists.py, build/wiki_cats.py). A source name whose words match an
 # existing answer in another order (Ko Jin-young / Jin Young Ko) becomes that answer's alias instead of a second answer.
 NOT_SAME_CLUB = {'AFC Wimbledon', 'A.F.C. Blackpool', 'A.F.C. Liverpool', 'FC Lyon', "FC Rànger's", 'BK Derby', 'CD Villa'}   # separate clubs that share a core name
-def add_source(cid, names, tier=4, strict=False):
+def add_source(cid, names, tier=4, strict=False, uniq_alias=False):
     c = [x for x in CATS if x.id == cid][0]
     tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
     have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
@@ -107,8 +107,15 @@ def add_source(cid, names, tier=4, strict=False):
     TYPE = r'\b(fc|cf|afc|acf|sc|ac|ssc|sv|bk|fk|if|cd|ud|sd|rc|rcd|as|ss|us|calcio|football club|de)\b'
     tok2 = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', re.sub(TYPE, ' ', norm(n).replace('-', ' ').replace('.', ' ')))))
     hand2 = {tok2(e[0]): e for e in c.e.values() if tok2(e[0]) and e[1] < 4} if strict else {}   # primary names of tiered hand entries only
+    names = list(names)
+    # uniq_alias (school lists): an alias shared by two source entries ("Spartans": Michigan State, San Jose State,
+    # Norfolk State...) can't identify a hand entry, else San Jose State's names were filed under Michigan State.
+    # Rivalries keep merging on shared aliases (football/basketball articles of one rivalry).
+    acnt = {}
     for n, al in names:
-        e = next((have[tok(x)] for x in ([n] if strict else [n] + list(al)) if tok(x) in have), None)
+        for x in {tok(a) for a in al}: acnt[x] = acnt.get(x, 0) + 1
+    for n, al in names:
+        e = next((have[tok(x)] for x in ([n] if strict else [n] + [a for a in al if not uniq_alias or acnt.get(tok(a), 0) < 2]) if tok(x) in have), None)
         if e is None and strict and tok2(n) and n not in NOT_SAME_CLUB: e = hand2.get(tok2(n))
         if e is None: c.add(n, tier); e = have[tok(n)] = c.e[key(n)]
         for x in [n] + list(al):
@@ -179,7 +186,7 @@ for c in CATS:
         for x in ADD.get(e[0], []):
             if x not in e[2:]: e.append(x)
 for _cid, _f in (('golf', 'golf'), ('tennis', 'tennis'), ('nba', 'nba_as'), ('d1hoops', 'd1hoops')):
-    if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'))
+    if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'), uniq_alias=_cid == 'd1hoops')
 # "plays in NCAA Division I" is present tense: programs that left D1 (Hartford, Centenary...) no longer count
 if os.path.exists(D + 'd1hoops_wiki.json'):
     _c = [x for x in CATS if x.id == 'd1hoops'][0]

@@ -45,12 +45,14 @@ Deno.serve(async (req) => {
 
   // 1. a sign-in link was just used on this device: link it to that email's purchase
   let email: string | null = null;
+  let sub = false;   // a monthly/trial subscriber (the page then shows MANAGE SUBSCRIPTION)
   if (typeof body.token === "string" && body.token.length > 20 && body.token.length < 4000) {
     const { data } = await db.auth.getUser(body.token);
     const e = data?.user?.email?.toLowerCase();
     if (e) {
-      const { data: acc } = await db.from("archive_access").select("email, active_until").eq("email", e).maybeSingle();
+      const { data: acc } = await db.from("archive_access").select("email, active_until, kind").eq("email", e).maybeSingle();
       if (live(acc)) {
+        sub = acc!.kind === "sub";
         const { count } = await db.from("archive_devices").select("player", { count: "exact", head: true }).eq("email", e);
         const { data: mine } = await db.from("archive_devices").select("email").eq("player", pid).maybeSingle();
         if (mine?.email === e || (count ?? 0) < MAX_DEVICES) {
@@ -65,12 +67,12 @@ Deno.serve(async (req) => {
   if (!email) {
     const { data: dev } = await db.from("archive_devices").select("email").eq("player", pid).maybeSingle();
     if (dev) {
-      const { data: acc } = await db.from("archive_access").select("email, active_until").eq("email", dev.email).maybeSingle();
-      if (live(acc)) email = dev.email;
+      const { data: acc } = await db.from("archive_access").select("email, active_until, kind").eq("email", dev.email).maybeSingle();
+      if (live(acc)) { email = dev.email; sub = acc!.kind === "sub"; }
     }
   }
   if (!email) return json({ paid: false, days: await freeDays() }, origin);
-  return json({ paid: true, who: mask(email), days: await allDays() }, origin);
+  return json({ paid: true, who: mask(email), sub, days: await allDays() }, origin);
 });
 
 // past games only (never today's), newest first

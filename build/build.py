@@ -901,9 +901,8 @@ for c in CATS:
 # ---------- NBA.com official data: NBA + WNBA together ----------
 NB = json.load(open(D + 'nba.json')) if os.path.exists(D + 'nba.json') else None
 # NBA single-game feats: nba.json 'stat' (NBA.com, 1983-84 on) was off by one on several feats (Dec 12: Shaq "6 steals",
-# career high 5). Every season ESPN has box scores for (1993-94 on) now comes from data/nba_feats_espn.json
-# (build/espn_nba_feats.py). NBA_PRE94: keep nba.json names whose careers began before 1993-94 and have no qualifying
-# ESPN-era game (unchecked); off = the lists cover 1993-94 onwards only.
+# career high 5). The NBA lists now come from real box scores, 1983-84 on: data/nba_feats_espn.json (build/espn_nba_feats.py:
+# ESPN from 1993-94, NBA.com before). NBA_PRE94 (off): also keep old nba.json names from careers that began before 1993-94.
 NBA_PRE94 = False
 ESPN_NBA_NAME = {'Armon Gilliam': 'Armen Gilliam', 'Charles Daniel Smith': 'Charles Smith', 'Danny Schayes': 'Dan Schayes',
                  'Eddie A. Johnson': 'Eddie Johnson', 'Enes Freedom': 'Enes Kanter Freedom', 'Fat Lever': 'Lafayette Lever',

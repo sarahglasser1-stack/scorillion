@@ -1775,7 +1775,6 @@ def add(g):
             c0 = allc.get(cid)
             if not c0: continue
             span_n, span_w = ('(1946-47 to now)', '(1997 to now)') if cid == 'h_15yr' else ('(1983-84 onwards)', '(1997 onwards)')
-            if cid not in ('h_15yr', 'h_p50') and not g.get('NBA_PRE94', False): span_n = '(1993-94 onwards)'   # ESPN box scores (build.py, Dec 12)
             hint_n = 'NBA regular season or playoffs.' if cid != 'h_15yr' else 'NBA seasons played.'
             for lg, pre, art, span, ok in (('nba', 'hn_', 'an NBA', span_n, 1), ('wnba', 'wn_', 'a WNBA', span_w, wnew)):
                 if not ok: continue   # a WNBA-only version already exists (w_p35, w_s6, w_a12, w_t7)

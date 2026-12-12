@@ -1,4 +1,5 @@
-"""data/nba_feats_espn.json: NBA single-game feats from ESPN box scores, 1993-94 onwards (regular season, play-in, playoffs).
+"""data/nba_feats_espn.json: NBA single-game feats from box scores, 1983-84 onwards (regular season, play-in, playoffs):
+ESPN from 1993-94 (blank ESPN games filled from NBA.com), NBA.com box-score pages for 1983-84 to 1992-93.
 
 Dec 12: nba.json 'stat' (NBA.com, 1983-84 on) turned out to be off by one for several feats (Shaq "6 steals": career high 5;
 Durant, Luka, Giannis too). This file replaces its NBA lists for every season ESPN has box scores for.
@@ -63,12 +64,34 @@ def season(y, out):   # y = end year: 1994 = 1993-94
     print(y, len(ids), 'games', len(keep), 'lines', len(bad), 'bad days', len(miss), 'missing', flush=True)
 
 
+PHANTOM = {'150611014', '190612021'}   # ESPN entries with no box score and no such game (Heat-Magic 1995 Finals, Suns-Blazers June 1999)
+REAL_ODD = {'chahornets', 'vancouver'}   # ESPN's odd names for real 1998-2000 Hornets/Grizzlies games
+
+
 def summarize(src):
+    """Blank ESPN box scores (1,219, mostly 2012-13 to 2017-18) are filled from NBA.com box-score pages (build/espn_nba_holes.py:
+    holes_<y>.json, fill_<y>.json); All-Star / Rising Stars / exhibition events (odd_events.json) never count."""
+    odd = {e for e, day, nm in json.load(open(os.path.join(src, 'odd_events.json'))) if not REAL_ODD & set(nm)}
     feats = {k: set() for k in TH}; seasons = []
     for f in sorted(glob.glob(os.path.join(src, 'nba_*.json'))):
         d = json.load(open(f)); seasons.append(d['season'])
         assert not d['bad_days'] and not d['missing_games'], f
-        for n, eid, p, r, a, b, s, t in d['lines']:
+        h = json.load(open(os.path.join(src, f"holes_{d['season']}.json")))['empty']
+        fl = os.path.join(src, f"fill_{d['season']}.json")
+        fd = json.load(open(fl)) if os.path.exists(fl) else dict(unfilled=[], lines=[])
+        left = [e for e in fd['unfilled'] if e not in odd and e not in PHANTOM]
+        assert not left, (f, left)
+        assert set(h) <= set(fd.get('unfilled', [])) | {e for e, _ in fd.get('filled', [])}, f
+        for n, eid, p, r, a, b, s, t in d['lines'] + fd['lines']:
+            if eid in odd: continue
+            for k, ok in TH.items():
+                if ok(p, r, a, b, s, t): feats[k].add(n)
+    # 1983-84 to 1992-93: NBA.com box scores (build/nbacom_box_feats.py: nbacom_<y>.json regular season, nbacom_po_<y>.json playoffs)
+    for f in sorted(glob.glob(os.path.join(src, 'nbacom_*.json'))):
+        d = json.load(open(f)); seasons.append(d['season'])
+        assert not d['errors'], f
+        for n, gid, p, r, a, b, s, t in d['lines']:
+            if not gid.startswith(('002', '004')): continue
             for k, ok in TH.items():
                 if ok(p, r, a, b, s, t): feats[k].add(n)
     out = {k: sorted(v) for k, v in feats.items()}

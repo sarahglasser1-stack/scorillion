@@ -506,9 +506,9 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <button id="mHome">HOME</button>
+  <button id="mArch" hidden>ARCHIVE</button>
   <button id="mBox">BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
-  <button id="mArch" hidden>ARCHIVE</button>
   <button id="mMe">MY SCORILLION</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
 </nav>
@@ -560,7 +560,6 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <ol class="arch-list" id="archList"><li class="empty">loading…</li></ol>
     <p class="dim">archive games don't go on the leaderboard or count toward your 🔥 streak.</p>
     <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
-    <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button><a href="box.html">BOX SCORE</a><button type="button" data-go="how-to-play">HOW TO PLAY</button></div>
   </div>
 </section>
 <section class="page" id="remindPage" hidden aria-labelledby="remindH">
@@ -936,11 +935,6 @@ function judge(idx,input,noNick){
   if(toks.length===1&&!idx.things&&!idx.byFirst.has(k)&&!NICKS[k]&&typeof LASTN!=="undefined"&&LASTN&&LASTN[k]&&idx.byLast.has(k)){const l=[...new Set(idx.byLast.get(k))];
     const sp=LASTN[k].slice(2).find(x=>x.startsWith(idx.sport+":")),who=sp?sp.slice(sp.indexOf(":")+1):LASTN[k][1];
     if(who&&l.length===1&&l[0].t<=2&&keyOf(l[0].n)===keyOf(who))return {type:"suggest",e:l[0]}}
-  // a last name alone that only one answer on this question has, and a well-known one there (tier 2 or easier): "brady" on
-  // playoff MVPs asks "did you mean Tom Brady?" (Sarah, Dec 11). Deep cuts still need the full name, so "soto" never turns
-  // into Geovany Soto or "fulgham" into a 100. Never for a word that is also a first name or a nickname on the question.
-  if(toks.length===1&&!idx.things&&k.length>=4&&!idx.byFirst.has(k)&&!NICKS[k]&&idx.byLast.has(k)){const l=[...new Set(idx.byLast.get(k))];
-    if(l.length===1&&l[0].t<=2)return {type:"suggest",e:l[0]}}
   if(toks.length===1&&(idx.byFirst.has(k)||idx.byLast.has(k))) return {type:"partial"};
   // last name spot on, first name way off ("darren smythe"): did you mean Durham Smythe? (Sarah, Dec 7). Several with that last name: check the first name
   if(toks.length>=2&&!idx.things&&toks[toks.length-1].length>=4&&idx.byLast.has(toks[toks.length-1])){
@@ -1784,14 +1778,14 @@ $("mLb").onclick=()=>go("leaderboard");
 const ARCHIVE_ON=true;    // Sarah, Dec 11: launch the archive FREE while Stripe is pending
 // Paywall switch. false = free for everyone: the 7 prompts per game come from the public data/archive.json (and slateFor()
 // for a day not in it yet). true = paid: days come only from the Supabase "archive" function (delete data/archive.json then).
-const ARCH_PAID=false;
+const ARCH_PAID=true;   // Sarah, Dec 11 evening: paywall on (Stripe live)
 (()=>{const v=new URLSearchParams(location.search).get("archive");if(v==="preview")store.set("scorillion-archive-preview",1);if(v==="off")localStorage.removeItem("scorillion-archive-preview")})();
 const ARCH_SHOWN=ARCHIVE_ON||!!store.get("scorillion-archive-preview");
 if(!ARCH_SHOWN)delete PAGES.archive;
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
-  {url:"",label:"UNLOCK FOREVER",price:"$4.99",note:"one time · every past game, plus every new one"},   // Sarah, Dec 11: one-time only
+  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK FOREVER",price:"$4.99",note:"one time · every past game, plus every new one"},   // Sarah, Dec 11: one-time only
 ];
 /* The paid archive (Dec 11). Who can play is decided ONLY by the Supabase Edge Function "archive", which checks the
    purchases the Stripe webhook recorded. This page keeps no "paid" flag: it asks every time the page opens and only

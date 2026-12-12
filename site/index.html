@@ -1863,7 +1863,7 @@ const ARCH={st:null,
     if(justPaid&&st&&st.paid)history.replaceState(history.state,"",location.pathname+"#archive");
     if(!st){L.innerHTML=`<li class="empty">couldn't load the archive. check your connection and try again</li>`;$("archUnlock").hidden=true;return}
     $("archOk").hidden=!st.paid||!!st.free;if(st.paid){$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
-      if(ARCH_PORTAL&&!st.free&&this.grp()!=="once")$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
+      if(ARCH_PORTAL&&st.sub)$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
     $("archUnlock").hidden=!!st.paid;if(!st.paid)this.fl("unlock_seen");
     if(!st.paid){$("archFine").textContent={sub:"secure checkout by stripe. renews monthly, cancel anytime.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
       $("archBuy").innerHTML=this.offers().map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");

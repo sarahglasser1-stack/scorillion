@@ -1,0 +1,29 @@
+# Adds yesterday's game to the archive (site/data/archive.json) a little after midnight ET, from the guesses log,
+# then republishes the site. Archive data only: it never changes today's game or its scoring.
+name: Archive yesterday's game
+on:
+  schedule:
+    - cron: "40 5 * * *"   # 12:40 AM EST / 1:40 AM EDT
+  workflow_dispatch:
+    inputs:
+      day: { description: "ET date to add (YYYY-MM-DD), blank = yesterday", required: false }
+permissions:
+  contents: write
+  actions: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # needs the repo secret DASH_KEY (the dashboard key). Without it this does nothing and the page uses slateFor() for new days.
+      - run: |
+          if [ -z "$DASH_KEY" ]; then echo "no DASH_KEY secret yet, skipping"; exit 0; fi
+          python3 build/archive_day.py ${{ github.event.inputs.day }}
+        env: { DASH_KEY: "${{ secrets.DASH_KEY }}" }
+      - name: Commit and republish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git diff --quiet site/data/archive.json && exit 0
+          git config user.name "scorillion-archive"; git config user.email "actions@users.noreply.github.com"
+          git commit -am "Archive: add yesterday's game" && git push
+          gh workflow run pages.yml --ref main

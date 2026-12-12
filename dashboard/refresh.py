@@ -36,9 +36,35 @@ def req(path, body=None, headers=None):
             time.sleep(5 * (attempt + 1))
 
 
+# Private dashboard numbers need the dashboard key (supabase/security.sql). It is never in the repo:
+# set DASH_KEY, or keep it in /mnt/project-files/dashboard/dash_key.txt (Sarah's private project files).
+def _dash_key():
+    k = os.environ.get("DASH_KEY", "").strip()
+    if not k:
+        try:
+            k = open("/mnt/project-files/dashboard/dash_key.txt").read().strip()
+        except OSError:
+            k = ""
+    return k
+
+
+DASH_KEY = _dash_key()
+
+
+def dash_rpc(name, day):
+    """dash_day / dash_geo / dash_flow through their keyed versions; the old open ones until those exist."""
+    if DASH_KEY:
+        try:
+            return req(f"/rest/v1/rpc/{name}_k", {"k": DASH_KEY, "d": day})
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+    return req(f"/rest/v1/rpc/{name}", {"d": day})
+
+
 def dash_day(day):
     try:
-        out, _ = req("/rest/v1/rpc/dash_day", {"d": day})
+        out, _ = dash_rpc("dash_day", day)
         return out
     except urllib.error.HTTPError as e:
         if e.code == 404:  # function not created yet
@@ -50,7 +76,12 @@ def dash_day(day):
 def plays_today(day):
     scores, off = [], 0
     while True:
-        rows, _ = req(f"/rest/v1/plays?select=score&day=eq.{day}&order=id&limit=1000&offset={off}")
+        try:
+            rows, _ = req(f"/rest/v1/plays?select=score&day=eq.{day}&order=id&limit=1000&offset={off}")
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):  # plays is closed to the public since supabase/security.sql
+                return None
+            raise
         scores += [r["score"] for r in rows]
         if len(rows) < 1000:
             return scores
@@ -113,7 +144,8 @@ def main():
             prev = old.get(ds) or {}
             if ds == today.isoformat() and prev:
                 # keep the last good counts; refresh only the score stats from today's saved scores
-                sc = summarize(ds, plays_today(ds))
+                pt = plays_today(ds)
+                sc = summarize(ds, pt) if pt is not None else {}
                 row = {**prev, **{k: sc[k] for k in ("high", "low", "avg", "median", "p10", "p90", "perfect", "scores") if k in sc},
                        "finished": max(prev.get("finished") or 0, sc.get("finished") or 0)}
             else:
@@ -121,11 +153,15 @@ def main():
         elif row is None:
             rpc = False
             if ds == today.isoformat():
-                row = summarize(ds, plays_today(ds))
-                row["src"] = "plays"
+                pt = plays_today(ds)
                 prev = old.get(ds)
-                if prev and prev.get("players", 0) > row["players"]:
-                    row = prev  # never let a day shrink
+                if pt is None:
+                    row = prev
+                else:
+                    row = summarize(ds, pt)
+                    row["src"] = "plays"
+                    if prev and prev.get("players", 0) > row["players"]:
+                        row = prev  # never let a day shrink
             else:
                 row = old.get(ds)
         else:
@@ -142,7 +178,7 @@ def main():
         if row and rpc:
             try:
                 # Dec 7's cached dash_day already holds these (cached before the split), and it's a huge day
-                geo = {} if ds < "2026-12-08" else req("/rest/v1/rpc/dash_geo", {"d": ds})[0]
+                geo = {} if ds < "2026-12-08" else dash_rpc("dash_geo", ds)[0]
                 row.update(geo or {})
             except urllib.error.HTTPError as e:  # older functions, or a timeout: keep what we had
                 prev = old.get(ds) or {}
@@ -151,7 +187,7 @@ def main():
                         row[k] = prev[k]
                 print(f"dash_geo({ds}) failed: HTTP {e.code}", file=sys.stderr)
             try:
-                flow, _ = req("/rest/v1/rpc/dash_flow", {"d": ds})
+                flow, _ = dash_rpc("dash_flow", ds)
                 row.update(flow or {})
             except urllib.error.HTTPError as e:  # keep the last good numbers if it times out
                 prev = old.get(ds) or {}

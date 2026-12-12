@@ -1357,6 +1357,9 @@ def add(g):
     ]
     VAL4 = {'Arena Corinthians': ['Neo Quimica Arena'], 'Laguna Seca': ['WeatherTech Raceway Laguna Seca', 'Mazda Raceway Laguna Seca'], 'Charlotte Motor Speedway': ['Charlotte Roval']}
     VAL2.update(VAL4)
+    VAL2.update({k: VAL2.get(k, []) + v for k, v in {'Empower Field at Mile High': ['Sports Authority Field at Mile High'], 'Arrowhead Stadium': ['GEHA Field at Arrowhead Stadium'],
+                 'Delta Center': ['Vivint Smart Home Arena'], 'Angel Stadium': ['Edison Field'], 'The Palace of Auburn Hills': ['Palace of Auburn Hills'],
+                 'Giants Stadium': ['Meadowlands', 'Meadowlands Stadium']}.items()})   # Dec 11 old-name gaps
     for vn, al in VAL2.items(): VAL[vn] = VAL.get(vn, []) + [a for a in al if a not in VAL.get(vn, [])]
     for c in CATS:
         if c.id == 'venue':
@@ -2030,6 +2033,38 @@ def add(g):
             c.add(ve[0] if ve else shown, ve[1] if ve else 3, al)
         c.min, c.known = 50, 3
         new.append(c)
+    # Old names of today's franchises count on the "name a team" prompt (Sarah, Dec 11, from Krillion turning Sears Tower
+    # into Willis Tower). Relocations and renames per each franchise's Wikipedia history. Names that now belong to another
+    # team (New York Giants baseball, St. Louis Cardinals football, Colorado Rockies hockey, Washington Senators) are left out.
+    TEAMOLD = {'Las Vegas Raiders': ['Oakland Raiders', 'Los Angeles Raiders', 'LA Raiders'], 'Los Angeles Chargers': ['San Diego Chargers'],
+               'Los Angeles Rams': ['St. Louis Rams', 'Cleveland Rams'], 'Washington Commanders': ['Washington Redskins', 'Washington Football Team', 'Redskins'],
+               'Tennessee Titans': ['Houston Oilers', 'Tennessee Oilers'], 'Indianapolis Colts': ['Baltimore Colts'], 'New England Patriots': ['Boston Patriots'],
+               'Arizona Cardinals': ['Phoenix Cardinals', 'Chicago Cardinals'], 'Kansas City Chiefs': ['Dallas Texans'], 'New York Jets': ['New York Titans'],
+               'Oklahoma City Thunder': ['Seattle SuperSonics', 'Seattle Sonics', 'SuperSonics', 'Sonics'], 'Utah Jazz': ['New Orleans Jazz'],
+               'New Orleans Pelicans': ['New Orleans Hornets', 'New Orleans/Oklahoma City Hornets'], 'Charlotte Hornets': ['Charlotte Bobcats', 'Bobcats'],
+               'Brooklyn Nets': ['New Jersey Nets', 'New York Nets'], 'Memphis Grizzlies': ['Vancouver Grizzlies'], 'Washington Wizards': ['Washington Bullets', 'Baltimore Bullets', 'Capital Bullets'],
+               'Sacramento Kings': ['Kansas City Kings', 'Cincinnati Royals', 'Rochester Royals'], 'Los Angeles Clippers': ['San Diego Clippers', 'Buffalo Braves'],
+               'Los Angeles Lakers': ['Minneapolis Lakers'], 'Golden State Warriors': ['Philadelphia Warriors', 'San Francisco Warriors'],
+               'Philadelphia 76ers': ['Syracuse Nationals'], 'Atlanta Hawks': ['St. Louis Hawks', 'Milwaukee Hawks', 'Tri-Cities Blackhawks'], 'Detroit Pistons': ['Fort Wayne Pistons'],
+               'Houston Rockets': ['San Diego Rockets'], 'Cleveland Guardians': ['Cleveland Indians', 'Indians'], 'Washington Nationals': ['Montreal Expos', 'Expos'],
+               'Miami Marlins': ['Florida Marlins'], 'Los Angeles Angels': ['Anaheim Angels', 'California Angels', 'Los Angeles Angels of Anaheim'],
+               'Tampa Bay Rays': ['Tampa Bay Devil Rays', 'Devil Rays'], 'Houston Astros': ['Houston Colt .45s', 'Colt .45s'], 'Milwaukee Brewers': ['Seattle Pilots'],
+               'Los Angeles Dodgers': ['Brooklyn Dodgers'], 'Athletics': ['Oakland Athletics', "Oakland A's", 'Kansas City Athletics', 'Philadelphia Athletics', "A's"],
+               'Atlanta Braves': ['Milwaukee Braves', 'Boston Braves'], 'Baltimore Orioles': ['St. Louis Browns'], 'Minnesota Twins': [],
+               'Texas Rangers': [], 'Carolina Hurricanes': ['Hartford Whalers', 'Whalers'], 'Colorado Avalanche': ['Quebec Nordiques', 'Nordiques'],
+               'Dallas Stars': ['Minnesota North Stars', 'North Stars'], 'Winnipeg Jets': ['Atlanta Thrashers', 'Thrashers'], 'New Jersey Devils': ['Kansas City Scouts'],
+               'Calgary Flames': ['Atlanta Flames'], 'Anaheim Ducks': ['Mighty Ducks of Anaheim', 'Mighty Ducks', 'Anaheim Mighty Ducks'],
+               'Sporting Kansas City': ['Kansas City Wizards', 'Kansas City Wiz'], 'New York Red Bulls': ['MetroStars', 'NY/NJ MetroStars', 'New York/New Jersey MetroStars'],
+               'Houston Dynamo': ['Houston Dynamo FC'], 'CF Montreal': ['Montreal Impact', 'Impact', 'Club de Foot Montreal']}
+    tc = next((c for c in CATS + new if c.id == 'teams'), None)
+    if tc:
+        taken = {key(x): k for k, e in tc.e.items() for x in [e[0]] + [a for a in e[2:] if isinstance(a, str)]}
+        for tn, al in TEAMOLD.items():
+            e = tc.e.get(key(tn))
+            if not e: raise SystemExit('team alias target missing: ' + tn)
+            for a in al:
+                if taken.get(key(a), key(tn)) != key(tn): raise SystemExit(f'team alias {a} already belongs to {taken[key(a)]}')
+                if a not in e: e.append(a); taken[key(a)] = key(tn)
     CATS.extend(new)
     return new
 

@@ -2,55 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
 <script>if(location.hostname==="scorillion.io"||location.hostname==="www.scorillion.io"){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-YKTSP0E1SE";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-YKTSP0E1SE",{allow_google_signals:false,allow_ad_personalization_signals:false})}</script>
+<!-- Google AdSense (pub-2286962100888578). Plain tag so Google's crawler can verify the site; the app build strips it (app/scripts/copy-web.mjs). No auto ads unless turned on in AdSense. -->
+<meta name="google-adsense-account" content="ca-pub-2286962100888578">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2286962100888578" crossorigin="anonymous"></script>
 <title>scorillion · privacy</title>
+<meta name="description" content="scorillion's privacy policy: what the game saves, google analytics, google adsense ads and cookies, and how to opt out.">
+<link rel="canonical" href="https://scorillion.io/privacy.html">
 <link rel="icon" href="icon-192.png">
-<style>
-@font-face{font-family:"VT323";src:url(fonts/VT323.woff2) format("woff2");font-display:swap}
-body{margin:0;background:#060a16;color:#f2eedf;font:21px/1.4 "VT323",ui-monospace,Menlo,monospace}
-main{max-width:620px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px 48px}
-h1{color:#ffc83a;font-size:34px;margin:0 0 4px;letter-spacing:.06em}
-h2{color:#ffc83a;font-size:24px;margin:26px 0 6px}
-p,li{margin:0 0 10px}.dim{color:#8d97b5}a{color:#ffc83a}
-</style>
+<link rel="stylesheet" href="pages.css">
 </head>
 <body>
+<header class="top"><a class="logo" href="./">SCORILLION</a><a class="play" href="./">▲ PLAY</a></header>
 <main>
-<h1>scorillion privacy</h1>
-<p class="dim">for scorillion.io and the scorillion app · updated december 9, 2026</p>
+<h1>privacy policy</h1>
+<p class="dim">for scorillion.io and the scorillion app · updated december 11, 2026</p>
 
-<p>short version: no accounts, no names, no emails, no ads, no tracking across other apps or sites. the website counts visits with google analytics (more below).</p>
+<p>short version: no accounts, no names, no emails. the game saves anonymous answers to work. the website counts visits with google analytics and shows ads from google adsense, which use cookies. details below.</p>
 
-<h2>what stays on your phone</h2>
+<h2>what stays on your device</h2>
 <p>your streak, your results and your reminder setting are saved on your device (in the browser, or inside the app). delete the app or clear the site's data and they're gone.</p>
 
-<h2>what we save</h2>
+<h2>what the game saves</h2>
 <p>to make the "better than X% of players" curve and the "other players chose this" counts work, and to see how the game is doing, the game saves, with a random anonymous player id:</p>
 <ul>
   <li>your score and answers for the day</li>
   <li>every guess you type, and how long you took</li>
-  <li>your device's time zone setting (like america/chicago), so we can see roughly where people play. never your exact location, gps or ip address</li>
+  <li>your device's time zone setting (like america/chicago), so we can see roughly where people play. never your exact location or gps</li>
   <li>the site that sent you to the game (like x.com or instagram) and whether you tapped share on your result</li>
+  <li>the leaderboard username you pick, if you choose to join the leaderboard</li>
 </ul>
 <p>that id is made up on your device and isn't tied to your name, email, phone number or anything else. we use this data only to run and improve the game (like fixing answers people expected to count). we never sell it.</p>
 <p>it's stored with supabase, our database host. github pages hosts the site and sees standard web traffic like any website.</p>
 
+<h2>ads and cookies</h2>
+<p>the website (scorillion.io) uses google adsense to show ads, which is what keeps scorillion free.</p>
+<ul>
+  <li>third-party vendors, including google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
+  <li>google's use of advertising cookies lets it and its partners serve ads to you based on your visits to scorillion and/or other sites on the internet.</li>
+  <li>you can opt out of personalized advertising in <a href="https://adssettings.google.com" target="_blank" rel="noopener">google's ads settings</a>, or opt out of some third-party vendors' cookies at <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">aboutads.info</a>.</li>
+  <li>more on how google uses this information: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how google uses data when you use partners' sites</a>.</li>
+  <li>if you're in the european economic area, the uk or switzerland, you'll be asked for consent before personalized ads are shown, and you can change your choice any time.</li>
+</ul>
+<p>we never show gambling, sports betting, fantasy or prediction-market ads.</p>
+
 <h2>google analytics</h2>
-<p>the website (scorillion.io, not the app) uses google analytics to count visits: pages viewed, roughly what city or country, what kind of device and browser, and the site that sent you. google sets a cookie to tell repeat visits apart. we turned off google's ad features and google signals, so it isn't used for ads or linked to your google account by us. you can block it with any ad blocker or <a href="https://tools.google.com/dlpage/gaoptout">google's opt-out add-on</a>.</p>
+<p>the website also uses google analytics to count visits: pages viewed, roughly what city or country, what kind of device and browser, and the site that sent you. google sets a cookie to tell repeat visits apart. you can block it with <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">google's opt-out add-on</a>.</p>
 
 <h2>reminders</h2>
-<p>the app's daily reminder is set up on your phone. nothing is sent to us. turn it off from the menu or in your phone's settings.</p>
+<p>if you turn on the daily reminder, your browser gives us an anonymous delivery address so we can send it, saved with your anonymous player id, time zone and streak so the ping goes out at 10 am your time and only when it's useful. in the app, reminders are set up on your phone and nothing is sent to us. turn it off from the menu or in your settings.</p>
 
 <h2>kids</h2>
 <p>scorillion isn't made for children under 13 and doesn't knowingly collect anything from them.</p>
 
-<h2>questions or delete requests</h2>
-<p>message <a href="https://www.instagram.com/scorillion/">@scorillion on instagram</a>. since we don't know who you are, tell us roughly when you played and we'll do our best.</p>
+<h2>your rights and delete requests</h2>
+<p>email <a href="mailto:scorillion@gmail.com">scorillion@gmail.com</a> or message <a href="https://www.instagram.com/scorillion/" target="_blank" rel="noopener">@scorillion on instagram</a>. since we don't know who you are, tell us roughly when you played and on what device and we'll do our best. you can also wipe everything on your side by clearing this site's data in your browser.</p>
 
-<p class="dim"><a href="./">back to the game</a></p>
+<h2>changes</h2>
+<p>if this policy changes, the date at the top changes with it.</p>
 </main>
+<footer class="foot"><a href="about.html">about</a> <a href="faq.html">faq</a> <a href="privacy.html" aria-current="page">privacy</a> <a href="contact.html">contact</a><small>© 2026 scorillion · not affiliated with any league, team or player</small></footer>
 </body>
 </html>

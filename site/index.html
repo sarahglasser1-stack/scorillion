@@ -148,6 +148,9 @@ body.in-end #menu{top:calc(env(safe-area-inset-top,0px) + 64px)}
 .me-grid .k{font-size:16px;letter-spacing:.16em;color:var(--dim)}
 .me-grid .v{font-family:var(--f-logo);font-size:clamp(20px,5.6vw,28px);color:var(--t1);margin-top:10px;font-variant-numeric:tabular-nums}
 .me-grid .v.hot{color:var(--amber);text-shadow:2px 2px 0 var(--red)}
+/* Sarah, Dec 12: emoji sits centered on the number, fire and badge the same size */
+.me-grid .v{display:flex;align-items:center;gap:8px;min-height:36px;line-height:1}
+.me-grid .em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:32px;line-height:1;text-shadow:none;display:block}
 .me-next{font-size:19px;color:var(--chalk);margin:4px 6px 14px}.me-next b{color:var(--amber);font-weight:400}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 6px 22px}
 .badge{padding:14px 4px 12px;text-align:center;background:var(--panel);box-shadow:0 0 0 2px #1d2747}
@@ -160,8 +163,11 @@ body.in-end #menu{top:calc(env(safe-area-inset-top,0px) + 64px)}
 .me-games li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:11px 6px;border-top:1px solid #1d2747;font-size:20px}
 .me-games li:first-child{border-top:0}
 .me-games .g{color:var(--chalk);letter-spacing:.08em}.me-games .g small{display:block;font-size:16px;color:var(--faint);letter-spacing:.12em}
-.me-games .sq{display:flex;gap:3px}.me-games .sq i{width:12px;height:12px;display:block}
+.me-games .sq{display:flex;gap:2px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:17px;line-height:1}
+.me-games .nc{grid-column:1/-1;font-size:17px;color:var(--dim);margin-top:-4px}.me-games .nc b{color:var(--chalk);font-weight:400}.me-games .nc i{font-style:normal;color:var(--tc)}
+@media(max-width:420px){.me-games .sq{font-size:14px;gap:1px}}
 .me-games .sc{color:var(--tc,var(--t1));min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.pg p.me-blurb{margin-top:22px}
 .me-games .empty{display:block;color:var(--dim);border:0}
 .logbook .newb{display:block;margin-top:10px;color:var(--amber);letter-spacing:.14em}
 .me-link{all:unset;cursor:pointer;display:inline-block;margin-top:12px;font-size:19px;letter-spacing:.18em;color:var(--chalk)}
@@ -584,8 +590,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <div class="badges" id="meBadges"></div>
     <h3 class="lbp-h">EVERY GAME</h3>
     <ol class="me-games" id="meGames"></ol>
-    <p class="dim">streaks count days in a row, new game at midnight ET. everything here lives in this browser, so no login. a new phone or a private window starts fresh.</p>
     <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
+    <p class="dim me-blurb">streaks count days in a row, new game at midnight ET. everything here lives in this browser, so no login. a new phone or a private window starts fresh.</p>
     <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
   </div>
 </section>
@@ -1177,19 +1183,27 @@ const BAND_C=["var(--t0)","var(--t1)","var(--t2)","var(--t3)","var(--t5)"];
 // newest badge you haven't been shown yet (end screen), marked seen once shown
 function newBadge(){const e=badgesEarned();if(!e.length)return null;const top=e[e.length-1],seen=store.get("scorillion-badge-seen")||0;
   if(top[0]>seen){store.set("scorillion-badge-seen",top[0]);return top}return null}
+// rarest answer you hit in a game: highest tier, first one wins a tie. [answer, tier] or null if all bricks
+const nicheOf=rs=>{let b=null;for(const r of rs||[])if(r.tier>=0&&r.ans&&(!b||r.tier>b.tier))b=r;return b?[b.ans,b.tier]:null};
 function drawMe(){const sc=store.get("scorillion-scores")||{},games=store.get("scorillion-games")||{},ds=playedDays(),v=Object.values(sc);
   const cur=streak(),best=bestStreak(),n=ds.length;
   const tile=(k,val,hot)=>`<div><div class="k">${k}</div><div class="v${hot?" hot":""}">${val}</div></div>`;
-  $("meGrid").innerHTML=tile("STREAK","🔥"+cur,cur>0)+tile("BEST STREAK",best)+tile("GAMES",n)
+  $("meGrid").innerHTML=tile("STREAK",(cur>0?'<span class="em">🔥</span>':"")+`<span>${cur}</span>`,cur>0)+tile("BEST STREAK",best)+tile("GAMES",n)
     +tile("AVG SCORE",v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):"–")+tile("BEST SCORE",v.length?Math.max(...v):"–")
-    +tile("BEST BADGE",(badgesEarned().slice(-1)[0]||["","–"])[1]);
+    +tile("BEST BADGE",(()=>{const b=badgesEarned().slice(-1)[0];return b?`<span class="em">${b[1]}</span>`:"–"})());
   const nx=BADGES.find(x=>x[0]>best);
-  $("meNext").innerHTML=nx?`next up: <b>${nx[1]} ${nx[2]}</b> at a ${nx[0]}-day streak${cur>0&&nx[0]>cur?` · ${nx[0]-cur} more day${nx[0]-cur>1?"s":""}`:""}`:"every badge unlocked. 🐐";
+  // Sarah, Dec 12: say how many days it takes, not "next up: <emoji>"
+  const need=nx?(cur>0?nx[0]-cur:nx[0]):0;
+  $("meNext").innerHTML=nx?`next up: ${cur>0?`${need} more day${need>1?"s":""}`:`play ${need} day${need>1?"s":""} in a row`} to reach <b>${nx[2]}</b> ${nx[1]}`:"every badge unlocked. 🐐";
   $("meBadges").innerHTML=BADGES.map(([d,e,nm])=>`<div class="badge${best>=d?" on":""}"><div class="i">${e}</div><div class="n">${nm}</div><div class="s">${best>=d?"EARNED":d===1?"first game":d+"-day streak"}</div></div>`).join("");
   const fmt=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase();
+  const today=store.get(DAILY_KEY);
   $("meGames").innerHTML=ds.length?ds.slice().reverse().map(d=>{const t=sc[d],g=games[d];
-    const sq=g&&g.t?`<span class="sq">${g.t.map(x=>`<i style="background:${x<0?"var(--brick)":TIERS[x].color}"></i>`).join("")}</span>`:"<span></span>";
-    return `<li><span class="g">GAME #${(g&&g.n)||numOf(d)}<small>${fmt(d)}</small></span>${sq}<span class="sc" style="--tc:${t==null?"var(--dim)":BAND_C[bandOf(t)]}">${t==null?"–":t}</span></li>`}).join("")
+    // Sarah, Dec 12: emojis instead of color blocks, plus the game's most niche answer (saved from Dec 12 on)
+    const sq=g&&g.t?`<span class="sq">${g.t.map(x=>x<0?MISS.emoji:TIERS[x].emoji).join("")}</span>`:"<span></span>";
+    const a=(g&&g.a)||(today&&today.date===d&&today.results?nicheOf(today.results):null);
+    const nc=a?`<span class="nc" style="--tc:${TIERS[a[1]].color}">most niche answer: <b>${esc(a[0])}</b> · <i>${TIERS[a[1]].name.toLowerCase()} · ${TIERS[a[1]].pts}</i></span>`:"";
+    return `<li><span class="g">GAME #${(g&&g.n)||numOf(d)}<small>${fmt(d)}</small></span>${sq}<span class="sc" style="--tc:${t==null?"var(--dim)":BAND_C[bandOf(t)]}">${t==null?"–":t}</span>${nc}</li>`}).join("")
     :`<li class="empty">no games yet. today's a good day to start.</li>`}
 // From ORDER2_FROM (Dec 10), Sarah Dec 9: no "harder and harder" feel. Round 1 is still the easiest, then easy and hard
 // take turns: the hardest prompt lands in round 4 and the game ends on a middle one (indices into the easiest-first list).
@@ -1642,6 +1656,7 @@ async function applyFix(){try{
   if(!e) return false;
   Object.assign(s.results[i],{ans:e.n,key:keyOf(e.n),tier:e.t,pts:TIERS[e.t].pts,fixed:1}); s.fixed=1; store.set(DAILY_KEY,s);
   const sc=store.get("scorillion-scores")||{}; sc[s.date]=total(s.results); store.set("scorillion-scores",sc);
+  const gs=store.get("scorillion-games")||{}; if(gs[s.date]){gs[s.date].t=s.results.map(r=>r.tier);gs[s.date].a=nicheOf(s.results);store.set("scorillion-games",gs)}
   const c=await crowdDb(); if(c) await c.put({day:s.date,num:s.num,score:total(s.results),picks:s.results.map(r=>r.key||""),ids:s.results.map(r=>r.id||"")});
   return true}catch(e){return false}}
 // Daily leaderboard (Dec 9, supabase/leaderboard.sql). Only scorillion.io's daily game. The page sends a username
@@ -1689,7 +1704,7 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   try{const cur=new Map(allPrompts().map(p=>[p.id,p.q]));for(const r of g.results){const q=cur.get(r.id);if(q)r.q=q}}catch(e){}
   const t=total(g.results), ft=t*FT_PER_PT;
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h);
-    const gs=store.get("scorillion-games")||{};gs[g.date]={n:g.num,t:g.results.map(r=>r.tier)};store.set("scorillion-games",gs)}
+    const gs=store.get("scorillion-games")||{};gs[g.date]={n:g.num,t:g.results.map(r=>r.tier),a:nicheOf(g.results)};store.set("scorillion-games",gs)}
   $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?"FINAL · ARCHIVE · GAME #"+g.num:"FINAL";
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);

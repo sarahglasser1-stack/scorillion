@@ -1258,7 +1258,7 @@ if os.path.exists(D + 'nhl_all.txt'):
         if span >= 10 and int(f[3] or 0) >= (300 if f[2] == 'G' else 450): c.add(f[1], npeople[f[1]])
     LONG.append(c)
 if os.path.exists(D + 'epl_all.txt'):
-    c = Cat('l_epl', 'Lifers', 'Name a player who spent 10+ seasons in the Premier League.', '1992 to today, any clubs.')
+    c = Cat('l_epl', 'Lifers', 'Name a player who spent 10+ seasons in the Premier League (1992-93 onwards).', '1992 to today, any clubs.')
     for f in PR:
         try: span = int(f[5]) - int(f[4]) + 1
         except: continue
@@ -1449,7 +1449,7 @@ QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84
  'oly_2gold':'Name an athlete who won gold at two or more Olympics.','oly_sports':"Name a sport that's ever been in the Olympics.",'f1':'Name a Formula 1 driver.','f1_tracks':'Name a Formula 1 circuit.',
  'oly_track':'Name an Olympic track and field medalist.','wc':'Name a player who has scored at a World Cup.','wc_nations':'Name a country that has played in a World Cup.',
  'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
- 'mlb_ws':'Name a player who has won a World Series.','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
+ 'mlb_ws':'Name a player who has won a World Series (1903 onwards).','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
  'nfl_decade':'Name an NFL player who played in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
  'nba_all':'Name anyone who has ever played in the NBA.','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
 for c in outc: c['q'] = QFIX.get(c['id'], c['q'])

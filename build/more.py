@@ -110,7 +110,7 @@ def add(g):
         rows = [f for f in PR if f[1] in ppeople]
         cat('s_g50', 'Premier League', 'Name a player with 50 Premier League goals.', '1992-93 to this week.', [(f[1], pt(f)) for f in rows if int(f[3] or 0) >= 50])
         cat('s_a300', 'Premier League', 'Name a player with 300 Premier League appearances.', '1992-93 to this week.', [(f[1], pt(f)) for f in rows if int(f[2] or 0) >= 300])
-        cat('s_clubs4', 'Journeymen', 'Name a player who played for 4 or more Premier League clubs.', 'Premier League appearances only, 1992-93 to today.',
+        cat('s_clubs4', 'Journeymen', 'Name a player who played for 4 or more Premier League clubs (1992-93 onwards).', 'Premier League appearances only, 1992-93 to today.',
             [(f[1], pt(f)) for f in rows if len([c for c in f[6].split(';') if c]) >= 4])
         dec = collections.defaultdict(set)
         for f in rows:
@@ -166,10 +166,10 @@ def add(g):
     NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
     for cid, lab, q, ps, warm in NPOS:
         cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def', warm=warm)
-    cat('n_undrafted', 'Undrafted', 'Name an NFL player who went undrafted.', 'Made an NFL roster without being drafted, 1974 to now.',
+    cat('n_undrafted', 'Undrafted', 'Name an NFL player who went undrafted (1974 onwards).', 'Made an NFL roster without being drafted, 1974 to now.',
         [(r['display_name'], nfl_tier(r)) for r in nfl if not r['draft_round'] and r['rookie_season']],
         warm=['Kurt Warner', 'Tony Romo', 'Warren Moon', 'Wes Welker', 'Antonio Gates', 'Adam Vinatieri', 'James Harrison', 'Austin Ekeler'])
-    cat('n_top5', 'NFL Draft', 'Name a top-5 pick in the NFL draft.', 'Picks 1 through 5, 1974 to now.',
+    cat('n_top5', 'NFL Draft', 'Name a top-5 pick in the NFL draft (1974 draft onwards).', 'Picks 1 through 5, 1974 to now.',
         [(r['display_name'], nfl_tier(r)) for r in nfl if r['draft_pick'].isdigit() and int(r['draft_pick']) <= 5], fam='nfl_r1',
         warm=['Peyton Manning', 'Andrew Luck', 'Joe Burrow', 'Myles Garrett', 'Calvin Johnson', 'Caleb Williams', 'Cam Ward'])
     # NFL first-round picks by position (family, so only one a game)
@@ -185,7 +185,7 @@ def add(g):
 
     # ---------- awards (Wikipedia lists) ----------
     AW = json.load(open(D + 'awards.json'))
-    cat('mlb_roy', 'Rookies', 'Name an MLB Rookie of the Year.', 'AL or NL, 1947 to now.', [(n, mpeople.get(n, 2)) for n in AW.get('mlbroy', [])],
+    cat('mlb_roy', 'Rookies', 'Name an MLB Rookie of the Year (1947 onwards).', 'AL or NL, 1947 to now.', [(n, mpeople.get(n, 2)) for n in AW.get('mlbroy', [])],
         warm=['Jackie Robinson', 'Mike Trout', 'Aaron Judge', 'Derek Jeter', 'Ichiro Suzuki', 'Shohei Ohtani'])
     cat('nfl_roy', 'Rookies', 'Name an NFL Offensive or Defensive Rookie of the Year.', 'AP award, either side of the ball.',
         [(n, g['people'].get(n, 2)) for n in AW.get('oroy', []) + AW.get('droy', [])], warm=['Barry Sanders', 'Lawrence Taylor', 'Justin Herbert', 'Randy Moss'])
@@ -195,7 +195,7 @@ def add(g):
     if os.path.exists(fpath):
         dn = {r['id']: r['name'] for r in csv.DictReader(open(D + 'f1/f1db-drivers.csv'))}
         pod = collections.Counter(r['driverId'] for r in csv.DictReader(open(fpath)) if r['positionNumber'].isdigit() and int(r['positionNumber']) <= 3)
-        cat('f1_pod', 'Formula 1', 'Name an F1 driver who finished on the podium.', 'Top three in a World Championship Grand Prix, 1950 to now.',
+        cat('f1_pod', 'Formula 1', 'Name an F1 driver who finished on the podium (1950 onwards).', 'Top three in a World Championship Grand Prix, 1950 to now.',
             [(dn[d], 1 if c >= 50 else 2 if c >= 10 else 3 if c >= 3 else 4) for d, c in pod.items() if d in dn],
             warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso'])
 
@@ -217,7 +217,7 @@ def add(g):
         cat('s_g30', 'Premier League', 'Name a player with 30 Premier League goals.', '1992-93 to this week.', [(f[1], pt(f)) for f in rows if int(f[3] or 0) >= 30],
             warm=['Alan Shearer', 'Harry Kane', 'Wayne Rooney', 'Mohamed Salah', 'Thierry Henry', 'Erling Haaland'])
         cat('s_a200', 'Premier League', 'Name a player with 200 Premier League appearances.', '1992-93 to this week.', [(f[1], pt(f)) for f in rows if int(f[2] or 0) >= 200], fam='s_a300')
-    cat('n_late', 'NFL Draft', 'Name an NFL player drafted in the sixth round or later.', 'Rounds 6 to 12, 1974 draft to now.',
+    cat('n_late', 'NFL Draft', 'Name an NFL player drafted in the sixth round or later (1974 draft onwards).', 'Rounds 6 to 12, 1974 draft to now.',
         [(r['display_name'], nfl_tier(r)) for r in nfl if r['draft_round'].isdigit() and int(r['draft_round']) >= 6],
         warm=['Tom Brady', 'Brock Purdy', 'Richard Sherman', 'Antonio Brown', 'Terrell Davis', 'Julian Edelman', 'Shannon Sharpe'])
     cat('n_k', 'Special teams', 'Name an NFL kicker.', 'Anyone who kicked in an NFL game since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if r['position'] == 'K'], fam='nfl_st',
@@ -274,7 +274,7 @@ def add(g):
     fl_key = g['fl_key']
     if NB:
         BH = json.load(open(D + 'hof_nba.json'))
-        cat('h_hof', 'Hall of Fame', 'Name a player in the Basketball Hall of Fame.', 'Inducted as a player at Springfield, men or women, through the class of 2026.',
+        cat('h_hof', 'Hall of Fame', 'Name a player in the Basketball Hall of Fame (inducted as a player).', 'Inducted as a player at Springfield, men or women, through the class of 2026.',
             [(n, min(htier(n), 2)) for n in BH], warm=['Michael Jordan', 'Kobe Bryant', 'Magic Johnson', 'Larry Bird', 'Shaquille O\'Neal', 'Tim Duncan', 'Dirk Nowitzki'])
         nfr = collections.Counter()
         for team, names in NB['fp'].items():
@@ -359,7 +359,7 @@ def add(g):
         for r in csv.DictReader(open(fpath)):
             try: pts[r['driverId']] += float(r['points'] or 0)
             except ValueError: pass
-        cat('f1_pts', 'Formula 1', 'Name an F1 driver who scored a championship point.', 'Any points finish in a World Championship Grand Prix, 1950 to now.',
+        cat('f1_pts', 'Formula 1', 'Name an F1 driver who scored a championship point (1950 onwards).', 'Any points finish in a World Championship Grand Prix, 1950 to now.',
             [(dn[d], 1 if p >= 300 else 2 if p >= 50 else 3 if p >= 10 else 4) for d, p in pts.items() if p > 0 and d in dn], fam='f1_pod',
             warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso', 'Charles Leclerc', 'Lando Norris'])
 
@@ -495,7 +495,7 @@ def add(g):
             warm=['Tom Wilson', 'Brad Marchand', 'Raffi Torres', 'Matthew Tkachuk', 'Nazem Kadri', 'Evander Kane', 'Alex Ovechkin', 'Sidney Crosby'])
     mk = {key(n): t for n, t in mpeople.items()}
     if os.path.exists(D + 'susp_mlb_ped.json'):
-        cat('b_ped', 'Suspended', 'Name an MLB player who was suspended for PEDs.', "Under MLB's drug policy, 2005 to now. Big leaguers only.",
+        cat('b_ped', 'Suspended', 'Name an MLB player who was suspended for PEDs (2005 onwards).', "Under MLB's drug policy, 2005 to now. Big leaguers only.",
             [(n, mk.get(key(n), 3)) for n in json.load(open(D + 'susp_mlb_ped.json'))['players']],
             warm=['Alex Rodriguez', 'Ryan Braun', 'Manny Ramirez', 'Robinson Cano', 'Fernando Tatis Jr.', 'Rafael Palmeiro', 'Melky Cabrera', 'Nelson Cruz'])
     # ================= batch 7 (from Dec 25): NFL ladders, NFL penalties, coaches, NBA ladders =================
@@ -535,8 +535,8 @@ def add(g):
             cat('f_' + sid, lab, q, hg, [(n, nt7(n)) for n in gf[sid]], fam=fam, warm=warm)
         hs = 'Regular season, 1999 to now.'
         for cid, i, n0, lab, q, warm in [
-                ('f_s1000r', 0, 1000, 'Workhorses', 'Name an NFL player with a 1,000-yard rushing season.', ['Derrick Henry', 'Adrian Peterson', 'LaDainian Tomlinson', 'Saquon Barkley', 'Frank Gore']),
-                ('f_s1000c', 1, 1000, 'Go-to guys', 'Name an NFL player with a 1,000-yard receiving season.', ['Randy Moss', 'Calvin Johnson', 'Justin Jefferson', 'Travis Kelce', 'Tyreek Hill', 'Davante Adams']),
+                ('f_s1000r', 0, 1000, 'Workhorses', 'Name an NFL player with a 1,000-yard rushing season (1999 onwards).', ['Derrick Henry', 'Adrian Peterson', 'LaDainian Tomlinson', 'Saquon Barkley', 'Frank Gore']),
+                ('f_s1000c', 1, 1000, 'Go-to guys', 'Name an NFL player with a 1,000-yard receiving season (1999 onwards).', ['Randy Moss', 'Calvin Johnson', 'Justin Jefferson', 'Travis Kelce', 'Tyreek Hill', 'Davante Adams']),
                 ('f_s4000p', 2, 4000, 'Gunslingers', 'Name an NFL quarterback with a 4,000-yard passing season.', ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Patrick Mahomes', 'Joe Burrow', 'Josh Allen'])]:
             cat(cid, lab, q, hs, [(n, nt7(n)) for (n, y), t in seas.items() if t[i] >= n0], warm=warm)
     # NFL penalties (nflverse play-by-play: the flagged player on every accepted or declined flag)
@@ -624,7 +624,7 @@ def add(g):
         for cid, k, fam, lab, q, h, warm in [
                 ('f_sack3', 'sack3', 'f_sack', 'Sack masters', 'Name an NFL player with a 3-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Khalil Mack']),
                 ('f_sack2', 'sack2', 'f_sack', 'Sack masters', 'Name an NFL player with a 2-sack game.', hg8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Von Miller', 'Micah Parsons']),
-                ('f_s10sk', 's10sk', 'f_sack', 'Sack masters', 'Name an NFL player with a 10-sack season.', hs8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Michael Strahan', 'Jared Allen']),
+                ('f_s10sk', 's10sk', 'f_sack', 'Sack masters', 'Name an NFL player with a 10-sack season (1999 onwards).', hs8, ['T.J. Watt', 'Aaron Donald', 'Myles Garrett', 'J.J. Watt', 'Michael Strahan', 'Jared Allen']),
                 ('f_int2', 'int2', 'f_int', 'Ball hawks', 'Name an NFL player with a 2-interception game.', hg8, ['Ed Reed', 'Charles Woodson', 'Darrelle Revis', 'Richard Sherman', 'Troy Polamalu', 'Ty Law']),
                 ('f_dtd', 'dtd', 'f_int', 'Defense scores', 'Name an NFL player who scored a touchdown on defense.', hg8 + ' Interception or fumble returns.', ['Ed Reed', 'Charles Woodson', 'Rod Woodson', 'Deion Sanders', 'Champ Bailey', 'Aaron Donald'])]:
             cat(cid, lab, q, h, [(n, nt7(n)) for n in ds[k]], fam=fam, warm=warm)
@@ -637,7 +637,7 @@ def add(g):
                 ('h_three', 'three', 'h_contest', 'From deep', 'Name a player who was in the NBA Three-Point Contest.', 'Any year, 1986 on. Winning not required.', ['Stephen Curry', 'Larry Bird', 'Klay Thompson', 'Damian Lillard', 'Ray Allen', 'Reggie Miller', 'Dirk Nowitzki'])]:
             cat(cid, lab, q, h, [(n, htier(n)) for n in hn[k]], fam=fam, warm=warm)
     if os.path.exists(D + 'cfb_hof.json'):
-        cat('c_hof', 'College legends', 'Name a player in the College Football Hall of Fame.', 'Players only, any era, through the latest class.',
+        cat('c_hof', 'College legends', 'Name a player in the College Football Hall of Fame (inducted as a player).', 'Players only, any era, through the latest class.',
             [(n, nt7(nflname(n))) for n in json.load(open(D + 'cfb_hof.json'))['players']],
             warm=['Tim Tebow', 'Herschel Walker', 'Barry Sanders', 'Bo Jackson', 'Peyton Manning', 'Reggie Bush', 'Archie Griffin', 'Doug Flutie'])
     # ================= batch 9 (Sarah, Dec 7): broad prompts come back as slight variations, 4+ weeks apart =================
@@ -657,7 +657,7 @@ def add(g):
               4: ['Dak Prescott', 'Kirk Cousins', 'Rich Gannon', 'Kyle Orton', 'David Garrard', 'Aaron Brooks']}[x])
     vcat('qb_late', 'qb', 'Quarterbacks', 'Name an NFL quarterback drafted in the sixth round or later.', hd9, P({'QB'}, lambda r: rd(r) >= 6),
          ['Tom Brady', 'Brock Purdy', 'Matt Hasselbeck', 'Marc Bulger', 'Ryan Fitzpatrick', 'Gardner Minshew', 'Mark Rypien', 'Matt Cassel', 'Trent Green', 'Brad Johnson'])
-    vcat('qb_undr', 'qb', 'Quarterbacks', 'Name an NFL quarterback who went undrafted.', hu9, P({'QB'}, lambda r: not r['draft_round']),
+    vcat('qb_undr', 'qb', 'Quarterbacks', 'Name an NFL quarterback who went undrafted (1974 onwards).', hu9, P({'QB'}, lambda r: not r['draft_round']),
          ['Kurt Warner', 'Tony Romo', 'Warren Moon', 'Jake Delhomme', 'Jeff Garcia', 'Case Keenum'])
     vcat('qb_10yr', 'qb', 'Quarterbacks', 'Name an NFL quarterback who played 10+ seasons.', hy9, P({'QB'}, lambda r: yrs(r) >= 10),
          ['Tom Brady', 'Peyton Manning', 'Drew Brees', 'Aaron Rodgers', 'Brett Favre', 'Ben Roethlisberger'])
@@ -671,7 +671,7 @@ def add(g):
                     ['Antonio Gates'])}[tag]
         vcat(f'{tag}_r2', par, lab, f'Name an NFL {nm} drafted in the second round.', hd9, P(pos, lambda r: rd(r) == 2), W[0])
         vcat(f'{tag}_r3', par, lab, f'Name an NFL {nm} drafted in the third round.', hd9, P(pos, lambda r: rd(r) == 3), W[1])
-        vcat(f'{tag}_undr', par, lab, f'Name an NFL {nm} who went undrafted.', hu9, P(pos, lambda r: not r['draft_round']), W[2])
+        vcat(f'{tag}_undr', par, lab, f'Name an NFL {nm} who went undrafted (1974 onwards).', hu9, P(pos, lambda r: not r['draft_round']), W[2])
     # stat variations, regular season 1999 on (nflverse player_stats.csv + nfl_off_recent.json)
     if os.path.exists(D + 'player_stats.csv'):
         so = collections.defaultdict(lambda: [None, 0, 0, 0]); gs9 = {r['gsis_id']: r['display_name'] for r in nfl_ if r.get('gsis_id')}
@@ -684,17 +684,17 @@ def add(g):
                 for n, v in d_.items(): so[(n, y)] = list(v)
         def S(f): return [(nflname(n), nt7(nflname(n))) for (n, y), v in so.items() if f(v)]
         hs9 = 'Regular season, 1999 to now.'
-        vcat('qb_10td', 'qb', 'Quarterbacks', 'Name an NFL quarterback with a 10-touchdown-pass season.', hs9, S(lambda v: v[0] == 'QB' and v[1] >= 10),
+        vcat('qb_10td', 'qb', 'Quarterbacks', 'Name an NFL quarterback with a 10-touchdown-pass season (1999 onwards).', hs9, S(lambda v: v[0] == 'QB' and v[1] >= 10),
              ['Tom Brady', 'Peyton Manning', 'Patrick Mahomes', 'Josh Allen', 'Joe Burrow', 'Lamar Jackson'])
-        vcat('qb_rtd', 'qb', 'Quarterbacks', 'Name an NFL quarterback who ran for a touchdown.', hs9, S(lambda v: v[0] == 'QB' and v[2] >= 1),
+        vcat('qb_rtd', 'qb', 'Quarterbacks', 'Name an NFL quarterback who ran for a touchdown (1999 onwards).', hs9, S(lambda v: v[0] == 'QB' and v[2] >= 1),
              ['Jalen Hurts', 'Lamar Jackson', 'Cam Newton', 'Josh Allen', 'Michael Vick', 'Tom Brady'])
-        vcat('wr_rtd', 'nfl_wr', 'Receivers', 'Name an NFL wide receiver who ran for a touchdown.', hs9, S(lambda v: v[0] == 'WR' and v[2] >= 1),
+        vcat('wr_rtd', 'nfl_wr', 'Receivers', 'Name an NFL wide receiver who ran for a touchdown (1999 onwards).', hs9, S(lambda v: v[0] == 'WR' and v[2] >= 1),
              ['Deebo Samuel', 'Tyreek Hill', 'Percy Harvin', 'Jaylen Waddle', 'Rondale Moore'])
-        vcat('rb_ctd', 'nfl_rb', 'Running backs', 'Name an NFL running back who caught a touchdown pass.', hs9, S(lambda v: v[0] in ('RB', 'FB') and v[3] >= 1),
+        vcat('rb_ctd', 'nfl_rb', 'Running backs', 'Name an NFL running back who caught a touchdown pass (1999 onwards).', hs9, S(lambda v: v[0] in ('RB', 'FB') and v[3] >= 1),
              ['Christian McCaffrey', 'Alvin Kamara', 'Marshall Faulk', 'LaDainian Tomlinson', 'Austin Ekeler', 'Brian Westbrook'])
-        vcat('rb_10td', 'nfl_rb', 'Running backs', 'Name an NFL running back with a 10-rushing-touchdown season.', hs9, S(lambda v: v[0] in ('RB', 'FB') and v[2] >= 10),
+        vcat('rb_10td', 'nfl_rb', 'Running backs', 'Name an NFL running back with a 10-rushing-touchdown season (1999 onwards).', hs9, S(lambda v: v[0] in ('RB', 'FB') and v[2] >= 10),
              ['LaDainian Tomlinson', 'Derrick Henry', 'Shaun Alexander', 'Adrian Peterson', 'Priest Holmes', 'Jonathan Taylor'])
-        vcat('te_5td', 'nfl_wr', 'Receivers', 'Name an NFL tight end with a 5-touchdown-catch season.', hs9, S(lambda v: v[0] == 'TE' and v[3] >= 5),
+        vcat('te_5td', 'nfl_wr', 'Receivers', 'Name an NFL tight end with a 5-touchdown-catch season (1999 onwards).', hs9, S(lambda v: v[0] == 'TE' and v[3] >= 5),
              ['Rob Gronkowski', 'Travis Kelce', 'Antonio Gates', 'Tony Gonzalez', 'Jimmy Graham', 'George Kittle'])
     if NB:
         EU = {'France', 'Serbia', 'Croatia', 'Spain', 'Germany', 'Lithuania', 'Turkey', 'Greece', 'Russia', 'Ukraine', 'Slovenia', 'Italy', 'United Kingdom', 'England',
@@ -757,7 +757,7 @@ def add(g):
             if pos == 'G': gk.append((f[1], ppeople[f[1]]))
         FAMS.append(dict(fam='epl_nat', label='Premier League passports', q='Name a player from {v} who has played in the Premier League.',
                          hint='Country as the Premier League lists it. 1992-93 to today, one appearance counts.', people=ppeople, variants=nat, min=45, known=3))
-        cat('s_gk', 'Premier League', 'Name a goalkeeper who has played in the Premier League.', '1992-93 to today. One appearance counts.', gk,
+        cat('s_gk', 'Premier League', 'Name a goalkeeper who has played in the Premier League (1992-93 onwards).', '1992-93 to today. One appearance counts.', gk,
             warm=['Peter Schmeichel', 'David De Gea', 'Petr Cech', 'Alisson Becker', 'Ederson', 'Edwin van der Sar', 'David Seaman', 'Tim Howard', 'Brad Friedel', 'Joe Hart'])
     # World Cup winners: every player on a winning squad, men 1930-2026 (Spain 2026), women 1991-2023 (Spain 2023)
     wint = {r['tournament_id']: r['winner'] for r in csv.DictReader(open(D + 'wc_tournaments.csv'))}
@@ -945,7 +945,7 @@ def add(g):
           ('Pioneer League', 4, ['Pioneer Baseball League']), ('Federal Prospects Hockey League', 4, ['FPHL']), ('SPHL', 4, ['Southern Professional Hockey League']),
           ('Major Arena Soccer League', 4, ['MASL'])]
     if MN:
-        mc = Cat('minors', 'Minor league teams', 'Name a minor league team.', 'MiLB, AHL, ECHL, G League, MLS Next Pro or USL. Current teams; the nickname works.')
+        mc = Cat('minors', 'Minor league teams', 'Name a current minor league team.', 'MiLB, AHL, ECHL, G League, MLS Next Pro or USL. Current teams; the nickname works.')
         for n, t, lg, *al in MN['teams']: mc.add(n, t, al)
         new.append(mc)
     for c in CATS:
@@ -1962,11 +1962,11 @@ def add(g):
                 c.add(k, 5 if k == gem else ctier(k), FIX.get(k, al.get(k, [])))
             c.min, c.known = 50, 8
             new.append(c); return c
-        won = [k for k, v in BW.items() if v[0] > 0]
+        won = [k for k, v in BW.items() if v[0] > 0] + [k for k, v in CFBW.get('bowls_former', {}).items() if v[0] > 0 and k not in BW]
         team_cat('cfb_bowlwin', 'Bowl season', 'Name an FBS college football program that has won an FBS bowl game (through the 2025-26 bowls).',
-                 'Any current FBS school with at least one major-college bowl win. Lower-division bowls don\'t count.', won, 'Coastal Carolina')
+                 'Any school with a major-college bowl win while it was FBS (Idaho counts). Lower-division bowls don\'t count.', won, 'Coastal Carolina')
         w10 = [k for k, v in BW.items() if v[0] >= 10]
-        team_cat('cfb_bowl10', 'Bowl season', 'Name a college football program with 10 or more bowl wins (through the 2025-26 bowls).',
+        team_cat('cfb_bowl10', 'Bowl season', 'Name a current FBS college football program with 10 or more bowl wins (through the 2025-26 bowls).',
                  'Current FBS schools, all-time bowl wins.', w10, min(w10, key=lambda k: games[k]))
         team_cat('cfb_champ', 'National champs', 'Name a school with a major college football national title (1869 through the 2025 season).',
                  'Any title from a major NCAA-listed selector, or one the school claims.', [{'Miami (FL)': 'Miami (Florida)'}.get(x, x) for x in CFBW['champs']], 'Centre')
@@ -2016,7 +2016,7 @@ def add(g):
          'h_champ', 'nba', False, warm=['Robert Horry', 'Derek Fisher', 'Steve Kerr', 'Andre Iguodala', 'Danny Green', 'Kevon Looney'])
     both('r_asnoring', 'Ringless', 'Name an NBA All-Star who never won an NBA title (1951-2026 All-Star Games).', 'At least one All-Star selection, zero championships.',
          'nba', 'h_champ', False, warm=['Charles Barkley', 'Karl Malone', 'John Stockton', 'Patrick Ewing', 'Allen Iverson', 'Chris Paul', 'Reggie Miller'])
-    both('r_wshof', 'Rings and plaques', 'Name a World Series champion who is in the Baseball Hall of Fame.', 'On a title team (1903 to now) and inducted as a player.',
+    both('r_wshof', 'Rings and plaques', 'Name a World Series champion who is in the Baseball Hall of Fame (inducted as a player).', 'On a title team (1903 to now) and inducted as a player.',
          'mlb_ws', 'b_hof', True, warm=['Babe Ruth', 'Derek Jeter', 'Mariano Rivera', 'Lou Gehrig', 'Mickey Mantle', 'David Ortiz'])
     both('r_sbhof', 'Rings and plaques', 'Name a Super Bowl champion who is in the Pro Football Hall of Fame (1966-2025 seasons).', 'Won a Super Bowl as a player and inducted.',
          'n_sbwin', 'n_hof', True, warm=['Joe Montana', 'Jerry Rice', 'Peyton Manning', 'Terry Bradshaw', 'Emmitt Smith', 'Troy Aikman'])

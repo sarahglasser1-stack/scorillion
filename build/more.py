@@ -1704,7 +1704,8 @@ def add(g):
         won = later | {key(n) for n in ON['medaled']}
         nm = {}
         for n in ON['nomed']:
-            if key(n) not in later: nm.setdefault(key(n), (n, g['oalts'](n)))
+            # a name shared with any medalist doesn't count (Dec 11, Sarah: "Muhammad Ali" passed via a 2016 namesake), nor the lone "China"
+            if key(n) not in won and n != 'China': nm.setdefault(key(n), (n, [a_ for a_ in g['oalts'](n) if key(a_) not in won]))
         junk = re.compile(r'\d{4}|season|team|national|squad|competition|tournament|championship', re.I)
         for games, names in json.load(open(D + 'oly_competitors_recent.json', encoding='utf-8')).items():
             for n in names:
@@ -1718,6 +1719,33 @@ def add(g):
             elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', 'oly_nomed', n)
         for n, al in {'Eddie Edwards': ['Eddie the Eagle'], 'Mary Decker-Slaney': ['Mary Decker', 'Mary Slaney'], 'Eric Moussambani': ['Eric the Eel']}.items():
             if key(n) in c_.e: c_.e[key(n)] += [a for a in al if a not in c_.e[key(n)]]
+        new.append(c_)
+    # Olympians who played a ball sport (Sarah, Dec 11): Olympedia 1896 to Beijing 2022 + Paris 2024 Wikipedia categories (build/oly_ball.py)
+    if os.path.exists(D + 'oly_ball.json'):
+        c_ = Cat('oly_ball', 'Olympians', 'Name an Olympian who played a ball sport (1896-2024 Games).',
+                 'Football, basketball, volleyball, handball, water polo, field hockey, tennis, table tennis, golf, rugby, baseball, softball, polo and more. Not badminton or ice hockey.', fam='oly_ball')
+        for n, sps in json.load(open(D + 'oly_ball.json', encoding='utf-8'))['people']: c_.add(n, btier(n), g['oalts'](n))
+        for n in ['LeBron James', 'Michael Jordan', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Lionel Messi', 'Neymar', 'Serena Williams',
+                  'Roger Federer', 'Rafael Nadal', 'Novak Djokovic', 'Andy Murray', 'Venus Williams', 'Rory McIlroy', 'Scottie Scheffler', 'Mark McGwire',
+                  'Alex Morgan', 'Megan Rapinoe', 'Abby Wambach', 'Mia Hamm', 'Diana Taurasi', 'Sue Bird', 'Kerri Walsh Jennings', 'Misty May-Treanor']:
+            if key(n) in c_.e: c_.e[key(n)][1] = 0
+            elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', 'oly_ball', n)
+        new.append(c_)
+
+    # NBA salaries (Sarah, Dec 11): 2026-27 cap hit $5M+ from Spotrac team cap pages (data/sal_nba_2026.json)
+    if os.path.exists(D + 'sal_nba_2026.json'):
+        alias_ = {}
+        for c0 in CATS + new:
+            for k_, e_ in c0.e.items():
+                if len(e_) > 2: alias_.setdefault(k_, set()).update(a for a in e_[2:] if isinstance(a, str))
+        c_ = Cat('sal_nba', 'NBA salaries', 'Name an NBA player making $5 million or more this season (2026-27 salary).',
+                 'Cap hit of $5M or more on a 2026-27 NBA roster, per Spotrac.', fam='sal_nba')
+        for n in json.load(open(D + 'sal_nba_2026.json', encoding='utf-8'))['players']:
+            c_.add(n, btier(n), sorted(alias_.get(key(n), ())))
+        for n in ['Stephen Curry', 'Kevin Durant', 'Giannis Antetokounmpo', 'Luka Doncic', 'Nikola Jokic', 'Jayson Tatum', 'Anthony Edwards',
+                  'Joel Embiid', 'Shai Gilgeous-Alexander', 'Ja Morant', 'Victor Wembanyama', 'Devin Booker', 'Jimmy Butler', 'Kawhi Leonard', 'Damian Lillard']:
+            if key(n) in c_.e: c_.e[key(n)][1] = 0
+            elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', 'sal_nba', n)
         new.append(c_)
 
     # ---------- Sarah, Dec 10: NBA and WNBA are separate games, and "played for both" pairs are out (day 21+) ----------
@@ -1818,6 +1846,193 @@ def add(g):
             FAMS.append(dict(fam='nfl_side_' + sd.lower(), label='NFL ' + ('offense' if sd == 'O' else 'defense') + ' by team',
                              q=f'Name {art} {word} player who has played for the {{v}}.', hint='Played on that side of the ball for the franchise.',
                              people=people_of(vv), variants=vv, min=50, known=0))
+    # Super Bowl titles (Sarah, Dec 11): Wikipedia "List of Super Bowl champions" x nflverse season rosters 1966-2012
+    # (active or traded mid-season) and snap counts 2013 on (took a snap that season), by franchise (build/nfl_franchises.py)
+    SBL = json.load(open(D + 'nfl_sb.json', encoding='utf-8')) if os.path.exists(D + 'nfl_sb.json') else None
+    FSZ = json.load(open(D + 'nfl_franchise_seasons.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_seasons.json') else None
+    if SBL and FSZ:
+        TC = {'Baltimore Colts': 'IND', 'Indianapolis Colts': 'IND', 'Oakland Raiders': 'LV', 'Los Angeles Raiders': 'LV', 'Las Vegas Raiders': 'LV',
+              'St. Louis Rams': 'LA', 'Los Angeles Rams': 'LA', 'Washington Redskins': 'WAS', 'Washington Commanders': 'WAS', 'San Diego Chargers': 'LAC',
+              'Los Angeles Chargers': 'LAC', 'Tennessee Titans': 'TEN', 'Arizona Cardinals': 'ARI', 'Arizona Cardinals': 'ARI'}
+        NFLC = {'Atlanta Falcons': 'ATL', 'Baltimore Ravens': 'BAL', 'Buffalo Bills': 'BUF', 'Carolina Panthers': 'CAR', 'Chicago Bears': 'CHI',
+                'Cincinnati Bengals': 'CIN', 'Dallas Cowboys': 'DAL', 'Denver Broncos': 'DEN', 'Green Bay Packers': 'GB', 'Kansas City Chiefs': 'KC',
+                'Miami Dolphins': 'MIA', 'Minnesota Vikings': 'MIN', 'New England Patriots': 'NE', 'New Orleans Saints': 'NO', 'New York Giants': 'NYG',
+                'New York Jets': 'NYJ', 'Philadelphia Eagles': 'PHI', 'Pittsburgh Steelers': 'PIT', 'San Francisco 49ers': 'SF', 'Seattle Seahawks': 'SEA',
+                'Tampa Bay Buccaneers': 'TB'} | TC
+        NOWN = {'IND': 'Colts', 'LV': 'Raiders', 'LA': 'Rams', 'WAS': 'Washington Redskins', 'LAC': 'Chargers', 'TEN': 'Titans'}
+        rings, app, byteam = collections.Counter(), set(), collections.defaultdict(set)
+        y1 = max(y for y, w, l in SBL)
+        for y, w, l in SBL:
+            for tm, won in ((w, 1), (l, 0)):
+                c_ = NFLC.get(tm)
+                ns = set(FSZ.get(c_, {}).get(str(y), ())) if c_ else set()
+                if c_ and not ns: print('  no roster', y, tm)
+                app |= ns
+                if won:
+                    for n_ in ns: rings[n_] += 1
+                    byteam[NOWN.get(c_, tm.split()[-1] if tm != 'San Francisco 49ers' else '49ers')] |= ns
+        pt = lambda n_: g['people'].get(n_, 4)
+        span = f'(1966-{y1} seasons)'
+        cat('n_sbwin', 'Super Bowl', f'Name a player who won a Super Bowl {span}.', 'Played for the winning team that season.', [(n_, pt(n_)) for n_ in rings], fam='n_sbwin',
+            warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning', 'Jalen Hurts', 'Eli Manning'])
+        cat('n_sbapp', 'Super Bowl', f'Name a player who won an AFC or NFC title {span}.', 'Played for either Super Bowl team that season; pre-1970 AFL and NFL champions count.',
+            [(n_, pt(n_)) for n_ in app], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning'])
+        cat('n_sbring2', 'Super Bowl', f'Name a player who won two or more Super Bowls {span}.', 'Played for the winning team in two or more seasons.',
+            [(n_, pt(n_)) for n_, k_ in rings.items() if k_ >= 2], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Joe Montana', 'Jerry Rice'])
+        FAMS.append(dict(fam='nfl_sbteam', label='Super Bowl', q='Name a player who won a Super Bowl with the {v}' + f' {span}.', hint='Played for that team in a season it won the Super Bowl.',
+                         people={n_: pt(n_) for v_ in byteam.values() for n_ in v_}, variants=dict(byteam), min=50, known=0))
+
+    # College to pro, one school per prompt (Sarah, Dec 11): NBA.com / WNBA.com college field + Wikipedia school player
+    # categories (build/wiki_college_pros.py, catches transfers), kept only when the name is on the league's own list.
+    CW = json.load(open(D + 'college_wiki.json', encoding='utf-8')) if NB and os.path.exists(D + 'college_wiki.json') else None
+    if CW:
+        SHORT = {'Louisiana State': 'LSU', 'Connecticut': 'UConn', 'North Carolina State': 'NC State', "St. John's (NY)": "St. John's", 'Southern California': 'USC',
+                 'Miami (FL)': 'Miami (FL)', 'Nevada-Las Vegas': 'UNLV', 'Brigham Young': 'BYU', "St. Joseph's (PA)": "Saint Joseph's", 'Long Island-Brooklyn': 'LIU Brooklyn',
+                 'New York University': 'NYU', 'Detroit': 'Detroit Mercy'}
+        for lg, blob, word, span in (('nba', NB['pi'], 'an NBA', '1946-47 to now'), ('wnba', NB['w'], 'a WNBA', '1997 to now')):
+            names, bycol = {}, collections.defaultdict(set)
+            for line in blob.split('\n'):
+                f_ = line.split('|')
+                if len(f_) < 11: continue
+                n_ = (f_[0] + ' ' + f_[1]).strip(); names[key(n_)] = n_
+                if f_[3].strip(): bycol[f_[3].strip()].add(n_)
+            def fl3(n_): p_ = key(n_).split(); return (p_[0] + ' ' + p_[-1]) if len(p_) > 2 else key(n_)
+            fln = {}
+            for k_, n_ in names.items(): fln.setdefault(fl3(n_), n_)
+            vv = {}
+            for col, titles in CW.get(lg, {}).items():
+                s_ = set(bycol.get(col, ()))
+                for t_ in titles:
+                    n_ = re.sub(r'\s*\([^)]*\)$', '', t_)
+                    hit = names.get(key(n_))
+                    if hit: s_.add(hit)
+                if len(s_) >= 50: vv[SHORT.get(col, col)] = s_
+            FAMS.append(dict(fam=lg + '_college', label=('NBA' if lg == 'nba' else 'WNBA') + ' by college',
+                             q=f'Name {word} player who played college ball at {{v}} ({span}).', hint='Played college ball there, even for a year or after a transfer.',
+                             people={n_: htier(n_) for v_ in vv.values() for n_ in v_}, variants=vv, min=50, known=0))
+
+    # MLB by college (Sarah, Dec 11): Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories
+    CWM = json.load(open(D + 'college_wiki_mlb.json', encoding='utf-8')) if os.path.exists(D + 'college_wiki_mlb.json') else None
+    mall_ = {x.id: x for x in CATS}.get('mlb_all')
+    if CWM and mall_:
+        mat = next((f_['people'] for f_ in FAMS if f_['fam'] == 'mlb_alltime'), {})   # its tiers know modern stars
+        mk = {}
+        for e in mall_.e.values():
+            for n_ in [e[0]] + e[2:]: mk.setdefault(key(n_), (e[0], min(e[1], mat.get(e[0], 9))))
+        lah = collections.defaultdict(set)
+        for r in csv.DictReader(open(g['L'] + 'CollegePlaying.csv')):
+            if r['playerID'] in g['P']: lah[r['schoolID']].add(g['mname'](r['playerID']))
+        vv, mp = {}, {}
+        for short, x_ in CWM.items():
+            s_ = set()
+            for n_ in list(lah.get(x_['lahman'], ())) + [re.sub(r'\s*\([^)]*\)$', '', t_) for t_ in x_['titles']]:
+                hit = mk.get(key(n_))
+                if hit: s_.add(hit[0]); mp[hit[0]] = hit[1]
+            if len(s_) >= 50: vv[short] = s_
+        FAMS.append(dict(fam='mlb_college', label='MLB by college', q='Name an MLB player who played college baseball at {v} (1871 to now).',
+                         hint='Played college baseball there, even for a year.', people=mp, variants=vv, min=50, known=0))
+
+    # College football teams (Sarah, Dec 11): bowl wins and national titles, Wikipedia (build/wiki_cfb.py)
+    CFBW = json.load(open(D + 'cfb_wiki.json', encoding='utf-8')) if os.path.exists(D + 'cfb_wiki.json') else None
+    if CFBW:
+        d1 = {x.id: x for x in CATS}.get('d1hoops')
+        al = {}
+        al_t = {}
+        for e in (d1.e.values() if d1 else []):
+            al[e[0]] = [a_ for a_ in e[2:] if '(' not in a_]; al_t[e[0]] = e[1]
+        FIX = {'Miami (Florida)': ['Miami', 'Miami (FL)', 'The U', 'Canes', 'Hurricanes', 'Miami Hurricanes'], 'Miami (Ohio)': ['Miami (OH)', 'RedHawks', 'Miami RedHawks'],
+               'Miami (FL)': ['Miami', 'Miami (Florida)', 'The U', 'Canes', 'Hurricanes', 'Miami Hurricanes'],
+               'Connecticut': al.get('UConn', []) + ['UConn'], 'North Carolina State': al.get('NC State', []) + ['NC State', 'N.C. State', 'Wolfpack'],
+               'Louisiana–Monroe': al.get('Louisiana-Monroe', []) + ['Louisiana-Monroe', 'ULM'], 'FIU': al.get('Florida International', []) + ['Florida International'],
+               'Pittsburgh': al.get('Pittsburgh', []), 'Ole Miss': al.get('Ole Miss', []) + ['Mississippi'], 'Penn': ['Pennsylvania', 'Quakers', 'UPenn'],
+               'Washington & Jefferson': ['Washington and Jefferson', 'W&J'], 'Centre': ['Centre College', 'Praying Colonels'], 'Chicago': ['UChicago', 'University of Chicago', 'Maroons'],
+               'Detroit': ['Detroit Mercy', 'Titans'], 'Army': al.get('Army', []) + ['West Point']}
+        for k_, xs in {'Alabama': ['Bama', 'Roll Tide'], 'Florida State': ['FSU', 'Noles'], 'Oklahoma': ['OU'], 'Notre Dame': ['ND', 'Irish'],
+                       'Tennessee': ['Vols'], 'Georgia': ['Dawgs', 'UGA'], 'Penn State': ['PSU'], 'Ohio State': ['tOSU', 'OSU'], 'Virginia Tech': ['VT', 'Hokies'],
+                       'Texas A&M': ['A&M', 'TAMU'], 'Michigan': ['UM'], 'Wisconsin': ['UW'], 'Nebraska': ['Huskers'], 'Louisiana State': ['LSU']}.items():
+            FIX[k_] = FIX.get(k_, al.get(k_, [])) + xs
+        BW = CFBW['bowls']; games = {k: sum(v) for k, v in BW.items()}
+        rank = {k: i for i, k in enumerate(sorted(games, key=lambda k: -games[k]))}
+        def ctier(k):
+            r = rank.get(k, 999)
+            return 0 if r < 15 else 1 if r < 40 else 2 if r < 70 else 3 if r < 100 else 4
+        def team_cat(cid, lab, q, hint, names, gem):
+            c = Cat(cid, lab, q, hint)
+            for k in sorted(names, key=lambda k: rank.get(k, 999)):
+                c.add(k, 5 if k == gem else ctier(k), FIX.get(k, al.get(k, [])))
+            c.min, c.known = 50, 8
+            new.append(c); return c
+        won = [k for k, v in BW.items() if v[0] > 0]
+        team_cat('cfb_bowlwin', 'Bowl season', 'Name an FBS college football program that has won a bowl game (through the 2025-26 bowls).',
+                 'Any current FBS school with at least one bowl win.', won, 'Coastal Carolina')
+        w10 = [k for k, v in BW.items() if v[0] >= 10]
+        team_cat('cfb_bowl10', 'Bowl season', 'Name a college football program with 10 or more bowl wins (through the 2025-26 bowls).',
+                 'Current FBS schools, all-time bowl wins.', w10, min(w10, key=lambda k: games[k]))
+        team_cat('cfb_champ', 'National champs', 'Name a school with a major college football national title (1869 through the 2025 season).',
+                 'Any title from a major NCAA-listed selector, or one the school claims.', [{'Miami (FL)': 'Miami (Florida)'}.get(x, x) for x in CFBW['champs']], 'Centre')
+        # every program by division, current season (Sarah, Dec 11): Wikipedia's FBS / FCS / Division II / Division III lists
+        DIV = json.load(open(D + 'cfb_divisions.json', encoding='utf-8')) if os.path.exists(D + 'cfb_divisions.json') else None
+        if DIV:
+            nick_n = collections.Counter(nk.lower() for rows in DIV.values() for _, nk in rows)
+            for cid, parts, q, hint in (('cfb_d1', ('fbs', 'fcs'), 'Name a Division I college football team (2026 season).', 'FBS or FCS. School name, or school and nickname.'),
+                                        ('cfb_d2', ('d2',), 'Name a Division II college football team (2026 season).', 'NCAA Division II. School name, or school and nickname.'),
+                                        ('cfb_d3', ('d3',), 'Name a Division III college football team (2026 season).', 'NCAA Division III. School name, or school and nickname.')):
+                c = Cat(cid, 'College football', q, hint)
+                for part in parts:
+                    for sch, nk in DIV[part]:
+                        sch0 = re.sub(r'\s*\([^)]*\)$', '', sch)
+                        alts = [sch0 + ' ' + nk] + ([nk] if nick_n[nk.lower()] == 1 and len(nk) > 3 else []) + ([sch0] if sch0 != sch else [])
+                        for b_ in list(alts) + [sch]:
+                            b2 = b_.replace('\u2013', '-')
+                            vs_ = {b2, re.sub(r'^St\. ', 'Saint ', b2), re.sub(r'^Saint ', 'St. ', b2)}
+                            m_ = re.match(r'Wisconsin-(\S+)(.*)', b2)
+                            if m_: vs_ |= {'UW-' + m_.group(1) + m_.group(2), 'UW ' + m_.group(1) + m_.group(2)}
+                            alts += [v_ for v_ in vs_ if v_ not in alts]
+                        if sch == 'Washington (St. Louis)': alts += ['WashU', 'Washington University', 'WashU Bears']
+                        if part in ('fbs', 'fcs'):
+                            alts += [a_ for a_ in FIX.get(sch, al.get(sch, al.get(sch0, []))) if a_.lower() not in nick_n or nick_n[a_.lower()] == 1]
+                        t_ = ctier(sch) if part == 'fbs' and sch in rank else (min(3, max(1, al_t.get(sch, 3))) if part != 'd3' and part != 'd2' else 3)
+                        c.add(sch, t_, [a_ for a_ in alts if a_ != sch])
+                c.min, c.known = 50, (8 if cid == 'cfb_d1' else 0)
+                new.append(c)
+    # Questions with a rule built in (Sarah, Dec 11, from Krillion): an inclusion or exclusion between two sourced lists,
+    # or a size cutoff. Each list keeps its own source; tiers take the better-known of the two.
+    allc2 = {c.id: c for c in CATS + new}
+    def both(cid, lab, q, hint, a_id, b_id, keep, fam=None, warm=()):
+        A, B = allc2.get(a_id), allc2.get(b_id)
+        if not A or not B: return
+        bk = {key(x) for e in B.e.values() for x in [e[0]] + [y for y in e[2:] if isinstance(y, str)]}
+        c = Cat(cid, lab, q, hint, fam=fam)
+        for k_, e in A.e.items():
+            inb = any(key(x) in bk for x in [e[0]] + [y for y in e[2:] if isinstance(y, str)])
+            if inb == keep:
+                be = B.e.get(k_)
+                c.add(e[0], min(e[1], be[1]) if be else e[1], [y for y in e[2:] if isinstance(y, str)])
+        for n_ in warm:
+            if key(n_) in c.e: c.e[key(n_)][1] = 0
+        c.min, c.known = 50, 3
+        new.append(c)
+    both('r_ringnoas', 'Role players', 'Name an NBA champion who never made an All-Star team (1947-2026).', 'Won a title, zero All-Star selections.',
+         'h_champ', 'nba', False, warm=['Robert Horry', 'Derek Fisher', 'Steve Kerr', 'Andre Iguodala', 'Danny Green', 'Kevon Looney'])
+    both('r_asnoring', 'Ringless', 'Name an NBA All-Star who never won an NBA title (1951-2026 All-Star Games).', 'At least one All-Star selection, zero championships.',
+         'nba', 'h_champ', False, warm=['Charles Barkley', 'Karl Malone', 'John Stockton', 'Patrick Ewing', 'Allen Iverson', 'Chris Paul', 'Reggie Miller'])
+    both('r_wshof', 'Rings and plaques', 'Name a World Series champion who is in the Baseball Hall of Fame.', 'On a title team (1903 to now) and inducted as a player.',
+         'mlb_ws', 'b_hof', True, warm=['Babe Ruth', 'Derek Jeter', 'Mariano Rivera', 'Lou Gehrig', 'Mickey Mantle', 'David Ortiz'])
+    both('r_sbhof', 'Rings and plaques', 'Name a Super Bowl champion who is in the Pro Football Hall of Fame (1966-2025 seasons).', 'Won a Super Bowl as a player and inducted.',
+         'n_sbwin', 'n_hof', True, warm=['Joe Montana', 'Jerry Rice', 'Peyton Manning', 'Terry Bradshaw', 'Emmitt Smith', 'Troy Aikman'])
+    SCAP = json.load(open(D + 'stadium_capacity.json', encoding='utf-8')) if os.path.exists(D + 'stadium_capacity.json') else None
+    vc = allc2.get('venue')
+    if SCAP and vc:
+        vk = {key(x): e for e in vc.e.values() for x in [e[0]] + [y for y in e[2:] if isinstance(y, str)]}
+        c = Cat('r_stad75', 'Big houses', 'Name a stadium that seats 75,000 or more.', "Any sport, any country, by Wikipedia's list of stadiums by capacity.")
+        for shown, art, cap in SCAP:
+            if cap < 75000: continue
+            art_ = re.sub(r'\s*\([^)]*\)$', '', art)
+            ve = vk.get(key(shown)) or vk.get(key(art_))
+            al = [x for x in {shown, art_} | set(y for y in (ve[2:] if ve else []) if isinstance(y, str)) if x != (ve[0] if ve else shown)]
+            c.add(ve[0] if ve else shown, ve[1] if ve else 3, al)
+        c.min, c.known = 50, 3
+        new.append(c)
     # Old names of today's franchises count on the "name a team" prompt (Sarah, Dec 11, from Krillion turning Sears Tower
     # into Willis Tower). Relocations and renames per each franchise's Wikipedia history. Names that now belong to another
     # team (New York Giants baseball, St. Louis Cardinals football, Colorado Rockies hockey, Washington Senators) are left out.
@@ -1854,6 +2069,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
-         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed'}
+SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
+         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof',
+         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}

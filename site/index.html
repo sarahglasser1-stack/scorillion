@@ -1761,7 +1761,9 @@ window.addEventListener("popstate",()=>route());
 window.addEventListener("hashchange",()=>route());
 document.querySelectorAll(".pgX").forEach(b=>b.onclick=closePage);
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{if(history.state&&history.state.pg)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}setTimeout(()=>$("playDaily").click(),60)});
+// Sarah, Dec 12: PLAY BALL / TODAY'S RESULTS on any page goes straight to today's game or results screen.
+// (history.back() could land on another page, e.g. archive -> My Scorillion, instead of the results.)
+document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{menuOpen(false);history.replaceState(null,"",location.pathname+location.search);route();$("playDaily").click()});
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
 
 $("mMe").onclick=()=>go("my-scorillion");

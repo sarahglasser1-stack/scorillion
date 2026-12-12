@@ -1963,8 +1963,8 @@ def add(g):
             c.min, c.known = 50, 8
             new.append(c); return c
         won = [k for k, v in BW.items() if v[0] > 0]
-        team_cat('cfb_bowlwin', 'Bowl season', 'Name an FBS college football program that has won a bowl game (through the 2025-26 bowls).',
-                 'Any current FBS school with at least one bowl win.', won, 'Coastal Carolina')
+        team_cat('cfb_bowlwin', 'Bowl season', 'Name an FBS college football program that has won an FBS bowl game (through the 2025-26 bowls).',
+                 'Any current FBS school with at least one major-college bowl win. Lower-division bowls don\'t count.', won, 'Coastal Carolina')
         w10 = [k for k, v in BW.items() if v[0] >= 10]
         team_cat('cfb_bowl10', 'Bowl season', 'Name a college football program with 10 or more bowl wins (through the 2025-26 bowls).',
                  'Current FBS schools, all-time bowl wins.', w10, min(w10, key=lambda k: games[k]))

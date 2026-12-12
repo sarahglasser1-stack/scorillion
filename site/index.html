@@ -1824,14 +1824,15 @@ if(!ARCH_SHOWN)delete PAGES.archive;
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
-  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK FOREVER",price:"$4.99",note:"one time · every past game, plus every new one",grp:"once"},   // Sarah, Dec 11: one-time only
+  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Sarah, Dec 11: one-time only
   {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
-  {url:"",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // C: free trial, then $4.99/month (Sarah, Dec 12)
+  {url:"https://buy.stripe.com/5kQ9ASftidsd2eh49m3ks02",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // C: free trial, then $4.99/month (Sarah, Dec 12)
 ];
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
 // and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
 // is left out of the draw (and a device already put in it falls back into the draw), so the test can start with any links ready.
-// ENDED Dec 12 ~10:20 AM ET (Sarah: back to $4.99 one time for everyone). Monthly link dRm28qdlaag1bOR35i3ks01, trial link 5kQ9ASftidsd2eh49m3ks02.
+// A/B/C ENDED Dec 12 ~10:20 AM ET. Dec 12 ~10:40 AM ET (Sarah): new 50/50 test, $4.99 forever vs 7 days free then $4.99 a month (no monthly-only).
+// Old A/B/C: Monthly link dRm28qdlaag1bOR35i3ks01, trial link 5kQ9ASftidsd2eh49m3ks02.
 // Existing subscribers keep access through the webhook and still see MANAGE SUBSCRIPTION (st.sub).
 // The group rides along on every archive_funnel row so her private dashboard can compare saw/tapped/bought per group.
 // Stripe customer portal login link (Stripe > Settings > Billing > Customer portal), where subscribers cancel. "" hides it.

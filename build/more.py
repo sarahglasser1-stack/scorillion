@@ -2035,6 +2035,19 @@ def add(g):
             ve = vk.get(key(shown)) or vk.get(key(art_))
             al = [x for x in {shown, art_} | set(y for y in (ve[2:] if ve else []) if isinstance(y, str)) if x != (ve[0] if ve else shown)]
             c.add(ve[0] if ve else shown, ve[1] if ve else 3, al)
+        # nicknames and other names people use (Sarah, Dec 13 preview: "the Shoe", "Happy Valley", "River Plate" bricked)
+        STAD_AKA = {'Beaver Stadium': ['Happy Valley'], 'Ohio Stadium': ['The Shoe'],
+                    'Estadio Monumental': ['River Plate', 'El Monumental', 'Estadio Mas Monumental', 'Mas Monumental', 'Estadio Antonio Vespucio Liberti', 'Monumental'],
+                    'Darrell K Royal–Texas Memorial Stadium': ['DKR', 'Darrell K Royal Stadium', 'Texas Memorial Stadium', 'Royal-Memorial Stadium'],
+                    'Memorial Stadium': ['Clemson Memorial Stadium', 'Nebraska Memorial Stadium'], 'Twickenham Stadium': ['Twickenham', 'Allianz Stadium Twickenham'],
+                    'Narendra Modi Stadium': ['Motera Stadium', 'Motera'], 'Rungrado 1st of May Stadium': ['May Day Stadium', 'Rungrado'],
+                    'Salt Lake Stadium': ['Yuva Bharati Krirangan'], 'Donald W. Reynolds Razorback Stadium': ['Razorback Stadium'],
+                    'Williams-Brice Stadium': ['Williams–Brice Stadium'], 'Camp Nou': ['Nou Camp', 'Estadi Camp Nou'],
+                    'Santiago Bernabeu': ['Santiago Bernabeu Stadium', 'Estadio Santiago Bernabeu'], 'Stade des Martyrs': ['Stade des Martyrs de la Pentecote'],
+                    'Bukit Jalil National Stadium': ['Bukit Jalil', 'National Stadium Bukit Jalil'], 'Rose Bowl': ['Rose Bowl Stadium'], 'Croke Park': ['Croker']}
+        for e in c.e.values():
+            for a in STAD_AKA.get(e[0], []):
+                if a not in e[2:]: e.append(a)
         c.min, c.known = 50, 3
         new.append(c)
     # Old names of today's franchises count on the "name a team" prompt (Sarah, Dec 11, from Krillion turning Sears Tower

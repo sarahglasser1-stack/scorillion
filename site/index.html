@@ -1862,7 +1862,7 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
-  $("shareText").textContent=`SCORILLION ${SP?SP.name+" ":""}#${g.num}${g.mode==="archive"?" (archive)":""} ${SP?SP.emo:"🏟️"}\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
+  $("shareText").textContent=`SCORILLION ${SP?SP.name+" ":""}#${g.num}${g.mode==="archive"?" (archive)":""} ${SP?SP.emo:"🏟️"}\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io${SP?"/#"+g.mode:""}`;
   window._endG=g; $("picBtn").hidden=false;
   $("copied").textContent=""; $("logbook").innerHTML=(SP?`${SP.name} STREAK <b>${sportStreak(g.mode)}</b>`:logStats()||"First game in the books.")+(()=>{const b=g.mode==="daily"?newBadge():null;return b?`<span class="newb">NEW BADGE: ${b[1]} ${b[2]}</span>`:""})();
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);

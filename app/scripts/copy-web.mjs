@@ -12,6 +12,8 @@ cpSync(here("../../site"), here("../www"), {
 // AdSense is web-only (Google doesn't allow it inside apps): drop its script from the app's copy.
 for (const f of readdirSync(here("../www")).filter(f => f.endsWith(".html"))) {
   const p = here("../www/" + f);
-  writeFileSync(p, readFileSync(p, "utf8").replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]*><\/script>\n?/g, ""));
+  writeFileSync(p, readFileSync(p, "utf8").replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]*><\/script>\n?/g, "")
+    // past-game pages (site/games/) are built only for the website by build/seo_pages.js, so the app drops the link
+    .replace(/<a href="games\/">(PAST ANSWERS|past answers)<\/a> ?/g, "").replace(/ · <\/small>/g, "</small>"));
 }
 console.log("copied site/ -> app/www/");

@@ -4,7 +4,7 @@ name: Publish site
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml", "build/lineup.js"]
+    paths: ["site/**", ".github/workflows/pages.yml", "build/lineup.js", "build/seo_pages.js"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,7 +43,13 @@ jobs:
           [ "$code" = "200" ] || echo '{}' > /tmp/live-lineup.json
           # if the lineup can't be computed, republish the live one as is (never drop the locks)
           node build/lineup.js /tmp/live-lineup.json || { echo "::warning::lineup not recomputed; keeping the live file"; grep -q '"days"' /tmp/live-lineup.json && cp /tmp/live-lineup.json site/data/lineup.json; true; }
-          rm -rf node_modules
+      # Google search (Sarah, Dec 13): one public page per FINISHED game (site/games/) + a fresh sitemap. Never today's game.
+      # If it fails, the site still publishes (just without new game pages).
+      - name: Past game pages for Google
+        continue-on-error: true
+        run: node build/seo_pages.js
+      - name: Clean up
+        run: rm -rf node_modules
       # stamp the build so pages running older code reload before a game (site/index.html staleBuild)
       - name: Stamp build
         run: |

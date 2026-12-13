@@ -1710,7 +1710,7 @@ const LB={
     // Sarah (Dec 9): pop the username box up after the end screen opens, once a day, if you're not on the board yet
     // (Sarah, Dec 9 7:19 PM: not while the score is still sliding in) waits for the end screen to finish rising, then 2 more seconds
     // Sarah (Dec 10): every time, not once a day. People play in different browsers on different days and that's fine. Only skipped once you're on the board.
-    if(!this.joined){clearTimeout(this._pt);const t0=performance.now();
+    if(!this.joined&&!g.ret){clearTimeout(this._pt);const t0=performance.now();
       const go=()=>{if($("end").hidden||this.joined||this.day!==g.date)return;this.open()};
       const settle=()=>{if($("end").style.transform&&performance.now()-t0<6000){this._pt=setTimeout(settle,100);return}this._pt=setTimeout(go,2000)};settle()}},
   noPop(){clearTimeout(this._pt);this._pt=null},
@@ -1744,8 +1744,9 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?"ARCHIVE #":"GAME #")+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
   $("lb").hidden=true;LB.t0=performance.now();
-  // g.ret = coming back to a game already finished today: no leaderboard box or name pop-up (Sarah, Dec 11)
-  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{if(!g.ret)LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
+  // g.ret = coming back to a game already finished today (TODAY'S RESULTS after a refresh or a new visit):
+  // the leaderboard box still shows (Sarah, Dec 13: it vanished after a refresh), but no name pop-up (Sarah, Dec 11)
+  if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
   const h=+parts.find(p=>p.type==="hour").value%24,m=+parts.find(p=>p.type==="minute").value,l=24*60-(h*60+m);return `${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`}

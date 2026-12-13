@@ -29,13 +29,15 @@ def parse_tiers(t):
             if parts: out.append([parts[0], tier] + parts[1:])
     return out
 
+JUNK = re.compile(r'^(Template|Category|Portal|Wikipedia):|^List of |^All-time .* roster$| all-time roster$', re.I)
+
 class Cat:
     def __init__(s, id, label, q, hint, fam=None):
         s.id, s.label, s.q, s.hint, s.fam = id, label, q, hint, fam or id
         s.e = collections.OrderedDict()   # key -> [name,tier,alts...]
     def add(s, name, tier, alts=()):
         name = name.strip()
-        if not name: return
+        if not name or JUNK.search(name): return   # Wikipedia page titles that leaked in from categories (Template:..., All-time X roster)
         k = key(name)
         if not k: return
         if k in s.e:

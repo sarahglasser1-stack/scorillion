@@ -1606,10 +1606,10 @@ function onSubmit(ev){
 // 5 minutes; the game asks once, at answer time, and waits at most 1.2 s. Never makes the 100, never lowers a
 // tier, and needs 300+ players on the prompt first (just after midnight everything looks unpicked).
 // The floored tier is what goes into the guess log, so the leaderboard check and the dashboard agree.
-const FLOOR={tier:4,minPlayers:300,share:0.001,wait:1200};
+const FLOOR={tier:4,minPlayers:300,share:0.001,wait:1200,from:"2026-12-14"};   // from = first game it scores, so it can merge early without changing a game mid-day
 async function floorOf(p,entry){
   try{if(!entry||entry.t>=FLOOR.tier||G.mode!=="daily"||!SUPA.url||(window.claude&&claude.use))return entry;
-    const d=G.date||etDate(); if(d!==etDate())return entry;
+    const d=G.date||etDate(); if(d!==etDate()||d<FLOOR.from)return entry;
     const r=await Promise.race([fetch(SUPA.url+"/rest/v1/rpc/pick_rate",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
       body:JSON.stringify({d,p:p.id,a:entry.n})}).then(x=>x.ok?x.json():null),new Promise(r=>setTimeout(()=>r(null),FLOOR.wait))]);
     if(!r||typeof r.t!=="number"||r.t<FLOOR.minPlayers)return entry;

@@ -5,3 +5,4 @@ data/fame.json.tmp
 data/.fame_partial.json.tmp
 dashboard/out/
 site/data/lineup.json
+site/games/

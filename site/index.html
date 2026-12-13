@@ -1315,7 +1315,8 @@ function slateFor(day){
 // Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
 // swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
 // Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
-const draftCut=(p,d)=>d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
+// Sarah, Dec 13: no single-season "played in <year>" prompts; decades only ("2000s (2000-2009)"). Days 11-20 swap theirs by hand below
+const draftCut=(p,d)=>(d>=21&&p.kind==="fam"&&p.fam==="mlbyr_season")||d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 // Sarah, Dec 10: no more "played for both" pairs, and NBA and WNBA are separate (their own NBA-only / WNBA-only prompts) from day 21
 const COMBO=new Set(["h_p40","h_p50","h_p35","h_td","h_r20","h_a15","h_t8","h_b7","h_pr2020","h_s6","h_p30r15","h_a12","h_t7","h_15yr","l_hoops"]);
 const pairCut=(p,d)=>d>=21&&(p.kind==="fam"?/_pair$/.test(p.fam)||p.fam==="hoops_college":COMBO.has(p.id));
@@ -1327,26 +1328,22 @@ const SLATE_EDIT={
   8:{swap:{"oly_sport:boxing":"oly_ball","h_s6":"hn_s6","epl_decade:2010s":"cfb_bowlwin","nfl_posdec:wide receiver who debuted in the 2020s":"n_short","nfl_draftteam:Cowboys":"nfl_draftteam:Chargers","mlbyr_season:2025":"sal_nba"}},   // Dec 11 (Sarah, cards): ball-sport Olympians for never-medaled (saved for later), bowl winners for the PL decade   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle","nfl_college:Tennessee":"nfl_posdec:wide receiver who debuted in the 2020s","wsoccer":"h_undr"},order:["n_top5","nba_decade:1980s","b_d40","nfl_posdec:wide receiver who debuted in the 2020s","wnba","conf_nhle","h_undr"]},   // Dec 12 (Sarah): top-5 picks first, WRs before MLB, undrafted last   // Dec 11 (Sarah): height question moved up to Dec 12, its WRs here
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad50","mlbyr_season:2002":"hn_blue5"}},   // Sarah, Dec 13: stadiums down to 50,000+, a fun blue-bloods question instead of one exact MLB year   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
-  11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","nfl_college:Florida","hn_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+  11:{swap:{"mlbyr_season:2021":"mlb_pos:catcher","nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","nfl_college:Florida","hn_t7","mlb_pos:catcher","nhl_alltime:Chicago Blackhawks","n_saf"]},
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)"}},   // Sarah, Dec 10: no "both" pairs
   13:{swap:{"h_pr2020":"hn_pr2020","wc_team:France":"n_color"}},   // Dec 11: World Cup questions spread out (no two days running)
-  14:{swap:{"nfl_class:2010":"nfl_div:NFC East"}},
-  15:{swap:{"wc_ko":"b_hof","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
+  14:{swap:{"mlbyr_season:2004":"b_c1500k","nfl_class:2010":"nfl_div:NFC East"}},
+  15:{swap:{"mlbyr_season:2003":"mlb_roy","wc_ko":"b_hof","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
   16:{swap:{"oly_sport:athletics":"f1_pod","nfl_class:2002":"n_cfp26"}},   // Sarah, Dec 13: a College Football Playoff question on the first-round weekend (Dec 20)   // Dec 11: athletics repeated Dec 10's track and field, and Dec 19 is Olympic too
   17:{swap:{"h_15yr":"hn_15yr","nfl_college:Alabama":"nfl_college:Tennessee","epl_alltime:Liverpool":"mlb_hr"}},
   18:{swap:{"epl_team:Arsenal":"s_clubs4"}},   // Dec 11: no soccer-team prompts on back-to-back days (Liverpool Dec 21, Spain Dec 23)
   19:{swap:{"h_t8":"hn_t8","brands":"oly_sport:gymnastics"}},
   20:{swap:{"h_p35":"hn_p35","h_p30r15":"hn_p30r15"}},
-  99:{swap:{"nba_team:Phoenix Suns":"c_mmwin"}},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
+  99:{swap:{"ini_nba_b":"c_mmwin"}},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
 };
-// Sarah, Dec 13: no more single-season MLB prompts. From ERA_FROM each "played in <year>" becomes a 5-6 season range around that year
-// (each range used once, so nothing repeats). The rotation still books the old id, so no other day moves.
-const ERA_FROM=11, ERA={"2021":"2020 to 2024","2004":"2000 to 2004","2003":"2003 to 2007","1994":"1990 to 1994","2017":"2015 to 2019","1992":"1988 to 1992","2001":"1997 to 2001","2012":"2010 to 2014","2014":"2012 to 2016","1996":"1995 to 1999","1999":"1999 to 2003","2009":"2005 to 2009","2008":"2008 to 2012","2019":"2017 to 2021","1998":"1994 to 1998","1997":"1993 to 1997","1988":"1988 to 1993","2007":"2004 to 2008","2005":"2001 to 2005","2022":"2022 to 2026","2018":"2016 to 2020","2015":"2011 to 2015","2000":"1998 to 2002"};
 function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   const byId=id=>every.find(p=>p.id===id);
   let o=s.map(p=>{const n=E.swap&&E.swap[p.id]&&byId(E.swap[p.id]);return n||p});
   if(E.order){const r=E.order.map(id=>o.find(p=>p.id===id)); if(r.every(Boolean)&&r.length===o.length) o=r}
-  if(day>=ERA_FROM) o=o.map(p=>p.fam==="mlbyr_season"&&ERA[p.v]&&byId("mlb_era:"+ERA[p.v])||p);
   return o}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 

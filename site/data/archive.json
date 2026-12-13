@@ -1,0 +1,68 @@
+{
+"_note": "The 7 questions each past game really had, in play order, checked against the guesses log (prompts with the most plays that day; leftover cached copies don't count). build/archive_day.py adds each finished day after midnight ET. A game missing here falls back to slateFor(). Free launch (Sarah, Dec 11); when the paywall goes on, this file is removed and the days come from Supabase archive_days.",
+"days": {
+"1": [
+"mlb_ws",
+"h_td",
+"f_td3",
+"wteams",
+"wc_tour:2002 men's World Cup",
+"nfl_posdec:running back who debuted in the 2020s",
+"nhl_team:Florida Panthers"
+],
+"2": [
+"mlb_asg",
+"h_a15",
+"s_ht",
+"animal",
+"nhl_decade:1990s",
+"nfl_class:2014",
+"epl_alltime:Middlesbrough"
+],
+"3": [
+"l_hoops",
+"mlb_alltime:Mets",
+"n_dl",
+"h_a12",
+"nfl_class:2018",
+"oly_sport:judo",
+"nfl_college:Clemson"
+],
+"4": [
+"mlb_decade:2020s",
+"h_r20",
+"venue",
+"nba_drdec:2010s",
+"nfl_college:Penn State",
+"nba_team:New York Knicks",
+"nfl_posdec:tight end who debuted in the 2010s"
+],
+"5": [
+"nba_all",
+"b_c1000rbi",
+"nfl_posdec:linebacker who debuted in the 2010s",
+"h_p40",
+"nfl_college:Ohio State",
+"nba_team:Miami Heat",
+"nfl_class:2015"
+],
+"6": [
+"vgames",
+"nba_alltime:Thunder (or SuperSonics)",
+"mlbyr_season:2010",
+"nba_drdec:1990s",
+"n_late",
+"wc_tour:2023 women's World Cup",
+"nfl_posdec:linebacker who debuted in the 1980s"
+],
+"7": [
+"clubs",
+"b_c150w",
+"oly_track",
+"city_lv",
+"nfl_posdec:wide receiver who debuted in the 2010s",
+"h_intl",
+"k_p300"
+]
+}
+}

@@ -1,0 +1,2674 @@
+{
+"fbs": [
+[
+"Air Force",
+"Falcons"
+],
+[
+"Akron",
+"Zips"
+],
+[
+"Alabama",
+"Crimson Tide"
+],
+[
+"Appalachian State",
+"Mountaineers"
+],
+[
+"Arizona",
+"Wildcats"
+],
+[
+"Arizona State",
+"Sun Devils"
+],
+[
+"Arkansas",
+"Razorbacks"
+],
+[
+"Arkansas State",
+"Red Wolves"
+],
+[
+"Army",
+"Black Knights"
+],
+[
+"Auburn",
+"Tigers"
+],
+[
+"Ball State",
+"Cardinals"
+],
+[
+"Baylor",
+"Bears"
+],
+[
+"Boise State",
+"Broncos"
+],
+[
+"Boston College",
+"Eagles"
+],
+[
+"Bowling Green",
+"Falcons"
+],
+[
+"Buffalo",
+"Bulls"
+],
+[
+"BYU",
+"Cougars"
+],
+[
+"California",
+"Golden Bears"
+],
+[
+"Central Michigan",
+"Chippewas"
+],
+[
+"Charlotte",
+"49ers"
+],
+[
+"Cincinnati",
+"Bearcats"
+],
+[
+"Clemson",
+"Tigers"
+],
+[
+"Coastal Carolina",
+"Chanticleers"
+],
+[
+"Colorado",
+"Buffaloes"
+],
+[
+"Colorado State",
+"Rams"
+],
+[
+"Delaware",
+"Fightin' Blue Hens"
+],
+[
+"Duke",
+"Blue Devils"
+],
+[
+"East Carolina",
+"Pirates"
+],
+[
+"Eastern Michigan",
+"Eagles"
+],
+[
+"Florida Atlantic",
+"Owls"
+],
+[
+"FIU",
+"Panthers"
+],
+[
+"Florida",
+"Gators"
+],
+[
+"Florida State",
+"Seminoles"
+],
+[
+"Fresno State",
+"Bulldogs"
+],
+[
+"Georgia",
+"Bulldogs"
+],
+[
+"Georgia Southern",
+"Eagles"
+],
+[
+"Georgia State",
+"Panthers"
+],
+[
+"Georgia Tech",
+"Yellow Jackets"
+],
+[
+"Hawaii",
+"Rainbow Warriors"
+],
+[
+"Houston",
+"Cougars"
+],
+[
+"Illinois",
+"Fighting Illini"
+],
+[
+"Indiana",
+"Hoosiers"
+],
+[
+"Iowa",
+"Hawkeyes"
+],
+[
+"Iowa State",
+"Cyclones"
+],
+[
+"Jacksonville State",
+"Gamecocks"
+],
+[
+"James Madison",
+"Dukes"
+],
+[
+"Kansas",
+"Jayhawks"
+],
+[
+"Kansas State",
+"Wildcats"
+],
+[
+"Kennesaw State",
+"Owls"
+],
+[
+"Kent State",
+"Golden Flashes"
+],
+[
+"Kentucky",
+"Wildcats"
+],
+[
+"Liberty",
+"Flames"
+],
+[
+"Louisiana",
+"Ragin' Cajuns"
+],
+[
+"Louisiana Tech",
+"Bulldogs"
+],
+[
+"Louisville",
+"Cardinals"
+],
+[
+"LSU",
+"Tigers"
+],
+[
+"Marshall",
+"Thundering Herd"
+],
+[
+"Maryland",
+"Terrapins"
+],
+[
+"Memphis",
+"Tigers"
+],
+[
+"Miami (FL)",
+"Hurricanes"
+],
+[
+"Miami (OH)",
+"RedHawks"
+],
+[
+"Michigan",
+"Wolverines"
+],
+[
+"Michigan State",
+"Spartans"
+],
+[
+"Middle Tennessee",
+"Blue Raiders"
+],
+[
+"Minnesota",
+"Golden Gophers"
+],
+[
+"Mississippi State",
+"Bulldogs"
+],
+[
+"Missouri",
+"Tigers"
+],
+[
+"Missouri State",
+"Bears"
+],
+[
+"Navy",
+"Midshipmen"
+],
+[
+"NC State",
+"Wolfpack"
+],
+[
+"Nebraska",
+"Cornhuskers"
+],
+[
+"Nevada",
+"Wolf Pack"
+],
+[
+"New Mexico",
+"Lobos"
+],
+[
+"New Mexico State",
+"Aggies"
+],
+[
+"North Carolina",
+"Tar Heels"
+],
+[
+"North Dakota State",
+"Bison"
+],
+[
+"North Texas",
+"Mean Green"
+],
+[
+"Northern Illinois",
+"Huskies"
+],
+[
+"Northwestern",
+"Wildcats"
+],
+[
+"Notre Dame",
+"Fighting Irish"
+],
+[
+"Ohio",
+"Bobcats"
+],
+[
+"Ohio State",
+"Buckeyes"
+],
+[
+"Oklahoma",
+"Sooners"
+],
+[
+"Oklahoma State",
+"Cowboys"
+],
+[
+"Old Dominion",
+"Monarchs"
+],
+[
+"Ole Miss",
+"Rebels"
+],
+[
+"Oregon",
+"Ducks"
+],
+[
+"Oregon State",
+"Beavers"
+],
+[
+"Penn State",
+"Nittany Lions"
+],
+[
+"Pittsburgh",
+"Panthers"
+],
+[
+"Purdue",
+"Boilermakers"
+],
+[
+"Rice",
+"Owls"
+],
+[
+"Rutgers",
+"Scarlet Knights"
+],
+[
+"Sacramento State",
+"Hornets"
+],
+[
+"Sam Houston",
+"Bearkats"
+],
+[
+"San Diego State",
+"Aztecs"
+],
+[
+"San Jose State",
+"Spartans"
+],
+[
+"SMU",
+"Mustangs"
+],
+[
+"South Alabama",
+"Jaguars"
+],
+[
+"South Carolina",
+"Gamecocks"
+],
+[
+"South Florida",
+"Bulls"
+],
+[
+"Southern Miss",
+"Golden Eagles"
+],
+[
+"Stanford",
+"Cardinal"
+],
+[
+"Syracuse",
+"Orange"
+],
+[
+"TCU",
+"Horned Frogs"
+],
+[
+"Temple",
+"Owls"
+],
+[
+"Tennessee",
+"Volunteers"
+],
+[
+"Texas",
+"Longhorns"
+],
+[
+"Texas A&M",
+"Aggies"
+],
+[
+"Texas State",
+"Bobcats"
+],
+[
+"Texas Tech",
+"Red Raiders"
+],
+[
+"Toledo",
+"Rockets"
+],
+[
+"Troy",
+"Trojans"
+],
+[
+"Tulane",
+"Green Wave"
+],
+[
+"Tulsa",
+"Golden Hurricane"
+],
+[
+"UAB",
+"Blazers"
+],
+[
+"UCF",
+"Knights"
+],
+[
+"UCLA",
+"Bruins"
+],
+[
+"UConn",
+"Huskies"
+],
+[
+"ULM",
+"Warhawks"
+],
+[
+"UMass",
+"Minutemen"
+],
+[
+"UNLV",
+"Rebels"
+],
+[
+"USC",
+"Trojans"
+],
+[
+"Utah",
+"Utes"
+],
+[
+"Utah State",
+"Aggies"
+],
+[
+"UTEP",
+"Miners"
+],
+[
+"UTSA",
+"Roadrunners"
+],
+[
+"Vanderbilt",
+"Commodores"
+],
+[
+"Virginia",
+"Cavaliers"
+],
+[
+"Virginia Tech",
+"Hokies"
+],
+[
+"Wake Forest",
+"Demon Deacons"
+],
+[
+"Washington",
+"Huskies"
+],
+[
+"Washington State",
+"Cougars"
+],
+[
+"West Virginia",
+"Mountaineers"
+],
+[
+"Western Kentucky",
+"Hilltoppers"
+],
+[
+"Western Michigan",
+"Broncos"
+],
+[
+"Wisconsin",
+"Badgers"
+],
+[
+"Wyoming",
+"Cowboys"
+]
+],
+"fcs": [
+[
+"Abilene Christian",
+"Wildcats"
+],
+[
+"Alabama A&M",
+"Bulldogs"
+],
+[
+"Alabama State",
+"Hornets"
+],
+[
+"Albany",
+"Great Danes"
+],
+[
+"Alcorn State",
+"Braves"
+],
+[
+"Arkansas–Pine Bluff",
+"Golden Lions"
+],
+[
+"Austin Peay",
+"Governors"
+],
+[
+"Bethune–Cookman",
+"Wildcats"
+],
+[
+"Brown",
+"Bears"
+],
+[
+"Bryant",
+"Bulldogs"
+],
+[
+"Bucknell",
+"Bison"
+],
+[
+"Butler",
+"Bulldogs"
+],
+[
+"Cal Poly",
+"Mustangs"
+],
+[
+"Campbell",
+"Fighting Camels"
+],
+[
+"Central Arkansas",
+"Bears"
+],
+[
+"Central Connecticut",
+"Blue Devils"
+],
+[
+"Charleston Southern",
+"Buccaneers"
+],
+[
+"Chattanooga",
+"Mocs"
+],
+[
+"Chicago State",
+"Cougars"
+],
+[
+"The Citadel",
+"Bulldogs"
+],
+[
+"Colgate",
+"Raiders"
+],
+[
+"Columbia",
+"Lions"
+],
+[
+"Cornell",
+"Big Red"
+],
+[
+"Dartmouth",
+"Big Green"
+],
+[
+"Davidson",
+"Wildcats"
+],
+[
+"Dayton",
+"Flyers"
+],
+[
+"Delaware State",
+"Hornets"
+],
+[
+"Drake",
+"Bulldogs"
+],
+[
+"Duquesne",
+"Dukes"
+],
+[
+"East Tennessee State",
+"Buccaneers"
+],
+[
+"East Texas A&M",
+"Lions"
+],
+[
+"Eastern Illinois",
+"Panthers"
+],
+[
+"Eastern Kentucky",
+"Colonels"
+],
+[
+"Eastern Washington",
+"Eagles"
+],
+[
+"Elon",
+"Phoenix"
+],
+[
+"Florida A&M",
+"Rattlers"
+],
+[
+"Fordham",
+"Rams"
+],
+[
+"Furman",
+"Paladins"
+],
+[
+"Gardner–Webb",
+"Runnin' Bulldogs"
+],
+[
+"Georgetown",
+"Hoyas"
+],
+[
+"Grambling State",
+"Tigers"
+],
+[
+"Hampton",
+"Pirates"
+],
+[
+"Harvard",
+"Crimson"
+],
+[
+"Holy Cross",
+"Crusaders"
+],
+[
+"Houston Christian",
+"Huskies"
+],
+[
+"Howard",
+"Bison"
+],
+[
+"Idaho",
+"Vandals"
+],
+[
+"Idaho State",
+"Bengals"
+],
+[
+"Illinois State",
+"Redbirds"
+],
+[
+"Incarnate Word",
+"Cardinals"
+],
+[
+"Indiana State",
+"Sycamores"
+],
+[
+"Jackson State",
+"Tigers"
+],
+[
+"Lafayette",
+"Leopards"
+],
+[
+"Lamar",
+"Cardinals"
+],
+[
+"Lehigh",
+"Mountain Hawks"
+],
+[
+"Lindenwood",
+"Lions"
+],
+[
+"LIU",
+"Sharks"
+],
+[
+"Maine",
+"Black Bears"
+],
+[
+"Marist",
+"Red Foxes"
+],
+[
+"McNeese",
+"Cowboys"
+],
+[
+"Mercer",
+"Bears"
+],
+[
+"Merrimack",
+"Warriors"
+],
+[
+"Mississippi Valley State",
+"Delta Devils"
+],
+[
+"Monmouth",
+"Hawks"
+],
+[
+"Montana",
+"Grizzlies"
+],
+[
+"Montana State",
+"Bobcats"
+],
+[
+"Morehead State",
+"Eagles"
+],
+[
+"Morgan State",
+"Bears"
+],
+[
+"Murray State",
+"Racers"
+],
+[
+"New Hampshire",
+"Wildcats"
+],
+[
+"Nicholls",
+"Colonels"
+],
+[
+"Norfolk State",
+"Spartans"
+],
+[
+"North Alabama",
+"Lions"
+],
+[
+"North Carolina A&T",
+"Aggies"
+],
+[
+"North Carolina Central",
+"Eagles"
+],
+[
+"North Dakota",
+"Fighting Hawks"
+],
+[
+"Northern Arizona",
+"Lumberjacks"
+],
+[
+"Northern Colorado",
+"Bears"
+],
+[
+"Northern Iowa",
+"Panthers"
+],
+[
+"Northwestern State",
+"Demons"
+],
+[
+"Penn",
+"Quakers"
+],
+[
+"Portland State",
+"Vikings"
+],
+[
+"Prairie View A&M",
+"Panthers"
+],
+[
+"Presbyterian",
+"Blue Hose"
+],
+[
+"Princeton",
+"Tigers"
+],
+[
+"Rhode Island",
+"Rams"
+],
+[
+"Richmond",
+"Spiders"
+],
+[
+"Robert Morris",
+"Colonials"
+],
+[
+"Sacred Heart",
+"Pioneers"
+],
+[
+"St. Thomas",
+"Tommies"
+],
+[
+"Samford",
+"Bulldogs"
+],
+[
+"San Diego",
+"Toreros"
+],
+[
+"South Carolina State",
+"Bulldogs"
+],
+[
+"South Dakota",
+"Coyotes"
+],
+[
+"South Dakota State",
+"Jackrabbits"
+],
+[
+"Southeast Missouri State",
+"Redhawks"
+],
+[
+"Southeastern Louisiana",
+"Lions"
+],
+[
+"Southern",
+"Jaguars"
+],
+[
+"Southern Illinois",
+"Salukis"
+],
+[
+"Southern Utah",
+"Thunderbirds"
+],
+[
+"Stephen F. Austin",
+"Lumberjacks"
+],
+[
+"Stetson",
+"Hatters"
+],
+[
+"Stonehill",
+"Skyhawks"
+],
+[
+"Stony Brook",
+"Seawolves"
+],
+[
+"Tarleton State",
+"Texans"
+],
+[
+"Tennessee State",
+"Tigers"
+],
+[
+"Tennessee Tech",
+"Golden Eagles"
+],
+[
+"Texas Southern",
+"Tigers"
+],
+[
+"Towson",
+"Tigers"
+],
+[
+"UC Davis",
+"Aggies"
+],
+[
+"UT Martin",
+"Skyhawks"
+],
+[
+"Utah Tech",
+"Trailblazers"
+],
+[
+"UTRGV",
+"Vaqueros"
+],
+[
+"Valparaiso",
+"Beacons"
+],
+[
+"Villanova",
+"Wildcats"
+],
+[
+"VMI",
+"Keydets"
+],
+[
+"Wagner",
+"Seahawks"
+],
+[
+"Weber State",
+"Wildcats"
+],
+[
+"Western Carolina",
+"Catamounts"
+],
+[
+"Western Illinois",
+"Leathernecks"
+],
+[
+"William & Mary",
+"Tribe"
+],
+[
+"Wofford",
+"Terriers"
+],
+[
+"Yale",
+"Bulldogs"
+],
+[
+"Youngstown State",
+"Penguins"
+]
+],
+"d2": [
+[
+"Adams State",
+"Grizzlies"
+],
+[
+"Albany State",
+"Golden Rams"
+],
+[
+"Allen",
+"Yellow Jackets"
+],
+[
+"American International",
+"Yellow Jackets"
+],
+[
+"Anderson",
+"Trojans"
+],
+[
+"Angelo State",
+"Rams"
+],
+[
+"Arkansas Tech",
+"Wonder Boys"
+],
+[
+"Arkansas–Monticello",
+"Boll Weevils"
+],
+[
+"Ashland",
+"Eagles"
+],
+[
+"Assumption",
+"Greyhounds"
+],
+[
+"Augustana (SD)",
+"Vikings"
+],
+[
+"Barton",
+"Bulldogs"
+],
+[
+"Bemidji State",
+"Beavers"
+],
+[
+"Benedict",
+"Tigers"
+],
+[
+"Bentley",
+"Falcons"
+],
+[
+"Black Hills State",
+"Yellow Jackets"
+],
+[
+"Bluefield State",
+"Big Blues"
+],
+[
+"Bowie State",
+"Bulldogs"
+],
+[
+"California (PA)",
+"Vulcans"
+],
+[
+"Carson–Newman",
+"Eagles"
+],
+[
+"Catawba",
+"Indians"
+],
+[
+"Central Missouri",
+"Mules"
+],
+[
+"Central Oklahoma",
+"Bronchos"
+],
+[
+"Central State",
+"Marauders"
+],
+[
+"Central Washington",
+"Wildcats"
+],
+[
+"Chadron State",
+"Eagles"
+],
+[
+"Charleston",
+"Golden Eagles"
+],
+[
+"Chowan",
+"Hawks"
+],
+[
+"Clarion",
+"Golden Eagles"
+],
+[
+"Clark Atlanta",
+"Panthers"
+],
+[
+"Colorado Mesa",
+"Mavericks"
+],
+[
+"Colorado Mines",
+"Orediggers"
+],
+[
+"CSU Pueblo",
+"ThunderWolves"
+],
+[
+"Bloomsburg",
+"Huskies"
+],
+[
+"Lock Haven",
+"Bald Eagles"
+],
+[
+"Concord",
+"Mountain Lions"
+],
+[
+"Concordia",
+"Golden Bears"
+],
+[
+"Davenport",
+"Panthers"
+],
+[
+"Delta State",
+"Statesmen"
+],
+[
+"East Central",
+"Tigers"
+],
+[
+"East Stroudsburg",
+"Warriors"
+],
+[
+"Eastern New Mexico",
+"Greyhounds"
+],
+[
+"Edinboro",
+"Fighting Scots"
+],
+[
+"Edward Waters",
+"Tigers"
+],
+[
+"Elizabeth City State",
+"Vikings"
+],
+[
+"Emory & Henry",
+"Wasps"
+],
+[
+"Emporia State",
+"Hornets"
+],
+[
+"Erskine",
+"Flying Fleet"
+],
+[
+"Fairmont State",
+"Fighting Falcons"
+],
+[
+"Fayetteville State",
+"Broncos"
+],
+[
+"Ferris State",
+"Bulldogs"
+],
+[
+"Ferrum College",
+"Ferrum"
+],
+[
+"Findlay",
+"Oilers"
+],
+[
+"Fort Hays State",
+"Tigers"
+],
+[
+"Fort Lewis",
+"Skyhawks"
+],
+[
+"Fort Valley State",
+"Wildcats"
+],
+[
+"Franklin Pierce",
+"Ravens"
+],
+[
+"Frostburg State",
+"Bobcats"
+],
+[
+"Gannon",
+"Golden Knights"
+],
+[
+"Glenville State",
+"Pioneers"
+],
+[
+"Grand Valley State",
+"Lakers"
+],
+[
+"Harding",
+"Bisons"
+],
+[
+"Henderson State",
+"Reddies"
+],
+[
+"Hillsdale",
+"Chargers"
+],
+[
+"IUP",
+"Crimson Hawks"
+],
+[
+"Indianapolis",
+"Greyhounds"
+],
+[
+"Jamestown",
+"Jimmies"
+],
+[
+"Johnson C. Smith",
+"Golden Bulls"
+],
+[
+"Kentucky State",
+"Thorobreds"
+],
+[
+"Kentucky Wesleyan",
+"Panthers"
+],
+[
+"Kutztown",
+"Golden Bears"
+],
+[
+"Lake Erie",
+"Storm"
+],
+[
+"Lane",
+"Dragons"
+],
+[
+"Lenoir–Rhyne",
+"Bears"
+],
+[
+"Lincoln (MO)",
+"Blue Tigers"
+],
+[
+"Lincoln (PA)",
+"Lions"
+],
+[
+"Livingstone",
+"Blue Bears"
+],
+[
+"Mars Hill",
+"Lions"
+],
+[
+"Mary",
+"Marauders"
+],
+[
+"McKendree",
+"Bearcats"
+],
+[
+"Michigan Tech",
+"Huskies"
+],
+[
+"Midwestern State",
+"Mustangs"
+],
+[
+"Miles",
+"Golden Bears"
+],
+[
+"Millersville",
+"Marauders"
+],
+[
+"Minnesota Duluth",
+"Bulldogs"
+],
+[
+"Minnesota State",
+"Mavericks"
+],
+[
+"Minnesota State–Moorhead",
+"Dragons"
+],
+[
+"Minot State",
+"Beavers"
+],
+[
+"Missouri S&T",
+"Miners"
+],
+[
+"Missouri Southern",
+"Lions"
+],
+[
+"Missouri Western",
+"Griffons"
+],
+[
+"Morehouse",
+"Maroon Tigers"
+],
+[
+"Nebraska–Kearney",
+"Lopers"
+],
+[
+"New Mexico Highlands",
+"Cowboys"
+],
+[
+"Newberry",
+"Wolves"
+],
+[
+"UNC Pembroke",
+"Braves"
+],
+[
+"North Greenville",
+"Trailblazers"
+],
+[
+"Northeastern State",
+"RiverHawks"
+],
+[
+"Northern Michigan",
+"Wildcats"
+],
+[
+"Northern State",
+"Wolves"
+],
+[
+"Northwest Missouri State",
+"Bearcats"
+],
+[
+"Northwestern Oklahoma State",
+"Rangers"
+],
+[
+"Northwood",
+"Timberwolves"
+],
+[
+"Ohio Dominican",
+"Panthers"
+],
+[
+"Oklahoma Baptist",
+"Bison"
+],
+[
+"Ouachita Baptist",
+"Tigers"
+],
+[
+"Pace",
+"Setters"
+],
+[
+"Pittsburg State",
+"Gorillas"
+],
+[
+"Post",
+"Eagles"
+],
+[
+"Quincy",
+"Hawks"
+],
+[
+"Roosevelt",
+"Lakers"
+],
+[
+"Saginaw Valley State",
+"Cardinals"
+],
+[
+"Saint Anselm College",
+"Saint Anselm"
+],
+[
+"Savannah State",
+"Tigers"
+],
+[
+"Seton Hill",
+"Griffins"
+],
+[
+"Shaw",
+"Bears"
+],
+[
+"Shepherd",
+"Rams"
+],
+[
+"Shippensburg",
+"Raiders"
+],
+[
+"Shorter",
+"Hawks"
+],
+[
+"Sioux Falls",
+"Cougars"
+],
+[
+"Slippery Rock",
+"The Rock"
+],
+[
+"South Dakota Mines",
+"Hardrockers"
+],
+[
+"Southeastern Oklahoma State",
+"Savage Storm"
+],
+[
+"Southern Arkansas",
+"Muleriders"
+],
+[
+"Southern Connecticut",
+"Owls"
+],
+[
+"Southern Nazarene",
+"Crimson Storm"
+],
+[
+"Southwest Baptist",
+"Bearcats"
+],
+[
+"Southwest Minnesota State",
+"Mustangs"
+],
+[
+"Southwestern Oklahoma State",
+"Bulldogs"
+],
+[
+"Sul Ross State",
+"Lobos"
+],
+[
+"Texas A&M–Kingsville",
+"Javelinas"
+],
+[
+"Thomas More",
+"Saints"
+],
+[
+"Tiffin",
+"Dragons"
+],
+[
+"Truman",
+"Bulldogs"
+],
+[
+"Tusculum",
+"Pioneers"
+],
+[
+"Tuskegee",
+"Golden Tigers"
+],
+[
+"Upper Iowa",
+"Peacocks"
+],
+[
+"UT Permian Basin",
+"Falcons"
+],
+[
+"UVA Wise",
+"Cavaliers"
+],
+[
+"Valdosta State",
+"Blazers"
+],
+[
+"Virginia State",
+"Trojans"
+],
+[
+"Virginia Union",
+"Panthers"
+],
+[
+"Walsh",
+"Cavaliers"
+],
+[
+"Washburn",
+"Ichabods"
+],
+[
+"Wayne State (MI)",
+"Warriors"
+],
+[
+"Wayne State (NE)",
+"Wildcats"
+],
+[
+"West Alabama",
+"Tigers"
+],
+[
+"West Chester",
+"Golden Rams"
+],
+[
+"West Liberty",
+"Hilltoppers"
+],
+[
+"West Texas A&M",
+"Buffaloes"
+],
+[
+"West Virginia State",
+"Yellow Jackets"
+],
+[
+"West Virginia Wesleyan",
+"Bobcats"
+],
+[
+"Western Colorado",
+"Mountaineers"
+],
+[
+"Western New Mexico",
+"Mustangs"
+],
+[
+"Western Oregon",
+"Wolves"
+],
+[
+"Wheeling",
+"Cardinals"
+],
+[
+"William Jewell",
+"Cardinals"
+],
+[
+"Wingate",
+"Bulldogs"
+],
+[
+"Winona State",
+"Warriors"
+],
+[
+"Winston-Salem State",
+"Rams"
+]
+],
+"d3": [
+[
+"Adrian",
+"Bulldogs"
+],
+[
+"Albion",
+"Britons"
+],
+[
+"Albright",
+"Lions"
+],
+[
+"Alfred",
+"Saxons"
+],
+[
+"Alfred State",
+"Pioneers"
+],
+[
+"Allegheny",
+"Gators"
+],
+[
+"Alma",
+"Scots"
+],
+[
+"Alvernia",
+"Golden Wolves"
+],
+[
+"Amherst",
+"Mammoths"
+],
+[
+"Anderson (IN)",
+"Ravens"
+],
+[
+"Augsburg",
+"Auggies"
+],
+[
+"Augustana (IL)",
+"Vikings"
+],
+[
+"Aurora",
+"Spartans"
+],
+[
+"Austin",
+"Kangaroos"
+],
+[
+"Averett",
+"Cougars"
+],
+[
+"Azusa Pacific",
+"Cougars"
+],
+[
+"Baldwin Wallace",
+"Yellow Jackets"
+],
+[
+"Bates",
+"Bobcats"
+],
+[
+"Belhaven",
+"Blazers"
+],
+[
+"Beloit",
+"Buccaneers"
+],
+[
+"Benedictine",
+"Eagles"
+],
+[
+"Berry",
+"Vikings"
+],
+[
+"Bethany",
+"Bison"
+],
+[
+"Bethel",
+"Royals"
+],
+[
+"Bluffton",
+"Beavers"
+],
+[
+"Bowdoin",
+"Polar Bears"
+],
+[
+"Brevard",
+"Tornados"
+],
+[
+"Bridgewater",
+"Eagles"
+],
+[
+"Bridgewater State",
+"Bears"
+],
+[
+"Brockport",
+"Golden Eagles"
+],
+[
+"Buena Vista",
+"Beavers"
+],
+[
+"Buffalo State",
+"Bengals"
+],
+[
+"Cal Lutheran",
+"Kingsmen"
+],
+[
+"Calvin",
+"Knights"
+],
+[
+"Capital",
+"Comets"
+],
+[
+"Carleton",
+"Knights"
+],
+[
+"Carnegie Mellon",
+"Tartans"
+],
+[
+"Carroll (WI)",
+"Pioneers"
+],
+[
+"Carthage",
+"Firebirds"
+],
+[
+"Case Western Reserve",
+"Spartans"
+],
+[
+"Catholic University",
+"Cardinals"
+],
+[
+"Centenary",
+"Gentlemen"
+],
+[
+"Central (IA)",
+"Dutch"
+],
+[
+"Centre",
+"Colonels"
+],
+[
+"Chapman",
+"Panthers"
+],
+[
+"Chicago",
+"Maroons"
+],
+[
+"Christopher Newport",
+"Captains"
+],
+[
+"Claremont-Mudd-Scripps",
+"Stags"
+],
+[
+"Coast Guard",
+"Bears"
+],
+[
+"Coe",
+"Kohawks"
+],
+[
+"Colby",
+"Mules"
+],
+[
+"TCNJ",
+"Lions"
+],
+[
+"Concordia (IL)",
+"Cougars"
+],
+[
+"Concordia (Moorhead)",
+"Cobbers"
+],
+[
+"Concordia (WI)",
+"Falcons"
+],
+[
+"Cornell (IA)",
+"Rams"
+],
+[
+"Cortland",
+"Red Dragons"
+],
+[
+"Crown",
+"Polars"
+],
+[
+"Curry",
+"Colonels"
+],
+[
+"Dean",
+"Bulldogs"
+],
+[
+"Delaware Valley",
+"Aggies"
+],
+[
+"Denison",
+"Big Red"
+],
+[
+"DePauw",
+"Tigers"
+],
+[
+"Dickinson",
+"Red Devils"
+],
+[
+"Dubuque",
+"Spartans"
+],
+[
+"East Texas Baptist",
+"Tigers"
+],
+[
+"Eastern",
+"Eagles"
+],
+[
+"Elmhurst",
+"Bluejays"
+],
+[
+"Endicott",
+"Gulls"
+],
+[
+"Eureka",
+"Red Devils"
+],
+[
+"Fairleigh Dickinson-Florham",
+"Devils"
+],
+[
+"Fitchburg State",
+"Falcons"
+],
+[
+"Framingham State",
+"Rams"
+],
+[
+"Franklin",
+"Grizzlies"
+],
+[
+"Franklin & Marshall",
+"Diplomats"
+],
+[
+"Gallaudet",
+"Bison"
+],
+[
+"Geneva",
+"Golden Tornadoes"
+],
+[
+"George Fox",
+"Bruins"
+],
+[
+"Gettysburg",
+"Bullets"
+],
+[
+"Greensboro",
+"Pride"
+],
+[
+"Greenville",
+"Panthers"
+],
+[
+"Grinnell",
+"Pioneers"
+],
+[
+"Grove City",
+"Wolverines"
+],
+[
+"Guilford",
+"Quakers"
+],
+[
+"Gustavus Adolphus",
+"Gusties"
+],
+[
+"Hamilton",
+"Continentals"
+],
+[
+"Hamline",
+"Pipers"
+],
+[
+"Hampden-Sydney",
+"Tigers"
+],
+[
+"Hanover",
+"Panthers"
+],
+[
+"Hardin-Simmons",
+"Cowboys"
+],
+[
+"Hartwick",
+"Hawks"
+],
+[
+"Heidelberg",
+"Student Princes"
+],
+[
+"Hendrix",
+"Warriors"
+],
+[
+"Hilbert",
+"Hawks"
+],
+[
+"Hiram",
+"Terriers"
+],
+[
+"Hobart",
+"Statesmen"
+],
+[
+"Hope",
+"Flying Dutchmen"
+],
+[
+"Howard Payne",
+"Yellow Jackets"
+],
+[
+"Huntingdon",
+"Hawks"
+],
+[
+"Husson",
+"Eagles"
+],
+[
+"Illinois College",
+"Blueboys"
+],
+[
+"Illinois Wesleyan",
+"Titans"
+],
+[
+"Ithaca",
+"Bombers"
+],
+[
+"John Carroll",
+"Blue Streaks"
+],
+[
+"Johns Hopkins",
+"Blue Jays"
+],
+[
+"Juniata",
+"Eagles"
+],
+[
+"Kalamazoo",
+"Hornets"
+],
+[
+"Kean",
+"Cougars"
+],
+[
+"Kenyon",
+"Owls"
+],
+[
+"Keystone",
+"Giants"
+],
+[
+"King's",
+"Monarchs"
+],
+[
+"Knox",
+"Prairie Fire"
+],
+[
+"La Verne",
+"Leopards"
+],
+[
+"LaGrange",
+"Panthers"
+],
+[
+"Lake Forest",
+"Foresters"
+],
+[
+"Lakeland",
+"Muskies"
+],
+[
+"Lawrence",
+"Vikings"
+],
+[
+"Lebanon Valley",
+"Flying Dutchmen"
+],
+[
+"Lewis & Clark",
+"River Otters"
+],
+[
+"Linfield",
+"Wildcats"
+],
+[
+"Loras",
+"Duhawks"
+],
+[
+"Luther",
+"Norse"
+],
+[
+"Lycoming",
+"Warriors"
+],
+[
+"Lyon",
+"Scots"
+],
+[
+"Macalester",
+"Scots"
+],
+[
+"Maine Maritime",
+"Mariners"
+],
+[
+"Manchester",
+"Spartans"
+],
+[
+"Marietta",
+"Pioneers"
+],
+[
+"Martin Luther",
+"Knights"
+],
+[
+"Mary Hardin-Baylor",
+"Crusaders"
+],
+[
+"Maryville (TN)",
+"Scots"
+],
+[
+"UMass Dartmouth",
+"Corsairs"
+],
+[
+"Massachusetts Maritime",
+"Buccaneers"
+],
+[
+"McDaniel",
+"Green Terror"
+],
+[
+"McMurry",
+"War Hawks"
+],
+[
+"Merchant Marine",
+"Mariners"
+],
+[
+"Methodist",
+"Monarchs"
+],
+[
+"Middlebury",
+"Panthers"
+],
+[
+"Millikin",
+"Big Blue"
+],
+[
+"Millsaps",
+"Majors"
+],
+[
+"Minnesota Morris",
+"Cougars"
+],
+[
+"Misericordia",
+"Cougars"
+],
+[
+"MIT",
+"Engineers"
+],
+[
+"Monmouth (IL)",
+"Fighting Scots"
+],
+[
+"Montclair State",
+"Red Hawks"
+],
+[
+"Moravian",
+"Greyhounds"
+],
+[
+"Morrisville",
+"Mustangs"
+],
+[
+"Mount Union",
+"Purple Raiders"
+],
+[
+"Mount St. Joseph",
+"Lions"
+],
+[
+"Muhlenberg",
+"Mules"
+],
+[
+"Muskingum",
+"Fighting Muskies"
+],
+[
+"Nebraska Wesleyan",
+"Prairie Wolves"
+],
+[
+"New England (ME)",
+"Nor'easters"
+],
+[
+"New England College",
+"Pilgrims"
+],
+[
+"Nichols",
+"Bison"
+],
+[
+"North Carolina Wesleyan",
+"Battling Bishops"
+],
+[
+"North Central (IL)",
+"Cardinals"
+],
+[
+"North Park",
+"Vikings"
+],
+[
+"Northwestern (MN)",
+"Eagles"
+],
+[
+"Norwich",
+"Cadets"
+],
+[
+"Oberlin",
+"Yeomen"
+],
+[
+"Ohio Northern",
+"Polar Bears"
+],
+[
+"Ohio Wesleyan",
+"Battling Bishops"
+],
+[
+"Olivet",
+"Comets"
+],
+[
+"Otterbein",
+"Cardinals"
+],
+[
+"Pacific (OR)",
+"Boxers"
+],
+[
+"Pacific Lutheran",
+"Lutes"
+],
+[
+"Plymouth State",
+"Panthers"
+],
+[
+"Pomona-Pitzer",
+"Sagehens"
+],
+[
+"Puget Sound",
+"Loggers"
+],
+[
+"Randolph-Macon",
+"Yellow Jackets"
+],
+[
+"Redlands",
+"Bulldogs"
+],
+[
+"Rhodes",
+"Lynx"
+],
+[
+"Ripon",
+"Red Hawks"
+],
+[
+"Roanoke",
+"Maroons"
+],
+[
+"Rochester",
+"Yellowjackets"
+],
+[
+"Rockford",
+"Regents"
+],
+[
+"Rose-Hulman",
+"Engineers"
+],
+[
+"Rowan",
+"Profs"
+],
+[
+"RPI",
+"Engineers"
+],
+[
+"Saint Francis",
+"Red Wolves"
+],
+[
+"St. John Fisher",
+"Cardinals"
+],
+[
+"Saint John's (MN)",
+"Johnnies"
+],
+[
+"St. Lawrence",
+"Saints"
+],
+[
+"St. Norbert",
+"Green Knights"
+],
+[
+"St. Olaf",
+"Oles"
+],
+[
+"St. Scholastica",
+"Saints"
+],
+[
+"St. Vincent",
+"Bearcats"
+],
+[
+"Salisbury",
+"Seagulls"
+],
+[
+"Salve Regina",
+"Seahawks"
+],
+[
+"Schreiner",
+"Mountaineers"
+],
+[
+"Sewanee",
+"Tigers"
+],
+[
+"Shenandoah",
+"Hornets"
+],
+[
+"Simpson",
+"Storm"
+],
+[
+"Southern Virginia",
+"Knights"
+],
+[
+"Southwestern",
+"Pirates"
+],
+[
+"Springfield",
+"Pride"
+],
+[
+"Stevenson",
+"Mustangs"
+],
+[
+"SUNY-Maritime",
+"Privateers"
+],
+[
+"Susquehanna",
+"River Hawks"
+],
+[
+"Texas Lutheran",
+"Bulldogs"
+],
+[
+"Thiel",
+"Tomcats"
+],
+[
+"Trine",
+"Thunder"
+],
+[
+"Trinity (CT)",
+"Bantams"
+],
+[
+"Trinity (TX)",
+"Tigers"
+],
+[
+"Tufts",
+"Jumbos"
+],
+[
+"Union",
+"Garnet Chargers"
+],
+[
+"Ursinus",
+"Bears"
+],
+[
+"Utica",
+"Pioneers"
+],
+[
+"Vermont State Castleton",
+"Spartans"
+],
+[
+"Wabash",
+"Little Giants"
+],
+[
+"Wartburg",
+"Knights"
+],
+[
+"Washington & Jefferson",
+"Presidents"
+],
+[
+"Washington & Lee",
+"Generals"
+],
+[
+"Washington (St. Louis)",
+"Bears"
+],
+[
+"Waynesburg",
+"Yellow Jackets"
+],
+[
+"Wesleyan",
+"Cardinals"
+],
+[
+"Western Connecticut",
+"Wolves"
+],
+[
+"Western New England",
+"Golden Bears"
+],
+[
+"Westfield State",
+"Owls"
+],
+[
+"Westminster (MO)",
+"Blue Jays"
+],
+[
+"Westminster (PA)",
+"Titans"
+],
+[
+"Wheaton (IL)",
+"Thunder"
+],
+[
+"Whittier",
+"Poets"
+],
+[
+"Whitworth",
+"Pirates"
+],
+[
+"Widener",
+"Pride"
+],
+[
+"Wilkes",
+"Colonels"
+],
+[
+"Willamette",
+"Bearcats"
+],
+[
+"William Paterson",
+"Pioneers"
+],
+[
+"Williams",
+"Ephs"
+],
+[
+"Wilmington",
+"Quakers"
+],
+[
+"Wisconsin Lutheran",
+"Warriors"
+],
+[
+"Wisconsin-Eau Claire",
+"Blugolds"
+],
+[
+"Wisconsin-La Crosse",
+"Eagles"
+],
+[
+"Wisconsin-Oshkosh",
+"Titans"
+],
+[
+"Wisconsin-Platteville",
+"Pioneers"
+],
+[
+"Wisconsin-River Falls",
+"Falcons"
+],
+[
+"Wisconsin-Stevens Point",
+"Pointers"
+],
+[
+"Wisconsin-Stout",
+"Blue Devils"
+],
+[
+"Wisconsin-Whitewater",
+"Warhawks"
+],
+[
+"Wittenberg",
+"Tigers"
+],
+[
+"Wooster",
+"Fighting Scots"
+],
+[
+"WPI",
+"Engineers"
+],
+[
+"Worcester State",
+"Lancers"
+]
+]
+}

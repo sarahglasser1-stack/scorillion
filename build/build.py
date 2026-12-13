@@ -65,6 +65,21 @@ def fame_from(*cids):
 def fl_key(name):
     t = norm(re.sub(r'\(.*?\)', '', name)).split()
     return (t[0] + t[-1]) if len(t) >= 2 else ''.join(t)
+# Same person, different first-name form across lists (Sarah, Dec 11: "Alexander Ovechkin" on the Conn Smythe list
+# never matched "Alex Ovechkin" on the NHL list, so a household name played as a sleeper). Fallback only, after an exact match.
+FIRST_EQ = {}
+for _grp in ('alexander alex aleksander alexandr', 'michael mike', 'matthew matt', 'christopher chris', 'nicholas nick nicolas',
+             'daniel dan danny', 'thomas tom tommy', 'joseph joe joey', 'james jim jimmy', 'william bill billy will willie',
+             'robert bob bobby rob robbie', 'david dave', 'steven steve stephen', 'anthony tony', 'edward ed eddie', 'benjamin ben',
+             'samuel sam', 'zachary zach zack', 'jacob jake', 'nathan nate nathaniel', 'andrew andy', 'gregory greg', 'jeffrey jeff',
+             'patrick pat', 'richard rick rich ricky', 'ronald ron ronnie', 'kenneth ken kenny', 'lawrence larry', 'frederick fred freddie',
+             'charles charlie chuck', 'vincent vince', 'jonathan jon', 'timothy tim', 'douglas doug', 'gerald jerry', 'raymond ray'):
+    _w = _grp.split()
+    for _x in _w: FIRST_EQ[_x] = _w[0]
+def canon_key(name):
+    t = norm(re.sub(r'\(.*?\)', '', name)).split()
+    if len(t) >= 2: t[0] = FIRST_EQ.get(t[0], t[0])
+    return ''.join(t)
 
 # ---------- static hand categories (those not superseded by data) ----------
 data_backed = {'f1', 'wc', 'mlb', 'qb', 'nba'}
@@ -82,12 +97,26 @@ for c in CATS:
 
 # Sarah, Dec 9: hand lists get a real source (build/wiki_lists.py, build/wiki_cats.py). A source name whose words match an
 # existing answer in another order (Ko Jin-young / Jin Young Ko) becomes that answer's alias instead of a second answer.
-def add_source(cid, names, tier=4, strict=False):
+NOT_SAME_CLUB = {'AFC Wimbledon', 'A.F.C. Blackpool', 'A.F.C. Liverpool', 'FC Lyon', "FC Rànger's", 'BK Derby', 'CD Villa'}   # separate clubs that share a core name
+def add_source(cid, names, tier=4, strict=False, uniq_alias=False):
     c = [x for x in CATS if x.id == cid][0]
     tok = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', norm(n).replace('-', ' '))))
     have = {tok(n): e for e in c.e.values() for n in [e[0]] + e[2:]}
+    # strict sources: "FC Bayern Munich" / "SSC Napoli" are the hand entry's club under its formal name, not a new
+    # deep cut (else the formal name scored 85 while "Bayern" scored 10); club-type words are dropped to compare
+    TYPE = r'\b(fc|cf|afc|acf|sc|ac|ssc|sv|bk|fk|if|cd|ud|sd|rc|rcd|as|ss|us|calcio|football club|de)\b'
+    tok2 = lambda n: tuple(sorted(re.findall(r'[a-z0-9]+', re.sub(TYPE, ' ', norm(n).replace('-', ' ').replace('.', ' ')))))
+    hand2 = {tok2(e[0]): e for e in c.e.values() if tok2(e[0]) and e[1] < 4} if strict else {}   # primary names of tiered hand entries only
+    names = list(names)
+    # uniq_alias (school lists): an alias shared by two source entries ("Spartans": Michigan State, San Jose State,
+    # Norfolk State...) can't identify a hand entry, else San Jose State's names were filed under Michigan State.
+    # Rivalries keep merging on shared aliases (football/basketball articles of one rivalry).
+    acnt = {}
     for n, al in names:
-        e = next((have[tok(x)] for x in ([n] if strict else [n] + list(al)) if tok(x) in have), None)
+        for x in {tok(a) for a in al}: acnt[x] = acnt.get(x, 0) + 1
+    for n, al in names:
+        e = next((have[tok(x)] for x in ([n] if strict else [n] + [a for a in al if not uniq_alias or acnt.get(tok(a), 0) < 2]) if tok(x) in have), None)
+        if e is None and strict and tok2(n) and n not in NOT_SAME_CLUB: e = hand2.get(tok2(n))
         if e is None: c.add(n, tier); e = have[tok(n)] = c.e[key(n)]
         for x in [n] + list(al):
             if strict and have.get(tok(x), e) is not e: continue   # "Arsenal" (FK Arsenal Tivat's short name) stays Arsenal's
@@ -147,8 +176,17 @@ def club_names(f):
         if m: al.add(m.group(1))
     return sorted((n, {a for a in al if a and a != n}) for n, al in out.items())
 if os.path.exists(D + 'clubs_wiki.json'): add_source('clubs', club_names(D + 'clubs_wiki.json'), strict=True)
+# Dec 11 audit: "Olympiakos" is Olympiacos Piraeus's spelling, not only Olympiakos Nicosia's alias
+for c in CATS:
+    if c.id != 'clubs': continue
+    DROP = {'Olympiakos Nicosia': {'Olympiakos'}}
+    ADD = {'Olympiacos': ['Olympiakos', 'Olympiakos Piraeus', 'Olympiacos Piraeus']}
+    for e in c.e.values():
+        if e[0] in DROP: e[2:] = [x for x in e[2:] if x not in DROP[e[0]]]
+        for x in ADD.get(e[0], []):
+            if x not in e[2:]: e.append(x)
 for _cid, _f in (('golf', 'golf'), ('tennis', 'tennis'), ('nba', 'nba_as'), ('d1hoops', 'd1hoops')):
-    if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'))
+    if os.path.exists(D + _f + '_wiki.json'): add_source(_cid, source_names(D + _f + '_wiki.json'), uniq_alias=_cid == 'd1hoops')
 # "plays in NCAA Division I" is present tense: programs that left D1 (Hartford, Centenary...) no longer count
 if os.path.exists(D + 'd1hoops_wiki.json'):
     _c = [x for x in CATS if x.id == 'd1hoops'][0]
@@ -235,6 +273,9 @@ for c in CATS:
             if n and not n.endswith('?'): c.add(n, 1 if key(n) in starfame and starfame[key(n)] <= 1 else 2)
     if c.id == 'nfl_ol':
         for n in pre['nfl_ol'].split(';')[:4]: c.add(n.strip(), 1)
+    # kickers/punters listed K or P on nflverse seasonal rosters 1920-1973 (Sarah, Dec 13 preview: Don Chandler, Tommy Davis, Ben Agajanian bricked)
+    if c.id == 'nfl_st' and os.path.exists(D + 'nfl_st_pre74.json'):
+        for n, yrs in sorted(json.load(open(D + 'nfl_st_pre74.json')).items()): c.add(n, 3 if len(yrs) >= 5 else 4)
         for n in ['Jason Kelce', 'Michael Oher', 'Joe Thomas', 'Jordan Mailata', 'Larry Allen', 'Anthony Munoz']: c.add(n, 1)
 # NFL college template
 fam_rows = collections.defaultdict(set)
@@ -836,7 +877,7 @@ NFLT = {'LA':'Rams','CIN':'Bengals','NE':'Patriots','PIT':'Steelers','GB':'Packe
 bydraft = collections.defaultdict(set)
 for r in nfl:
     if r['draft_team'] in NFLT: bydraft[NFLT[r['draft_team']]].add(r['display_name'])
-FAMS.append(dict(fam='nfl_draftteam', label='NFL Draft', q='Name a player the {v} drafted.', hint='Any round, any year in the database. Where they went after doesn\'t matter.',
+FAMS.append(dict(fam='nfl_draftteam', label='NFL Draft', q='Name a player the {v} drafted (1974 draft onwards).', hint='Any round, 1974 draft through 2026. Where they went after doesn\'t matter.',
                  people=people, variants=dict(bydraft), known=5))
 FAMS = [f for f in FAMS if f['fam'] != 'oly_sc']
 OKSP = {'swimming','gymnastics','athletics','basketball','soccer','ice hockey','alpine skiing','figure skating','snowboarding','speed skating','tennis','boxing','wrestling','diving','volleyball','cycling','freestyle skiing','beach volleyball','softball','baseball','golf'}
@@ -869,6 +910,7 @@ if NB:
             for e in c.e.values():
                 for n in [e[0]] + e[2:]: hfame[key(n)] = min(hfame.get(key(n), 9), e[1])
     hrows = {}
+    hspans = collections.defaultdict(list)  # name -> every (lg, frm, to) row: namesakes (Patrick Ewing / Jr.) must not overwrite each other's years
     for lg, blob in (('nba', NB['pi']), ('wnba', NB['w'])):
         for line in blob.split('\n'):
             f = line.split('|')
@@ -879,6 +921,7 @@ if NB:
             try: yrs = int(f[10] or 0) - int(f[9] or 0) + 1
             except: yrs = 1
             hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9], to=f[10])
+            hspans[n].append((lg, f[9], f[10]))
     def htier(n):
         k = key(n); t = min(hfame.get(k, 9), hfame.get(fl_key(n), 9))
         r = hrows.get(n)
@@ -1220,7 +1263,7 @@ if os.path.exists(D + 'nhl_all.txt'):
         if span >= 10 and int(f[3] or 0) >= (300 if f[2] == 'G' else 450): c.add(f[1], npeople[f[1]])
     LONG.append(c)
 if os.path.exists(D + 'epl_all.txt'):
-    c = Cat('l_epl', 'Lifers', 'Name a player who spent 10+ seasons in the Premier League.', '1992 to today, any clubs.')
+    c = Cat('l_epl', 'Lifers', 'Name a player who spent 10+ seasons in the Premier League (1992-93 onwards).', '1992 to today, any clubs.')
     for f in PR:
         try: span = int(f[5]) - int(f[4]) + 1
         except: continue
@@ -1232,15 +1275,21 @@ CATS += LONG
 if os.path.exists(D + 'awards.json'):
     AW = json.load(open(D + 'awards.json'))
     junk = re.compile(r"(season|strike|cancel|lockout|Award|Trophy|Not awarded|^NHL$|^—$)", re.I)
-    known_t = {}
+    known_t, known_c = {}, {}   # known_c: by first-name variant, a fallback for prompts not yet played
     for c in CATS:
         if c.id in ('athletes', 'coach', 'nhl_all', 'epl', 'wnba', 'qb', 'mlb_all', 'nba_all'):
-            for e in c.e.values(): known_t[key(e[0])] = min(known_t.get(key(e[0]), 9), e[1])
+            for e in c.e.values():
+                known_t[key(e[0])] = min(known_t.get(key(e[0]), 9), e[1])
+                known_c[canon_key(e[0])] = min(known_c.get(canon_key(e[0]), 9), e[1])
+    AW_SLATES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'slates.json')))
     def awcat(cid, label, q, hint, keys, top):
         c = Cat(cid, label, q, hint, fam='coach' if 'coach' in cid else 'awards')
+        aw_new = min((d_ for d_, ps_ in enumerate(AW_SLATES) if cid in ps_), default=10 ** 6) >= 8   # played days keep their tiers
         for k in keys:
             for n in AW.get(k, []):
-                if n and not junk.search(n) and len(n) > 3: c.add(n, min(known_t.get(key(n), 9), 3) if known_t.get(key(n), 9) < 9 else 3)
+                if n and not junk.search(n) and len(n) > 3:
+                    kt_ = known_t.get(key(n), known_c.get(canon_key(n), 9) if aw_new else 9)
+                    c.add(n, min(kt_, 3) if kt_ < 9 else 3)
         for n in top:
             if key(n) in c.e: c.e[key(n)][1] = 0
         CATS.append(c)
@@ -1366,7 +1415,7 @@ def famout(f):
     vs = [{'v': v, 'i': sorted(idx[n] for n in s if n in idx)} for v, s in f['variants'].items()]
     vs = [v for v in vs if len(v['i']) >= 12]
     tiers = {i: f['people'][n] for n, i in idx.items()}
-    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known', 8) and not too_old(f['fam'], v)
+    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known_v', {}).get(v, f.get('known', 8)) and not too_old(f['fam'], v)
     if 'base' in f:   # extra answers never add a variant: keep exactly the ones the base answer sets pass
         vs = [v for v in vs if v['v'] in f['base'] and ok(v['v'], [idx[n] for n in f['base'][v['v']] if n in idx])]
     else:
@@ -1405,7 +1454,7 @@ QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84
  'oly_2gold':'Name an athlete who won gold at two or more Olympics.','oly_sports':"Name a sport that's ever been in the Olympics.",'f1':'Name a Formula 1 driver.','f1_tracks':'Name a Formula 1 circuit.',
  'oly_track':'Name an Olympic track and field medalist.','wc':'Name a player who has scored at a World Cup.','wc_nations':'Name a country that has played in a World Cup.',
  'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
- 'mlb_ws':'Name a player who has won a World Series.','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
+ 'mlb_ws':'Name a player who has won a World Series (1903 onwards).','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
  'nfl_decade':'Name an NFL player who played in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
  'nba_all':'Name anyone who has ever played in the NBA.','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
 for c in outc: c['q'] = QFIX.get(c['id'], c['q'])
@@ -1446,7 +1495,7 @@ for f in idx['fams']:
 FAME_F = os.path.join(ROOT, 'data', 'fame.json')
 FAME = json.load(open(FAME_F)) if os.path.exists(FAME_F) else {}
 GEMS = json.load(open(os.path.join(HERE, 'gems.json'))) if os.path.exists(os.path.join(HERE, 'gems.json')) else {}  # hand-picked gems: {"prompt id": "Name"}
-NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors'.split())
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors cfb_bowlwin cfb_bowl10 cfb_champ r_stad75 cfb_d1 cfb_d2 cfb_d3'.split())
 FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer', 'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
 def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
 def cutoffs(n):
@@ -1466,20 +1515,23 @@ def _honors():
     NH = json.load(open(os.path.join(ROOT, 'data', 'nba_honors.json')))
     top, major = collections.defaultdict(set), collections.defaultdict(set)
     def nk(n): return key(n)
+    def add2(d, n): d.add(nk(n))
     for g, f in (('football', 'hof_nfl'), ('basketball', 'hof_nba'), ('hockey', 'hof_nhl')):
-        for n in json.load(open(os.path.join(ROOT, 'data', f + '.json'))): top[g].add(nk(n))
+        for n in json.load(open(os.path.join(ROOT, 'data', f + '.json'))): add2(top[g], n)
     for pid_ in HOF:
-        if pid_ in P: top['baseball'].add(nk(mname(pid_)))
+        if pid_ in P: add2(top['baseball'], mname(pid_))
     for g, ks in (('football', 'nflmvp sb_mvp'), ('basketball', 'nbamvp fmvp'), ('baseball', 'mlbmvp wsmvp'), ('hockey', 'hart smythe')):
         for k in ks.split():
-            for n in A.get(k, []): top[g].add(nk(n))
+            for n in A.get(k, []): add2(top[g], n)
     for g, ks in (('football', 'oroy droy'), ('basketball', 'nbaroy'), ('baseball', 'mlbroy'), ('hockey', 'calder')):
         for k in ks.split():
-            for n in A.get(k, []): major[g].add(nk(n))
-    for n in NH.get('allnba', []): major['basketball'].add(nk(n))
+            for n in A.get(k, []): add2(major[g], n)
+    for n in NH.get('allnba', []): add2(major['basketball'], n)
     for pid_, a in AS.items():
-        if a >= 3 and pid_ in P: major['baseball'].add(nk(mname(pid_)))
+        if a >= 3 and pid_ in P: add2(major['baseball'], mname(pid_))
     for g in top: major[g] |= top[g]
+    # multi-sport prompts (big-game MVPs, Rookies of the Year, pro athletes): every sport's honors count (Sarah, Dec 11)
+    top['any+'] = set().union(*top.values()); major['any+'] = set().union(*major.values())   # used from NEW2_FROM only
     return top, major
 HON_TOP, HON_MAJOR = _honors()
 REVIEW = json.load(open(os.path.join(HERE, 'review.json'))) if os.path.exists(os.path.join(HERE, 'review.json')) else {}
@@ -1502,6 +1554,15 @@ for d_, ps_ in enumerate(SLATES):
     for p_ in ps_: DAY_OF.setdefault(p_, d_)
 NEW_FROM = 5   # first game day (Dec 9) using signals 3-5; days before it keep the tiers they were played with
 def fresh(pid): return DAY_OF.get(pid, 10 ** 6) >= NEW_FROM
+# Sarah, Dec 11 (Ovechkin, Iguodala, Edelman played as sleepers on a prompt whose lookups weren't in): from game day
+# NEW2_FROM on, the honors ceiling and the crowd caps also run on prompts without lookups, honors read a name's reads from
+# any sport's lookup (or a first-name variant), and multi-sport prompts use every sport's honors and crowd picks.
+NEW2_FROM = 8   # Dec 12
+def fresh2(pid): return DAY_OF.get(pid, 10 ** 6) >= NEW2_FROM
+READS_ANY = {}
+for k_, f_ in FAME.items():
+    if f_ and f_[0] and f_[1] is not None:
+        for ck_ in (key(k_.split('|')[0]), canon_key(k_.split('|')[0])): READS_ANY[ck_] = max(READS_ANY.get(ck_, 0), f_[1])
 SIZE = {c['id']: len(c['e']) for c in outc} | {f['fam'] + ':' + v['v']: len(v['i']) for f in outf for v in f['v']}
 CROWD_FAM = collections.defaultdict(list)   # (sport group, name key) -> [(share, players, prompt size)]
 for d_, day_ in CROWD.items():
@@ -1524,10 +1585,14 @@ def same_team(a, b):
     if ':' not in a or ':' not in b: return False
     va, vb = norm(a.split(':', 1)[1]), norm(b.split(':', 1)[1])
     return min(len(va), len(vb)) >= 4 and (va.endswith(vb) or vb.endswith(va))
+CROWD_GROUPS = {g_ for g_, _ in CROWD_FAM}
 def crowd_cap(pid, g, name, n):
     # only plays from days before this prompt's day, so a day's tiers never move once it's live
     day = DAY_OF.get(pid, 10 ** 6)
-    best = max((s for s, k, sz, p, dn in CROWD_FAM.get((g, key(name)), ()) if dn < day and k >= 5 and (p == pid or sz >= n or same_team(p, pid))), default=0)
+    rows = CROWD_FAM.get((g, key(name)), ())
+    if fresh2(pid):   # a sport prompt also learns from multi-sport prompts, and a multi-sport prompt from every sport
+        rows = [r for g_ in ({g, 'any'} if g != 'any' else CROWD_GROUPS) for r in CROWD_FAM.get((g_, key(name)), ())]
+    best = max((s for s, k, sz, p, dn in rows if dn < day and k >= 5 and (p == pid or sz >= n or same_team(p, pid))), default=0)
     return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
@@ -1560,15 +1625,20 @@ def rarity(pid, names, old):
             own = [i for i in matched if names[i] in NGRAM and '(' not in fam[i][0] and LANGS.get(ttl[i], 0) >= 10]
             for i in own:
                 if NGRAM[names[i]] >= 3 and t[i] == 4: t[i] = 3     # 3+ per billion words: Adam Dunn 6.8, Bob Cousy 13, Pace Mannion 0.1
-    if ready or pid in REVIEW:
+    new2 = fresh2(pid) and g != 'thing'
+    # a prompt that is mostly honorees (Hall of Famers, MVPs) would go flat under the ceiling: the new reach stays off there
+    hon2 = new2 and sum(1 for nm in names if key(nm) in HON_MAJOR.get(g + '+' if g == 'any' else g, ())) < .4 * n
+    hg = g + '+' if hon2 and g == 'any' else g
+    if ready or pid in REVIEW or hon2:
         for i in range(n):
             # only for honored players people still read about (100+ reads a day): an old Hall of Famer or MVP
             # few fans know today stays as deep as his reads say, and the nightly review judges him like anyone else
-            if v[i] is None or v[i] < 100: continue
+            vi = v[i] if v[i] is not None or not hon2 else READS_ANY.get(key(names[i]), READS_ANY.get(canon_key(names[i])))
+            if vi is None or vi < 100: continue
             k = key(names[i])
-            if k in HON_TOP.get(g, ()): t[i] = min(t[i], 2)
-            elif k in HON_MAJOR.get(g, ()): t[i] = min(t[i], 3)
-    if ready and fresh(pid):
+            if k in HON_TOP.get(hg, ()): t[i] = min(t[i], 2)
+            elif k in HON_MAJOR.get(hg, ()): t[i] = min(t[i], 3)
+    if (ready and fresh(pid)) or new2:
         for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n), POP_CAP[(g, key(names[i]))])
     rv = REVIEW.get(pid, {})
     for i in range(n):

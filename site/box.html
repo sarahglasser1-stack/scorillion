@@ -3,6 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
 <script>if(location.hostname==="scorillion.io"||location.hostname==="www.scorillion.io"){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-YKTSP0E1SE";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-YKTSP0E1SE",{allow_google_signals:false,allow_ad_personalization_signals:false})}</script>
+<!-- Google AdSense (pub-2286962100888578). Plain tag so Google's crawler can verify the site; the app build strips it (app/scripts/copy-web.mjs). No auto ads unless turned on in AdSense. -->
+<meta name="google-adsense-account" content="ca-pub-2286962100888578">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2286962100888578" crossorigin="anonymous"></script>
 <title>scorillion box score</title>
 <meta name="description" content="every scorillion game so far: where people play, how many played, the median score and the hardest prompts.">
 <meta name="theme-color" content="#060a16"><link rel="icon" href="icon-192.png">
@@ -15,7 +18,7 @@
    COLOUR and TYPE: game's own navy sky, chalk, amber and tier colours; Press Start 2P for the name, VT323 for numbers, Inter for words.
    LAYOUT: scoreboard strip, then crowd chart, then days table, scores, map, prompts, social. */
 :root{color-scheme:dark;--bg:#060a16;--sky:#0c1433;--panel:#101a31;--panel2:#16223f;--chalk:#f2eedf;--dim:#8d97b5;--faint:#4b5677;
---amber:#ffc83a;--turf:#4fd36a;--red:#ff5a4e;--t0:#93a2c1;--t1:#7be0fb;--t2:#ec5f59;--t3:#987cf7;--t4:#c3a8ff;--t5:#f8d377;
+--amber:#ffc83a;--turf:#4fd36a;--red:#ff5a4e;--t0:#93a2c1;--t1:#7be0fb;--t2:#ec5f59;--t3:#ff9f43;--t4:#c3a8ff;--t5:#f8d377;
 --px:"VT323",ui-monospace,Menlo,monospace;--logo:"Press Start 2P","VT323",monospace;--txt:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px);color:var(--chalk);font:16px/1.55 var(--txt);overflow-x:clip}
@@ -79,10 +82,11 @@ footer{color:var(--faint);font-size:13px}
 #menu a:hover,#menu a:focus-visible,#menu a[aria-current]{background:var(--panel2);color:var(--amber)}
 #menu a::before{content:"► ";color:var(--amber)}
 body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+#mRemind{display:none!important} /* Sarah, Dec 11: no REMINDER in the menu; the end-screen card still offers it */
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <button class="hudbtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-<nav id="menu" hidden><a href="./">HOME</a><a href="box.html" aria-current="page">BOX SCORE</a><a href="./#about">ABOUT</a></nav>
+<nav id="menu" hidden><a href="./">HOME</a><a href="./#nfl">PLAY NFL</a><a href="./#nba">PLAY NBA</a><a href="./#archive">PLAY PAST GAMES</a><a href="./#leaderboard">LEADERBOARD</a><a href="./#my-scorillion">MY SCORILLION</a><a href="./#reminder" id="mRemind" hidden>REMINDER: OFF</a></nav>
 <section class="band">
   <div class="top">
     <div><h1>scorillion box score</h1><p class="sub" id="lede">every game so far, by the numbers.</p></div>
@@ -119,7 +123,7 @@ body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
   <div class="rows" id="deep" style="gap:12px"></div>
 </div></section>
 
-<section class="band"><footer id="foot">Counted from the game's anonymous log. Location is the device time zone only, never GPS or IP. <a href="privacy.html">privacy</a></footer></section>
+<section class="band"><footer id="foot">Counted from the game's anonymous log. Location is the device time zone only, never GPS or IP. </footer><footer style="text-align:center;font-size:14px;letter-spacing:.14em;margin-top:10px"><a href="about.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">ABOUT</a><a href="faq.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">FAQ</a><a href="privacy.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">PRIVACY</a><a href="contact.html" style="color:#4f5a7a;text-decoration:none;margin:0 7px">CONTACT</a></footer></section>
 
 <script>
 {
@@ -224,7 +228,7 @@ function drawDeep(){
   const days=[...new Set((S.deep||[]).map(d=>d.day))].sort();const last=days[days.length-1];
   if(!last){$("deep").innerHTML=`<p class="note">fills in after midnight, once today's game is done</p>`;return}
   const dd=S.days.find(d=>d.day===last)||{},order=Object.fromEntries((dd.prompts||[]).map(p=>[p.prompt,p.round]));
-  const cuts=S.deep.filter(d=>d.day===last).sort((a,b)=>(order[a.prompt]??9)-(order[b.prompt]??9));
+  const cuts=S.deep.filter(d=>d.day===last&&(!dd.prompts||d.prompt in order)).sort((a,b)=>(order[a.prompt]??9)-(order[b.prompt]??9));
   $("deepSub").textContent=`game #${dd.num||""} (${dlabel(last)}): the right answer the fewest players found on each prompt. the one in a scorillion doesn't count.`;
   $("deep").innerHTML=cuts.map(c=>{const [tn,tc]=TIERS[c.tier]||["",""];return `<div class="cut"><span class="q">round ${(order[c.prompt]??0)+1} · ${esc(c.q||c.prompt)}</span><span class="a">${esc(c.answer)}</span><span class="t" style="color:${tc}">${tn} · found by ${fmt(c.n)}</span></div>`}).join("");
 }
@@ -250,12 +254,18 @@ async function load(){
     const names={},fams={};for(const c of idx.cats||[])names[c.id]=c.q;for(const f of idx.fams||[])fams[f.fam]=f.q;
     const qn=pid=>{const [fam,...v]=pid.split(":");return names[pid]||(fams[fam]?fams[fam].replace("{v}",v.join(":")):pid)};
     for(const c of r.deep||[])c.q=qn(c.prompt);
-    for(const d of r.days){const [y,m,dd]=d.day.split("-").map(Number);d.num=Math.round((Date.UTC(y,m-1,dd)-LAUNCH)/864e5)+1;for(const p of d.prompts||[])p.q=qn(p.prompt)}
+    for(const d of r.days){const [y,m,dd]=d.day.split("-").map(Number);d.num=Math.round((Date.UTC(y,m-1,dd)-LAUNCH)/864e5)+1;for(const p of d.prompts||[])p.q=qn(p.prompt);/* players on an old cached copy log prompts that weren't in that day's game: keep only prompts played by at least a fifth as many people as the top one */const top=Math.max(0,...(d.prompts||[]).map(p=>p.plays||0));if(top)d.prompts=d.prompts.filter(p=>(p.plays||0)>=top/5)}
     if(!r.days.length){$("status").textContent="the first numbers land after a few minutes of play. check back soon.";return}
     S={updated_at:r.updated_at,days:r.days,places:places(r.tz||{}),tz_score:r.tz_score||{},deep:r.deep||[],all_time:r.all_time};render();
   }catch(e){$("status").className="status err";$("status").textContent="couldn't reach the scoreboard. try again in a minute."}
 }
 load();setInterval(load,5*60e3);
+// same menu as the game (Sarah, Dec 10). The reminder switch itself lives on the game page; this shows its state and takes you there.
+try{const hosted=/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname),native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),home=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(!native&&hosted&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window){const m=$("mRemind");m.hidden=false;
+    m.textContent="REMINDER: "+(JSON.parse(localStorage.getItem("scorillion-ping")||"null")&&Notification.permission==="granted"?"10 AM":Notification.permission==="denied"?"BLOCKED":"OFF")}
+  else if(!native&&hosted&&ios&&!home){const m=$("mRemind");m.hidden=false;m.textContent="REMINDER"}}catch(e){}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});

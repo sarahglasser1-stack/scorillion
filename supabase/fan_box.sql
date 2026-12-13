@@ -126,7 +126,7 @@ begin
       'day', ds, 'live', ds = today,
       'players', s->'players', 'finished', s->'finished', 'median', s->'median', 'p90', s->'p90',
       'answer_ms_avg', g->'answer_ms_avg', 'brick_pct', g->'brick_pct',
-      'prompts', coalesce((select jsonb_agg(jsonb_build_object('prompt', p->'prompt', 'round', p->'round', 'brick_pct', p->'brick_pct'))
+      'prompts', coalesce((select jsonb_agg(jsonb_build_object('prompt', p->'prompt', 'round', p->'round', 'plays', p->'plays', 'brick_pct', p->'brick_pct'))
                            from jsonb_array_elements(g->'prompts') p), '[]')));
     deep := deep || coalesce((select jsonb_agg(x || jsonb_build_object('day', ds)) from jsonb_array_elements(g->'deep') x where ds < today), '[]');
     if g ? 'tz_score' then

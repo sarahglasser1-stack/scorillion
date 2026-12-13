@@ -41,8 +41,12 @@ def add(g):
         for line in NB['draft'].split('\n'):
             f = line.split('|')
             if len(f) >= 5 and f[2].isdigit() and f[3].isdigit(): picks.append((f[0], int(f[1]), int(f[2]), int(f[3])))
+        # territorial picks (1949-65) were a team's first-round choice; Wikipedia "NBA territorial pick" (Sarah, Dec 13 preview: Wilt, Lucas, Bradley bricked)
+        TERR = ['Ed Macauley', 'Vern Mikkelsen', 'Paul Arizin', 'Whitey Skoog', 'Bill Mlkvy', 'Ernie Beck', 'Walter Dukes', 'Larry Hennessy', 'Dick Garmaker',
+                'Tom Gola', 'Tom Heinsohn', 'Guy Rodgers', 'Wilt Chamberlain', 'Bob Ferry', 'Oscar Robertson', 'Dave DeBusschere', 'Jerry Lucas', 'Tom Thacker',
+                'Walt Hazzard', 'George Wilson', 'Bill Bradley', 'Bill Buntin', 'Gail Goodrich']
         cat('h_r1', 'NBA Draft', 'Name an NBA first-round draft pick.', 'Any year since 1947, whether or not they panned out.',
-            [(n, htier(n)) for n, y, r, p in picks if r == 1], warm=['LeBron James', 'Kobe Bryant', 'Michael Jordan', 'Shaquille O\'Neal', 'Victor Wembanyama'])
+            [(n, htier(n)) for n, y, r, p in picks if r == 1] + [(n, htier(n)) for n in TERR], warm=['LeBron James', 'Kobe Bryant', 'Michael Jordan', 'Shaquille O\'Neal', 'Victor Wembanyama'])
         cat('h_top5', 'NBA Draft', 'Name a top-5 pick in the NBA draft.', 'Picks 1 through 5, any year since 1947.',
             [(n, htier(n)) for n, y, r, p in picks if r == 1 and p <= 5], fam='h_r1', warm=['LeBron James', 'Michael Jordan', 'Shaquille O\'Neal', 'Victor Wembanyama'])
         intl = []

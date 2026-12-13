@@ -1299,7 +1299,7 @@ function slateFor(day){
       const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p);
     }
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
-    for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{})){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
+    for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{}).concat((SLATE_EDIT[d]||{}).pin||[])){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
     {const sw=(SLATE_EDIT[d]||{}).swap||{};prevRare=new Set(s.map(p=>sw[p.id]?byId[sw[p.id]]:p).flatMap(rareG))}
     // easiest first, hardest last, still never the same sport twice in a row
     const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const byW=s.slice().sort((a,b)=>W(b)-W(a)), rest=d>=ORDER2_FROM&&byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW, ord=[];
@@ -1313,7 +1313,7 @@ function slateFor(day){
   return editSlate(out,day,every);
 }
 // Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
-// swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
+// swap: {played id: id shown instead}; pin: [ids that must be in the day]; order: the day's ids in play order (after swaps).
 // Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
 // Sarah, Dec 13: no single-season "played in <year>" prompts; decades only ("2000s (2000-2009)"). Days 11-20 swap theirs by hand below
 const draftCut=(p,d)=>(d>=21&&p.kind==="fam"&&p.fam==="mlbyr_season")||d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
@@ -1338,11 +1338,16 @@ const SLATE_EDIT={
   18:{swap:{"epl_team:Arsenal":"s_clubs4"}},   // Dec 11: no soccer-team prompts on back-to-back days (Liverpool Dec 21, Spain Dec 23)
   19:{swap:{"h_t8":"hn_t8","brands":"oly_sport:gymnastics"}},
   20:{swap:{"h_p35":"hn_p35","h_p30r15":"hn_p30r15"}},
-  99:{swap:{"ini_nba_b":"c_mmwin"}},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
+  99:{pin:["c_mmwin"]},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
+  104:{pin:["c_mm_no16"]},   // March Madness first round (Thu Mar 18, 2027)
+  112:{pin:["c_mm_s16"]},    // Sweet 16 weekend (Fri Mar 26)
+  114:{pin:["c_mm_e8"]},     // Elite Eight weekend (Sun Mar 28)
 };
 function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   const byId=id=>every.find(p=>p.id===id);
   let o=s.map(p=>{const n=E.swap&&E.swap[p.id]&&byId(E.swap[p.id]);return n||p});
+  // pin: put these ids in the day no matter how the rotation shifts, in place of a same-sport prompt (else the last one)
+  for(const id of E.pin||[]){const n=byId(id);if(!n||o.some(p=>p.id===id))continue;let i=o.findIndex(p=>p.s===n.s);if(i<0)i=o.length-1;o[i]=n}
   if(E.order){const r=E.order.map(id=>o.find(p=>p.id===id)); if(r.every(Boolean)&&r.length===o.length) o=r}
   return o}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};

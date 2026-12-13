@@ -1159,7 +1159,12 @@ const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   put("k_p500 k_g300 k_a400 k_gw100 k_g200 k_d300 k_pim1000 k_big l_nhl","(1917-18 to now)");
   put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
   return m})();
-function noteQ(q,key){if(key==="n_top5")return "Name a top-5 pick in the NFL draft (1974-2026 drafts).";  // Sarah, Dec 12: years, not "onwards"
+function noteQ(q,key){
+  // Sarah, Dec 13: every NBA team, title and Finals question states its years (from the Dec 14 games on; today's wording stays)
+  if(etDate()>="2026-12-14"){if(key==="nba_alltime")return q.replace(/\.$/," (1946-47 to now).");
+    if(key==="nba_ringteam")return q.replace(/\.$/," (1947-2026 titles).");
+    if(key==="h_lost")return "Name a player whose team lost in the NBA Finals (1947-2026 Finals).";}
+if(key==="n_top5")return "Name a top-5 pick in the NFL draft (1974-2026 drafts).";  // Sarah, Dec 12: years, not "onwards"
   if(key==="h_undr")return "Name an NBA player who went undrafted and played in an NBA game (1980-2026).";  // Sarah, Dec 12
   if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");
   const t=QNOTE[key];return t&&!q.includes("(")?(q.endsWith("U.S.")?q+" "+t+".":q.replace(/\.$/," "+t+".")):q}
@@ -1890,9 +1895,9 @@ $("lobbyBtn").onclick=initLobby;
 // PLAY NFL / PLAY NBA: today's sport game, or its results if already played today
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
     renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else startGame(sp)}
-for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>playSport(sp);
+for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
   $("m"+SPORT[sp].name).hidden=!sportLive();
-  $("m"+SPORT[sp].name).onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
+  $("m"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
@@ -2286,7 +2291,7 @@ if(APP.native){
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
 loadIndex().then(()=>{$("loadNote").textContent="";
-  {const h=location.hash.slice(1);if(SPORT[h]&&sportLive()){history.replaceState(null,"",location.pathname+location.search);playSport(h)}}   // scorillion.io/#nfl, /#nba (links for sponsors)
+  {const h=location.hash.slice(1);if(SPORT[h]&&sportLive()){ARCH.fl(h+"_link");history.replaceState(null,"",location.pathname+location.search);playSport(h)}}   // scorillion.io/#nfl, /#nba (links for sponsors)
   // Sarah, Dec 12: a return visit lands on the normal home page with "TODAY'S RESULTS" (opening straight to the score was confusing)
   if(ARCH_SHOWN&&!$("lobby").hidden&&!pageNow())ARCH.fl("btn_seen_home");if(ARCH_SHOWN)ARCH.watchBtns();   // home view for the button copy test
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})

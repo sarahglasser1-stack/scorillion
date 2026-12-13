@@ -4,7 +4,7 @@ Everything here is built from the same official data build.py already reads, so 
 stay as current and fact-checked as the rest of the game. Called from build.py with its globals.
 New prompt ids must also be listed in build/added.json with a future start day.
 """
-import collections, csv, datetime, json, os, re
+import collections, csv, datetime, json, os, re, unicodedata
 
 
 def add(g):
@@ -2191,6 +2191,57 @@ def add(g):
             c = Cat(cid, v['cat']['label'], v['cat']['q'], v['cat']['hint'], fam=v['cat'].get('fam'))
             for e in v['entries']: c.add(e[0], e[1], e[2:])
             new.append(c)
+    # 4) "Name a <league> player whose last name starts with <letter>" (Sarah, Dec 11): every league, every letter with 100+ players.
+    #    Last name = last word (Jr./Sr./II dropped); a surname with a particle counts under both letters (De Bruyne: D or B,
+    #    Van Exel: V or E). One-name players (Fernandinho) go by that name. Lists: every player who appeared in a game.
+    PART = {'de', 'da', 'di', 'du', 'van', 'von', 'der', 'den', 'del', 'della', 'la', 'le', 'st', 'dos', 'das', 'ten', 'ter', 'el', 'al', 'mac'}
+    SUFX = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
+    def asc(s): return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
+    def initials(n):
+        t = [w for w in re.sub(r'\(.*?\)', '', asc(n)).replace(',', ' ').split() if w]
+        while len(t) > 2 and t[-1].lower().strip('.') in SUFX: t.pop()
+        if not t: return set()
+        if len(t) == 1: idx_ = [0]
+        else:
+            i = len(t) - 1
+            while i > 1 and t[i - 1].lower().strip('.') in PART: i -= 1
+            idx_ = {i, len(t) - 1}
+        out_ = set()
+        for i in idx_:
+            c_ = re.sub(r'[^A-Za-z]', '', t[i])
+            if c_: out_.add(c_[0].upper())
+        return out_
+    def cat_by(cid):
+        return next((c_ for c_ in CATS + new if c_.id == cid), None)
+    alts_by = {}                                  # aliases already on file for a name, from every prompt (A.J. Brown, Zeke...)
+    for c_ in CATS + new:
+        for k_, e_ in c_.e.items():
+            for a_ in e_[2:]:
+                if a_ not in alts_by.setdefault(k_, []): alts_by[k_].append(a_)
+    pools = []
+    NE = json.load(open(D + 'nfl_everyone.json', encoding='utf-8')) if os.path.exists(D + 'nfl_everyone.json') else None
+    if NE:
+        pools.append(('ini_nfl', 'football', 'an NFL', '1920 to now', 'Last name only. Jr. and III are ignored. Any NFL game since 1920 counts, playoffs too.',
+                      [[n, btier(n)] + alts_by.get(key(n), []) for n in NE['players']]))
+    # NBA letters come from data/fun_batch.json (same rule); no hockey or soccer (Sarah, Dec 11), skip WNBA and MLB (Dec 13)
+    for fam_, sport_, lg_, span_, hint_, rows in pools:
+        by_l = collections.defaultdict(list)
+        for e_ in rows:
+            for L in initials(e_[0]): by_l[L].append(e_)
+        made = []
+        for L in sorted(by_l):
+            if len(by_l[L]) < 100: continue
+            cid = f'{fam_}_{L.lower()}'
+            prev = [c_ for c_ in new if c_.id == cid]     # the 1974-onwards version from fun_batch.json: keep all its answers
+            new[:] = [c_ for c_ in new if c_.id != cid]
+            c = cat(cid, 'Name game', f'Name {lg_} player whose last name starts with {L} ({span_}).', hint_, [], fam=fam_)
+            for e_ in by_l[L]: c.add(e_[0], min(e_[1], btier(e_[0])), e_[2:])   # best tier the name has on any prompt
+            for p_ in prev:
+                for e_ in p_.e.values(): c.add(e_[0], e_[1], [e_[0]] + e_[2:])   # keep its spelling too
+            c.min, c.known = 100, 0   # Sarah: every letter with 100+ players
+            made.append(cid)
+        SPORT[sport_] += ''.join(' ' + m for m in made if m not in SPORT[sport_].split())
+        print('  ' + fam_, len(made), 'prompts', {m[-1].upper(): len(cat_by(m).e) for m in made})
     CATS.extend(new)
     return new
 

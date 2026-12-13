@@ -368,7 +368,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 #archLobby{margin:6px 0 0;box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)} /* Sarah, Dec 11: same edges as PLAY BALL so it lines up */
 #archLobby:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
 /* Sarah, Dec 11: under COPY / SHARE, skinny, no emoji, in its own color (turf green, not the amber of everything else) */
-/* PLAY NFL / PLAY NBA (Sarah, Dec 13): two buttons side by side under PLAY BALL, same pixel style, smaller */
+/* PLAY NFL / PLAY NBA (Sarah, Dec 13): two buttons side by side under PLAY THE ARCHIVE (the paid one stays closer to PLAY BALL), same pixel style, smaller */
 .sport-row{display:flex;gap:16px;margin:4px 0 0}.sport-row[hidden]{display:none}
 .btn.sport{flex:1;font-size:19px;padding:10px 8px;letter-spacing:.14em;box-shadow:0 0 0 3px var(--ink),0 0 0 6px #2a3760,0 6px 0 6px #141c33}
 .btn.sport:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #2a3760,0 2px 0 6px #141c33}
@@ -609,8 +609,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="meta">7 prompts · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers fly higher</span></div>
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
-    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button></div>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
+    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>

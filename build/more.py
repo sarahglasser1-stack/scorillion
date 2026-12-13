@@ -132,18 +132,33 @@ def add(g):
 
     # ---------- MLB (Lahman through 2021 + MLB Stats API 2022 to now) ----------
     bat, pit, P, mname, mtier, mpeople, REC = g['bat'], g['pit'], g['P'], g['mname'], g['mtier'], g['mpeople'], g.get('REC', {})
-    car = collections.defaultdict(collections.Counter); tier = {}; nm = {}
+    # career totals per player (Lahman playerID), not per name: two pitchers named Jim Bagby (127 + 97 wins) are not one
+    # 150-game winner (Sarah, Dec 9: no false answers). 2021+ rows only carry a name, so they join the one Lahman player of
+    # that name who was active 2015-2020; any other name starts its own total.
+    car = collections.defaultdict(collections.Counter); tier = {}; nm = {}; late = {}; recent = {}; pitchers = set()
+    def rec_key(n, pitching):
+        if not recent:
+            for k in late:
+                if late[k] >= 2015: recent.setdefault(key(nm[k]), []).append(k)
+            recent[None] = []
+        ids = recent.get(key(n), [])
+        if len(ids) > 1: ids = [k for k in ids if (k in pitchers) == pitching]   # Will Smith the closer vs Will Smith the catcher
+        return ids[0] if len(ids) == 1 else 'rec:' + key(n)
     for (pid, y), st in bat.items():
-        if pid in P: k = key(mname(pid)); car[k].update({'H': st['H'], 'HR': st['HR'], 'RBI': st['RBI'], 'SB': st['SB'], '2B': st['2B']}); tier[k] = mtier(pid); nm[k] = mname(pid)
+        if pid in P: k = pid; car[k].update({'H': st['H'], 'HR': st['HR'], 'RBI': st['RBI'], 'SB': st['SB'], '2B': st['2B']}); tier[k] = mtier(pid); nm[k] = mname(pid); late[k] = max(late.get(k, 0), int(y))
     for (pid, y), st in pit.items():
-        if pid in P: k = key(mname(pid)); car[k].update({'W': st['W'], 'SO': st['SO'], 'SV': st['SV']}); tier[k] = mtier(pid); nm[k] = mname(pid)
+        if pid in P: k = pid; pitchers.add(pid); car[k].update({'W': st['W'], 'SO': st['SO'], 'SV': st['SV']}); tier[k] = mtier(pid); nm[k] = mname(pid); late[k] = max(late.get(k, 0), int(y))
     for yk, rows_ in REC.items():
         if int(yk[-4:]) < 2021: continue  # Lahman stops at 2020
         for line in rows_:
-            f = line.split('|'); k = key(f[0]); nm.setdefault(k, f[0]); tier.setdefault(k, mpeople.get(f[0], 3))
+            f = line.split('|'); k = rec_key(f[0], not yk.startswith('hitting')); nm.setdefault(k, f[0]); tier.setdefault(k, mpeople.get(f[0], 3))
             if yk.startswith('hitting'): car[k].update({'HR': int(f[1]), 'SB': int(f[2]), 'H': int(f[3]), 'RBI': int(f[4]), '2B': int(f[7])})
             else: car[k].update({'SO': int(f[1]), 'W': int(f[2]), 'SV': int(f[3])})
-    def career(stat, n): return [(nm[k], tier[k]) for k, c in car.items() if c[stat] >= n]
+    def career(stat, n):
+        out = {}
+        for k, c in car.items():
+            if c[stat] >= n: out.setdefault(nm[k], tier[k])
+        return list(out.items())
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
     cat('b_c300hr', 'Career milestones', 'Name an MLB player with 250 career home runs.', 'Regular season, any era.', career('HR', 250), fam='mlb_hr',
@@ -2183,6 +2198,35 @@ def add(g):
             for a in al:
                 if taken.get(key(a), key(tn)) != key(tn): raise SystemExit(f'team alias {a} already belongs to {taken[key(a)]}')
                 if a not in e: e.append(a); taken[key(a)] = key(tn)
+    # Sarah, Dec 13 (NFL-only / NBA-only games): players from a CURRENT conference school, one filter, big pools.
+    # Members: data/conf_2026.json (build/wiki_conf.py, Wikipedia's Division I list, primary conference). The school is the
+    # college NBA.com lists (one per player) / every school nflverse lists (transfers count at each).
+    if os.path.exists(D + 'conf_2026.json'):
+        CF = json.load(open(D + 'conf_2026.json'))
+        def cnorm(x):
+            x = x.lower().replace('&amp;', '&').replace('univ.', 'university')
+            x = re.sub(r'(\w) st\.', r'\1 state', x); x = re.sub(r'^st\.', 'st', x)
+            x = re.sub(r'^the |^university of |, university of$| university$', '', x.strip())
+            return re.sub(r'[^a-z0-9&]+', ' ', x).strip()
+        conf_of = lambda col: CF['members'].get(CF['keys'].get(cnorm(col or ''), ''))
+        CX = {'SEC': ('sec', 'Kentucky, Alabama, LSU, Texas'), 'Big Ten': ('b10', 'Michigan, Ohio State, UCLA, Indiana'), 'ACC': ('acc', 'Duke, North Carolina, Syracuse, Miami'),
+              'Big 12': ('b12', 'Kansas, Arizona, Baylor, Houston'), 'Big East': ('be', 'UConn, Villanova, Georgetown, St. John\'s')}
+        HW = {'SEC': ['Shaquille O\'Neal', 'Anthony Davis', 'Devin Booker', 'Kevin Durant', 'Charles Barkley', 'Dominique Wilkins'],
+              'Big Ten': ['Magic Johnson', 'Kareem Abdul-Jabbar', 'Isiah Thomas', 'Draymond Green', 'Russell Westbrook', 'Reggie Miller', 'Bill Walton', 'Kevin Love', 'Kevin McHale', 'Mike Conley', 'Zach LaVine', 'Victor Oladipo'],
+              'ACC': ['Michael Jordan', 'Kyrie Irving', 'Jayson Tatum', 'Carmelo Anthony', 'Tim Duncan', 'Zion Williamson'],
+              'Big 12': ['Joel Embiid', 'Paul Pierce', 'Andre Iguodala', 'Hakeem Olajuwon', 'Wilt Chamberlain', 'Lauri Markkanen'],
+              'Big East': ['Patrick Ewing', 'Allen Iverson', 'Ray Allen', 'Kemba Walker', 'Jalen Brunson', 'Dwyane Wade']}
+        if NB:
+            for cf, (sid, eg) in CX.items():
+                cat('hn_conf_' + sid, 'Conference call', f'Name an NBA player who played college ball at a current {cf} school (1946-47 to now).',
+                    f'{cf} members for 2026-27 ({eg}...), whatever conference the school was in back then. The college NBA.com lists.',
+                    [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and conf_of(r['col']) == cf], fam='hn_conf', warm=HW[cf])
+        for cf, (sid, eg) in CX.items():
+            if cf == 'Big East': continue   # no Big East football
+            rows_ = [r for r in nfl if any(conf_of(c.strip()) == cf and CF['keys'].get(cnorm(c.strip())) != 'Notre Dame' for c in (r['college_name'] or '').split(';'))]
+            cat('n_conf_' + sid, 'Conference call', f'Name an NFL player who played college football at a current {cf} school (1974 onwards).',
+                f'{cf} football members for the 2026 season ({eg}...), whatever conference the school was in back then. Transfers count.',
+                [(r['display_name'], nfl_tier(r)) for r in rows_], fam='n_conf')
     # Sarah, Dec 13 fun batch (vowels, heights, top-5 colleges, CFP schools, trades, March Madness): lists built by the
     # Dec 13 thread from nflverse players/trades, ESPN 2026-27 rosters and Wikipedia's all-time NCAA tournament records,
     # kept in data/fun_batch.json (rerun that thread's generator to refresh; ESPN heights are current-roster only)
@@ -2246,6 +2290,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'c_mm_e8 c_mm_s16 c_mm_no16 hn_2010on hn_vowelf ini_nba_a ini_nba_b ini_nba_c ini_nba_d ini_nba_e ini_nba_f ini_nba_g ini_nba_h ini_nba_j ini_nba_k ini_nba_l ini_nba_m ini_nba_n ini_nba_o ini_nba_p ini_nba_r ini_nba_s ini_nba_t ini_nba_w fin_nba_a fin_nba_b fin_nba_c fin_nba_d fin_nba_e fin_nba_g fin_nba_h fin_nba_j fin_nba_k fin_nba_l fin_nba_m fin_nba_n fin_nba_p fin_nba_r fin_nba_s fin_nba_t fin_nba_w c_mmwin hn_vowel hn_h82 hn_h76 h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba hn_u25 hn_30 wn_u25 wn_30 hn_pres hn_color hn_allit hn_jr hn_initials', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw k_u25',
+SPORT = {'basketball': 'hn_conf_sec hn_conf_b10 hn_conf_acc hn_conf_b12 hn_conf_be c_mm_e8 c_mm_s16 c_mm_no16 hn_2010on hn_vowelf ini_nba_a ini_nba_b ini_nba_c ini_nba_d ini_nba_e ini_nba_f ini_nba_g ini_nba_h ini_nba_j ini_nba_k ini_nba_l ini_nba_m ini_nba_n ini_nba_o ini_nba_p ini_nba_r ini_nba_s ini_nba_t ini_nba_w fin_nba_a fin_nba_b fin_nba_c fin_nba_d fin_nba_e fin_nba_g fin_nba_h fin_nba_j fin_nba_k fin_nba_l fin_nba_m fin_nba_n fin_nba_p fin_nba_r fin_nba_s fin_nba_t fin_nba_w c_mmwin hn_vowel hn_h82 hn_h76 h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba hn_u25 hn_30 wn_u25 wn_30 hn_pres hn_color hn_allit hn_jr hn_initials', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw k_u25',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_2010on b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof b_u25 b_35 b_age40 b_teen',
-         'football': 'n_2010on n_vowelf ini_nfl_a ini_nfl_b ini_nfl_c ini_nfl_d ini_nfl_e ini_nfl_f ini_nfl_g ini_nfl_h ini_nfl_i ini_nfl_j ini_nfl_k ini_nfl_l ini_nfl_m ini_nfl_n ini_nfl_o ini_nfl_p ini_nfl_r ini_nfl_s ini_nfl_t ini_nfl_v ini_nfl_w ini_nfl_y fin_nfl_a fin_nfl_b fin_nfl_c fin_nfl_d fin_nfl_e fin_nfl_f fin_nfl_g fin_nfl_h fin_nfl_i fin_nfl_j fin_nfl_k fin_nfl_l fin_nfl_m fin_nfl_n fin_nfl_o fin_nfl_p fin_nfl_q fin_nfl_r fin_nfl_s fin_nfl_t fin_nfl_v fin_nfl_w fin_nfl_z n_col5a n_col5b n_cfp26 n_qb77 n_wr76 n_wr69 n_te78 n_trade n_vowel c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof n_u25 n_30 n_draft21 n_allit n_hyph n_apos n_initials n_6fr', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}
+         'football': 'n_conf_sec n_conf_b10 n_conf_acc n_conf_b12 n_2010on n_vowelf ini_nfl_a ini_nfl_b ini_nfl_c ini_nfl_d ini_nfl_e ini_nfl_f ini_nfl_g ini_nfl_h ini_nfl_i ini_nfl_j ini_nfl_k ini_nfl_l ini_nfl_m ini_nfl_n ini_nfl_o ini_nfl_p ini_nfl_r ini_nfl_s ini_nfl_t ini_nfl_v ini_nfl_w ini_nfl_y fin_nfl_a fin_nfl_b fin_nfl_c fin_nfl_d fin_nfl_e fin_nfl_f fin_nfl_g fin_nfl_h fin_nfl_i fin_nfl_j fin_nfl_k fin_nfl_l fin_nfl_m fin_nfl_n fin_nfl_o fin_nfl_p fin_nfl_q fin_nfl_r fin_nfl_s fin_nfl_t fin_nfl_v fin_nfl_w fin_nfl_z n_col5a n_col5b n_cfp26 n_qb77 n_wr76 n_wr69 n_te78 n_trade n_vowel c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof n_u25 n_30 n_draft21 n_allit n_hyph n_apos n_initials n_6fr', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}

@@ -1352,5 +1352,14 @@
 "c_mm_no16": 105,
 "c_mm_s16": 113,
 "c_mm_e8": 115,
+"hn_conf_sec": 50,
+"hn_conf_b10": 50,
+"hn_conf_acc": 50,
+"hn_conf_b12": 50,
+"hn_conf_be": 50,
+"n_conf_sec": 50,
+"n_conf_b10": 50,
+"n_conf_acc": 50,
+"n_conf_b12": 50,
 "ini_nfl_z": 21
 }

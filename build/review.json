@@ -2125,10 +2125,42 @@
     "Antonio Williams": 4,
     "Dohnte Meyers": 4,
     "Konata Mumpfield": 4,
-    "Efton Chism III": 4,
+    "Efton Chism III": 2,
     "Robert Woods": 3,
     "Mike Williams": 3,
-    "DeVante Parker": 3
+    "DeVante Parker": 3,
+    "Andy Isabella": 3,
+    "Bo Melton": 3,
+    "Byron Pringle": 3,
+    "Camden Brown": 3,
+    "Cedric Tillman": 3,
+    "Chad Beebe": 3,
+    "DJ Chark": 3,
+    "Damiere Byrd": 3,
+    "Dante Pettis": 3,
+    "David Bell": 3,
+    "Greg Ward": 3,
+    "Hunter Renfrow": 2,
+    "Isaiah Hodgins": 3,
+    "J.J. Arcega-Whiteside": 3,
+    "Jake Kumerow": 3,
+    "James Washington": 3,
+    "Jonathan Mingo": 3,
+    "Kendall Hinton": 3,
+    "Kevin White": 3,
+    "Laquon Treadwell": 2,
+    "Lil'Jordan Humphrey": 3,
+    "Miles Boykin": 3,
+    "Olamide Zaccheaus": 3,
+    "Quez Watkins": 3,
+    "Quintez Cephus": 3,
+    "Richie James": 3,
+    "Samori Toure": 3,
+    "Scott Miller": 3,
+    "Tai Felton": 3,
+    "Tom Kennedy": 3,
+    "Travis Fulgham": 2,
+    "Tyrell Shavers": 3
   },
   "hn_s6": {
     "LaMelo Ball": 1,
@@ -2596,7 +2628,7 @@
   },
   "h_undr": {
     "Chris Johnson": 4,
-    "Matt Ryan": 4,
+    "Matt Ryan": 3,
     "Ime Udoka": 1,
     "Yuki Kawamura": 2,
     "Ron Harper Jr.": 2,
@@ -2620,7 +2652,9 @@
     "Darrell Armstrong": 3,
     "Tyler Johnson": 3,
     "Reggie Evans": 3,
-    "Joel Anthony": 3
+    "Joel Anthony": 3,
+    "Jerry Smith": 3,
+    "Irving Thomas": 2
   },
   "conf_nhle": {
     "Cam Newton": 4,
@@ -2698,7 +2732,11 @@
     "Peter Forsberg": 1,
     "Mike Modano": 1,
     "Jack Eichel": 1,
-    "Connor Hellebuyck": 1
+    "Connor Hellebuyck": 1,
+    "Jason Smith": 2,
+    "Luke Hughes": 3,
+    "Matt Rempe": 3,
+    "Paul Bissonnette": 3
   },
   "b_d40": {
     "Harvey Kuenn": 2,
@@ -2783,11 +2821,19 @@
     "Nick Castellanos": 2,
     "Craig Biggio": 1,
     "Todd Helton": 1,
-    "Ken Griffey": 1
+    "Ken Griffey": 1,
+    "Miguel Andujar": 3,
+    "Bryan Reynolds": 3,
+    "Jeimer Candelario": 3
   },
   "wnba": {
     "Teresa Edwards": 3,
-    "Azzi Fudd": 2
+    "Azzi Fudd": 2,
+    "Kaitlyn Chen": 2,
+    "Kysre Gondrezick": 3,
+    "Jacy Sheldon": 3,
+    "Jennifer Smith": 3,
+    "Hailey Van Lith": 2
   },
   "n_top5": {
     "Mike Williams": 4,
@@ -2807,7 +2853,22 @@
     "Fernando Mendoza": 1,
     "Kayvon Thibodeaux": 2,
     "Brian Bosworth": 2,
-    "Ryan Leaf": 2,
-    "Bo Jackson": 1
+    "Ryan Leaf": 1,
+    "Bo Jackson": 1,
+    "Joe Alt": 2,
+    "Corey Davis": 2,
+    "Eric Fisher": 1,
+    "Luke Joeckel": 2,
+    "Trey Lance": 2,
+    "Jeff Okudah": 2,
+    "Kyle Pitts": 2,
+    "Trent Richardson": 2,
+    "Travon Walker": 2
+  },
+  "nba_decade:1980s": {
+    "Craig Ehlo": 3,
+    "Jim Smith": 3,
+    "Lafayette Lever": 2,
+    "Shelton Jones": 3
   }
 }

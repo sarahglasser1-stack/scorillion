@@ -1476,8 +1476,22 @@ function onSubmit(ev){
   else pill(`<b>“${esc(v)}”</b> isn't on the roster<small>keep firing</small>`,true);
   $("answer").select();
 }
-function finish(entry,shown){
+// Rarity floor (Sarah, Dec 13; supabase/pick_floor.sql): on today's daily game, an answer that 0 (or almost 0)
+// players have ended on so far today scores at least SLEEPER. Counts come from a database job that runs every
+// 5 minutes; the game asks once, at answer time, and waits at most 1.2 s. Never makes the 100, never lowers a
+// tier, and needs 300+ players on the prompt first (just after midnight everything looks unpicked).
+// The floored tier is what goes into the guess log, so the leaderboard check and the dashboard agree.
+const FLOOR={tier:4,minPlayers:300,share:0.001,wait:1200};
+async function floorOf(p,entry){
+  try{if(!entry||entry.t>=FLOOR.tier||G.mode!=="daily"||!SUPA.url||(window.claude&&claude.use))return entry;
+    const d=G.date||etDate(); if(d!==etDate())return entry;
+    const r=await Promise.race([fetch(SUPA.url+"/rest/v1/rpc/pick_rate",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
+      body:JSON.stringify({d,p:p.id,a:entry.n})}).then(x=>x.ok?x.json():null),new Promise(r=>setTimeout(()=>r(null),FLOOR.wait))]);
+    if(!r||typeof r.t!=="number"||r.t<FLOOR.minPlayers)return entry;
+    return r.n<=Math.floor(r.t*FLOOR.share)?{...entry,t:FLOOR.tier,floored:1}:entry}catch(e){return entry}}
+async function finish(entry,shown){
   clearInterval(timer); busy=true;
+  if(entry){const p0=G.slate[G.round];entry=await floorOf(p0,entry)}
   const p=G.slate[G.round]; const T=entry?TIERS[entry.t]:MISS; const nm=entry?(shown||entry.n):null;
   G.results.push({id:p.id,cat:p.label,q:p.q,ans:nm,key:entry?keyOf(entry.n):null,tier:entry?entry.t:-1,pts:T.pts});
   logGuesses(p,entry);
@@ -1492,7 +1506,7 @@ function finish(entry,shown){
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+nm+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;
-    $("rSnark").textContent=entry?SNARK[entry.t]:brickLine(G.results,G.round);
+    $("rSnark").textContent=entry?(entry.floored?"almost nobody went there today. bumped to sleeper.":SNARK[entry.t]):brickLine(G.results,G.round);
     $("rLadder").innerHTML=TIERS.map((t,i)=>`<span class="${entry&&entry.t===i?"on":""}">${t.name} · ${t.pts}</span>`).join("");
     $("nextBtn").textContent=G.round===ROUNDS-1?"FINAL SCORE ▲":"NEXT UP ▲";
     pips(G.results,-1); $("hudScore").textContent=total(G.results); busy=false;

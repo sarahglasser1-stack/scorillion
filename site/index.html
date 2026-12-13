@@ -221,7 +221,7 @@ body.in-end #altPlate{visibility:hidden}
 .sitefoot a{color:#4f5a7a;text-decoration:none;margin:0 7px}.sitefoot a:hover{color:var(--dim)}
 .sitefoot small{display:block;font-size:12px;letter-spacing:.1em;opacity:.85}.sitefoot small a{margin:0}
 #lobbyFoot{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:7px 12px calc(env(safe-area-inset-bottom,0px) + 7px);background:rgba(3,5,12,.94);border-top:1px solid #121a2e}
-#lobbyFoot small{display:inline;margin-left:6px}
+#lobbyFoot a{white-space:nowrap}#lobbyFoot small{display:block;margin-top:2px;white-space:nowrap}   /* Dec 13: BOX SCORE joined the footer, so © gets its own line */
 #end .sitefoot{margin-top:26px}
 /* home screen: hide the in-game ALTITUDE / SCORE plates and pips (0 ft / 0 before you play, and GAME # already shows under PLAY BALL) */
 body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
@@ -371,6 +371,11 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 #archLobby{margin:6px 0 0;box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)} /* Sarah, Dec 11: same edges as PLAY BALL so it lines up */
 #archLobby:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
 /* Sarah, Dec 11: under COPY / SHARE, skinny, no emoji, in its own color (turf green, not the amber of everything else) */
+/* PLAY NFL / PLAY NBA (Sarah, Dec 13): two buttons side by side under PLAY THE ARCHIVE (the paid one stays closer to PLAY BALL), same pixel style, smaller */
+.sport-row{display:flex;gap:16px;margin:4px 0 0}.sport-row[hidden]{display:none}
+.btn.sport{flex:1;font-size:19px;padding:10px 8px;letter-spacing:.14em}   /* Sarah, Dec 13: yellow outline like PLAY BALL so people see them */
+.spons{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px}.spons[hidden]{display:none}
+.spons b,.spons a{color:var(--chalk);text-decoration:none}
 #mRemind{display:none!important} /* Sarah, Dec 11: no REMINDER in the menu; the end-screen card still offers it */
 .btn.arch-cta{width:100%;font-size:16px;padding:7px 14px;margin:2px 0 0;background:var(--turf);color:var(--ink);text-shadow:none;
   box-shadow:0 0 0 2px var(--ink),0 3px 0 2px var(--turf-deep)}
@@ -515,9 +520,12 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 </div>
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
-  <button id="mHome">HOME</button>
-  <button id="mArch" hidden>ARCHIVE</button>
-  <button id="mBox">BOX SCORE</button>
+  <!-- Sarah, Dec 13: lighter menu. HOME (results has its own HOME button, pages have ✕) and BOX SCORE (now in the footer) are off it -->
+  <button id="mHome" hidden>HOME</button>
+  <button id="mNFL" hidden>PLAY NFL</button>
+  <button id="mNBA" hidden>PLAY NBA</button>
+  <button id="mArch" hidden>PLAY PAST GAMES</button>
+  <button id="mBox" hidden>BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mMe">MY SCORILLION</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
@@ -607,6 +615,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
+    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>
@@ -615,7 +624,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="toggle" id="howBtn">► HOW TO PLAY</button>
     </div>
   </div>
-  <footer class="sitefoot" id="lobbyFoot"><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION · <a href="games/">PAST ANSWERS</a></small></footer>
+  <footer class="sitefoot" id="lobbyFoot"><a href="box.html">BOX SCORE</a><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION · <a href="games/">PAST ANSWERS</a></small></footer>
 </section>
 
 <!-- GAME -->
@@ -624,6 +633,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <div class="pn" id="qNum">PROMPT 1 OF 7</div>
     <div class="q" id="qText"></div>
     <div class="h" id="qHint">▲ rarer answers fly higher ▲</div>
+    <div class="spons" id="qSpons" hidden></div>
   </div>
   <div id="bar">
     <div class="bar-in">
@@ -654,6 +664,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="end-col">
     <div class="score-head">
       <div class="k" id="endLabel">FINAL · GAME #1</div>
+      <div class="spons" id="endSpons" hidden></div>
       <div class="score-row"><span class="big" id="endPts">0</span><span class="unit">PTS</span></div>
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
@@ -1251,7 +1262,7 @@ function drawMe(){const sc=store.get("scorillion-scores")||{},games=store.get("s
 // take turns: the hardest prompt lands in round 4 and the game ends on a middle one (indices into the easiest-first list).
 const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
 /* Daily slates walk a seeded shuffle of every prompt, so nothing repeats until the whole pool has been used. */
-function slateFor(day){
+function slateFor(day,coll){   // coll: optional array that gets every day's slate 0..day (sport games use it)
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
   // and a template family (e.g. "played for the {team}") rests a few days between uses.
   // a prompt added after launch carries d = the first game day it can appear, so earlier days replay exactly as they were played
@@ -1311,7 +1322,7 @@ function slateFor(day){
       const lastN=d>=NAR_FROM&&ord.length?nar(ord[ord.length-1]):null;
       for(let i=0;i<rest.length;i++){if(rest[i].s===last||(lastN&&nar(rest[i])===lastN))continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
-    out=ord;
+    out=ord; if(coll)coll[d]=editSlate(ord,d,every);
   }
   return editSlate(out,day,every);
 }
@@ -1353,6 +1364,68 @@ function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   for(const id of E.pin||[]){const n=byId(id);if(!n||o.some(p=>p.id===id))continue;let i=o.findIndex(p=>p.s===n.s);if(i<0)i=o.length-1;o[i]=n}
   if(E.order){const r=E.order.map(id=>o.find(p=>p.id===id)); if(r.every(Boolean)&&r.length===o.length) o=r}
   return o}
+/* ================= NFL-ONLY / NBA-ONLY GAMES (Sarah, Dec 13) =================
+   PLAY NFL and PLAY NBA under PLAY BALL: their own daily game of 7, own game number and streak, same scoring.
+   Questions come from the same real-data pool as the main game, but a question never plays in a sport game within
+   SPORT_GAP days (either way) of the main game playing it. Each day's lineup is written to data/lineup.json by every
+   deploy (build/lineup.js, key "sports") and locked like the main game's (a started day, and tomorrow from 9 PM ET).
+   Easy rules: big answer pools (50+), at most 2 team questions a game, never the same team twice, one title question. */
+const SPORT_LAUNCH="2026-12-13", SPORT_GAP=14, SPORT_TEAMS=3;   // Sarah, Dec 13 (cards): 2+ weeks from the main game, up to 3 team questions a game
+// Sponsor (Sarah sells these): {name, url}. Shows "presented by" on the sport game's question card and end screen.
+// Never gambling, DFS or prediction markets. Empty = hidden.
+const SPONSOR={nfl:null,nba:null};
+const SPORT={
+  nfl:{name:"NFL",emo:"🏈",ok:p=>p.s==="football"&&!/^(c_|cfb_)/.test(p.id)&&!/_pair$/.test(p.fam||"")},
+  nba:{name:"NBA",emo:"🏀",ok:p=>p.s==="basketball"&&(p.kind==="fam"?/^nba_/.test(p.fam)&&p.fam!=="nba_pair":p.id==="h_hof"||(/\bNBA\b/.test(p.q)&&!/WNBA/.test(p.q)))}};
+const isSport=m=>!!SPORT[m];
+const sportKey=sp=>"scorillion-"+sp+"-v1", sportHistKey=sp=>"scorillion-"+sp+"-history";
+const SPORT_OFF=Math.round((Date.parse(SPORT_LAUNCH+"T00:00:00Z")-Date.parse(LAUNCH+"T00:00:00Z"))/864e5);   // main-game day of sport game #1
+const sportNumber=()=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-Date.parse(SPORT_LAUNCH+"T00:00:00Z"))/864e5)+1);
+const sportLive=()=>etDate()>=SPORT_LAUNCH;
+// team words a question is about ("Dallas Cowboys (1960 onwards...)" -> "cowboys"), so one game never asks about the same team twice
+const teamOf=p=>p.kind==="fam"&&p.v?String(p.v).replace(/\s*\(.*$/,"").trim().split(/\s+/).pop().toLowerCase():null;
+const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[od]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
+// k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
+function sportSlateFor(sp,k,pinned){
+  const S=SPORT[sp], mainS=[]; slateFor(SPORT_OFF+k+SPORT_GAP,mainS);
+  if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
+  const every=allPrompts().filter(S.ok).sort((a,b)=>a.id<b.id?-1:1), byId={}; for(const p of every)byId[p.id]=p;
+  const uses={}, lastId={}, lastFam={}; let out=[];
+  for(let d=0;d<=k;d++){
+    const m=SPORT_OFF+d, near=new Set(); for(let j=Math.max(0,m-SPORT_GAP);j<=m+SPORT_GAP;j++)for(const p of (mainS[j]||[]))near.add(p.id);
+    let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
+    if(!s||!s.every(Boolean)){
+      // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
+      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
+      const r=rng(hashStr(sp+"-day-"+d)), tie={}; for(const p of all)tie[p.id]=r();
+      const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
+      s=[]; const fams=new Set(), teams=new Set();
+      const fits=(p,lv)=>{
+        if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
+        if(fams.has(p.fam)) return false;                              // never two of a kind in one game
+        const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
+        if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?SPORT_TEAMS:SPORT_TEAMS+1)) return false;
+        const t=teamOf(p); if(tq&&t&&teams.has(t)) return false;
+        if(lv<2&&rareG(p).includes("title")&&s.some(x=>rareG(x).includes("title"))) return false;
+        if(lv<1&&lastId[p.id]!=null&&d-lastId[p.id]<30) return false;
+        if(lv<1&&lastFam[p.fam]!=null&&d-lastFam[p.fam]<2) return false;   // same kind of question not two days running
+        return true};
+      while(s.length<ROUNDS){let i=-1;for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));if(i<0)break;
+        const p=q.splice(i,1)[0];fams.add(p.fam);const t=teamOf(p);if(t)teams.add(t);s.push(p)}
+      const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
+      s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
+    }
+    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;uses[p.id]=(uses[p.id]||0)+1}
+    out=s;
+  }
+  return out}
+function sportLineupSlate(sp,k){const ids=LINEUP&&LINEUP.sports&&LINEUP.sports[sp]&&LINEUP.sports[sp].days&&LINEUP.sports[sp].days[String(k)];
+  if(!ids||ids.length!==ROUNDS)return null;const by=new Map(allPrompts().map(p=>[p.id,p]));const s=ids.map(id=>by.get(id));return s.every(Boolean)?s:null}
+function sportStreak(sp){const h=new Set(store.get(sportHistKey(sp))||[]);let d=new Date(),n=0;
+  if(!h.has(etDate(d))) d=new Date(d.getTime()-864e5);
+  while(h.has(etDate(d))){n++;d=new Date(d.getTime()-864e5)}return n}
+const sponsorHTML=sp=>{const x=SPONSOR[sp];if(!x||!x.name)return "";const n=esc(x.name);
+  return `presented by ${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">${n}</a>`:`<b>${n}</b>`}`};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ================= SCENE ================= */
@@ -1469,14 +1542,18 @@ async function startGame(mode,num){
   else if(mode==="daily"){const day=gameNumber()-1+SLATE_SHIFT;await fetchLineup();
     if(lineupIds(day)&&!lineupSlate(day)){try{await loadIndex()}catch(e){}}   // the lineup names a prompt this page's index doesn't have yet
     slate=lineupSlate(day)||slateFor(day)}
+  else if(isSport(mode)){const k=sportNumber()-1;await fetchLineup();
+    if(LINEUP&&LINEUP.sports&&!sportLineupSlate(mode,k)){try{await loadIndex()}catch(e){}}
+    slate=sportLineupSlate(mode,k)||sportSlateFor(mode,k,(LINEUP&&LINEUP.sports&&LINEUP.sports[mode]&&LINEUP.sports[mode].days)||null)}
   else slate = pickSlate(Math.random);
   $("loadNote").textContent="RACKING THE BALLS…";
   try{ await Promise.all(slate.slice(0,2).map(loadPrompt)); }catch(e){ $("loadNote").textContent="Couldn't load the prompts. Check your connection and tap play again."; return; }
   $("loadNote").textContent="";
   slate.slice(2).forEach(p=>loadPrompt(p).catch(()=>{}));
   // archive: G.date stays today (the day it's played), num is the old game. Never the daily board, plays or counts.
-  G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:gameNumber()};
-  curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?"ARCHIVE #"+G.num:"UNLIMITED";
+  G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber():gameNumber()};
+  curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?"ARCHIVE #"+G.num:isSport(mode)?SPORT[mode].name+" #"+G.num:"UNLIMITED";
+  {const sh=isSport(mode)?sponsorHTML(mode):"";$("qSpons").innerHTML=sh;$("qSpons").hidden=!sh}
   startRound();
 }
 async function startRound(){
@@ -1680,7 +1757,7 @@ function wireSheet(box,en,mine){
     out.innerHTML=hits.length?hits.slice(0,60).map(e=>`<span class="t" style="--tc:${TIERS[e.t].color}">${TIERS[e.t].emoji}</span> ${line(e)} <span class="t" style="--tc:${TIERS[e.t].color}">· ${TIERS[e.t].pts}</span>`).join("<br>")+(hits.length>60?`<br><span style="color:var(--faint)">${hits.length-60} more, keep typing</span>`:""):`<span style="color:var(--faint)">not on the sheet</span>`});
 }
 async function drawBox(g,crowd){
-  const slate=g.mode==="daily"?(g.slate||dailySlate(g.num)):g.mode==="archive"?g.slate||null:null;
+  const slate=g.mode==="daily"?(g.slate||dailySlate(g.num)):g.slate||null;
   $("boxScore").innerHTML=g.results.map((r,i)=>{const col=r.tier<0?"var(--brick)":TIERS[r.tier].color;
     const cnt=crowd&&r.key?(crowd.picks[i].get(r.key)||0):null;
     const line=r.key==null?"Clock expired.":cnt==null?"":`<b>${cnt.toLocaleString()}</b> other player${cnt===1?"":"s"} chose this`;
@@ -1765,15 +1842,17 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   const t=total(g.results), ft=t*FT_PER_PT;
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h);
     const gs=store.get("scorillion-games")||{};gs[g.date]={n:g.num,t:g.results.map(r=>r.tier),a:nicheOf(g.results)};store.set("scorillion-games",gs)}
-  $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?"FINAL · ARCHIVE · GAME #"+g.num:"FINAL";
+  const SP=SPORT[g.mode];
+  $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?"FINAL · ARCHIVE · GAME #"+g.num:SP?"FINAL · "+SP.name+" #"+g.num:"FINAL";
+  {const sh=SP?sponsorHTML(g.mode):"";$("endSpons").innerHTML=sh;$("endSpons").hidden=!sh}
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
-  $("shareText").textContent=`SCORILLION #${g.num}${g.mode==="archive"?" (archive)":""} 🏟️\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
+  $("shareText").textContent=`SCORILLION ${SP?SP.name+" ":""}#${g.num}${g.mode==="archive"?" (archive)":""} ${SP?SP.emo:"🏟️"}\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io`;
   window._endG=g; $("picBtn").hidden=false;
-  $("copied").textContent=""; $("logbook").innerHTML=(logStats()||"First game in the books.")+(()=>{const b=g.mode==="daily"?newBadge():null;return b?`<span class="newb">NEW BADGE: ${b[1]} ${b[2]}</span>`:""})();
+  $("copied").textContent=""; $("logbook").innerHTML=(SP?`${SP.name} STREAK <b>${sportStreak(g.mode)}</b>`:logStats()||"First game in the books.")+(()=>{const b=g.mode==="daily"?newBadge():null;return b?`<span class="newb">NEW BADGE: ${b[1]} ${b[2]}</span>`:""})();
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
-  setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?"ARCHIVE #":"GAME #")+g.num;
+  setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?"ARCHIVE #":SP?SP.name+" #":"GAME #")+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
   $("lb").hidden=true;LB.t0=performance.now();
   // g.ret = coming back to a game already finished today (TODAY'S RESULTS after a refresh or a new visit):
@@ -1786,12 +1865,20 @@ function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"
 function initLobby(){ window._tl=null; tierLines(null);
   const saved=store.get(DAILY_KEY), played=saved&&saved.date===etDate();
   $("playDaily").textContent=played?"▲ TODAY'S RESULTS ▲":"▲ PLAY BALL ▲";
-  $("gameNum").textContent="GAME #"+gameNumber()+" · STREAK "+streak(); $("pipLabel").textContent="GAME #"+gameNumber();
+  $("gameNum").textContent="GAME #"+gameNumber()+" · STREAK "+streak();
+  $("sportRow").hidden=!sportLive();
+  for(const sp in SPORT){const v=store.get(sportKey(sp));$("play"+SPORT[sp].name).textContent=v&&v.date===etDate()?SPORT[sp].name+" RESULTS":"PLAY "+SPORT[sp].name} $("pipLabel").textContent="GAME #"+gameNumber();
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
 $("howBtn").onclick=()=>{location.href="about.html#how-to-play"};
 $("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate())renderEnd({mode:"daily",num:s.num,date:s.date,results:s.results,ret:true});else startGame("daily")};
 $("lobbyBtn").onclick=initLobby; 
+// PLAY NFL / PLAY NBA: today's sport game, or its results if already played today
+function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
+    renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else startGame(sp)}
+for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>playSport(sp);
+  $("m"+SPORT[sp].name).hidden=!sportLive();
+  $("m"+SPORT[sp].name).onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
@@ -1998,7 +2085,7 @@ $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
-$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
+$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
 // count share taps for the dashboard (anonymous id, day, nothing else). Fire and forget.
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -2008,7 +2095,7 @@ function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)r
 async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;if(g.mode==="daily")logShare();
   const done=m=>{$("copied").textContent=m},t=total(g.results);
   const cv=document.createElement("canvas");await ShareCard.ready();
-  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:g.mode==="archive"?`game #${g.num} · archive`:"practice",total:t,rank:rankOf(t).toLowerCase(),
+  ShareCard.draw(cv,{label:g.mode==="daily"?`game #${g.num}`:g.mode==="archive"?`game #${g.num} · archive`:SPORT[g.mode]?`${g.mode} #${g.num}`:"practice",total:t,rank:rankOf(t).toLowerCase(),
     results:g.results.map(r=>({tier:r.tier,pts:r.pts,e:emojiOf(r)})),height:`${(t*FT_PER_PT).toLocaleString()} ft up`,
     tierNames:TIERS.map(x=>x.name.toLowerCase()),foot:streak()>0?`streak ${streak()}`:"@scorillion"},"story");
   const name=`scorillion-${g.num||"game"}.png`;
@@ -2185,6 +2272,7 @@ if(APP.native){
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
 loadIndex().then(()=>{$("loadNote").textContent="";
+  {const h=location.hash.slice(1);if(SPORT[h]&&sportLive()){history.replaceState(null,"",location.pathname+location.search);playSport(h)}}   // scorillion.io/#nfl, /#nba (links for sponsors)
   // Sarah, Dec 12: a return visit lands on the normal home page with "TODAY'S RESULTS" (opening straight to the score was confusing)
   if(ARCH_SHOWN&&!$("lobby").hidden&&!pageNow())ARCH.fl("btn_seen_home");if(ARCH_SHOWN)ARCH.watchBtns();   // home view for the button copy test
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})

@@ -218,7 +218,7 @@ body.in-end #altPlate{visibility:hidden}
 .sitefoot a{color:#4f5a7a;text-decoration:none;margin:0 7px}.sitefoot a:hover{color:var(--dim)}
 .sitefoot small{display:block;font-size:12px;letter-spacing:.1em;opacity:.85}.sitefoot small a{margin:0}
 #lobbyFoot{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:7px 12px calc(env(safe-area-inset-bottom,0px) + 7px);background:rgba(3,5,12,.94);border-top:1px solid #121a2e}
-#lobbyFoot small{display:inline;margin-left:6px}
+#lobbyFoot small{display:inline;margin-left:6px;white-space:nowrap}
 #end .sitefoot{margin-top:26px}
 /* home screen: hide the in-game ALTITUDE / SCORE plates and pips (0 ft / 0 before you play, and GAME # already shows under PLAY BALL) */
 body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
@@ -517,9 +517,12 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 </div>
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
-  <button id="mHome">HOME</button>
+  <!-- Sarah, Dec 13: lighter menu. HOME (results has its own HOME button, pages have ✕) and BOX SCORE (now in the footer) are off it -->
+  <button id="mHome" hidden>HOME</button>
+  <button id="mNFL" hidden>PLAY NFL</button>
+  <button id="mNBA" hidden>PLAY NBA</button>
   <button id="mArch" hidden>PLAY PAST GAMES</button>
-  <button id="mBox">BOX SCORE</button>
+  <button id="mBox" hidden>BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mMe">MY SCORILLION</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
@@ -618,7 +621,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="toggle" id="howBtn">► HOW TO PLAY</button>
     </div>
   </div>
-  <footer class="sitefoot" id="lobbyFoot"><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION</small></footer>
+  <footer class="sitefoot" id="lobbyFoot"><a href="box.html">BOX SCORE</a><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION</small></footer>
 </section>
 
 <!-- GAME -->
@@ -1841,7 +1844,9 @@ $("lobbyBtn").onclick=initLobby;
 // PLAY NFL / PLAY NBA: today's sport game, or its results if already played today
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
     renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else startGame(sp)}
-for(const sp in SPORT)$("play"+SPORT[sp].name).onclick=()=>playSport(sp);
+for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>playSport(sp);
+  $("m"+SPORT[sp].name).hidden=!sportLive();
+  $("m"+SPORT[sp].name).onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});

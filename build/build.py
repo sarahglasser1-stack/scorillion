@@ -934,6 +934,7 @@ if NB:
             for e in c.e.values():
                 for n in [e[0]] + e[2:]: hfame[key(n)] = min(hfame.get(key(n), 9), e[1])
     hrows = {}
+    hspans = collections.defaultdict(list)  # name -> every (lg, frm, to) row: namesakes (Patrick Ewing / Jr.) must not overwrite each other's years
     for lg, blob in (('nba', NB['pi']), ('wnba', NB['w'])):
         for line in blob.split('\n'):
             f = line.split('|')
@@ -944,6 +945,7 @@ if NB:
             try: yrs = int(f[10] or 0) - int(f[9] or 0) + 1
             except: yrs = 1
             hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9], to=f[10])
+            hspans[n].append((lg, f[9], f[10]))
     def htier(n):
         k = key(n); t = min(hfame.get(k, 9), hfame.get(fl_key(n), 9))
         r = hrows.get(n)

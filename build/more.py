@@ -60,14 +60,18 @@ def add(g):
         cat('h_15yr', 'Lifers', 'Name an NBA or WNBA player who played 15+ seasons.', 'Seasons in the league, any teams, any era.',
             [(n, htier(n)) for n, r in hrows.items() if r['yrs'] >= 15], fam='l_hoops')
         dec = collections.defaultdict(set)
-        for n, r in hrows.items():
-            if r['lg'] == 'nba' and str(r['frm']).isdigit() and int(r['frm']) >= 1970: dec[str(r['frm'])[:3] + '0s'].add(n)
+        hsp = g.get('hspans') or {n: [(r['lg'], r['frm'], r.get('to', r['frm']))] for n, r in hrows.items()}
+        for n, rs in hsp.items():
+            for lg_, a, _b in rs:
+                if lg_ == 'nba' and str(a).isdigit() and int(a) >= 1970: dec[str(a)[:3] + '0s'].add(n)
         # Sarah, Dec 9: say "played", not "debuted": anyone with a season (by start year) in the decade; the prompt set stays as it was
-        for n, r in hrows.items():
-            a, b = str(r['frm']), str(r.get('to', r['frm']))
-            if r['lg'] == 'nba' and a.isdigit() and b.isdigit():
-                for y in range(int(a), int(b) + 1):
-                    if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(n)
+        # every row of a shared name counts (Patrick Ewing 1985-2001 and Patrick Ewing Jr. 2010)
+        for n, rs in hsp.items():
+            for lg_, a, b in rs:
+                a, b = str(a), str(b)
+                if lg_ == 'nba' and a.isdigit() and b.isdigit():
+                    for y in range(int(a), int(b) + 1):
+                        if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(n)
         FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who played in the {v}.', hint='Any season that started in that decade.',
                          people=g['hpeople'] | {n: htier(n) for s in dec.values() for n in s}, variants=dec, known=5))
 

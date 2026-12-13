@@ -1164,6 +1164,15 @@ async function staleBuild(){if(BUILD.length<12||APP.native)return false;
     if(!/^[0-9a-f]{40}$/.test(v)||v===BUILD||sessionStorage.getItem("scorillion_rl")===v)return false;
     sessionStorage.setItem("scorillion_rl",v);const u=new URL(location.href);u.searchParams.set("v",v.slice(0,7));location.replace(u.href);return true}catch(e){return false}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||$("lobby").hidden)return;if(staleDay())location.reload();else staleBuild()});
+// Lineup (Sarah, Dec 13): data/lineup.json, written by every deploy (build/lineup.js in pages.yml), is the ONLY source of a day's
+// 7 prompts. A daily game fetches it fresh before round 1 and plays exactly those ids, so a page running old code or a saved copy
+// still gets the right questions. Days already played (and tomorrow after 9 PM ET) are pinned there and can't change.
+let LINEUP=null;
+async function fetchLineup(){try{const l=await Promise.race([getJSON("data/lineup.json?t="+Date.now()),new Promise(r=>setTimeout(()=>r(null),6000))]);
+  if(l&&l.days)LINEUP=l}catch(e){}return LINEUP}
+function lineupIds(day){const ids=LINEUP&&LINEUP.days&&LINEUP.days[String(day)];return ids&&ids.length===ROUNDS?ids:null}
+function lineupSlate(day){const ids=lineupIds(day);if(!ids)return null;const by=new Map(allPrompts().map(p=>[p.id,p]));const s=ids.map(id=>by.get(id));return s.every(Boolean)?s:null}
+const dailySlate=n=>lineupSlate(n-1+SLATE_SHIFT)||slateFor(n-1+SLATE_SHIFT);
 const gameNumber=()=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-Date.parse(LAUNCH+"T00:00:00Z"))/864e5)+1);
 function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1421,7 +1430,10 @@ async function startGame(mode,num){
   if((mode==="daily"||mode==="archive")&&await staleBuild())return;
   let slate;
   if(mode==="archive"){try{slate=await ARCH.slate(num)}catch(e){slate=null}if(!slate){$("loadNote").textContent="Couldn't load that game. Check your connection and try again.";return}}
-  else slate = mode==="daily" ? slateFor(gameNumber()-1+SLATE_SHIFT) : pickSlate(Math.random);
+  else if(mode==="daily"){const day=gameNumber()-1+SLATE_SHIFT;await fetchLineup();
+    if(lineupIds(day)&&!lineupSlate(day)){try{await loadIndex()}catch(e){}}   // the lineup names a prompt this page's index doesn't have yet
+    slate=lineupSlate(day)||slateFor(day)}
+  else slate = pickSlate(Math.random);
   $("loadNote").textContent="RACKING THE BALLS…";
   try{ await Promise.all(slate.slice(0,2).map(loadPrompt)); }catch(e){ $("loadNote").textContent="Couldn't load the prompts. Check your connection and tap play again."; return; }
   $("loadNote").textContent="";
@@ -1632,7 +1644,7 @@ function wireSheet(box,en,mine){
     out.innerHTML=hits.length?hits.slice(0,60).map(e=>`<span class="t" style="--tc:${TIERS[e.t].color}">${TIERS[e.t].emoji}</span> ${line(e)} <span class="t" style="--tc:${TIERS[e.t].color}">· ${TIERS[e.t].pts}</span>`).join("<br>")+(hits.length>60?`<br><span style="color:var(--faint)">${hits.length-60} more, keep typing</span>`:""):`<span style="color:var(--faint)">not on the sheet</span>`});
 }
 async function drawBox(g,crowd){
-  const slate=g.mode==="daily"?slateFor(g.num-1+SLATE_SHIFT):g.mode==="archive"?g.slate||null:null;
+  const slate=g.mode==="daily"?(g.slate||dailySlate(g.num)):g.mode==="archive"?g.slate||null:null;
   $("boxScore").innerHTML=g.results.map((r,i)=>{const col=r.tier<0?"var(--brick)":TIERS[r.tier].color;
     const cnt=crowd&&r.key?(crowd.picks[i].get(r.key)||0):null;
     const line=r.key==null?"Clock expired.":cnt==null?"":`<b>${cnt.toLocaleString()}</b> other player${cnt===1?"":"s"} chose this`;
@@ -1859,7 +1871,7 @@ const ARCH={st:null,
       this.st={paid:true,free:true,days:Object.entries(a.days||{}).map(([n,ids])=>({num:+n,ids}))}}catch(e){this.st={paid:true,free:true,days:[]}}}
     if(!this.st){const t=window.__archTok;window.__archTok=null;try{await this.ask(t)}catch(e){return null}}return this.st},
   ids(n){const d=this.st&&(this.st.days||[]).find(x=>x.num===n);if(d&&d.ids&&d.ids.length===ROUNDS)return d.ids;
-    return this.st&&this.st.free&&n>=1&&n<gameNumber()?slateFor(n-1+SLATE_SHIFT).map(p=>p.id):null},
+    return this.st&&this.st.free&&n>=1&&n<gameNumber()?(lineupIds(n-1+SLATE_SHIFT)||slateFor(n-1+SLATE_SHIFT).map(p=>p.id)):null},
   async slate(n){await this.load();const ids=this.ids(n);if(!ids||!(n>=1&&n<gameNumber()))return null;
     const by=new Map(allPrompts().map(p=>[p.id,p]));const s=ids.map(id=>by.get(id));return s.every(Boolean)?s:null},
   results(){return store.get("scorillion-archive-res")||{}},
@@ -1898,7 +1910,7 @@ const ARCH={st:null,
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}
-    const today=gameNumber(),now=new Set(slateFor(today-1+SLATE_SHIFT).map(p=>p.id)),daily=store.get("scorillion-scores")||{},mine=this.results();
+    const today=gameNumber(),now=new Set(dailySlate(today).map(p=>p.id)),daily=store.get("scorillion-scores")||{},mine=this.results();
     const day=n=>new Date(Date.parse(LAUNCH+"T12:00:00Z")+(n-1)*864e5),fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase().replace(",","");
     const rows=[];for(let n=today-1;n>=1;n--){const d=day(n),iso=d.toISOString().slice(0,10),a=mine[n],ds=daily[iso],ids=this.ids(n);
       if(!ids){rows.push(`<li><button data-n="${n}" class="paywall"><span class="g">GAME ${n}</span><span class="dt">${fmt(d)}</span><span class="sc">UNLOCK</span></button></li>`);continue}

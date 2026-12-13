@@ -12,10 +12,13 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 <!-- Google AdSense (pub-2286962100888578). Plain tag so Google's crawler can verify the site; the app build strips it (app/scripts/copy-web.mjs). No auto ads unless turned on in AdSense. -->
 <meta name="google-adsense-account" content="ca-pub-2286962100888578">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2286962100888578" crossorigin="anonymous"></script>
-<title>Scorillion · play ball</title>
+<title>scorillion · free daily sports trivia game</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%90%3C/text%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="how well do you know ball?">
+<meta name="description" content="7 sports prompts a day: nfl, nba, college football, mlb and more. 25 seconds each. the rarer your answer, the higher you climb. free, no login.">
+<link rel="canonical" href="https://scorillion.io/">
+<!-- Google search (Sarah, Dec 13): site name + what the game is. Search engines only; nothing on screen. -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"scorillion","alternateName":["Scorillion","scorillion.io"],"url":"https://scorillion.io/"},{"@type":"VideoGame","name":"scorillion","url":"https://scorillion.io/","description":"a free daily sports trivia game. 7 prompts a day across the NFL, NBA, college football, MLB and more, 25 seconds each, and the rarer your answer, the higher you score.","genre":["Trivia","Sports"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://www.instagram.com/scorillion/"]}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="scorillion">
 <meta property="og:title" content="scorillion">
@@ -621,7 +624,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
       <button class="toggle" id="howBtn">► HOW TO PLAY</button>
     </div>
   </div>
-  <footer class="sitefoot" id="lobbyFoot"><a href="box.html">BOX SCORE</a><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION</small></footer>
+  <footer class="sitefoot" id="lobbyFoot"><a href="box.html">BOX SCORE</a><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION · <a href="games/">PAST ANSWERS</a></small></footer>
 </section>
 
 <!-- GAME -->
@@ -778,6 +781,22 @@ const rareG=p=>{if(!p)return [];const id=p.kind==="fam"?p.fam:p.id, g=[];
   if(/^(club_alltime|epl_alltime|epl_team|wc_team|pl_city)$/.test(id))g.push("club");
   if(/^wc(_|$)/.test(id))g.push("club");   // World Cup questions count as soccer-team questions (Dec 11)
   return g};
+// Sarah, Dec 13 (from day 21): fewer draft/position questions, no two of the same kind back to back, and a fun NBA/NFL one each game.
+// nar(): the "kind" of a question. One draft, one position, one age and one name question per game at most,
+// and the play order never puts two of the same kind (or sport) in a row. fun(): name games, journeymen, size (NBA/NFL only).
+const NAR_FROM=21;
+const nar=p=>{if(!p)return null;const id=p.kind==="fam"?p.fam:p.id;
+  if(/(^n_draft21$|_u25$|^(hn|wn|n)_30$|^b_35$|_age\d|^b_teen$)/.test(id))return "age";
+  if(/(draft|_class$|_r1|r1pos|top5|_r[234]$|undr|_late$|_no1$|_pk\d|drdec|^h_r1$|^h_r2$)/.test(id))return "draft";
+  if(/(pos|_side_|^n_(te|lb|db|dl|saf|ol)$|^nfl_(wr|rb|def|st|ol)$|^qb$|^k_(c|lw|rw|d|g)$|^nhl_fwd$)/.test(id))return "position";
+  if(/(_pres$|_color$|_allit$|^hn_jr$|_initials$|_hyph$|_apos$|^ini_)/.test(id))return "name";
+  if(/(_team$|_alltime$|^city|^conf_|^nba_conf$|^nfl_div$|_college$|^pl_city$)/.test(id))return "team";
+  if(/(champ|ring|^n_sb|sbteam|_finals$|mlb_ws|bowlwin|bowl10|_hof$|hof$|_mvp|_roy$|_as$|_asg$|allnba|alldef)/.test(id))return "honors";
+  if(/^(h|hn|wn|w|f|b|k|s)_/.test(id))return "stat";
+  return null};
+const NAR_ONE=new Set(["draft","position","age","name"]);
+const FUN=new Set(["hn_pres","hn_color","hn_allit","hn_jr","hn_initials","h_fr7","n_pres","n_color","n_allit","n_hyph","n_apos","n_initials","n_6fr","n_short","n_h80","n_w340","n_w180"]);
+const fun=p=>FUN.has(p.id)||(p.kind==="fam"&&/^ini_(nba|nfl)$/.test(p.fam));
 // Sarah (Dec 7): a broad prompt never comes back as-is; after 4+ weeks it returns as a slight variation (vr) of itself.
 // Parent <-> variation sit VAR_GAP days apart, two variations of the same parent LADDER_GAP apart.
 const VAR_GAP=28;
@@ -1274,6 +1293,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(d>=RARE_FROM&&lv<3&&rareG(p).some(g=>prevRare.has(g))) return false;
       if(d>=RARE_FROM&&lv<3&&(uses[p.id]||0)>minUse) return false;   // ...but never by bringing back a prompt that already played   // no Olympics / titles / soccer-team prompts on back-to-back days
       if(fams.has(grp(p))||fams.has(p.fam)) return false;            // never two of a kind in one game
+      if(d>=NAR_FROM&&lv<3&&NAR_ONE.has(nar(p))&&s.some(x=>nar(x)===nar(p))) return false;   // one draft / position / age / name question a game
       const team=x=>x.kind==="fam"&&/(_team|draftteam)$/.test(x.fam);
       if(team(p)&&lv<3&&s.some(team)) return false;                  // "played for the X" is hard: one per game
       const roster=x=>x.kind==="fam"&&/(_team|_alltime|draftteam)$/.test(x.fam);
@@ -1282,6 +1302,10 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
+    if(d>=NAR_FROM){   // a fun NBA/NFL question leads the picks, if one is still unplayed (never a repeat for it)
+      let i=-1; for(let lv=0;lv<3&&i<0;lv++)i=q.findIndex(p=>fun(p)&&!uses[p.id]&&fits(p,lv));
+      if(i>=0){const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p)}
+    }
     while(s.length<ROUNDS){
       let i=-1;
       for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
@@ -1289,22 +1313,24 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p);
     }
     for(const p of s){lastId[p.id]=d;lastGrp[grp(p)]=d;lastVr[grp(p)]=p.vr?1:0;uses[p.id]=(uses[p.id]||0)+1}
-    for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{})){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
+    for(const id of Object.values((SLATE_EDIT[d]||{}).swap||{}).concat((SLATE_EDIT[d]||{}).pin||[])){lastId[id]=d;uses[id]=(uses[id]||0)+1}   // a prompt swapped in by hand counts as played that day
     {const sw=(SLATE_EDIT[d]||{}).swap||{};prevRare=new Set(s.map(p=>sw[p.id]?byId[sw[p.id]]:p).flatMap(rareG))}
     // easiest first, hardest last, still never the same sport twice in a row
     const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const byW=s.slice().sort((a,b)=>W(b)-W(a)), rest=d>=ORDER2_FROM&&byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW, ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
     const dfs=()=>{if(!rest.length)return true;const last=ord.length?ord[ord.length-1].s:null;
-      for(let i=0;i<rest.length;i++){if(rest[i].s===last)continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
+      const lastN=d>=NAR_FROM&&ord.length?nar(ord[ord.length-1]):null;
+      for(let i=0;i<rest.length;i++){if(rest[i].s===last||(lastN&&nar(rest[i])===lastN))continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
     out=ord; if(coll)coll[d]=editSlate(ord,d,every);
   }
   return editSlate(out,day,every);
 }
 // Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
-// swap: {played id: id shown instead}; order: the day's ids in play order (after swaps).
+// swap: {played id: id shown instead}; pin: [ids that must be in the day]; order: the day's ids in play order (after swaps).
 // Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
-const draftCut=(p,d)=>d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
+// Sarah, Dec 13: no single-season "played in <year>" prompts; decades only ("2000s (2000-2009)"). Days 11-20 swap theirs by hand below
+const draftCut=(p,d)=>(d>=21&&p.kind==="fam"&&p.fam==="mlbyr_season")||d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 // Sarah, Dec 10: no more "played for both" pairs, and NBA and WNBA are separate (their own NBA-only / WNBA-only prompts) from day 21
 const COMBO=new Set(["h_p40","h_p50","h_p35","h_td","h_r20","h_a15","h_t8","h_b7","h_pr2020","h_s6","h_p30r15","h_a12","h_t7","h_15yr","l_hoops"]);
 const pairCut=(p,d)=>d>=21&&(p.kind==="fam"?/_pair$/.test(p.fam)||p.fam==="hoops_college":COMBO.has(p.id));
@@ -1316,20 +1342,26 @@ const SLATE_EDIT={
   8:{swap:{"oly_sport:boxing":"oly_ball","h_s6":"hn_s6","epl_decade:2010s":"cfb_bowlwin","nfl_posdec:wide receiver who debuted in the 2020s":"n_short","nfl_draftteam:Cowboys":"nfl_draftteam:Chargers","mlbyr_season:2025":"sal_nba"}},   // Dec 11 (Sarah, cards): ball-sport Olympians for never-medaled (saved for later), bowl winners for the PL decade   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle","nfl_college:Tennessee":"nfl_posdec:wide receiver who debuted in the 2020s","wsoccer":"h_undr"},order:["n_top5","nba_decade:1980s","b_d40","nfl_posdec:wide receiver who debuted in the 2020s","wnba","conf_nhle","h_undr"]},   // Dec 12 (Sarah): top-5 picks first, WRs before MLB, undrafted last   // Dec 11 (Sarah): height question moved up to Dec 12, its WRs here
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad50","mlbyr_season:2002":"hn_blue5"}},   // Sarah, Dec 13: stadiums down to 50,000+, a fun blue-bloods question instead of one exact MLB year   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
-  11:{swap:{"nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","nfl_college:Florida","hn_t7","mlbyr_season:2021","nhl_alltime:Chicago Blackhawks","n_saf"]},
+  11:{swap:{"mlbyr_season:2021":"mlb_pos:catcher","nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","nfl_college:Florida","hn_t7","mlb_pos:catcher","nhl_alltime:Chicago Blackhawks","n_saf"]},
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)"}},   // Sarah, Dec 10: no "both" pairs
   13:{swap:{"h_pr2020":"hn_pr2020","wc_team:France":"n_color"}},   // Dec 11: World Cup questions spread out (no two days running)
-  14:{swap:{"nfl_class:2010":"nfl_div:NFC East"}},
-  15:{swap:{"wc_ko":"b_hof","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
-  16:{swap:{"oly_sport:athletics":"f1_pod"}},   // Dec 11: athletics repeated Dec 10's track and field, and Dec 19 is Olympic too
+  14:{swap:{"mlbyr_season:2004":"b_c1500k","nfl_class:2010":"nfl_div:NFC East"}},
+  15:{swap:{"mlbyr_season:2003":"mlb_roy","wc_ko":"b_hof","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
+  16:{swap:{"oly_sport:athletics":"f1_pod","nfl_class:2002":"n_cfp26"}},   // Sarah, Dec 13: a College Football Playoff question on the first-round weekend (Dec 20)   // Dec 11: athletics repeated Dec 10's track and field, and Dec 19 is Olympic too
   17:{swap:{"h_15yr":"hn_15yr","nfl_college:Alabama":"nfl_college:Tennessee","epl_alltime:Liverpool":"mlb_hr"}},
   18:{swap:{"epl_team:Arsenal":"s_clubs4"}},   // Dec 11: no soccer-team prompts on back-to-back days (Liverpool Dec 21, Spain Dec 23)
   19:{swap:{"h_t8":"hn_t8","brands":"oly_sport:gymnastics"}},
   20:{swap:{"h_p35":"hn_p35","h_p30r15":"hn_p30r15"}},
+  99:{pin:["c_mmwin"]},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
+  104:{pin:["c_mm_no16"]},   // March Madness first round (Thu Mar 18, 2027)
+  112:{pin:["c_mm_s16"]},    // Sweet 16 weekend (Fri Mar 26)
+  114:{pin:["c_mm_e8"]},     // Elite Eight weekend (Sun Mar 28)
 };
-function editSlate(s,day,every){const E=SLATE_EDIT[day]; if(!E) return s;
+function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   const byId=id=>every.find(p=>p.id===id);
   let o=s.map(p=>{const n=E.swap&&E.swap[p.id]&&byId(E.swap[p.id]);return n||p});
+  // pin: put these ids in the day no matter how the rotation shifts, in place of a same-sport prompt (else the last one)
+  for(const id of E.pin||[]){const n=byId(id);if(!n||o.some(p=>p.id===id))continue;let i=o.findIndex(p=>p.s===n.s);if(i<0)i=o.length-1;o[i]=n}
   if(E.order){const r=E.order.map(id=>o.find(p=>p.id===id)); if(r.every(Boolean)&&r.length===o.length) o=r}
   return o}
 /* ================= NFL-ONLY / NBA-ONLY GAMES (Sarah, Dec 13) =================

@@ -767,6 +767,22 @@ const rareG=p=>{if(!p)return [];const id=p.kind==="fam"?p.fam:p.id, g=[];
   if(/^(club_alltime|epl_alltime|epl_team|wc_team|pl_city)$/.test(id))g.push("club");
   if(/^wc(_|$)/.test(id))g.push("club");   // World Cup questions count as soccer-team questions (Dec 11)
   return g};
+// Sarah, Dec 13 (from day 21): fewer draft/position questions, no two of the same kind back to back, and a fun NBA/NFL one each game.
+// nar(): the "kind" of a question. One draft, one position, one age and one name question per game at most,
+// and the play order never puts two of the same kind (or sport) in a row. fun(): name games, journeymen, size (NBA/NFL only).
+const NAR_FROM=21;
+const nar=p=>{if(!p)return null;const id=p.kind==="fam"?p.fam:p.id;
+  if(/(^n_draft21$|_u25$|^(hn|wn|n)_30$|^b_35$|_age\d|^b_teen$)/.test(id))return "age";
+  if(/(draft|_class$|_r1|r1pos|top5|_r[234]$|undr|_late$|_no1$|_pk\d|drdec|^h_r1$|^h_r2$)/.test(id))return "draft";
+  if(/(pos|_side_|^n_(te|lb|db|dl|saf|ol)$|^nfl_(wr|rb|def|st|ol)$|^qb$|^k_(c|lw|rw|d|g)$|^nhl_fwd$)/.test(id))return "position";
+  if(/(_pres$|_color$|_allit$|^hn_jr$|_initials$|_hyph$|_apos$|^ini_)/.test(id))return "name";
+  if(/(_team$|_alltime$|^city|^conf_|^nba_conf$|^nfl_div$|_college$|^pl_city$)/.test(id))return "team";
+  if(/(champ|ring|^n_sb|sbteam|_finals$|mlb_ws|bowlwin|bowl10|_hof$|hof$|_mvp|_roy$|_as$|_asg$|allnba|alldef)/.test(id))return "honors";
+  if(/^(h|hn|wn|w|f|b|k|s)_/.test(id))return "stat";
+  return null};
+const NAR_ONE=new Set(["draft","position","age","name"]);
+const FUN=new Set(["hn_pres","hn_color","hn_allit","hn_jr","hn_initials","h_fr7","n_pres","n_color","n_allit","n_hyph","n_apos","n_initials","n_6fr","n_short","n_h80","n_w340","n_w180"]);
+const fun=p=>FUN.has(p.id)||(p.kind==="fam"&&/^ini_(nba|nfl)$/.test(p.fam));
 // Sarah (Dec 7): a broad prompt never comes back as-is; after 4+ weeks it returns as a slight variation (vr) of itself.
 // Parent <-> variation sit VAR_GAP days apart, two variations of the same parent LADDER_GAP apart.
 const VAR_GAP=28;
@@ -1250,6 +1266,7 @@ function slateFor(day){
       if(d>=RARE_FROM&&lv<3&&rareG(p).some(g=>prevRare.has(g))) return false;
       if(d>=RARE_FROM&&lv<3&&(uses[p.id]||0)>minUse) return false;   // ...but never by bringing back a prompt that already played   // no Olympics / titles / soccer-team prompts on back-to-back days
       if(fams.has(grp(p))||fams.has(p.fam)) return false;            // never two of a kind in one game
+      if(d>=NAR_FROM&&lv<3&&NAR_ONE.has(nar(p))&&s.some(x=>nar(x)===nar(p))) return false;   // one draft / position / age / name question a game
       const team=x=>x.kind==="fam"&&/(_team|draftteam)$/.test(x.fam);
       if(team(p)&&lv<3&&s.some(team)) return false;                  // "played for the X" is hard: one per game
       const roster=x=>x.kind==="fam"&&/(_team|_alltime|draftteam)$/.test(x.fam);
@@ -1258,6 +1275,10 @@ function slateFor(day){
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
+    if(d>=NAR_FROM){   // a fun NBA/NFL question leads the picks, if one is still unplayed (never a repeat for it)
+      let i=-1; for(let lv=0;lv<3&&i<0;lv++)i=q.findIndex(p=>fun(p)&&!uses[p.id]&&fits(p,lv));
+      if(i>=0){const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p)}
+    }
     while(s.length<ROUNDS){
       let i=-1;
       for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
@@ -1271,7 +1292,8 @@ function slateFor(day){
     const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(BIG.has(p.s)||p.s==="mixed"?1:p.s==="niche"?.3:p.s==="motor"?.4:.6)*(p.kind==="fam"?.6:1);const byW=s.slice().sort((a,b)=>W(b)-W(a)), rest=d>=ORDER2_FROM&&byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW, ord=[];
     // depth-first: easiest available first, backtrack if it would force two of the same sport in a row
     const dfs=()=>{if(!rest.length)return true;const last=ord.length?ord[ord.length-1].s:null;
-      for(let i=0;i<rest.length;i++){if(rest[i].s===last)continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
+      const lastN=d>=NAR_FROM&&ord.length?nar(ord[ord.length-1]):null;
+      for(let i=0;i<rest.length;i++){if(rest[i].s===last||(lastN&&nar(rest[i])===lastN))continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
     out=ord;
   }

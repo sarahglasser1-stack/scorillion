@@ -31,7 +31,10 @@ srv.listen(0, async () => {
   const now = etNow(), today = Math.round((Date.parse(now.date + 'T00:00:00Z') - Date.parse(launch + 'T00:00:00Z')) / 864e5);
   const last = today + AHEAD;
   const computed = await p.evaluate(async n => { await loadIndex(); const o = []; for (let d = 0; d <= n; d++) o.push(slateFor(d).map(x => x.id)); return o }, last);
-  await b.close(); srv.close();
+  // NFL-only / NBA-only games (Sarah, Dec 13): same lock rule, by each game's own day number (0 = SPORT_LAUNCH)
+  const liveSports = (() => { try { return JSON.parse(fs.readFileSync(process.argv[2] || '', 'utf8')).sports || {} } catch (e) { return {} } })();
+  const sportInfo = await p.evaluate(() => ({ off: SPORT_OFF, launch: SPORT_LAUNCH, list: Object.keys(SPORT) }));
+  await b.close();
 
   const frozenUpTo = now.hour >= CUTOFF_HOUR ? today + 1 : today;
   const days = {}; let held = 0, problems = [];
@@ -47,7 +50,22 @@ srv.listen(0, async () => {
     } else days[k] = c;
   }
   if (problems.length) { console.error('::error::' + problems.join('; ')); process.exit(1) }
-  const out = { v: 1, launch, made: new Date().toISOString(), locked_through: frozenUpTo, days };
-  fs.writeFileSync(path.join(root, 'data', 'lineup.json'), JSON.stringify(out));
+  const sports = {};
+  for (const sp of sportInfo.list) {
+    const sLast = last - sportInfo.off, sFrozen = frozenUpTo - sportInfo.off, liveDays = (liveSports[sp] && liveSports[sp].days) || {};
+    if (sLast < 0) continue;
+    const pinned = {};
+    for (const [k, ids] of Object.entries(liveDays)) if (+k <= sFrozen && !override && ids.length === 7) pinned[k] = ids;
+    const b2 = await chromium.launch(); const p2 = await b2.newPage(); await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+    await p2.goto(`http://127.0.0.1:${srv.address().port}/`);
+    const sd = await p2.evaluate(async ([sp, n, pin, mainDays]) => { await loadIndex(); LINEUP = { days: mainDays }; const o = {}, pm = Object.assign({}, pin);
+      for (let k = 0; k <= n; k++) { const ids = sportSlateFor(sp, k, pm).map(x => x.id); pm[k] = ids; o[k] = ids } return o }, [sp, sLast, pinned, days]);
+    await b2.close();
+    for (const [k, ids] of Object.entries(sd)) if (ids.length !== 7) problems.push(`${sp} day ${k} has ${ids.length} prompts`);
+    sports[sp] = { launch: sportInfo.launch, locked_through: sFrozen, days: sd };
+  }
+  if (problems.length) { console.error('::error::' + problems.join('; ')); process.exit(1) }
+  const out = { v: 1, launch, made: new Date().toISOString(), locked_through: frozenUpTo, days, sports };
+  fs.writeFileSync(path.join(root, 'data', 'lineup.json'), JSON.stringify(out)); srv.close();
   console.log(`wrote lineup.json: days 0-${last}, locked through day ${frozenUpTo} (ET ${now.date} ${now.hour}:00), ${held} change(s) held back`);
 });

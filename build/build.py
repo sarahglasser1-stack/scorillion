@@ -900,6 +900,33 @@ for c in CATS:
 
 # ---------- NBA.com official data: NBA + WNBA together ----------
 NB = json.load(open(D + 'nba.json')) if os.path.exists(D + 'nba.json') else None
+# NBA single-game feats: nba.json 'stat' (NBA.com, 1983-84 on) was off by one on several feats (Dec 12: Shaq "6 steals",
+# career high 5). The NBA lists now come from real box scores, 1983-84 on: data/nba_feats_espn.json (build/espn_nba_feats.py:
+# ESPN from 1993-94, NBA.com before). NBA_PRE94 (off): also keep old nba.json names from careers that began before 1993-94.
+NBA_PRE94 = False
+ESPN_NBA_NAME = {'Armon Gilliam': 'Armen Gilliam', 'Charles Daniel Smith': 'Charles Smith', 'Danny Schayes': 'Dan Schayes',
+                 'Eddie A. Johnson': 'Eddie Johnson', 'Enes Freedom': 'Enes Kanter Freedom', 'Fat Lever': 'Lafayette Lever',
+                 'Isaac Austin': 'Ike Austin', 'John Hotrod Williams': 'John Williams', 'Larry D. Johnson': 'Larry Johnson',
+                 'Mark G. Davis': 'Mark Davis', 'Ronald Murray': 'Flip Murray', 'Steve Smith': 'Steven Smith', 'Tyrone Bogues': 'Muggsy Bogues'}
+if NB and os.path.exists(D + 'nba_feats_espn.json'):
+    _EF = json.load(open(D + 'nba_feats_espn.json', encoding='utf-8'))
+    _frm, _nm = {}, {}
+    for _l in NB['pi'].split('\n'):
+        _f = _l.split('|')
+        if len(_f) > 10:
+            _n = (_f[0] + ' ' + _f[1]).strip(); _nm.setdefault(key(_n), set()).add(_n)
+            _frm[key(_n)] = min(_frm.get(key(_n), 9999), int(_f[9]) if _f[9].isdigit() else 0)
+    for _sid, _names in _EF.items():
+        if _sid.startswith('_') or _sid + '_00' not in NB['stat']: continue
+        _new = []
+        for _n in _names:
+            _n = ESPN_NBA_NAME.get(_n, _n)
+            if len(_nm.get(key(_n), ())) == 1: _n = next(iter(_nm[key(_n)]))   # NBA.com spelling (Dončić), only when unambiguous (not Gary Payton / II)
+            if _n not in _new: _new.append(_n)
+        _nk = {key(x) for x in _new}
+        _old = [x for x in NB['stat'][_sid + '_00'].split(';') if x]
+        _pre = [x for x in _old if key(x) not in _nk and _frm.get(key(x), 0) < 1993] if NBA_PRE94 else []
+        NB['stat'][_sid + '_00'] = ';'.join(_new + _pre)
 if NB:
     hfame = {}
     for c in CATS:

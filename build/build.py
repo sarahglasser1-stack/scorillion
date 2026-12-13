@@ -273,6 +273,9 @@ for c in CATS:
             if n and not n.endswith('?'): c.add(n, 1 if key(n) in starfame and starfame[key(n)] <= 1 else 2)
     if c.id == 'nfl_ol':
         for n in pre['nfl_ol'].split(';')[:4]: c.add(n.strip(), 1)
+    # kickers/punters listed K or P on nflverse seasonal rosters 1920-1973 (Sarah, Dec 13 preview: Don Chandler, Tommy Davis, Ben Agajanian bricked)
+    if c.id == 'nfl_st' and os.path.exists(D + 'nfl_st_pre74.json'):
+        for n, yrs in sorted(json.load(open(D + 'nfl_st_pre74.json')).items()): c.add(n, 3 if len(yrs) >= 5 else 4)
         for n in ['Jason Kelce', 'Michael Oher', 'Joe Thomas', 'Jordan Mailata', 'Larry Allen', 'Anthony Munoz']: c.add(n, 1)
 # NFL college template
 fam_rows = collections.defaultdict(set)

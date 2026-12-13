@@ -4,7 +4,7 @@ name: Publish site
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", ".github/workflows/pages.yml", "build/lineup.js", "build/seo_pages.js"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,32 @@ jobs:
       # never publish a data file the game can't read (it would break that prompt's day)
       - name: Check data files
         run: python3 -c "import glob, json; [json.load(open(f)) for f in glob.glob('site/data/*.json')]; print('data ok')"
+      # the day's lineup (Sarah, Dec 13): data/lineup.json is the only source of each daily game's 7 prompts.
+      # Days that started (and tomorrow after 9 PM ET) keep what the live site published; see build/lineup.js.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install a headless browser for the lineup
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Write the lineup (locked days keep the live one)
+        env:
+          LINEUP_OVERRIDE: ${{ contains(github.event.head_commit.message, '[lineup-override]') && '1' || '0' }}
+        run: |
+          code=$(curl -s -o /tmp/live-lineup.json -w '%{http_code}' "https://scorillion.io/data/lineup.json?t=$(date +%s)")
+          if [ "$code" != "200" ] && [ "$code" != "404" ]; then echo "::error::couldn't read the live lineup (HTTP $code); not publishing"; exit 1; fi
+          [ "$code" = "200" ] || echo '{}' > /tmp/live-lineup.json
+          # if the lineup can't be computed, republish the live one as is (never drop the locks)
+          node build/lineup.js /tmp/live-lineup.json || { echo "::warning::lineup not recomputed; keeping the live file"; grep -q '"days"' /tmp/live-lineup.json && cp /tmp/live-lineup.json site/data/lineup.json; true; }
+      # Google search (Sarah, Dec 13): one public page per FINISHED game (site/games/) + a fresh sitemap. Never today's game.
+      # If it fails, the site still publishes (just without new game pages).
+      - name: Past game pages for Google
+        continue-on-error: true
+        run: node build/seo_pages.js
+      - name: Clean up
+        run: rm -rf node_modules
       # stamp the build so pages running older code reload before a game (site/index.html staleBuild)
       - name: Stamp build
         run: |

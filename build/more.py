@@ -41,8 +41,12 @@ def add(g):
         for line in NB['draft'].split('\n'):
             f = line.split('|')
             if len(f) >= 5 and f[2].isdigit() and f[3].isdigit(): picks.append((f[0], int(f[1]), int(f[2]), int(f[3])))
+        # territorial picks (1949-65) were a team's first-round choice; Wikipedia "NBA territorial pick" (Sarah, Dec 13 preview: Wilt, Lucas, Bradley bricked)
+        TERR = ['Ed Macauley', 'Vern Mikkelsen', 'Paul Arizin', 'Whitey Skoog', 'Bill Mlkvy', 'Ernie Beck', 'Walter Dukes', 'Larry Hennessy', 'Dick Garmaker',
+                'Tom Gola', 'Tom Heinsohn', 'Guy Rodgers', 'Wilt Chamberlain', 'Bob Ferry', 'Oscar Robertson', 'Dave DeBusschere', 'Jerry Lucas', 'Tom Thacker',
+                'Walt Hazzard', 'George Wilson', 'Bill Bradley', 'Bill Buntin', 'Gail Goodrich']
         cat('h_r1', 'NBA Draft', 'Name an NBA first-round draft pick.', 'Any year since 1947, whether or not they panned out.',
-            [(n, htier(n)) for n, y, r, p in picks if r == 1], warm=['LeBron James', 'Kobe Bryant', 'Michael Jordan', 'Shaquille O\'Neal', 'Victor Wembanyama'])
+            [(n, htier(n)) for n, y, r, p in picks if r == 1] + [(n, htier(n)) for n in TERR], warm=['LeBron James', 'Kobe Bryant', 'Michael Jordan', 'Shaquille O\'Neal', 'Victor Wembanyama'])
         cat('h_top5', 'NBA Draft', 'Name a top-5 pick in the NBA draft.', 'Picks 1 through 5, any year since 1947.',
             [(n, htier(n)) for n, y, r, p in picks if r == 1 and p <= 5], fam='h_r1', warm=['LeBron James', 'Michael Jordan', 'Shaquille O\'Neal', 'Victor Wembanyama'])
         intl = []
@@ -2035,6 +2039,19 @@ def add(g):
             ve = vk.get(key(shown)) or vk.get(key(art_))
             al = [x for x in {shown, art_} | set(y for y in (ve[2:] if ve else []) if isinstance(y, str)) if x != (ve[0] if ve else shown)]
             c.add(ve[0] if ve else shown, ve[1] if ve else 3, al)
+        # nicknames and other names people use (Sarah, Dec 13 preview: "the Shoe", "Happy Valley", "River Plate" bricked)
+        STAD_AKA = {'Beaver Stadium': ['Happy Valley'], 'Ohio Stadium': ['The Shoe'],
+                    'Estadio Monumental': ['River Plate', 'El Monumental', 'Estadio Mas Monumental', 'Mas Monumental', 'Estadio Antonio Vespucio Liberti', 'Monumental'],
+                    'Darrell K Royal–Texas Memorial Stadium': ['DKR', 'Darrell K Royal Stadium', 'Texas Memorial Stadium', 'Royal-Memorial Stadium'],
+                    'Memorial Stadium': ['Clemson Memorial Stadium', 'Nebraska Memorial Stadium'], 'Twickenham Stadium': ['Twickenham', 'Allianz Stadium Twickenham'],
+                    'Narendra Modi Stadium': ['Motera Stadium', 'Motera'], 'Rungrado 1st of May Stadium': ['May Day Stadium', 'Rungrado'],
+                    'Salt Lake Stadium': ['Yuva Bharati Krirangan'], 'Donald W. Reynolds Razorback Stadium': ['Razorback Stadium'],
+                    'Williams-Brice Stadium': ['Williams–Brice Stadium'], 'Camp Nou': ['Nou Camp', 'Estadi Camp Nou'],
+                    'Santiago Bernabeu': ['Santiago Bernabeu Stadium', 'Estadio Santiago Bernabeu'], 'Stade des Martyrs': ['Stade des Martyrs de la Pentecote'],
+                    'Bukit Jalil National Stadium': ['Bukit Jalil', 'National Stadium Bukit Jalil'], 'Rose Bowl': ['Rose Bowl Stadium'], 'Croke Park': ['Croker']}
+        for e in c.e.values():
+            for a in STAD_AKA.get(e[0], []):
+                if a not in e[2:]: e.append(a)
         c.min, c.known = 50, 3
         new.append(c)
     # Old names of today's franchises count on the "name a team" prompt (Sarah, Dec 11, from Krillion turning Sears Tower
@@ -2060,6 +2077,103 @@ def add(g):
                'Calgary Flames': ['Atlanta Flames'], 'Anaheim Ducks': ['Mighty Ducks of Anaheim', 'Mighty Ducks', 'Anaheim Mighty Ducks'],
                'Sporting Kansas City': ['Kansas City Wizards', 'Kansas City Wiz'], 'New York Red Bulls': ['MetroStars', 'NY/NJ MetroStars', 'New York/New Jersey MetroStars'],
                'Houston Dynamo': ['Houston Dynamo FC'], 'CF Montreal': ['Montreal Impact', 'Impact', 'Club de Foot Montreal']}
+    # ---------- Sarah, Dec 13: age prompts + "fun" NBA/NFL name and journeyman prompts (data/ages.json via build/ages.py) ----------
+    if os.path.exists(D + 'ages.json'):
+        AG = json.load(open(D + 'ages.json', encoding='utf-8'))
+        PD = lambda s: datetime.date.fromisoformat(s[:10])
+        def yrs_at(b, on): return (on.year - b.year) - ((on.month, on.day) < (b.month, b.day))
+        alias_ = {}
+        for c0 in CATS + new:
+            for k_, e_ in c0.e.items():
+                best_ = alias_.setdefault(k_, [9, set()]); best_[0] = min(best_[0], e_[1])
+                if len(e_) > 2: best_[1].update(a for a in e_[2:] if isinstance(a, str))
+        tier_ = lambda n, d=4: min(alias_.get(key(n), [9])[0], d)
+        def acat(cid, label, q, hint, names, warm=(), tier=None):
+            c_ = Cat(cid, label, q, hint, fam=cid)
+            for n in sorted(set(names)):
+                c_.add(n, tier(n) if tier else tier_(n), sorted(alias_.get(key(n), [9, set()])[1]))
+            for n in warm:
+                if key(n) in c_.e: c_.e[key(n)][1] = 0
+                elif os.environ.get('WARN_WARM'): print('  warm-up not an answer:', cid, n)
+            c_.min, c_.known = 50, 5      # easy prompts: 50+ answers (Sarah, Dec 10)
+            new.append(c_)
+        by = lambda m, lo=None, hi=None: [n for n, b in m.items() if b and (lo is None or int(b[:4]) >= lo) and (hi is None or int(b[:4]) <= hi)]
+        # ages by birth year, so the rule never shifts with the calendar: "under 25" = born 2002 or later, "30 or older" = born 1996 or earlier
+        acat('hn_u25', 'Young core', 'Name a current NBA player under 25 (born in 2002 or later).',
+             'On an NBA roster now or played in a 2026-27 game, per ESPN.', by(AG['nba_now'], lo=2002),
+             warm=['Victor Wembanyama', 'Cooper Flagg', 'Paolo Banchero', 'Chet Holmgren', 'Scoot Henderson', 'Jalen Williams', 'Amen Thompson', 'Ausar Thompson', 'Cade Cunningham'],
+             tier=htier)
+        acat('hn_30', 'Vets', 'Name a current NBA player who is 30 or older (born in 1996 or earlier).',
+             'On an NBA roster now or played in a 2026-27 game, per ESPN.', by(AG['nba_now'], hi=1996),
+             warm=['LeBron James', 'Stephen Curry', 'Kevin Durant', 'James Harden', 'Chris Paul', 'Giannis Antetokounmpo', 'Nikola Jokic', 'Jimmy Butler', 'Kawhi Leonard'], tier=htier)
+        acat('wn_u25', 'Young core', 'Name a WNBA player under 25 who played in the 2026 season (born in 2002 or later).',
+             'Regular season or playoffs, per ESPN box scores.', by(AG['wnba_2026'], lo=2002),
+             warm=['Caitlin Clark', 'Paige Bueckers', 'Angel Reese', 'Cameron Brink', 'JuJu Watkins', 'Kamilla Cardoso'], tier=htier)
+        acat('wn_30', 'Vets', 'Name a WNBA player who played in the 2026 season and is 30 or older (born in 1996 or earlier).',
+             'Regular season or playoffs, per ESPN box scores.', by(AG['wnba_2026'], hi=1996),
+             warm=["A'ja Wilson", 'Breanna Stewart', 'Sabrina Ionescu', 'Kelsey Plum', 'Jewell Loyd', 'Jonquel Jones', 'Napheesa Collier', 'Alyssa Thomas'], tier=htier)
+        acat('n_u25', 'Young guns', 'Name an NFL player under 25 who played in the 2026 season (born in 2002 or later).',
+             'At least one snap in a 2026 game, per nflverse.', by(AG['nfl_2026'], lo=2002),
+             warm=['Caleb Williams', 'Jayden Daniels', 'Drake Maye', 'Malik Nabers', 'Marvin Harrison Jr.', 'Brock Bowers', 'Travis Hunter', 'Ashton Jeanty', 'Puka Nacua', 'Bijan Robinson'])
+        acat('n_30', 'Vets', 'Name an NFL player 30 or older who played in the 2026 season (born in 1996 or earlier).',
+             'At least one snap in a 2026 game, per nflverse.', by(AG['nfl_2026'], hi=1996),
+             warm=['Aaron Rodgers', 'Travis Kelce', 'Patrick Mahomes', 'Derrick Henry', 'Josh Allen', 'Lamar Jackson', 'Matthew Stafford', 'Davante Adams', 'Stefon Diggs'])
+        nfl_ = g['nfl']; ntier_ = g['nfl_tier']; nt = {r['display_name']: ntier_(r) for r in nfl_}
+        dd = {int(y): PD(v) for y, v in AG['nfl_draft'].items()}
+        acat('n_draft21', 'Early declares', 'Name an NFL player who was drafted at 21 or younger (2000-2026 drafts).',
+             "Age on the draft's first day.", [r['display_name'] for r in nfl_ if r['draft_year'].isdigit() and int(r['draft_year']) in dd and r['birth_date']
+                                              and yrs_at(PD(r['birth_date']), dd[int(r['draft_year'])]) <= 21],
+             warm=['Josh Allen', "Ja'Marr Chase", 'Justin Jefferson', 'Will Anderson Jr.', 'Jamal Adams', 'Derrick Henry', 'Christian McCaffrey', 'Saquon Barkley'], tier=lambda n: nt.get(n, 4))
+        mlb_ = AG['mlb']
+        def mlbn(f): return [v[0] for v in mlb_.values() if v[1] and f(v)]
+        acat('b_u25', 'Young guns', 'Name an MLB player under 25 who played in 2026 (born in 2002 or later).', 'Any 2026 game, per MLB.',
+             mlbn(lambda v: v[4] == 2026 and int(v[1][:4]) >= 2002),
+             warm=['Jackson Holliday', 'Paul Skenes', 'Jackson Chourio', 'James Wood', 'Elly De La Cruz', 'Junior Caminero', 'Jackson Merrill'])
+        acat('b_35', 'Vets', 'Name an MLB player 35 or older who played in 2026 (born in 1991 or earlier).', 'Any 2026 game, per MLB.',
+             mlbn(lambda v: v[4] == 2026 and int(v[1][:4]) <= 1991),
+             warm=['Mike Trout', 'Paul Goldschmidt', 'Freddie Freeman', 'Clayton Kershaw', 'Max Scherzer', 'Justin Verlander', 'Jose Altuve', 'Giancarlo Stanton'])
+        acat('b_age40', 'Old school', 'Name an MLB player who played at 40 or older (1876-2026).', 'Age on the day of his last MLB game.',
+             mlbn(lambda v: v[3] and yrs_at(PD(v[1]), PD(v[3])) >= 40),
+             warm=['Nolan Ryan', 'Satchel Paige', 'Jamie Moyer', 'Bartolo Colon', 'Rickey Henderson', 'Julio Franco', 'Ichiro Suzuki', 'Randy Johnson', 'Roger Clemens', 'Albert Pujols'])
+        acat('b_teen', 'Teen phenoms', 'Name an MLB player who debuted as a teenager (19 or younger, 1876-2026).', 'Age on the day of his first MLB game.',
+             mlbn(lambda v: v[2] and yrs_at(PD(v[1]), PD(v[2])) <= 19),
+             warm=['Ken Griffey Jr.', 'Alex Rodriguez', 'Bryce Harper', 'Juan Soto', 'Adrian Beltre', 'Felix Hernandez', 'Mel Ott', 'Robin Yount'])
+        acat('k_u25', 'Young guns', 'Name a current NHL player under 25 (born in 2002 or later).', 'On an NHL roster now, per ESPN.', by(AG['nhl_now'], lo=2002),
+             warm=['Connor Bedard', 'Macklin Celebrini', 'Lane Hutson', 'Matvei Michkov', 'Cole Caufield', 'Moritz Seider', 'Trevor Zegras'])
+        # fun ones: names from the official all-time indexes (NBA.com, nflverse), journeymen from franchise rosters
+        nba_names = [n for n, r in hrows.items() if r['lg'] == 'nba']
+        PRES_ = {re.sub(r'[^a-z]', '', last.lower()) for first, last in json.load(open(os.path.join(D, 'us_presidents.json')))}
+        COL_ = {'black', 'white', 'red', 'green', 'yellow', 'blue', 'brown', 'orange', 'pink', 'purple', 'gray', 'grey'}
+        SUF = r'\s+(Jr\.?|Sr\.?|II|III|IV|V)$'
+        last_ = lambda n: re.sub(r'[^a-z]', '', re.sub(SUF, '', n).split(' ', 1)[-1].lower()) if ' ' in n else ''
+        first_ = lambda n: (re.search(r'[A-Za-z]', n) or re.search('', '')).group(0).lower()
+        allit = lambda n: ' ' in re.sub(SUF, '', n) and first_(n) == first_(re.sub(SUF, '', n).split(' ', 1)[1])
+        INIT = r"^(([A-Z]\.){2}|[A-Z]{2}|[A-Z]\.[A-Z]\.?) "
+        acat('hn_pres', 'Name game', 'Name an NBA player who shares a last name with a U.S. president (1946-47 to now).', 'Last name only: Jackson, Johnson, Adams, Carter...',
+             [n for n in nba_names if last_(n) in PRES_], warm=['LeBron James', 'Magic Johnson', 'Jaren Jackson Jr.', 'Vince Carter', 'Steven Adams', 'Kevin Garnett'], tier=htier)
+        acat('hn_color', 'Name game', 'Name an NBA player whose last name is a color (black, white, red, green, yellow, blue, brown, orange, pink, purple or gray; 1946-47 to now).',
+             'Last name only, Grey or Gray both count.', [n for n in nba_names if last_(n) in COL_], warm=['Draymond Green', 'Jaylen Brown', 'Jalen Green', 'Jo Jo White', 'Danny Green', 'Derrick White'], tier=htier)
+        acat('hn_allit', 'Name game', 'Name an NBA player whose first and last names start with the same letter (1946-47 to now).', 'Like Paul Pierce or Moses Malone. First name as NBA.com lists it.',
+             [n for n in nba_names if allit(n)], warm=['Paul Pierce', 'Moses Malone', 'Kyle Kuzma', 'Kyle Korver', 'Jaren Jackson Jr.', 'Shaedon Sharpe'], tier=htier)
+        acat('hn_jr', 'Name game', 'Name an NBA player who goes by Jr., II, III or IV (1946-47 to now).', 'As NBA.com lists the name.',
+             [n for n in nba_names if re.search(SUF, n)], warm=['Jaren Jackson Jr.', 'Gary Trent Jr.', 'Michael Porter Jr.', 'Kelly Oubre Jr.', 'Larry Nance Jr.', 'Tim Hardaway Jr.', 'Marvin Bagley III'], tier=htier)
+        acat('hn_initials', 'Name game', 'Name an NBA player who goes by initials, like J.J. Redick or OG Anunoby (1946-47 to now).', 'Initials as the first name, as NBA.com lists it.',
+             [n for n in nba_names if re.match(INIT, n)], warm=['J.J. Redick', 'OG Anunoby', 'RJ Barrett', 'P.J. Tucker', 'C.J. McCollum', 'T.J. Warren', 'J.R. Smith'], tier=htier)
+        # NBA journeymen already exist (h_fr7, 7+ franchises), so no 8+ step here
+        nfln = [r['display_name'] for r in nfl_]
+        acat('n_allit', 'Name game', 'Name an NFL player whose first and last names start with the same letter (1974 onwards).', 'Like Shannon Sharpe or Marcus Mariota. First name as nflverse lists it.',
+             [n for n in nfln if allit(n)], warm=['Shannon Sharpe', 'Sterling Sharpe', 'Marcus Mariota', 'Patrick Peterson', 'Dan Dierdorf'], tier=lambda n: nt.get(n, 4))
+        # no NFL Jr./II prompt: nflverse drops most suffixes (Patrick Surtain II, Michael Pittman Jr.), so right answers would be rejected
+        acat('n_hyph', 'Name game', 'Name an NFL player with a hyphenated last name (1974 onwards).', 'Last name only, like JuJu Smith-Schuster.',
+             [n for n in nfln if '-' in re.sub(SUF, '', n).split(' ', 1)[-1]], warm=['JuJu Smith-Schuster', 'Jaxon Smith-Njigba', 'Clyde Edwards-Helaire', 'Ha Ha Clinton-Dix'], tier=lambda n: nt.get(n, 4))
+        acat('n_apos', 'Name game', "Name an NFL player with an apostrophe in his name, like Ja'Marr Chase (1974 onwards).", 'First or last name.',
+             [n for n in nfln if "'" in n], warm=["Ja'Marr Chase", "Le'Veon Bell", "De'Von Achane", "D'Andre Swift", "Ka'imi Fairbairn", "Tre'Davious White"], tier=lambda n: nt.get(n, 4))
+        acat('n_initials', 'Name game', 'Name an NFL player who goes by initials, like J.J. Watt or CJ Stroud (1974 onwards).', 'Initials as the first name, as nflverse lists it.',
+             [n for n in nfln if re.match(INIT, n)], warm=['J.J. Watt', 'CJ Stroud', 'T.J. Watt', 'A.J. Brown', 'DK Metcalf', 'C.J. Mosley', 'T.J. Hockenson', 'D.J. Moore'], tier=lambda n: nt.get(n, 4))
+        gs = {r['gsis_id']: r['display_name'] for r in nfl_}
+        acat('n_6fr', 'Journeymen', 'Name an NFL player who played for 6 or more franchises (1974 onwards).', 'Relocations count as one franchise (Oilers = Titans).',
+             [gs[x] for x, t in AG['nfl_fr'].items() if len(t) >= 6 and x in gs], warm=['Ryan Fitzpatrick', 'Josh McCown', 'Joe Flacco', 'Jameis Winston'], tier=lambda n: nt.get(n, 4))
+
     tc = next((c for c in CATS + new if c.id == 'teams'), None)
     if tc:
         taken = {key(x): k for k, e in tc.e.items() for x in [e[0]] + [a for a in e[2:] if isinstance(a, str)]}
@@ -2069,10 +2183,18 @@ def add(g):
             for a in al:
                 if taken.get(key(a), key(tn)) != key(tn): raise SystemExit(f'team alias {a} already belongs to {taken[key(a)]}')
                 if a not in e: e.append(a); taken[key(a)] = key(tn)
+    # Sarah, Dec 13 fun batch (vowels, heights, top-5 colleges, CFP schools, trades, March Madness): lists built by the
+    # Dec 13 thread from nflverse players/trades, ESPN 2026-27 rosters and Wikipedia's all-time NCAA tournament records,
+    # kept in data/fun_batch.json (rerun that thread's generator to refresh; ESPN heights are current-roster only)
+    if os.path.exists(D + 'fun_batch.json'):
+        for cid, v in json.load(open(D + 'fun_batch.json')).items():
+            c = Cat(cid, v['cat']['label'], v['cat']['q'], v['cat']['hint'], fam=v['cat'].get('fam'))
+            for e in v['entries']: c.add(e[0], e[1], e[2:])
+            new.append(c)
     CATS.extend(new)
     return new
 
 
-SPORT = {'basketball': 'h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw',
-         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof',
-         'football': 'c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}
+SPORT = {'basketball': 'c_mm_e8 c_mm_s16 c_mm_no16 hn_2010on hn_vowelf ini_nba_a ini_nba_b ini_nba_c ini_nba_d ini_nba_e ini_nba_f ini_nba_g ini_nba_h ini_nba_j ini_nba_k ini_nba_l ini_nba_m ini_nba_n ini_nba_o ini_nba_p ini_nba_r ini_nba_s ini_nba_t ini_nba_w fin_nba_a fin_nba_b fin_nba_c fin_nba_d fin_nba_e fin_nba_g fin_nba_h fin_nba_j fin_nba_k fin_nba_l fin_nba_m fin_nba_n fin_nba_p fin_nba_r fin_nba_s fin_nba_t fin_nba_w c_mmwin hn_vowel hn_h82 hn_h76 h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba hn_u25 hn_30 wn_u25 wn_30 hn_pres hn_color hn_allit hn_jr hn_initials', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw k_u25',
+         'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_2010on b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof b_u25 b_35 b_age40 b_teen',
+         'football': 'n_2010on n_vowelf ini_nfl_a ini_nfl_b ini_nfl_c ini_nfl_d ini_nfl_e ini_nfl_f ini_nfl_g ini_nfl_h ini_nfl_i ini_nfl_j ini_nfl_k ini_nfl_l ini_nfl_m ini_nfl_n ini_nfl_o ini_nfl_p ini_nfl_r ini_nfl_s ini_nfl_t ini_nfl_v ini_nfl_w ini_nfl_y fin_nfl_a fin_nfl_b fin_nfl_c fin_nfl_d fin_nfl_e fin_nfl_f fin_nfl_g fin_nfl_h fin_nfl_i fin_nfl_j fin_nfl_k fin_nfl_l fin_nfl_m fin_nfl_n fin_nfl_o fin_nfl_p fin_nfl_q fin_nfl_r fin_nfl_s fin_nfl_t fin_nfl_v fin_nfl_w fin_nfl_z n_col5a n_col5b n_cfp26 n_qb77 n_wr76 n_wr69 n_te78 n_trade n_vowel c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof n_u25 n_30 n_draft21 n_allit n_hyph n_apos n_initials n_6fr', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}

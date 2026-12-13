@@ -1360,5 +1360,6 @@
 "n_conf_sec": 50,
 "n_conf_b10": 50,
 "n_conf_acc": 50,
-"n_conf_b12": 50
+"n_conf_b12": 50,
+"ini_nfl_z": 21
 }

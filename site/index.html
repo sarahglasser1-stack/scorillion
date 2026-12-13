@@ -1159,6 +1159,10 @@ const staleDay=()=>etDate()!==LOADED_DAY;
 // (a tab or home-screen app left open, a cached copy) reloads before it starts a game, so a hand-swapped prompt reaches
 // everyone. Dec 12: ~8% of players still got the pre-swap questions (Premier League 2010s, Cowboys draft...).
 const BUILD="__BUILD__";
+// The offline helper (sw.js v3+) asks every open page whether it runs current code when a new helper takes over; a page
+// that doesn't answer (code from before Dec 13, which can't fetch the lineup) is reloaded so it gets today's questions.
+if("serviceWorker" in navigator){try{navigator.serviceWorker.addEventListener("message",e=>{
+  if(e.data&&e.data.t==="current?"&&e.ports&&e.ports[0])e.ports[0].postMessage({t:"yes",b:BUILD})});navigator.serviceWorker.startMessages()}catch(e){}}
 async function staleBuild(){if(BUILD.length<12||APP.native)return false;
   try{const v=(await fetch("version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"")).trim();
     if(!/^[0-9a-f]{40}$/.test(v)||v===BUILD||sessionStorage.getItem("scorillion_rl")===v)return false;

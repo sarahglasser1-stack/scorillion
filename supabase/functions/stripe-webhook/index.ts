@@ -26,6 +26,13 @@ const iso = (s?: number | null) => (s ? new Date(s * 1000).toISOString() : null)
 // deno-lint-ignore no-explicit-any
 const periodEnd = (sub: any) => sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end ?? null;
 const ACTIVE = new Set(["active", "trialing", "past_due"]);   // past_due: Stripe is still retrying the card
+// NFL-only / NBA-only archive Payment Links ($1.99 one time each, Sarah Dec 14) -> sport_access, never archive_access.
+// Matched by Payment Link id, not by amount (Adaptive Pricing can charge in the buyer's own currency).
+const SPORT_LINKS: Record<string, "nfl" | "nba"> = {
+  "plink_1Umgg0AAgUgWgmbgl8skIp2H": "nfl",
+  "plink_1Umgi1AAgUgWgmbgf1rc7nWJ": "nba",
+};
+const linkId = (l: unknown) => (typeof l === "string" ? l : (l as { id?: string } | null)?.id) ?? "";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("POST only", { status: 405 });
@@ -77,6 +84,23 @@ async function handle(event: Stripe.Event) {
       const email = (s.customer_details?.email ?? s.customer_email ?? "").toLowerCase().trim();
       if (!email) throw new Error("no email on session " + s.id);
       const customer = typeof s.customer === "string" ? s.customer : s.customer?.id ?? null;
+      const pid = s.client_reference_id ?? "";
+      const sport = SPORT_LINKS[linkId(s.payment_link)];
+      if (sport) {
+        // NFL or NBA archive only: its own table, so the main archive's counts stay as they are
+        const { error } = await db.from("sport_access").upsert({ email, sport, stripe_session: s.id }, { onConflict: "email,sport", ignoreDuplicates: true });
+        if (error) throw error;
+        if (pid.length >= 8 && pid.length <= 64) {
+          // a device already linked to another email keeps that link (it may hold the $4.99 unlock or the other sport);
+          // that email gets this sport too, so the device that paid sees it right away
+          const { data: dev } = await db.from("archive_devices").select("email").eq("player", pid).maybeSingle();
+          if (!dev) await db.from("archive_devices").insert({ player: pid, email });
+          else if (dev.email !== email) await db.from("sport_access").upsert({ email: dev.email, sport, stripe_session: s.id }, { onConflict: "email,sport", ignoreDuplicates: true });
+        }
+        const { error: uerr } = await db.auth.admin.createUser({ email, email_confirm: true });
+        if (uerr && !/already|exists|registered/i.test(uerr.message)) console.error("createUser", uerr.message);
+        return;
+      }
       let row: { kind: "once" | "sub"; active_until: string | null };
       if (s.mode === "subscription" && s.subscription) {
         const sub = await stripe.subscriptions.retrieve(typeof s.subscription === "string" ? s.subscription : s.subscription.id);
@@ -90,7 +114,6 @@ async function handle(event: Stripe.Event) {
       const { error } = await db.from("archive_access").upsert({ email, stripe_customer: customer, ...row, updated_at: new Date().toISOString() });
       if (error) throw error;
       // the device that paid (the page puts its anonymous player id in the Payment Link as client_reference_id)
-      const pid = s.client_reference_id ?? "";
       if (pid.length >= 8 && pid.length <= 64) await db.from("archive_devices").upsert({ player: pid, email });
       // a login for this email, so a sign-in link can restore the archive on a new device (public sign-ups stay off)
       const { error: uerr } = await db.auth.admin.createUser({ email, email_confirm: true });
@@ -110,6 +133,17 @@ async function handle(event: Stripe.Event) {
     case "charge.refunded": {
       const c = event.data.object as Stripe.Charge;
       if (!c.refunded) return;   // partial refund: keep access
+      // a refunded NFL/NBA archive buy takes away only that sport (never the $4.99 unlock)
+      const pi = typeof c.payment_intent === "string" ? c.payment_intent : c.payment_intent?.id;
+      if (pi) {
+        const ss = await stripe.checkout.sessions.list({ payment_intent: pi, limit: 1 });
+        const s = ss.data[0];
+        const sport = s && SPORT_LINKS[linkId(s.payment_link)];
+        if (sport) {
+          await db.from("sport_access").delete().eq("stripe_session", s.id);
+          return;
+        }
+      }
       const customer = typeof c.customer === "string" ? c.customer : c.customer?.id ?? null;
       const email = (c.billing_details?.email ?? c.receipt_email ?? "").toLowerCase();
       const q = db.from("archive_access").update({ active_until: new Date().toISOString(), updated_at: new Date().toISOString() });

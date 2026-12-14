@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml", "build/lineup.js", "build/seo_pages.js"]
   workflow_dispatch:
+  # daily refresh of ads.txt from Ezoic's ads.txt manager (Sarah, Dec 14). 9:17 UTC = 4:17 AM ET.
+  schedule:
+    - cron: "17 9 * * *"
 permissions:
   contents: read
   pages: write
@@ -50,6 +53,18 @@ jobs:
         run: node build/seo_pages.js
       - name: Clean up
         run: rm -rf node_modules
+      # ads.txt (Sarah, Dec 14): Ezoic wants scorillion.io/ads.txt to 301 to its ads.txt manager, which GitHub Pages can't do.
+      # Ezoic's documented fallback is copying that file daily, so every publish (and the daily schedule above) pulls it fresh.
+      # Our own AdSense line always stays. If Ezoic's file can't be read, the repo's ads.txt publishes as is.
+      - name: ads.txt from Ezoic
+        continue-on-error: true
+        run: |
+          if curl -sfL --max-time 30 "https://srv.adstxtmanager.com/19390/scorillion.io" -o /tmp/ezoic-ads.txt && grep -qi "ezoic" /tmp/ezoic-ads.txt; then
+            { echo "google.com, pub-2286962100888578, DIRECT, f08c47fec0942fa0"; grep -v "pub-2286962100888578" /tmp/ezoic-ads.txt; } > site/ads.txt
+            echo "ads.txt: $(wc -l < site/ads.txt) lines (Ezoic + ours)"
+          else
+            echo "::warning::couldn't read Ezoic's ads.txt; publishing the repo copy"
+          fi
       # stamp the build so pages running older code reload before a game (site/index.html staleBuild)
       - name: Stamp build
         run: |

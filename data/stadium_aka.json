@@ -1,0 +1,508 @@
+{
+"AT&T Stadium": [
+"Cowboys Stadium",
+"Jerry World",
+"AT and T Stadium"
+],
+"Acrisure Stadium": [
+"Heinz Field",
+"Heinz"
+],
+"Arena do Gremio": [
+"Arena do Grêmio",
+"Grêmio Arena"
+],
+"Arizona Stadium": [
+"Casino Del Sol Stadium",
+"Casino Del Sol"
+],
+"Arrowhead Stadium": [
+"Arrowhead",
+"GEHA Field at Arrowhead",
+"GEHA Field at Arrowhead Stadium"
+],
+"Ataturk Olympic Stadium": [
+"Atatürk Olympic Stadium"
+],
+"Aviva Stadium": [
+"Lansdowne Road"
+],
+"Bank of America Stadium": [
+"Carolinas Stadium",
+"Ericsson Stadium"
+],
+"Beaver Stadium": [
+"Happy Valley"
+],
+"Beijing National Stadium": [
+"Bird's Nest"
+],
+"Ben Hill Griffin Stadium": [
+"The Swamp"
+],
+"Benito Villamarin": [
+"Benito Villamarín",
+"Estadio Benito Villamarín"
+],
+"Bishkek Arena": [
+"Azattyk Arena"
+],
+"Bobby Dodd Stadium": [
+"Grant Field",
+"Bobby Dodd Stadium at Hyundai Field",
+"Bobby Dodd Stadium at Historic Grant Field"
+],
+"Bryant-Denny Stadium": [
+"Bryant–Denny Stadium"
+],
+"Bukit Jalil National Stadium": [
+"Bukit Jalil",
+"National Stadium Bukit Jalil"
+],
+"Busan Asiad Stadium": [
+"Busan Asiad Main Stadium"
+],
+"Caesars Superdome": [
+"Louisiana Superdome",
+"Mercedes-Benz Superdome",
+"Superdome"
+],
+"Camp Nou": [
+"Estadi Camp Nou",
+"Nou Camp",
+"Spotify Camp Nou"
+],
+"Camping World Stadium": [
+"Citrus Bowl",
+"Florida Citrus Bowl"
+],
+"Cape Town Stadium": [
+"DHL Stadium"
+],
+"Cotton Bowl": [
+"Cotton Bowl Stadium",
+"Fair Park Stadium"
+],
+"Croke Park": [
+"Croker"
+],
+"Darrell K Royal–Texas Memorial Stadium": [
+"DKR",
+"Darrell K Royal Stadium",
+"Royal-Memorial Stadium",
+"Texas Memorial Stadium"
+],
+"Deutsche Bank Park": [
+"Commerzbank-Arena",
+"Waldstadion"
+],
+"Doak Campbell Stadium": [
+"Doak Cambell Stadium"
+],
+"Docklands Stadium": [
+"Colonial Stadium",
+"Marvel Stadium",
+"Telstra Dome"
+],
+"Dodger Stadium": [
+"Chavez Ravine"
+],
+"Donald W. Reynolds Razorback Stadium": [
+"Razorback Stadium"
+],
+"Edward Jones Dome": [
+"The Dome at America's Center",
+"Trans World Dome"
+],
+"Emirates Stadium": [
+"Ashburton Grove"
+],
+"Empower Field at Mile High": [
+"Broncos Stadium at Mile High",
+"Invesco Field at Mile High",
+"Mile High",
+"Sports Authority Field",
+"Sports Authority Field at Mile High"
+],
+"Estadi Olimpic Lluis Companys": [
+"Estadi Olimpic de Montjuic",
+"Estadi Olímpic Lluís Companys",
+"Montjuic"
+],
+"Estadio Azteca": [
+"Azteca",
+"Estadio Banorte"
+],
+"Estadio Centenario": [
+"Centenario Stadium"
+],
+"Estadio Jalisco": [
+"Jalisco"
+],
+"Estadio Jose Alvalade": [
+"Alvalade",
+"Estádio José Alvalade"
+],
+"Estadio Mario Alberto Kempes": [
+"Mario Alberto Kempes"
+],
+"Estadio Metropolitano Roberto Melendez": [
+"Estadio Metropolitano Roberto Meléndez"
+],
+"Estadio Monumental": [
+"El Monumental",
+"Estadio Antonio Vespucio Liberti",
+"Estadio Mas Monumental",
+"Estadio Monumental \"U\"",
+"Mas Monumental",
+"Monumental",
+"River Plate"
+],
+"Estadio Olimpico Universitario": [
+"Estadio Olímpico Universitario",
+"Olímpico Universitario"
+],
+"Estadio da Luz": [
+"Estádio da Luz"
+],
+"Estadio de la Cartuja": [
+"Estadio La Cartuja de Sevilla",
+"Estadio de La Cartuja"
+],
+"Estadio do Dragao": [
+"Dragao",
+"Estádio do Dragão"
+],
+"Etihad Stadium": [
+"City of Manchester Stadium",
+"Ethihad Stadium",
+"Ethihad",
+"Etihad Staduim",
+"Ettihad"
+],
+"EverBank Stadium": [
+"Alltel Stadium",
+"EverBank Field",
+"Jacksonville Municipal Stadium",
+"TIAA Bank Field"
+],
+"F.N.B. Stadium": [
+"FNB Stadium",
+"Soccer City"
+],
+"Gaylord Family Oklahoma Memorial Stadium": [
+"Owen Field",
+"Gaylord Family Memorial Stadium",
+"Gaylord Family Memorial",
+"Oklahoma Memorial Stadium",
+"Gaylord Family Stadium"
+],
+"Gelora Bung Karno Stadium": [
+"Gelora Bung Karno"
+],
+"Gillette Stadium": [
+"CMGI Field"
+],
+"Groupama Stadium": [
+"Parc Olympique Lyonnais"
+],
+"Guangxi Sports Center Stadium": [
+"Guangxi Sports Centre Stadium"
+],
+"Guangzhou University City Stadium": [
+"Guangzhou Higher Education Mega Center Central Stadium"
+],
+"Hangzhou Olympic Expo Center Stadium": [
+"Hangzhou Olympic Expo Center"
+],
+"Hard Rock Stadium": [
+"Dolphin Stadium",
+"Dolphins Stadium",
+"Joe Robbie Stadium",
+"Land Shark Stadium",
+"Pro Player Stadium",
+"Sun Life Stadium"
+],
+"Highmark Stadium": [
+"New Highmark Stadium"
+],
+"Hill Dickinson Stadium": [
+"Bramley-Moore Dock"
+],
+"Huanglong Stadium": [
+"Yellow Dragon Sports Center"
+],
+"Huntington Bank Field": [
+"Cleveland Browns Stadium",
+"FirstEnergy Stadium"
+],
+"Japan National Stadium": [
+"National Stadium Tokyo",
+"New National Stadium"
+],
+"Johan Cruyff Arena": [
+"Amsterdam Arena"
+],
+"Jordan-Hare Stadium": [
+"Jordan–Hare Stadium"
+],
+"Kai Tak Stadium": [
+"Kai Tak Sports Park"
+],
+"King Abdullah Sports City": [
+"The Jewel"
+],
+"King Baudouin Stadium": [
+"Heysel",
+"Heysel Stadium",
+"Stade Roi Baudouin"
+],
+"Kings Park Stadium": [
+"Kings Park"
+],
+"Krestovsky Stadium": [
+"Gazprom Arena",
+"Saint Petersburg Stadium"
+],
+"La Bombonera": [
+"Bombonera"
+],
+"Lambeau Field": [
+"Lambeau",
+"The Frozen Tundra"
+],
+"Levi's Stadium": [
+"Levis Stadium"
+],
+"Lincoln Financial Field": [
+"The Linc"
+],
+"Los Angeles Memorial Coliseum": [
+"Coliseum",
+"LA Coliseum"
+],
+"Lumen Field": [
+"CenturyLink Field",
+"Qwest Field",
+"Seahawks Stadium"
+],
+"Lusail Stadium": [
+"Lusail Iconic Stadium"
+],
+"Luzhniki Stadium": [
+"Luzhniki"
+],
+"M&T Bank Stadium": [
+"PSINet Stadium",
+"Ravens Stadium",
+"M and T Bank Stadium",
+"M&T Bank",
+"M and T Bank"
+],
+"MHPArena": [
+"Gottlieb-Daimler-Stadion",
+"Neckarstadion"
+],
+"Melbourne Cricket Ground": [
+"MCG"
+],
+"Memorial Stadium": [
+"Clemson Memorial Stadium",
+"Memorial Stadium, Lincoln",
+"Nebraska Memorial Stadium",
+"Memorial Stadium Nebraska",
+"Memorial Stadium Clemson",
+"Memorial Stadium Lincoln",
+"Memorial Stadium Indiana",
+"Indiana Memorial Stadium",
+"Memorial Stadium Bloomington",
+"Memorial Stadium, Bloomington"
+],
+"Merkur Spiel-Arena": [
+"Esprit Arena"
+],
+"MetLife Stadium": [
+"New Meadowlands Stadium"
+],
+"Metropolitano Stadium": [
+"Estadio Riyadh Air Metropolitano"
+],
+"Michigan Stadium": [
+"The Big House"
+],
+"Mineirao": [
+"Mineirão"
+],
+"Misr Stadium": [
+"New Administrative Capital Stadium"
+],
+"Morumbi Stadium": [
+"Estádio do Morumbi"
+],
+"NRG Stadium": [
+"Reliant Stadium"
+],
+"Narendra Modi Stadium": [
+"Motera",
+"Motera Stadium"
+],
+"Nissan Stadium": [
+"Adelphia Coliseum",
+"LP Field"
+],
+"Oakland Coliseum": [
+"McAfee Coliseum",
+"Network Associates Coliseum",
+"O.co Coliseum",
+"Oakland-Alameda County Coliseum",
+"Overstock.com Coliseum",
+"RingCentral Coliseum"
+],
+"Ohio Stadium": [
+"The Horseshoe",
+"The Shoe",
+"The Horshoe",
+"Horshoe",
+"The Horse Shoe"
+],
+"Old Trafford": [
+"Theatre of Dreams"
+],
+"Olympiastadion": [
+"Olympic Stadium"
+],
+"Olympic Stadium": [
+"Athens Olympic Stadium",
+"Kyiv Olympic Stadium"
+],
+"Optus Stadium": [
+"Perth Stadium"
+],
+"PGE Narodowy": [
+"National Stadium Warsaw",
+"National Stadium, Warsaw",
+"PGE Stadion Narodowy",
+"Stadion Narodowy"
+],
+"Pars Stadium": [
+"Pars Shiraz Stadium"
+],
+"Paycor Stadium": [
+"Paul Brown Stadium"
+],
+"Principality Stadium": [
+"Millennium Stadium"
+],
+"Puskas Arena": [
+"Ferenc Puskas Stadium",
+"Nepstadion",
+"Puskás Aréna"
+],
+"Rose Bowl": [
+"Rose Bowl Stadium"
+],
+"Rungrado 1st of May Stadium": [
+"May Day Stadium",
+"Rungrado",
+"Rungrado May Day Stadium"
+],
+"Saitama Stadium 2002": [
+"Saitama Stadium"
+],
+"Salt Lake Stadium": [
+"Yuva Bharati Krirangan"
+],
+"San Mames": [
+"San Mamés",
+"San Mamés Stadium"
+],
+"San Siro": [
+"Giuseppe Meazza"
+],
+"Santiago Bernabeu": [
+"Bernabeu",
+"Bernabéu",
+"Estadio Santiago Bernabeu",
+"Santiago Bernabeu Stadium"
+],
+"Signal Iduna Park": [
+"Westfalenstadion"
+],
+"Silesian Stadium": [
+"Stadion Slaski"
+],
+"Simmons Bank Liberty Stadium": [
+"Liberty Bowl",
+"Liberty Bowl Memorial Stadium"
+],
+"Singapore National Stadium": [
+"National Stadium, Singapore"
+],
+"St James' Park": [
+"St James Park"
+],
+"Stade Velodrome": [
+"Orange Velodrome",
+"Stade Vélodrome",
+"Velodrome"
+],
+"Stade des Martyrs": [
+"Stade des Martyrs de la Pentecote"
+],
+"Stadio Diego Armando Maradona": [
+"San Paolo"
+],
+"Stadium Australia": [
+"ANZ Stadium",
+"Accor Stadium",
+"Telstra Stadium"
+],
+"State Farm Stadium": [
+"Cardinals Stadium",
+"University of Phoenix Stadium"
+],
+"Strawberry Arena": [
+"Friends Arena"
+],
+"Sun Bowl": [
+"Sun Bowl Stadium"
+],
+"Sun Devil Stadium": [
+"Mountain America Stadium"
+],
+"Suncorp Stadium": [
+"Lang Park"
+],
+"Tangier Grand Stadium": [
+"Grand Stade de Tanger",
+"Ibn Batouta Stadium"
+],
+"Tianjin Olympic Centre Stadium": [
+"Tianjin Olympic Centre"
+],
+"Tiger Stadium": [
+"Death Valley"
+],
+"Twickenham Stadium": [
+"Allianz Stadium Twickenham",
+"Twickenham"
+],
+"U.S. Bank Stadium": [
+"US Bank Stadium"
+],
+"Vaught–Hemingway Stadium": [
+"Vaught-Hemingway Stadium",
+"Vaught Hemingway",
+"Vaught Hemmingway",
+"Vaught-Hemmingway Stadium"
+],
+"Wembley Stadium": [
+"Wembley"
+],
+"Williams-Brice Stadium": [
+"Williams–Brice Stadium"
+],
+"Yankee Stadium": [
+"The Bronx"
+]
+}

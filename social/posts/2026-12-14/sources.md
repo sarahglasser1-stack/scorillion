@@ -1,0 +1,2 @@
+- https://en.wikipedia.org/wiki/Don_Hurst (1932 NL RBI leader, 143)
+- https://en.wikipedia.org/wiki/1932_Philadelphia_Phillies_season (143 RBI, led NL)

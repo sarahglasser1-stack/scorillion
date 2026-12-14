@@ -12,6 +12,10 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 <!-- Google AdSense (pub-2286962100888578). Plain tag so Google's crawler can verify the site; the app build strips it (app/scripts/copy-web.mjs). No auto ads unless turned on in AdSense. -->
 <meta name="google-adsense-account" content="ca-pub-2286962100888578">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2286962100888578" crossorigin="anonymous"></script>
+<!-- Staging (staging.scorillion.io, Dec 14): shows gray ad placeholders and never writes to the live database. Does nothing on scorillion.io. -->
+<script>(function(){if(!/^staging\.|^localhost$|^127\.0\.0\.1$/.test(location.hostname))return;document.documentElement.classList.add("ads-preview");window.STAGING=true;
+var f=window.fetch.bind(window);window.fetch=function(u,o){var url=String(u&&u.url||u),m=((o&&o.method)||(u&&u.method)||"GET").toUpperCase();
+if(m!=="GET"&&/supabase\.co|api\.scorillion\.io/.test(url))return Promise.resolve(new Response("[]",{status:200,headers:{"Content-Type":"application/json"}}));return f(u,o)}})()</script>
 <title>scorillion · free daily sports trivia game</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%90%3C/text%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -216,6 +220,10 @@ body.in-end #altPlate{visibility:hidden}
 .howto li::marker{color:var(--amber)}
 .ladder{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;margin-top:12px;font-size:19px}
 .ladder .p{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+/* ad slots (Dec 14): hidden everywhere until ads are approved; staging shows them as gray boxes */
+.adslot{display:none}
+html.ads-preview .adslot{display:flex;align-items:center;justify-content:center;margin:22px auto;width:100%;max-width:336px;min-height:250px;border:2px dashed #5d739c;background:repeating-linear-gradient(45deg,rgba(93,115,156,.10) 0 10px,rgba(93,115,156,.04) 10px 20px);color:#8d97b5;font-size:15px;letter-spacing:.14em;text-align:center}
+html.ads-preview .adslot[data-size="320x50"]{min-height:50px;max-width:320px;margin:14px auto}
 /* thin dark footer links on home + end screen (Sarah, Dec 11): ABOUT · FAQ · PRIVACY · CONTACT */
 .sitefoot{font-size:14px;letter-spacing:.14em;color:#4f5a7a;text-align:center;line-height:1.6}
 .sitefoot a{color:#4f5a7a;text-decoration:none;margin:0 7px}.sitefoot a:hover{color:var(--dim)}
@@ -554,6 +562,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p class="lb-msg" id="lbPageMsg"></p>
     <h3 class="lbp-h">TOP 10</h3><ol class="lb-list" id="lbPageTop"></ol>
     <div class="lbp-gap" id="lbPageGap" hidden></div>
+<div class="adslot" data-slot="leaderboard" data-size="300x250" aria-hidden="true"><span>AD · 300x250 · LEADERBOARD, AFTER TOP 10</span></div>
     <h3 class="lbp-h" id="lbPageNearH" hidden>AROUND YOU</h3><ol class="lb-list" id="lbPageNear"></ol>
     <button type="button" class="btn small" id="lbPageMore" hidden>SHOW MORE ▼</button>
     <p class="lbp-note">resets at midnight et · new game, new board</p>
@@ -581,6 +590,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
         <p class="ap-msg" id="archRMsg" aria-live="polite"></p></details>
     </div>
     <ol class="arch-list" id="archList"><li class="empty">loading…</li></ol>
+<div class="adslot" data-slot="archive" data-size="300x250" aria-hidden="true"><span>AD · 300x250 · ARCHIVE, AFTER LIST</span></div>
     <p class="dim">archive games don't go on the leaderboard or count toward your 🔥 streak.</p>
     <button class="btn go" type="button" data-play>▲ PLAY BALL ▲</button>
   </div>
@@ -627,6 +637,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <div>
       <button class="toggle" id="howBtn">► HOW TO PLAY</button>
     </div>
+    <div class="adslot" data-slot="home" data-size="320x50" aria-hidden="true"><span>AD · 320x50 · HOME</span></div>
   </div>
   <footer class="sitefoot" id="lobbyFoot"><a href="box.html">BOX SCORE</a><a href="about.html">ABOUT</a><a href="faq.html">FAQ</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a><small>© 2026 SCORILLION · <a href="games/">PAST ANSWERS</a></small></footer>
 </section>
@@ -677,6 +688,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
+<div class="adslot" data-slot="end-1" data-size="300x250" aria-hidden="true"><span>AD · 300x250 · RESULTS, AFTER CLIMB LOG</span></div>
     <div class="sec"><h2>THE SCOUTING REPORT</h2><table class="bands" id="bands"></table></div>
 
     <div class="end-btns">
@@ -695,6 +707,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
     <div class="sec"><h2>THE BOX SCORE <span>TAP A ROUND FOR OTHER ANSWERS</span></h2><div id="boxScore"></div></div>
 
+<div class="adslot" data-slot="end-2" data-size="300x250" aria-hidden="true"><span>AD · 300x250 · RESULTS, AFTER BOX SCORE</span></div>
     <div class="sec"><h2>LOCKER ROOM</h2><p class="logbook" id="logbook"></p><button type="button" class="me-link" data-go="my-scorillion">MY SCORILLION</button></div>
     <p id="nextDay"></p>
     <div class="end-btns"><button class="btn small ghost" id="lobbyBtn">HOME</button></div>

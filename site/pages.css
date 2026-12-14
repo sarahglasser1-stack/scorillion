@@ -28,3 +28,7 @@ details p{margin:8px 0 4px 22px;color:#d6d2c4}
 .foot a{color:var(--faint);text-decoration:none;margin:0 6px}
 .foot a:hover,.foot a[aria-current]{color:var(--dim)}
 .foot small{display:block;margin-top:4px;font-size:13px;letter-spacing:.08em}
+
+/* ad slots (Dec 14): hidden until ads are approved; staging shows gray boxes */
+.adslot{display:none}
+html.ads-preview .adslot{display:flex;align-items:center;justify-content:center;margin:22px auto;width:100%;max-width:336px;min-height:250px;border:2px dashed #5d739c;background:repeating-linear-gradient(45deg,rgba(93,115,156,.10) 0 10px,rgba(93,115,156,.04) 10px 20px);color:#8d97b5;font-size:15px;letter-spacing:.14em;text-align:center}

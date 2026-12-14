@@ -1669,7 +1669,10 @@ async function crowdDb(){
       if(r.status===404)return fetch(SUPA.url+"/rest/v1/plays?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,...doc})});return r},
     day:async()=>{throw "closed"},   // other players' rows aren't public; the curve comes from score_curve below
     // live summary computed in the database (supabase/score_curve.sql): ~2 KB instead of ~75 KB of rows
-    sum:async(day,pids,mine)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/score_curve",{method:"POST",headers:H,body:JSON.stringify({d:day,me:id,pids,mine})});if(!r.ok)throw r.status;return r.json()}};
+    sum:async(day,pids,mine)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/score_curve",{method:"POST",headers:H,body:JSON.stringify({d:day,me:id,pids,mine})});if(!r.ok)throw r.status;return r.json()},
+    // NFL / NBA games (Sarah, Dec 13): their own table and curve (supabase/sport_curve.sql), never the main game's plays row
+    sput:async(m,doc)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/sport_save",{method:"POST",headers:H,body:JSON.stringify({id,m,...doc})});if(!r.ok)throw r.status},
+    ssum:async(m,day,pids,mine)=>{const r=await fetch(SUPA.url+"/rest/v1/rpc/sport_curve",{method:"POST",headers:H,body:JSON.stringify({m,d:day,me:id,pids,mine})});if(!r.ok)throw r.status;return r.json()}};
 }
 // Anonymous play log for "100 days of scorillion": one row per prompt played, holding every guess typed
 // (right or wrong), how the game read it, its tier and how many ms into the clock it came. Same anonymous
@@ -1700,6 +1703,12 @@ function logGuesses(p,entry){
 async function saveAndFetchCrowd(g){
   const c=await crowdDb(); if(!c) return null;
   const day=g.date||etDate();
+  if(isSport(g.mode)){if(!c.sput)return null;
+    const pids=g.results.map(r=>r.id||""),mine=g.results.map(r=>r.key||"");
+    try{if(g.fresh)await c.sput(g.mode,{day,num:g.num,score:total(g.results),picks:mine,ids:pids})}catch(e){}
+    try{const s=await Promise.race([c.ssum(g.mode,day,pids,mine),new Promise((_,j)=>setTimeout(()=>j("t"),10000))]);if(!s||!Array.isArray(s.h))return null;
+      const picks=g.results.map(()=>new Map());(s.k||[]).forEach(([i,k,n])=>{if(picks[i])picks[i].set(k,n)});
+      const hist=s.h.map(([v,n])=>[+v,+n]),others=hist.reduce((a,x)=>a+x[1],0);return {hist,others,picks,n:others+1}}catch(e){return null}}
   try{
     if(g.fresh) await c.put({day,num:g.num,score:total(g.results),picks:g.results.map(r=>r.key||""),ids:g.results.map(r=>r.id||"")});
   }catch(e){}
@@ -1877,6 +1886,7 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   // g.ret = coming back to a game already finished today (TODAY'S RESULTS after a refresh or a new visit):
   // the leaderboard box still shows (Sarah, Dec 13: it vanished after a refresh), but no name pop-up (Sarah, Dec 11)
   if(g.mode==="daily") saveAndFetchCrowd(g).then(c=>{LB.show(g);if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c);PUSH.sync()});
+  else if(isSport(g.mode)) saveAndFetchCrowd(g).then(c=>{if(!c)return;CROWD=c;drawCurve(t,c);drawBox(g,c)});   // NFL/NBA crowd curve + "N others chose this" (Dec 13)
 }
 function untilMidnight(){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
   const h=+parts.find(p=>p.type==="hour").value%24,m=+parts.find(p=>p.type==="minute").value,l=24*60-(h*60+m);return `${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`}
@@ -2104,7 +2114,7 @@ $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
-$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
+$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){G.fresh=true;store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
 // count share taps for the dashboard (anonymous id, day, nothing else). Fire and forget.
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},

@@ -9,6 +9,10 @@ The game in `../site` wrapped with [Capacitor](https://capacitorjs.com) so it ca
 - **haptics**: a buzz on every answer, a big one for a 🐐.
 - portrait-locked, full-screen, pixel goat icon and dark splash.
 
+## what the app leaves out
+- **the past-games archive** (and its Stripe paywall, email sign-in and "PLAY PAST GAMES" links). Apple and Google don't allow selling it through Stripe inside an app, so it stays website-only. `index.html` hides it when `APP.native`, and `scripts/copy-web.mjs` strips the links and stops the build if a Stripe or archive link sneaks into another page.
+- ads (AdSense) and Google Analytics.
+
 The website also became an installable home-screen app (`site/manifest.webmanifest`, `site/sw.js`), and `site/privacy.html` is the privacy policy the stores ask for.
 
 ## when to ship an app update

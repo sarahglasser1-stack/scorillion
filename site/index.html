@@ -2000,7 +2000,9 @@ const ARCHIVE_ON=true;    // Sarah, Dec 11: launch the archive FREE while Stripe
 // for a day not in it yet). true = paid: days come only from the Supabase "archive" function (delete data/archive.json then).
 const ARCH_PAID=true;   // Sarah, Dec 11 evening: paywall on (Stripe live)
 (()=>{const v=new URLSearchParams(location.search).get("archive");if(v==="preview")store.set("scorillion-archive-preview",1);if(v==="off")localStorage.removeItem("scorillion-archive-preview")})();
-const ARCH_SHOWN=ARCHIVE_ON||!!store.get("scorillion-archive-preview");
+// The iOS/Android app never shows the archive: Apple and Google don't allow selling it through Stripe inside an app,
+// so in the app there's no archive page, button, menu item, paywall or email sign-in. It stays a website feature.
+const ARCH_SHOWN=!APP.native&&(ARCHIVE_ON||!!store.get("scorillion-archive-preview"));
 if(!ARCH_SHOWN)delete PAGES.archive;
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive

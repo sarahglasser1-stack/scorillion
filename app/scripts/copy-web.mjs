@@ -14,6 +14,11 @@ for (const f of readdirSync(here("../www")).filter(f => f.endsWith(".html"))) {
   const p = here("../www/" + f);
   writeFileSync(p, readFileSync(p, "utf8").replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]*><\/script>\n?/g, "")
     // past-game pages (site/games/) are built only for the website by build/seo_pages.js, so the app drops the link
-    .replace(/<a href="games\/">(PAST ANSWERS|past answers)<\/a> ?/g, "").replace(/ · <\/small>/g, "</small>"));
+    .replace(/<a href="games\/">(PAST ANSWERS|past answers)<\/a> ?/g, "").replace(/ · <\/small>/g, "</small>")
+    // the archive (paid, via Stripe) is website-only, so the app drops links to it (index.html hides the rest itself)
+    .replace(/<a href="\.\/#archive">[^<]*<\/a>/g, ""));
 }
+// safety check: nothing in the app's copy may link to Stripe checkout outside index.html's hidden archive code
+for (const f of readdirSync(here("../www")).filter(f => f.endsWith(".html") && f !== "index.html"))
+  if (/buy\.stripe\.com|#archive"/.test(readFileSync(here("../www/" + f), "utf8"))) throw new Error(f + " still links to the paid archive");
 console.log("copied site/ -> app/www/");

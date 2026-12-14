@@ -385,6 +385,10 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)}
 #archBtn.arch-cta:active{box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 2px 0 6px var(--turf-deep)}
 .arch-list{list-style:none;margin:0 0 8px;padding:0}
+/* DAILY / NFL / NBA archive tabs (Sarah, Dec 14) */
+.arch-tabs{display:flex;gap:10px;margin:0 6px 18px}.arch-tabs[hidden]{display:none}
+.arch-tabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;padding:10px 4px;font-size:18px;letter-spacing:.12em;color:var(--dim);box-shadow:0 0 0 2px #2a3760}
+.arch-tabs button[aria-selected="true"]{color:var(--ink);background:var(--amber);box-shadow:0 0 0 2px var(--amber)}
 .arch-list button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:14px 8px;border-top:1px solid #1d2747;color:var(--chalk)}
 .arch-list li:first-child button{border-top:0}
 .arch-list button:hover,.arch-list button:focus-visible{background:var(--panel-2)}
@@ -561,6 +565,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
   <div class="lbp pg">
     <h2 id="archH">THE ARCHIVE</h2>
     <p class="lbp-sub">EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY</p>
+    <div class="arch-tabs" id="archTabs" role="tablist" hidden><button type="button" role="tab" data-t="daily">DAILY</button><button type="button" role="tab" data-t="nfl">🏈 NFL</button><button type="button" role="tab" data-t="nba">🏀 NBA</button></div>
     <p class="ap-ok" id="archOk" hidden></p>
     <ol class="arch-list" id="archTop" hidden></ol>
     <div class="arch-pay" id="archUnlock" hidden>
@@ -1543,12 +1548,13 @@ function show(which){for(const id of ["lobby","game","end"])$(id).hidden=id!==wh
   document.body.classList.toggle("in-lobby",which==="lobby");document.body.classList.toggle("in-end",which==="end");fitStadium();
   try{if(ARCH_SHOWN&&(which==="lobby"||which==="end"))ARCH.fl(which==="lobby"?"btn_seen_home":"btn_seen_end")}catch(e){}}
 
-async function startGame(mode,num){
+async function startGame(mode,num,sp){
+  if(mode!=="archive"||!SPORT[sp])sp=null;
   if(!INDEX) return;
   if((mode==="daily"||mode==="archive")&&staleDay()){location.reload();return}
   if((mode==="daily"||mode==="archive")&&await staleBuild())return;
   let slate;
-  if(mode==="archive"){try{slate=await ARCH.slate(num)}catch(e){slate=null}if(!slate){$("loadNote").textContent="Couldn't load that game. Check your connection and try again.";return}}
+  if(mode==="archive"){try{slate=await ARCH.slate(num,sp)}catch(e){slate=null}if(!slate){$("loadNote").textContent="Couldn't load that game. Check your connection and try again.";return}}
   else if(mode==="daily"){const day=gameNumber()-1+SLATE_SHIFT;await fetchLineup();
     if(lineupIds(day)&&!lineupSlate(day)){try{await loadIndex()}catch(e){}}   // the lineup names a prompt this page's index doesn't have yet
     slate=lineupSlate(day)||slateFor(day)}
@@ -1561,8 +1567,8 @@ async function startGame(mode,num){
   $("loadNote").textContent="";
   slate.slice(2).forEach(p=>loadPrompt(p).catch(()=>{}));
   // archive: G.date stays today (the day it's played), num is the old game. Never the daily board, plays or counts.
-  G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber():gameNumber()};
-  curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?"ARCHIVE #"+G.num:isSport(mode)?SPORT[mode].name+" #"+G.num:"UNLIMITED";
+  G={mode,sp,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber():gameNumber()};
+  curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?(sp?SPORT[sp].name+" ":"")+"ARCHIVE #"+G.num:isSport(mode)?SPORT[mode].name+" #"+G.num:"UNLIMITED";
   {const sh=isSport(mode)?sponsorHTML(mode):"";$("qSpons").innerHTML=sh;$("qSpons").hidden=!sh}
   startRound();
 }
@@ -1575,7 +1581,7 @@ async function startRound(){
   const risen=new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion: reduce)").matches?0:850));
   $("qNum").textContent=p.label.toUpperCase();
   $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers fly higher\u00a0▲";
-  pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=G.mode==="archive"?`ARCHIVE #${G.num} · ${G.round+1} OF ${ROUNDS}`:`PROMPT ${G.round+1} OF ${ROUNDS}`;
+  pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=G.mode==="archive"?`${G.sp?SPORT[G.sp].name+" ":""}ARCHIVE #${G.num} · ${G.round+1} OF ${ROUNDS}`:`PROMPT ${G.round+1} OF ${ROUNDS}`;
   $("pill").hidden=true; pending=null; pendingAs=null;
   const inp=$("answer"); inp.blur(); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
@@ -1697,7 +1703,7 @@ refSource();
 function logGuesses(p,entry){
   try{if(!SUPA.url||!SUPA.key||!G)return;
     let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}
-    const row={player:id,day:G.date||etDate(),num:G.num||null,mode:G.mode||"daily",round:G.round,prompt:p.id,
+    const row={player:id,day:G.date||etDate(),num:G.num||null,mode:G.mode==="archive"&&G.sp?"archive_"+G.sp:(G.mode||"daily"),round:G.round,prompt:p.id,
       guesses:G.log||[],answer:entry?entry.n:null,tier:entry?entry.t:-1,ms:Math.round(performance.now()-(G.t0||performance.now()))};
     // device time zone only (e.g. "America/Chicago"), for the where-people-play map. Never GPS or IP.
     try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&tz.length<=64)row.tz=tz}catch(e){}
@@ -1879,16 +1885,18 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h);
     const gs=store.get("scorillion-games")||{};gs[g.date]={n:g.num,t:g.results.map(r=>r.tier),a:nicheOf(g.results)};store.set("scorillion-games",gs)}
   const SP=SPORT[g.mode];
-  $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?"FINAL · ARCHIVE · GAME #"+g.num:SP?"FINAL · "+SP.name+" #"+g.num:"FINAL";
+  $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?(g.sp?"FINAL · "+SPORT[g.sp].name+" ARCHIVE · #":"FINAL · ARCHIVE · GAME #")+g.num:SP?"FINAL · "+SP.name+" #"+g.num:"FINAL";
   {const sh=SP?sponsorHTML(g.mode):"";$("endSpons").innerHTML=sh;$("endSpons").hidden=!sh}
   $("endPts").textContent=t.toLocaleString();
   drawCurve(t,null); drawClimb(g.results); drawBands(t); drawBox(g,null);
   const hi=g.results.filter(r=>r.tier>=3).length;
-  $("shareText").textContent=`SCORILLION ${SP?SP.name+" ":""}#${g.num}${g.mode==="archive"?" (archive)":""} ${SP?SP.emo:"🏟️"}\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io${SP?"/#"+g.mode:""}`;
+  $("shareText").textContent=`SCORILLION ${SP?SP.name+" ":g.sp?SPORT[g.sp].name+" ":""}#${g.num}${g.mode==="archive"?" (archive)":""} ${SP?SP.emo:"🏟️"}\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io${SP?"/#"+g.mode:""}`;
   window._endG=g; $("picBtn").hidden=false;
+  {const asp=SPORT[g.mode]?g.mode:g.mode==="archive"&&SPORT[g.sp]?g.sp:null,nm=asp?SPORT[asp].name+" ":"";   // name the sport on the results button
+   $("archBtn").textContent=ARCH.cpy()==="past"?"PLAY PAST "+nm+"GAMES":"PLAY THE "+nm+"ARCHIVE"}
   $("copied").textContent=""; $("logbook").innerHTML=(SP?`${SP.name} STREAK <b>${sportStreak(g.mode)}</b>`:logStats()||"First game in the books.")+(()=>{const b=g.mode==="daily"?newBadge():null;return b?`<span class="newb">NEW BADGE: ${b[1]} ${b[2]}</span>`:""})();
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
-  setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?"ARCHIVE #":SP?SP.name+" #":"GAME #")+g.num;
+  setAlt(ft); pips(g.results,-1); $("hudScore").textContent=t; $("pipLabel").textContent=(g.mode==="archive"?(g.sp?SPORT[g.sp].name+" ":"")+"ARCHIVE #":SP?SP.name+" #":"GAME #")+g.num;
   show("end"); $("end").scrollTop=0; PUSH.card(g);
   $("lb").hidden=true;LB.t0=performance.now();
   // g.ret = coming back to a game already finished today (TODAY'S RESULTS after a refresh or a new visit):
@@ -2035,10 +2043,17 @@ const ARCH={st:null,
     if(!this.st){const t=window.__archTok;window.__archTok=null;try{await this.ask(t)}catch(e){return null}}return this.st},
   ids(n){const d=this.st&&(this.st.days||[]).find(x=>x.num===n);if(d&&d.ids&&d.ids.length===ROUNDS)return d.ids;
     return this.st&&this.st.free&&n>=1&&n<gameNumber()?(lineupIds(n-1+SLATE_SHIFT)||slateFor(n-1+SLATE_SHIFT).map(p=>p.id)):null},
-  async slate(n){await this.load();const ids=this.ids(n);if(!ids||!(n>=1&&n<gameNumber()))return null;
+  async slate(n,sp){await this.load();if(sp&&SPORT[sp]){try{await fetchLineup()}catch(e){}}const ids=sp&&SPORT[sp]?this.spIds(sp,n):this.ids(n);if(!ids||!(n>=1&&n<(sp&&SPORT[sp]?sportNumber():gameNumber())))return null;
     const by=new Map(allPrompts().map(p=>[p.id,p]));const s=ids.map(id=>by.get(id));return s.every(Boolean)?s:null},
-  results(){return store.get("scorillion-archive-res")||{}},
-  save(g){const r=this.results();r[g.num]={date:g.date,results:g.results,ids:g.slate.map(p=>p.id)};store.set("scorillion-archive-res",r)},   // never counts toward the 🔥 streak (Sarah, Dec 10, like Krillion)
+  // NFL / NBA archives (Sarah, Dec 14): same Scorillion+ unlock as the daily one. Their past games are built on this page
+  // from the same lineup + shuffle the sport games use, and only shown once the archive function says this device paid.
+  tab:"daily",
+  rkey(sp){return sp&&SPORT[sp]?"scorillion-archive-"+sp+"-res":"scorillion-archive-res"},
+  results(sp){return store.get(this.rkey(sp))||{}},
+  save(g){const r=this.results(g.sp);r[g.num]={date:g.date,results:g.results,ids:g.slate.map(p=>p.id)};store.set(this.rkey(g.sp),r)},
+  spIds(sp,n){if(!this.st||!this.st.paid||!(n>=1&&n<sportNumber()))return null;
+    const s=sportLineupSlate(sp,n-1)||sportSlateFor(sp,n-1,(LINEUP&&LINEUP.sports&&LINEUP.sports[sp]&&LINEUP.sports[sp].days)||null);
+    return s&&s.length===ROUNDS&&s.every(Boolean)?s.map(p=>p.id):null},   // never counts toward the 🔥 streak (Sarah, Dec 10, like Krillion)
   // paywall funnel for Sarah's private dashboard (Dec 11): anonymous player id + step only, insert-only table archive_funnel
   _fl:new Set(),
   fl(step){if(this._fl.has(step))return;this._fl.add(step);try{fetch(SUPA.url+"/rest/v1/archive_funnel",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({player:this.pid(),step,grp:this.grp(),cpy:this.cpy(),dev:this.dev()})}).catch(()=>{})}catch(e){}},
@@ -2073,23 +2088,27 @@ const ARCH={st:null,
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}
-    const today=gameNumber(),now=new Set(dailySlate(today).map(p=>p.id)),daily=store.get("scorillion-scores")||{},mine=this.results();
-    const day=n=>new Date(Date.parse(LAUNCH+"T12:00:00Z")+(n-1)*864e5),fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase().replace(",","");
-    const rows=[];for(let n=today-1;n>=1;n--){const d=day(n),iso=d.toISOString().slice(0,10),a=mine[n],ds=daily[iso],ids=this.ids(n);
-      if(!ids){rows.push(`<li><button data-n="${n}" class="paywall"><span class="g">GAME ${n}</span><span class="dt">${fmt(d)}</span><span class="sc">UNLOCK</span></button></li>`);continue}
+    const sp=SPORT[this.tab]&&sportLive()?this.tab:null;this.tab=sp||"daily";
+    $("archTabs").hidden=!sportLive();for(const b of $("archTabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.t===this.tab));
+    if(sp){try{await fetchLineup()}catch(e){}}
+    const today=sp?sportNumber():gameNumber(),now=new Set((sp?(sportLineupSlate(sp,today-1)||sportSlateFor(sp,today-1,(LINEUP&&LINEUP.sports&&LINEUP.sports[sp]&&LINEUP.sports[sp].days)||null)):dailySlate(today)).filter(Boolean).map(p=>p.id)),daily=sp?{}:store.get("scorillion-scores")||{},mine=this.results(sp);
+    const day=n=>new Date(Date.parse((sp?SPORT_LAUNCH:LAUNCH)+"T12:00:00Z")+(n-1)*864e5),fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase().replace(",","");
+    const rows=[];for(let n=today-1;n>=1;n--){const d=day(n),iso=d.toISOString().slice(0,10),a=mine[n],ds=daily[iso],ids=sp?this.spIds(sp,n):this.ids(n),gl=sp?SPORT[sp].name+" "+n:"GAME "+n;
+      if(!ids){rows.push(`<li><button data-n="${n}" class="paywall"><span class="g">${gl}</span><span class="dt">${fmt(d)}</span><span class="sc">UNLOCK</span></button></li>`);continue}
       const lock=ids.some(id=>now.has(id));   // never spoil today's game
       const sc=a?`${total(a.results).toLocaleString()} PTS<small>PLAYED · REPLAY ▶</small>`
         :ds!=null?`${(+ds).toLocaleString()} PTS<small>PLAYED THAT DAY · REPLAY ▶</small>`:"PLAY ▶";
-      rows.push(`<li><button data-n="${n}" class="${lock?"lock":""}" ${lock?"aria-disabled=\"true\"":""}><span class="g">GAME ${n}</span><span class="dt">${fmt(d)}</span><span class="sc${!a&&ds==null&&!lock?" go":""}">${lock?"BACK TOMORROW":sc}</span></button></li>`)}
+      rows.push(`<li><button data-n="${n}" class="${lock?"lock":""}" ${lock?"aria-disabled=\"true\"":""}><span class="g">${gl}</span><span class="dt">${fmt(d)}</span><span class="sc${!a&&ds==null&&!lock?" go":""}">${lock?"BACK TOMORROW":sc}</span></button></li>`)}
     // not unlocked: the free game(s) sit above the unlock card, the locked ones below it
     const T=$("archTop"),free=st.paid?[]:rows.filter(r=>!r.includes('class="paywall"'));T.hidden=!free.length;T.innerHTML=free.join("");
     L.innerHTML=rows.filter(r=>!free.includes(r)).join("")||(free.length?"":`<li class="empty">no past games yet. check back tomorrow</li>`)},
-  open(n){if(!this.ids(n)){const u=$("archUnlock");u.scrollIntoView({block:"center",behavior:"smooth"});return}
-    const a=this.results()[n];
+  open(n){const sp=SPORT[this.tab]?this.tab:null;if(!(sp?this.spIds(sp,n):this.ids(n))){const u=$("archUnlock");u.scrollIntoView({block:"center",behavior:"smooth"});return}
+    const a=this.results(sp)[n];
     if(pageNow()){if(history.state&&history.state.pg)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}}
     clearInterval(timer);
-    if(a){const by=new Map(allPrompts().map(p=>[p.id,p]));setTimeout(()=>renderEnd({mode:"archive",num:n,date:a.date,results:a.results,slate:(a.ids||[]).map(id=>by.get(id))}),60)}
-    else setTimeout(()=>startGame("archive",n),60)}};
+    if(a){const by=new Map(allPrompts().map(p=>[p.id,p]));setTimeout(()=>renderEnd({mode:"archive",sp,num:n,date:a.date,results:a.results,slate:(a.ids||[]).map(id=>by.get(id))}),60)}
+    else setTimeout(()=>startGame("archive",n,sp),60)}};
+$("archTabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b||b.dataset.t===ARCH.tab)return;ARCH.tab=b.dataset.t;ARCH.page()};
 $("archBuy").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)ARCH.buy(ARCH_PAY[+b.dataset.i])};
 // Google sign-in (same idea as Krillion's account sign-in, Sarah Dec 11): a paid email gets a login from the webhook, and
 // Supabase links a Google account with that same email to it. Comes back to the page with a token, like the email link.
@@ -2115,7 +2134,9 @@ $("archCForm").onsubmit=async e=>{e.preventDefault();const m=$("archRMsg"),em=$(
 $("archTop").onclick=$("archList").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b||b.classList.contains("lock"))return;ARCH.open(+b.dataset.n)};
 for(const id of ["archLobby","mArch","archBtn"])$(id).hidden=!ARCH_SHOWN;
 for(const id of ["archLobby","archBtn"])$(id).textContent=ARCH.cpy()==="past"?"PLAY PAST GAMES":"PLAY THE ARCHIVE";
-$("mArch").onclick=()=>go("archive");$("archLobby").onclick=()=>{ARCH.fl("btn_tap_home");go("archive")};$("archBtn").onclick=()=>{ARCH.fl("btn_tap_end");LB.noPop();go("archive")};
+$("mArch").onclick=()=>{ARCH.tab="daily";go("archive")};$("archLobby").onclick=()=>{ARCH.fl("btn_tap_home");ARCH.tab="daily";go("archive")};
+// after an NFL or NBA game (or one of their archive games) the results button opens that sport's archive (Sarah, Dec 14)
+$("archBtn").onclick=()=>{ARCH.fl("btn_tap_end");LB.noPop();const g=window._endG||{};ARCH.tab=SPORT[g.mode]?g.mode:g.mode==="archive"&&SPORT[g.sp]?g.sp:"daily";go("archive")};
 // LEADERBOARD / REMINDER from the box score page's menu (Sarah, Dec 10: same menu on every page)
 // a page link opened straight (shared link, or from the box score page's menu)
 if(pageNow())setTimeout(()=>route(true),300);

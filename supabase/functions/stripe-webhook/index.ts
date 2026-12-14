@@ -136,7 +136,8 @@ async function handle(event: Stripe.Event) {
       // a refunded NFL/NBA archive buy takes away only that sport (never the $4.99 unlock)
       const pi = typeof c.payment_intent === "string" ? c.payment_intent : c.payment_intent?.id;
       if (pi) {
-        const ss = await stripe.checkout.sessions.list({ payment_intent: pi, limit: 1 });
+        // if the key can't list sessions, fall through to the old refund handling instead of failing the event
+        const ss = await stripe.checkout.sessions.list({ payment_intent: pi, limit: 1 }).catch((e) => { console.error("sessions.list", e); return { data: [] }; });
         const s = ss.data[0];
         const sport = s && SPORT_LINKS[linkId(s.payment_link)];
         if (sport) {

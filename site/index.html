@@ -917,6 +917,11 @@ function judge(idx,input,noNick){
      const max=k2.length>=12?2:k2.length>=6?1:0;let best=[],bd=max+1;
      for(const[c,es]of idx.core){if(Math.abs(c.length-k2.length)>max||(c.length>k2.length&&c.endsWith(k2)))continue;const d=lev(k2,c,max);if(d<bd){bd=d;best=es.slice()}else if(d===bd)best.push(...es)}
      best=[...new Set(best)];if(bd<=max&&best.length===1)return {type:"suggest",e:best[0]}}}
+  // a last name that starts with a particle, typed alone ("del piero", "van bronckhorst", "de bruyne"): the same rules as a
+  // one-word last name. A well-known answer (tier 2 or easier) that is the only one with it asks "did you mean"; any other
+  // asks for the full name. It never counts on its own.
+  if(!idx.things&&toks.length>=2&&toks.length<=3&&/^(de|del|della|di|da|das|dos|do|van|von|der|den|ter|ten|le|la|du|st|mac|al|el)$/.test(toks[0])){
+    const l=idx.all.filter(e=>e._l===k);if(l.length===1&&l[0].t<=2)return {type:"suggest",e:l[0]};if(l.length)return {type:"partial"}}
   // a lone initial (or two, "jj") plus a last name ("p williams", "j. smith") names nobody (Sarah, Dec 10): never guess which one.
   // Real initial names (TJ Watt, CJ Stroud, AJ Green) already counted above as listed names.
   if(!idx.things&&toks.length>=2&&(toks[0].length===1||(toks[0].length===2&&!idx.byFirst.has(toks[0])&&!NICKS[toks[0]]))) return idx.byLast.has(toks[toks.length-1])?{type:"first"}:{type:"miss"};

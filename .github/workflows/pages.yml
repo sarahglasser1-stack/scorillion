@@ -6,9 +6,9 @@ on:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml", "build/lineup.js", "build/seo_pages.js"]
   workflow_dispatch:
-  # daily refresh of ads.txt from Ezoic's ads.txt manager (Sarah, Dec 14). 9:17 UTC = 4:17 AM ET.
+  # daily refresh of ads.txt from Ezoic's ads.txt manager (Sarah, Dec 14): Ezoic checks at 8 AM PT, so refresh at 15:07 UTC (7:07 AM PT).
   schedule:
-    - cron: "17 9 * * *"
+    - cron: "7 15 * * *"
 permissions:
   contents: read
   pages: write

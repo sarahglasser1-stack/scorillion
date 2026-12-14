@@ -187,13 +187,29 @@ def add(g):
             ('n_db', 'Secondary', 'Name an NFL cornerback or safety.', {'CB', 'DB', 'S', 'SAF', 'FS', 'SS'}, ['Deion Sanders', 'Ed Reed', 'Troy Polamalu', 'Charles Woodson', 'Darrelle Revis']),
             ('n_dl', 'Trenches', 'Name an NFL defensive lineman.', {'DE', 'DT', 'NT', 'DL'}, ['Reggie White', 'J.J. Watt', 'Aaron Donald', 'Michael Strahan', 'Myles Garrett'])]
     NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
+    # Wikipedia position categories (build/wiki_nfl_pos.py, Dec 14): nflverse files most pre-2000 players under a coarse 'DB'/'DL',
+    # so Kenny Easley never showed up as a safety. A player counts at a position when Wikipedia's category for it has his name
+    # AND his nflverse position group fits (keeps namesakes from other positions out).
+    NWP = json.load(open(D + 'nfl_wiki_pos.json', encoding='utf-8')) if os.path.exists(D + 'nfl_wiki_pos.json') else {}
+    NWK = {p_: {key(re.sub(r'\s*\(.*?\)$', '', n_)) for n_ in v_} for p_, v_ in NWP.items() if p_ != 'no1'}
+    _nc = collections.Counter(key(r['display_name']) for r in nfl)   # namesakes (two players or two articles, one name): skip
+    _wc = collections.Counter(key(re.sub(r'\s*\(.*?\)$', '', n_)) for n_ in {t_ for p_, v_ in NWP.items() if p_ != 'no1' for t_ in v_})
+    NWK = {p_: {k_ for k_ in v_ if _nc[k_] == 1 and _wc[k_] == 1} for p_, v_ in NWK.items()}
+    WGRP = {'S': {'DB'}, 'CB': {'DB'}, 'LB': {'LB', 'DL'}, 'DE': {'DL', 'LB'}, 'DT': {'DL'}, 'TE': {'TE'}}
+    def wpos(r, *ps_):
+        return any(key(r['display_name']) in NWK.get(p_, ()) and r['position_group'] in WGRP[p_] for p_ in ps_)
+    WPOS = {'n_te': ('TE',), 'n_lb': ('LB',), 'n_db': ('S', 'CB'), 'n_dl': ('DE', 'DT')}
     for cid, lab, q, ps, warm in NPOS:
-        cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def', warm=warm)
+        cat(cid, lab, q, 'Anyone who has suited up since 1974.', [(r['display_name'], nfl_tier(r)) for r in nfl if ps & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], []))) or wpos(r, *WPOS[cid])], fam='nfl_def', warm=warm)
     cat('n_undrafted', 'Undrafted', 'Name an NFL player who went undrafted (1974 onwards).', 'Made an NFL roster without being drafted, 1974 to now.',
         [(r['display_name'], nfl_tier(r)) for r in nfl if not r['draft_round'] and r['rookie_season']],
         warm=['Kurt Warner', 'Tony Romo', 'Warren Moon', 'Wes Welker', 'Antonio Gates', 'Adam Vinatieri', 'James Harrison', 'Austin Ekeler'])
     cat('n_top5', 'NFL Draft', 'Name a top-5 pick in the NFL draft (1974 draft onwards).', 'Picks 1 through 5, 1974 to now.',
-        [(r['display_name'], nfl_tier(r)) for r in nfl if r['draft_pick'].isdigit() and int(r['draft_pick']) <= 5], fam='nfl_r1',
+        # round 1 only: supplemental-draft picks carry a small draft_pick too (Cris Carter 1987 supp. rd 4, Ahmad Brooks).
+        # + Wikipedia's first overall picks (Bo Jackson 1986: nflverse only has his 1987 round-7 pick)
+        [(r['display_name'], nfl_tier(r)) for r in nfl if r['draft_round'] == '1' and r['draft_pick'].isdigit() and int(r['draft_pick']) <= 5]
+        + [(n_, g['people'].get(n_, 1)) for y_, n_ in NWP.get('no1', []) if y_ >= 1974
+           and not any(r['draft_year'] == str(y_) and r['draft_round'] == '1' and r['draft_pick'] == '1' for r in nfl)], fam='nfl_r1',   # only years nflverse lacks
         warm=['Peyton Manning', 'Andrew Luck', 'Joe Burrow', 'Myles Garrett', 'Calvin Johnson', 'Caleb Williams', 'Cam Ward'])
     # NFL first-round picks by position (family, so only one a game)
     r1 = collections.defaultdict(set); GRP = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 'tight end', 'OT': 'offensive lineman', 'G': 'offensive lineman',
@@ -485,6 +501,13 @@ def add(g):
         for n, ps in json.load(open(D + 'mlb_pos_recent.json')).items():
             for x in ps:
                 if x in POSN: mpos[POSN[x]].add(n); pp.setdefault(n, 3)
+    # Negro leagues (MLB counts 1920-48 as major league since 2020; Lahman has none): Wikipedia team-player categories x
+    # Wikipedia position categories (build/wiki_negro_pos.py, Dec 14). Josh Gibson, Biz Mackey, Louis Santop...
+    if os.path.exists(D + 'negro_pos_wiki.json'):
+        for ps, names in json.load(open(D + 'negro_pos_wiki.json', encoding='utf-8')).items():
+            if ps not in mpos: continue
+            for t_ in names:
+                n = re.sub(r'\s*\([^)]*\)$', '', t_); mpos[ps].add(n); pp.setdefault(n, mpeople.get(n, 3))
     FAMS.append(dict(fam='mlb_pos', label='MLB positions', q='Name an MLB {v}.', hint='Played there regularly, any era.', people=pp, variants=mpos, known=5))
     # NFL draft by round
     rnd = collections.defaultdict(set); RN = {'2': 'second', '3': 'third', '4': 'fourth', '5': 'fifth'}
@@ -1703,7 +1726,7 @@ def add(g):
     NPOS_ALL = json.load(open(D + 'nfl_pos.json')) if os.path.exists(D + 'nfl_pos.json') else {}
     SAF = {'S', 'SAF', 'FS', 'SS'}
     cat('n_saf', 'Safeties', 'Name an NFL safety.', 'Anyone listed at safety since 1974.',
-        [(r['display_name'], nfl_tier(r)) for r in nfl if SAF & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], [])))], fam='nfl_def',
+        [(r['display_name'], nfl_tier(r)) for r in nfl if SAF & ({r['position']} | set(NPOS_ALL.get(r['gsis_id'], []))) or wpos(r, 'S')], fam='nfl_def',
         warm=['Ed Reed', 'Troy Polamalu', 'Brian Dawkins', 'Kam Chancellor', 'Earl Thomas', 'Derwin James', 'Kyle Hamilton', 'Minkah Fitzpatrick'])
     if PR:
         cat('pl_deb00', 'Premier League', 'Name a player who played in the Premier League in 2000-01 or later.', 'Any Premier League season from 2000-01 on.',
@@ -1933,6 +1956,11 @@ def add(g):
             FAMS.append(dict(fam=lg + '_college', label=('NBA' if lg == 'nba' else 'WNBA') + ' by college',
                              q=f'Name {word} player who played college ball at {{v}} ({span}).', hint='Played college ball there, even for a year or after a transfer.',
                              people={n_: htier(n_) for v_ in vv.values() for n_ in v_}, variants=vv, min=50, known=0))
+            if lg == 'nba':   # Dec 13 (Sarah): one prompt for the five blue bloods together, same lists (was hand-made, PR 220)
+                b5 = set().union(*[vv.get(s5, set()) for s5 in ('Duke', 'North Carolina', 'Kentucky', 'Kansas', 'UCLA')])
+                c5 = cat('hn_blue5', 'Blue bloods', 'Name an NBA player who played college ball at Duke, North Carolina, Kentucky, Kansas or UCLA (1946-47 to now).',
+                         'Any of the five blue bloods. One game in the NBA counts.', [(n_, htier(n_)) for n_ in sorted(b5)], fam='hn_blue5')
+                c5.min, c5.known = 100, 3
 
     # MLB by college (Sarah, Dec 11): Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories
     CWM = json.load(open(D + 'college_wiki_mlb.json', encoding='utf-8')) if os.path.exists(D + 'college_wiki_mlb.json') else None
@@ -2306,6 +2334,6 @@ def add(g):
     return new
 
 
-SPORT = {'basketball': 'hn_conf_sec hn_conf_b10 hn_conf_acc hn_conf_b12 hn_conf_be c_mm_e8 c_mm_s16 c_mm_no16 hn_2010on hn_vowelf ini_nba_a ini_nba_b ini_nba_c ini_nba_d ini_nba_e ini_nba_f ini_nba_g ini_nba_h ini_nba_j ini_nba_k ini_nba_l ini_nba_m ini_nba_n ini_nba_o ini_nba_p ini_nba_r ini_nba_s ini_nba_t ini_nba_w fin_nba_a fin_nba_b fin_nba_c fin_nba_d fin_nba_e fin_nba_g fin_nba_h fin_nba_j fin_nba_k fin_nba_l fin_nba_m fin_nba_n fin_nba_p fin_nba_r fin_nba_s fin_nba_t fin_nba_w c_mmwin hn_vowel hn_h82 hn_h76 h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba hn_u25 hn_30 wn_u25 wn_30 hn_pres hn_color hn_allit hn_jr hn_initials', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw k_u25',
+SPORT = {'basketball': 'hn_blue5 hn_conf_sec hn_conf_b10 hn_conf_acc hn_conf_b12 hn_conf_be c_mm_e8 c_mm_s16 c_mm_no16 hn_2010on hn_vowelf ini_nba_a ini_nba_b ini_nba_c ini_nba_d ini_nba_e ini_nba_f ini_nba_g ini_nba_h ini_nba_j ini_nba_k ini_nba_l ini_nba_m ini_nba_n ini_nba_o ini_nba_p ini_nba_r ini_nba_s ini_nba_t ini_nba_w fin_nba_a fin_nba_b fin_nba_c fin_nba_d fin_nba_e fin_nba_g fin_nba_h fin_nba_j fin_nba_k fin_nba_l fin_nba_m fin_nba_n fin_nba_p fin_nba_r fin_nba_s fin_nba_t fin_nba_w c_mmwin hn_vowel hn_h82 hn_h76 h_champ h_finals h_lost h_ring2 h_ring3 nba_ringteam nba_ringdec nba_class h_oly h_olyg h_pk2 h_pk3 h_pk4 h_pk5 h_fra h_can h_afr h_3dec h_undr w_r1 w_10yr w_uconn w_p35 w_t7 w_s6 w_a12 c_d3hoops h_euro h_no1 h_allnba h_alldef h_rookie h_three h_honor h_contest h_10yr h_top10 h_ppg10 h_ppg20 h_tech h_flag h_eject h_disc h_r2 h_hof h_fr7 h_p35 h_ppg15 nba_drdec h_p50 h_s6 h_p30r15 h_a12 h_t7 h_r1 h_top5 h_intl h_15yr nba_decade nba_conf nba_pair h_aus h_srb h_esp h_ger h_cro h_bra h_arg h_ltu hn_p40 hn_p50 hn_p35 hn_td hn_r20 hn_a15 hn_t8 hn_b7 hn_pr2020 hn_s6 hn_p30r15 hn_a12 hn_t7 hn_15yr wn_t8 wn_p40 wn_p50 wn_td wn_r20 wn_a15 wn_b7 wn_pr2020 wn_p30r15 wn_15yr nba_tpos_g nba_tpos_f nba_tpos_c wnba_tpos_g wnba_tpos_f wnba_tpos_c hn_gl nba_college wnba_college r_ringnoas r_asnoring sal_nba hn_u25 hn_30 wn_u25 wn_30 hn_pres hn_color hn_allit hn_jr hn_initials', 'hockey': 'k_pim1000 k_susp nhl_fwd k_c k_lw k_rw k_g200 k_d300 nhl_season k_t6 k_g300 k_a400 k_gw100 k_hof k_d k_g k_gp1000 k_p500 k_p300 k_gw200 nhl_decade conf_nhle conf_nhlw k_u25',
          'soccer': 'epl_nat s_gk wc_win s_red wc_3 s_g30 s_a200 s_g50 s_a300 s_clubs4 epl_decade pl_deb00 club_alltime soc_pair pl_city', 'baseball': 'b_2010on b_mgr b_ped mlb_pos b_c400d b_c300sb b_c100sv b_c1500k b_sb30 b_fr6 b_hof mlbyr_season b_c2000h b_c300hr b_c1000rbi b_c2000k b_c150w b_2020 b_avg300 mlb_roy mlb_pair mlb_side_p mlb_side_h mlb_college r_wshof b_u25 b_35 b_age40 b_teen',
          'football': 'n_conf_sec n_conf_b10 n_conf_acc n_conf_b12 n_2010on n_vowelf ini_nfl_a ini_nfl_b ini_nfl_c ini_nfl_d ini_nfl_e ini_nfl_f ini_nfl_g ini_nfl_h ini_nfl_i ini_nfl_j ini_nfl_k ini_nfl_l ini_nfl_m ini_nfl_n ini_nfl_o ini_nfl_p ini_nfl_r ini_nfl_s ini_nfl_t ini_nfl_v ini_nfl_w ini_nfl_y fin_nfl_a fin_nfl_b fin_nfl_c fin_nfl_d fin_nfl_e fin_nfl_f fin_nfl_g fin_nfl_h fin_nfl_i fin_nfl_j fin_nfl_k fin_nfl_l fin_nfl_m fin_nfl_n fin_nfl_o fin_nfl_p fin_nfl_q fin_nfl_r fin_nfl_s fin_nfl_t fin_nfl_v fin_nfl_w fin_nfl_z n_col5a n_col5b n_cfp26 n_qb77 n_wr76 n_wr69 n_te78 n_trade n_vowel c_d3 c_d3fb qb_r2 qb_r3 qb_r4 qb_late qb_undr qb_10yr qb_10td qb_rtd wr_r2 wr_r3 wr_undr wr_rtd rb_r2 rb_r3 rb_undr rb_ctd rb_10td te_r2 te_r3 te_undr te_5td f_sack3 f_sack2 f_s10sk f_int2 f_dtd f_sack f_int c_hof f_rush100 f_rush200 f_rec100 f_rec200 f_pass300 f_pass400 f_ptd4 f_ptd5 f_s1000r f_s1000c f_s4000p f_pen f_pen_rtp f_pen_ur f_pen_pi f_pen_taunt f_pen_fm n_coach nfl_round n_w340 n_h80 n_short n_w180 n_pres n_color n_age35 n_age21 n_late n_k n_p n_hof nfl_class n_te n_lb n_db n_dl n_undrafted n_top5 nfl_r1pos nfl_roy n_saf nfl_div nfl_alltime nfl_pair f_rtd2 f_rectd2 f_rec10 f_int3 f_ptd4 f_ptd5 f_pass400 f_rush200 f_rec200 f_s4000p f_s30ptd f_s100rec f_s10rectd nfl_side_o nfl_side_d cfb_bowlwin cfb_bowl10 cfb_champ cfb_d1 cfb_d2 cfb_d3 n_sbwin n_sbapp n_sbring2 nfl_sbteam r_sbhof n_u25 n_30 n_draft21 n_allit n_hyph n_apos n_initials n_6fr', 'motor': 'f1_pod f1_pts', 'olympics': 'oly_5med oly_3gold oly_nomed oly_ball'}

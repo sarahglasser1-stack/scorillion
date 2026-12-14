@@ -1577,12 +1577,15 @@ async function startRound(){
   $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers fly higher\u00a0▲";
   pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=G.mode==="archive"?`ARCHIVE #${G.num} · ${G.round+1} OF ${ROUNDS}`:`PROMPT ${G.round+1} OF ${ROUNDS}`;
   $("pill").hidden=true; pending=null; pendingAs=null;
-  const inp=$("answer"); inp.value=""; inp.disabled=true; $("snap").disabled=true;
+  const inp=$("answer"); inp.blur(); inp.value=""; inp.disabled=true; $("snap").disabled=true;
   let entries; try{ entries=await loadPrompt(p); }catch(e){ $("qHint").textContent="Couldn't load this prompt. Skipping it."; entries=[]; }
   if(p.no1){const nk=p.no1.split("|").map(keyOf); entries=entries.filter(x=>!nk.includes(keyOf(x.n)))}   // the No. 1 pick names the draft, so it doesn't count
   G.entries=entries; G.idx=buildIndex(entries); G.idx.things=p.kind==="cat"&&NONPERSON.has(p.id); G.idx.pid=p.id; G.idx.sport=((p.kind==="cat"?INDEX.cats.find(c=>c.id===p.id):(INDEX.fams||[]).find(f=>f.fam===p.fam))||{}).s; G.idx.teamNames=p.kind==="cat"&&TEAMNAMES.has(p.id);
   await risen; const bar=$("bar"); bar.classList.remove("appear"); bar.hidden=false; void bar.offsetWidth; bar.classList.add("appear");
-  inp.disabled=false; $("snap").disabled=false; setTimeout(()=>inp.focus({preventScroll:true}),30);
+  inp.disabled=false; $("snap").disabled=false;
+  // Auto-focus only with a mouse/trackpad. On phones (and in the iOS app) a focus the player didn't tap for can't open the
+  // keyboard and left the box stuck after one letter from question 2 on (Dec 14), so there you tap the box to type.
+  if(matchMedia("(pointer: fine)").matches)setTimeout(()=>inp.focus({preventScroll:true}),30);
   G.t0=performance.now(); G.log=[];
   const end=performance.now()+SECONDS*1000; clearInterval(timer);
   const tick=()=>{const rem=Math.max(0,end-performance.now()),s=Math.ceil(rem/1000),f=rem/(SECONDS*1000);
@@ -1630,7 +1633,7 @@ async function finish(entry,shown){
   const p=G.slate[G.round]; const T=entry?TIERS[entry.t]:MISS; const nm=entry?(shown||entry.n):null;
   G.results.push({id:p.id,cat:p.label,q:p.q,ans:nm,key:entry?keyOf(entry.n):null,tier:entry?entry.t:-1,pts:T.pts});
   logGuesses(p,entry);
-  $("answer").disabled=true; $("pill").hidden=true;
+  $("answer").blur(); $("answer").disabled=true; $("pill").hidden=true; // blur first: disabling a box that still has the iPhone keyboard breaks typing in the next one
   // the answer lifts out of the box, and the box sinks away more slowly behind it
   const ir=$("answer").getBoundingClientRect(), bar=$("bar"), card=$("card");
   bar.classList.remove("appear"); bar.classList.add("leave"); card.classList.remove("rise"); card.classList.add("leave");

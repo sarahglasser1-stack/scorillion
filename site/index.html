@@ -400,6 +400,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .pg .arch-pay .btn{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;margin:0 0 12px;font-size:20px;text-align:left;white-space:normal}
 .arch-pay .btn b{font-weight:400;color:var(--amber);white-space:nowrap}.arch-pay .btn small{display:block;font-size:15px;letter-spacing:.04em;margin-top:4px;line-height:1.3;color:var(--dim);text-transform:none}
 .pg .arch-pay #archBuy .btn.go{background:var(--turf);color:var(--ink);text-shadow:none;box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)}.arch-pay #archBuy .btn.go b{color:var(--ink)}.arch-pay #archBuy .btn.go small{color:#123f20}
+.arch-pay .ap-tag{display:block;font-style:normal;font-size:13px;letter-spacing:.14em;color:var(--red);margin:0 0 4px}.arch-pay #archBuy .btn.go .ap-tag{color:#7a1410}
 .arch-pay .ap-fine{font-size:15px;color:var(--faint);letter-spacing:.06em;margin:2px 0 12px}
 .arch-pay details summary{cursor:pointer;list-style:none;font-size:17px;letter-spacing:.14em;color:var(--dim);padding:6px 0}.arch-pay details summary::-webkit-details-marker{display:none}
 .arch-pay details summary::before{content:"► ";color:var(--amber)}
@@ -564,8 +565,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <p class="ap-ok" id="archOk" hidden></p>
     <ol class="arch-list" id="archTop" hidden></ol>
     <div class="arch-pay" id="archUnlock" hidden>
-      <div class="ap-h">UNLOCK THE ARCHIVE</div>
-      <p class="ap-p">every past game + every new one.</p>
+      <div class="ap-h">SCORILLION+</div>
+      <p class="ap-p">every past game + every new one. try it free for 7 days.</p>
       <div id="archBuy"></div>
       <p class="ap-fine" id="archFine">secure checkout by stripe. no account needed.</p>
       <details id="archRestore"><summary>UNLOCKED ON ANOTHER DEVICE?</summary>
@@ -2010,9 +2011,10 @@ if(!ARCH_SHOWN)delete PAGES.archive;
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
-  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Sarah, Dec 11: one-time only
-  {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
-  {url:"https://buy.stripe.com/5kQ9ASftidsd2eh49m3ks02",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // C: free trial, then $4.99/month (Sarah, Dec 12)
+  // SCORILLION+ (Sarah, Dec 14): two plans, both start with 7 days free. Ends the Dec 12 price tests.
+  // Yearly goes first as the best value. Until its Stripe link is pasted in below, only monthly shows.
+  {url:"",label:"YEARLY",tag:"BEST VALUE · SAVE 50%",price:"$29.99/yr",note:"7 days free, then $29.99 a year",grp:"plus"},
+  {url:"https://buy.stripe.com/5kQ9ASftidsd2eh49m3ks02",label:"MONTHLY",price:"$4.99/mo",note:"7 days free, then $4.99 a month",grp:"plus"},
 ];
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
 // and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
@@ -2050,12 +2052,11 @@ const ARCH={st:null,
       const vis=Math.min(r.bottom,vh)-Math.max(r.top,0);if(r.height<=0||vis<r.height*.6)continue;
       const y=Math.min(Math.max(r.top+r.height/2,1),vh-1),hit=document.elementFromPoint(r.left+r.width/2,y);if(hit&&(hit===el||el.contains(hit)))this.fl(step)}
     if(this._fl.has("btn_view_home")&&this._fl.has("btn_view_end")){clearInterval(this._wb)}},1200)},
-  grp(){const live=[...new Set(ARCH_PAY.filter(o=>o.url).map(o=>o.grp))];if(live.length<2)return "once";let g=store.get("scorillion-arch-grp");
-    if(!live.includes(g)){g=live[Math.floor(Math.random()*live.length)];store.set("scorillion-arch-grp",g)}return g},
+  grp(){return "plus"},   // one offer for everyone now; the old once/sub/trial test groups are done
   // Button copy test (Sarah, Dec 12): "PLAY THE ARCHIVE" vs "PLAY PAST GAMES", 50/50 on the home + results buttons.
   // Its OWN coin flip and storage key, separate from the price group above, so the two tests don't move together.
   cpy(){let c=store.get("scorillion-arch-copy");if(c!=="archive"&&c!=="past"){c=Math.random()<.5?"archive":"past";store.set("scorillion-arch-copy",c)}return c},
-  offers(){const g=this.grp();return ARCH_PAY.filter(o=>o.url&&o.grp===g)},
+  offers(){return ARCH_PAY.filter(o=>o.url&&o.grp==="plus")},
   buy(o){if(!o.url)return;this.fl("unlock_tap");location.href=o.url+(o.url.includes("?")?"&":"?")+"client_reference_id="+encodeURIComponent(this.pid())},
   async page(){this.fl("open");const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()==="archive")this.page()},300);return}
     const justPaid=new URLSearchParams(location.search).get("archive")==="paid";
@@ -2068,8 +2069,8 @@ const ARCH={st:null,
     $("archOk").hidden=!st.paid||!!st.free;if(st.paid){$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
       if(ARCH_PORTAL&&st.sub)$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
     $("archUnlock").hidden=!!st.paid;if(!st.paid)this.fl("unlock_seen");
-    if(!st.paid){$("archFine").textContent={sub:"secure checkout by stripe. renews monthly, cancel anytime.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
-      $("archBuy").innerHTML=this.offers().map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");
+    if(!st.paid){$("archFine").textContent="free for 7 days, then your plan renews until you cancel. cancel before day 8 and you pay nothing. secure checkout by stripe.";
+      $("archBuy").innerHTML=this.offers().map((o,i)=>`<button type="button" class="btn ${i?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${o.tag?`<em class="ap-tag">${o.tag}</em>`:""}${o.label}<small>${o.note}</small></span><b>${o.price}</b></button>`).join("");
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}

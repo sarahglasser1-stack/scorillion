@@ -2069,6 +2069,22 @@ def add(g):
                 if a not in e[2:]: e.append(a)
         c.min, c.known = 50, 3
         new.append(c)
+        # 50,000+ version (Sarah, Dec 13: r_stad75 was too few). Same source; every alternate name players were credited
+        # for on the live list (Highmark, Casino Del Sol, Vaught Hemmingway...) is kept in data/stadium_aka.json so a
+        # rebuild keeps it (Sarah, Dec 14: every source or fix found goes into the build for good).
+        SAKA = json.load(open(D + 'stadium_aka.json', encoding='utf-8')) if os.path.exists(D + 'stadium_aka.json') else {}
+        c5 = Cat('r_stad50', 'Big houses', 'Name a stadium that seats 50,000 or more.', "Any sport, any country, by Wikipedia's list of stadiums by capacity.")
+        for shown, art, cap in SCAP:
+            if cap < 50000: continue
+            art_ = re.sub(r'\s*\([^)]*\)$', '', art)
+            ve = vk.get(key(shown)) or vk.get(key(art_))
+            al = [x for x in {shown, art_} | set(y for y in (ve[2:] if ve else []) if isinstance(y, str)) if x != (ve[0] if ve else shown)]
+            c5.add(ve[0] if ve else shown, ve[1] if ve else 3, al)
+        for e in c5.e.values():
+            for a in STAD_AKA.get(e[0], []) + SAKA.get(e[0], []):
+                if a not in e[2:] and a != e[0]: e.append(a)
+        c5.min, c5.known = 50, 3
+        new.append(c5)
     # Old names of today's franchises count on the "name a team" prompt (Sarah, Dec 11, from Krillion turning Sears Tower
     # into Willis Tower). Relocations and renames per each franchise's Wikipedia history. Names that now belong to another
     # team (New York Giants baseball, St. Louis Cardinals football, Colorado Rockies hockey, Washington Senators) are left out.

@@ -725,7 +725,11 @@ def add(g):
               'Austria', 'Hungary', 'Bulgaria', 'Romania', 'Denmark', 'Norway', 'Portugal', 'Ireland', 'Scotland', 'Israel', 'North Macedonia', 'Macedonia', 'Slovakia',
               'Estonia', 'Belarus', 'Iceland', 'Yugoslavia', 'Serbia and Montenegro', 'U.S.S.R.', 'Soviet Union', 'Luxembourg'}
         eu = [((f[0] + ' ' + f[1]).strip(), htier((f[0] + ' ' + f[1]).strip())) for f in (l.split('|') for l in NB['pi'].split('\n')) if len(f) >= 11 and f[4].strip() in EU]
-        vcat('h_euro', 'h_intl', 'Global game', 'Name an NBA player from Europe.', 'Country as NBA.com lists it.', eu,
+        # Sarah, Dec 14: born in Europe, not passport (US-born Sabonis/Sochan/Hartenstein out; Wilkins, Boozer, Ben Gordon in)
+        if os.path.exists(D + 'nba_born_europe.json'):
+            be = json.load(open(D + 'nba_born_europe.json', encoding='utf-8'))
+            eu = [x for x in eu if x[0] not in set(be['drop_not_born_in_europe'])] + [(n_, min(4, htier(n_))) for n_ in be['add_born_in_europe']]
+        vcat('h_euro', 'h_intl', 'Global game', 'Name an NBA player who was born in Europe (1946-47 to now).', 'Birthplace, not passport (Wikipedia list of NBA players born outside the U.S.).', eu,
              ['Dirk Nowitzki', 'Nikola Jokic', 'Luka Doncic', 'Giannis Antetokounmpo', 'Tony Parker', 'Pau Gasol', 'Victor Wembanyama'], mn=150)
         cat('h_no1', 'NBA Draft', 'Name a No. 1 overall pick in the NBA draft.', 'Any year since 1947.', [(n, htier(n)) for n, y, r, p_ in picks if r == 1 and p_ == 1], fam='h_r1',
             warm=['LeBron James', 'Shaquille O\'Neal', 'Victor Wembanyama', 'Kareem Abdul-Jabbar', 'Tim Duncan', 'Allen Iverson', 'Anthony Davis']).min = 60

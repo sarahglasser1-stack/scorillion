@@ -278,7 +278,14 @@ for c in CATS:
     # kickers/punters listed K or P on nflverse seasonal rosters 1920-1973 (Sarah, Dec 13 preview: Don Chandler, Tommy Davis, Ben Agajanian bricked)
     if c.id == 'nfl_st' and os.path.exists(D + 'nfl_st_pre74.json'):
         for n, yrs in sorted(json.load(open(D + 'nfl_st_pre74.json')).items()): c.add(n, 3 if len(yrs) >= 5 else 4)
-        for n in ['Jason Kelce', 'Michael Oher', 'Joe Thomas', 'Jordan Mailata', 'Larry Allen', 'Anthony Munoz']: c.add(n, 1)
+    # long snappers before nflverse had an LS position (listed C/TE/LB/G): Wikipedia "American football long snappers"
+    # (data/ls_wiki.json) when the name matches exactly one nflverse player (Trey Junkin, Steve DeOssie; Sarah, Dec 14)
+    if c.id == 'nfl_st' and os.path.exists(D + 'ls_wiki.json'):
+        byn = collections.Counter(key(r['display_name']) for r in nfl)
+        LS_TIER = {'Mike Webster': 2, 'Rob Ninkovich': 3}
+        for t_ in json.load(open(D + 'ls_wiki.json')):
+            n = re.sub(r'\s*\(.*\)$', '', t_)
+            if byn[key(n)] == 1 or n in ('Mike Morris', 'Ryan Benjamin'): c.add(n, LS_TIER.get(n, 4))
 # NFL college template
 fam_rows = collections.defaultdict(set)
 for r in nfl:

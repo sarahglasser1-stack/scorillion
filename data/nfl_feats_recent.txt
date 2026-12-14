@@ -739,3 +739,26 @@ Harrison Wallace III|2026|13|rec100
 Kirk Cousins|2026|13|pass300
 Justin Jefferson|2026|13|rec150,scrim200,rec12,rec100,rec200
 Zach Charbonnet|2026|13|rush100
+Drake London|2026|14|rec100
+Raheim Sanders|2026|14|rush100
+Kyle McCord|2026|14|pass300
+Bo Nix|2026|14|pass300
+Jacory Croskey-Merritt|2026|14|rush100
+Anthony Richardson Sr.|2026|14|ptd3
+Jonathan Taylor|2026|14|rush100
+Spencer Rattler|2026|14|pass300
+Chris Olave|2026|14|rec100
+Bryce Young|2026|14|ptd3,pass300,ptd4
+Chuba Hubbard|2026|14|rush150,td3,rush100
+Baker Mayfield|2026|14|ptd3,pass300,ptd4
+Jacoby Brissett|2026|14|ptd3,pass300
+Zay Flowers|2026|14|rec100
+Carnell Tate|2026|14|rec100
+Jameson Williams|2026|14|rec100
+Travis Kelce|2026|14|rec100
+Justin Herbert|2026|14|ptd3
+Quentin Johnston|2026|14|rec100
+Sam Darnold|2026|14|ptd3,ptd4,ptd5
+Jaxon Smith-Njigba|2026|14|rec150,td3,rec100
+Josh Allen|2026|14|ptd3,ptd4
+Jordan Love|2026|14|ptd3

@@ -2639,7 +2639,7 @@
 3447|Nani|147|26|2007|2014|Manchester United|1|0
 3448|Tom Cleverley|242|14|2010|2021|Wigan Athletic;Manchester United;Aston Villa;Everton;Watford|0|0
 3449|Rodrigo Possebon|3|0|2008|2008|Manchester United|0|0
-3452|Danny Welbeck|412|90|2008|2026|Manchester United;Sunderland;Arsenal;Watford;Brighton and Hove Albion;Chelsea|9|0
+3452|Danny Welbeck|413|90|2008|2026|Manchester United;Sunderland;Arsenal;Watford;Brighton and Hove Albion;Chelsea|9|0
 3453|Manucho|14|2|2008|2008|Hull City;Manchester United|0|0
 3454|Federico Macheda|22|4|2008|2011|Manchester United;Queens Park Rangers|0|0
 3457|Jason Steele|35|0|2021|2024|Brighton and Hove Albion|0|0
@@ -2675,7 +2675,7 @@
 3508|Younes Kaboul|197|12|2007|2017|Tottenham Hotspur;Portsmouth;Sunderland;Watford|0|0
 3509|Gilberto|7|1|2007|2008|Tottenham Hotspur|0|0
 3510|Chris Gunter|25|0|2007|2012|Tottenham Hotspur;Reading|0|0
-3512|Adam Smith|270|5|2011|2026|Tottenham Hotspur;Bournemouth|0|0
+3512|Adam Smith|271|5|2011|2026|Tottenham Hotspur;Bournemouth|0|0
 3513|Gareth Bale|166|53|2007|2020|Tottenham Hotspur|12|2
 3514|Kevin-Prince Boateng|36|3|2007|2009|Tottenham Hotspur;Portsmouth|0|0
 3515|Simon Dawkins|4|0|2012|2012|Aston Villa|0|0
@@ -2791,7 +2791,7 @@
 3704|Carl Dickinson|5|0|2008|2008|Stoke City|0|0
 3705|Seyi Olofinjana|35|3|2008|2009|Stoke City;Hull City|0|0
 3708|Mamady Sidibe|48|5|2008|2010|Stoke City|0|0
-3712|Jordan Henderson|471|36|2008|2026|Sunderland;Liverpool;Brentford;Chelsea|4|0
+3712|Jordan Henderson|472|36|2008|2026|Sunderland;Liverpool;Brentford;Chelsea|4|0
 3713|Jack Colback|190|9|2009|2022|Sunderland;Newcastle United;Nottingham Forest|0|0
 3714|David Meyler|103|4|2009|2016|Sunderland;Hull City|0|0
 3716|Jordan Cook|3|0|2010|2010|Sunderland|0|0
@@ -2821,7 +2821,7 @@
 3752|Romaine Sawyers|19|0|2020|2020|West Bromwich Albion|0|0
 3753|Craig Beattie|7|1|2008|2008|West Bromwich Albion|0|0
 3754|Marc-Antoine Fortuné|80|11|2008|2012|West Bromwich Albion|2|0
-3756|Chris Wood|290|92|2008|2026|West Bromwich Albion;Leicester City;Burnley;Newcastle United;Nottingham Forest|11|3
+3756|Chris Wood|291|92|2008|2026|West Bromwich Albion;Leicester City;Burnley;Newcastle United;Nottingham Forest|11|3
 3757|Roman Bednár|29|6|2008|2010|West Bromwich Albion|0|0
 3759|Peter Kurucz|1|0|2009|2009|West Ham United|0|0
 3760|Jordan Spence|7|0|2009|2012|West Ham United|0|0
@@ -2895,7 +2895,7 @@
 3889|Stefano Okaka|47|7|2009|2018|Fulham;Watford|1|0
 3890|David Elm|10|1|2009|2009|Fulham|0|0
 3892|Steven Mouyokolo|25|1|2009|2010|Hull City;Wolverhampton Wanderers|0|0
-3894|Tom Cairney|175|10|2009|2026|Hull City;Fulham|1|0
+3894|Tom Cairney|176|10|2009|2026|Hull City;Fulham|1|0
 3896|Kamel Ghilas|12|1|2009|2009|Hull City|0|0
 3897|Jozy Altidore|69|2|2009|2014|Hull City;Sunderland|0|0
 3898|Mark Cullen|3|1|2009|2009|Hull City|0|0
@@ -3092,7 +3092,7 @@
 4229|Matt Doherty|190|14|2011|2025|Wolverhampton Wanderers;Tottenham Hotspur|0|0
 4237|Dekel Keinan|6|0|2010|2010|Blackpool|0|0
 4240|Omar Elabdellaoui|8|0|2016|2016|Hull City|0|0
-4245|Emiliano Martínez|238|0|2014|2026|Arsenal;Aston Villa;Chelsea|0|0
+4245|Emiliano Martínez|239|0|2014|2026|Arsenal;Aston Villa;Chelsea|0|0
 4246|Per Mertesacker|156|6|2011|2017|Arsenal|0|0
 4247|André Santos|23|2|2011|2012|Arsenal|0|0
 4248|Carl Jenkinson|93|3|2011|2018|Arsenal;West Ham United|0|0
@@ -3103,7 +3103,7 @@
 4257|Derrick Williams|1|0|2012|2012|Aston Villa|0|0
 4258|Enda Stevens|75|2|2012|2020|Aston Villa;Sheffield United|0|0
 4259|Samir Carruthers|3|0|2011|2011|Aston Villa|0|0
-4260|Jack Grealish|220|29|2013|2026|Aston Villa;Manchester City;Everton|1|0
+4260|Jack Grealish|221|29|2013|2026|Aston Villa;Manchester City;Everton|1|0
 4264|Adam Henley|7|0|2011|2011|Blackburn Rovers|0|0
 4267|Radosav Petrovic|19|0|2011|2011|Blackburn Rovers|0|0
 4268|Marcus Olsson|12|0|2011|2011|Blackburn Rovers|0|0
@@ -3304,7 +3304,7 @@
 4604|Nathaniel Clyne|278|4|2012|2025|Southampton;Liverpool;Bournemouth;Crystal Palace|0|0
 4605|Maya Yoshida|154|6|2012|2019|Southampton|0|0
 4606|José Fonte|178|7|2012|2017|Southampton;West Ham United|1|0
-4608|Luke Shaw|304|5|2012|2026|Southampton;Manchester United|0|0
+4608|Luke Shaw|305|5|2012|2026|Southampton;Manchester United|0|0
 4610|Jos Hooiveld|28|0|2012|2013|Southampton|0|0
 4611|Ben Reeves|3|0|2012|2012|Southampton|0|0
 4612|Jack Stephens|156|5|2016|2024|Southampton;Bournemouth|0|0
@@ -3325,7 +3325,7 @@
 4636|Geoff Cameron|168|2|2012|2017|Stoke City|0|0
 4637|Brek Shea|3|0|2012|2013|Stoke City|0|0
 4638|Maurice Edu|1|0|2012|2012|Stoke City|0|0
-4640|Jordan Pickford|376|0|2015|2026|Sunderland;Everton|0|0
+4640|Jordan Pickford|377|0|2015|2026|Sunderland;Everton|0|0
 4641|Kader Mangane|2|0|2012|2012|Sunderland|0|0
 4645|Alfred N'Diaye|31|1|2012|2016|Sunderland;Hull City|0|0
 4647|Adam Mitchell|1|0|2012|2012|Sunderland|0|0
@@ -3363,7 +3363,7 @@
 4711|Sam Baldock|2|0|2017|2017|Brighton and Hove Albion|0|0
 4713|Isaac Hayden|118|4|2017|2021|Newcastle United|0|0
 4714|Mesut Özil|184|33|2013|2019|Arsenal|1|0
-4717|Alex Iwobi|334|36|2015|2026|Arsenal;Everton;Fulham|3|0
+4717|Alex Iwobi|335|36|2015|2026|Arsenal;Everton;Fulham|3|0
 4718|Yaya Sanogo|21|0|2013|2014|Arsenal;Crystal Palace|0|0
 4719|Jores Okore|38|1|2013|2015|Aston Villa|0|0
 4720|Antonio Luna|17|1|2013|2013|Aston Villa|0|0
@@ -3470,7 +3470,7 @@
 4874|Joël Veltman|165|5|2020|2025|Brighton and Hove Albion|0|0
 4877|Mike van der Hoorn|32|2|2016|2017|Swansea City|0|0
 4878|Jairo Riedewald|80|2|2017|2023|Crystal Palace|0|0
-4880|Kenny Tete|120|4|2020|2026|Fulham|0|0
+4880|Kenny Tete|121|4|2020|2026|Fulham|0|0
 4885|Siem de Jong|22|1|2014|2015|Newcastle United|0|0
 4886|Davy Klaassen|7|0|2017|2017|Everton|0|0
 4888|Daley Blind|90|4|2014|2017|Manchester United|0|0
@@ -3492,7 +3492,7 @@
 4972|Pedro|137|29|2015|2019|Chelsea|2|0
 4973|Alexis Sánchez|154|63|2014|2018|Arsenal;Manchester United|14|2
 4979|Adama Traoré|271|14|2015|2025|Aston Villa;Middlesbrough;Wolverhampton Wanderers;Fulham;West Ham United|1|0
-4985|Bernd Leno|265|0|2018|2026|Arsenal;Fulham|0|0
+4985|Bernd Leno|266|0|2018|2026|Arsenal;Fulham|0|0
 4988|Konstantinos Stafylidis|5|0|2017|2017|Stoke City|0|0
 4989|Philipp Wollscheid|45|0|2014|2016|Stoke City|0|0
 4999|Son Heung-Min|333|127|2015|2024|Tottenham Hotspur|20|4
@@ -3501,7 +3501,7 @@
 5057|Filip Djuricic|9|0|2014|2014|Southampton|0|0
 5061|André Gomes|100|2|2018|2023|Everton|0|0
 5064|Hélder Costa|48|4|2018|2021|Wolverhampton Wanderers;Leeds United|1|0
-5066|Victor Lindelöf|224|4|2017|2026|Manchester United;Aston Villa|0|0
+5066|Victor Lindelöf|225|4|2017|2026|Manchester United;Aston Villa|0|0
 5067|Bernardo Silva|304|45|2017|2025|Manchester City|3|1
 5074|Nélson Oliveira|10|1|2014|2014|Swansea City|0|0
 5078|Lazar Markovic|32|4|2014|2018|Liverpool;Hull City;Fulham|0|0
@@ -3542,7 +3542,7 @@
 5371|Christian Fuchs|116|2|2015|2020|Leicester City|0|0
 5375|Joël Matip|150|9|2016|2023|Liverpool|0|0
 5377|Max Meyer|46|1|2018|2019|Crystal Palace|0|0
-5378|Leon Goretzka|8|1|2026|2026|Aston Villa|0|0
+5378|Leon Goretzka|9|1|2026|2026|Aston Villa|0|0
 5384|Leroy Sané|90|25|2016|2019|Manchester City|2|0
 5428|Markus Suttner|14|0|2017|2017|Brighton and Hove Albion|0|0
 5467|Alex Telles|30|0|2020|2021|Manchester United|0|0
@@ -3597,7 +3597,7 @@
 5859|Luka Milivojevic|183|28|2016|2022|Crystal Palace|1|0
 5860|Dennis Praet|64|3|2019|2022|Leicester City|0|0
 5861|Cheikhou Kouyaté|291|15|2014|2023|West Ham United;Crystal Palace;Nottingham Forest|0|0
-5865|Youri Tielemans|257|27|2018|2026|Leicester City;Aston Villa;Manchester United|2|0
+5865|Youri Tielemans|258|27|2018|2026|Leicester City;Aston Villa;Manchester United|2|0
 5866|Leander Dendoncker|152|10|2018|2023|Wolverhampton Wanderers;Aston Villa|0|0
 5879|Aleksandar Mitrovic|129|38|2015|2023|Newcastle United;Fulham|7|0
 5906|Fred|139|8|2018|2022|Manchester United|0|0
@@ -3629,7 +3629,7 @@
 6627|Kenneth Zohore|19|1|2018|2018|Cardiff City|0|0
 6671|Andrej Kramaric|15|2|2014|2015|Leicester City|0|0
 6709|Kalidou Koulibaly|23|2|2022|2022|Chelsea|0|0
-6712|Timothy Castagne|190|6|2020|2026|Leicester City;Fulham|0|0
+6712|Timothy Castagne|191|6|2020|2026|Leicester City;Fulham|0|0
 6767|Thomas Strakosha|2|0|2023|2023|Brentford|0|0
 6784|Felipe Anderson|63|10|2018|2020|West Ham United|2|0
 6820|Ondrej Duda|10|0|2019|2019|Norwich City|0|0
@@ -3671,7 +3671,7 @@
 7887|Jamal Lowe|2|0|2022|2022|Bournemouth|0|0
 7934|Tyler Blackett|11|0|2014|2014|Manchester United|0|0
 7946|Demarai Gray|200|19|2015|2022|Leicester City;Everton|0|0
-7975|David Raya|183|0|2021|2026|Brentford;Arsenal|0|0
+7975|David Raya|184|0|2021|2026|Brentford;Arsenal|0|0
 7990|Jordan Rhodes|6|0|2016|2016|Middlesbrough|0|0
 8044|Simon Francis|136|0|2015|2019|Bournemouth|0|0
 8045|Steve Cook|180|10|2015|2022|Bournemouth;Nottingham Forest|0|0
@@ -3685,9 +3685,9 @@
 8058|Tokelo Rantie|3|0|2015|2015|Bournemouth|0|0
 8107|Oliver McBurnie|109|19|2016|2026|Swansea City;Sheffield United;Hull City|1|0
 8127|Josh Laurent|33|1|2025|2025|Burnley|0|0
-8143|James Tarkowski|351|13|2016|2026|Burnley;Everton|0|0
+8143|James Tarkowski|352|13|2016|2026|Burnley;Everton|0|0
 8148|Stuart Dallas|72|9|2020|2021|Leeds United|1|0
-8159|Christian Walton|17|0|2024|2026|Ipswich Town|0|0
+8159|Christian Walton|18|0|2024|2026|Ipswich Town|0|0
 8162|Bruno|39|0|2017|2018|Brighton and Hove Albion|0|0
 8163|Lewis Dunk|309|18|2017|2026|Brighton and Hove Albion|0|0
 8168|Dale Stephens|109|1|2017|2021|Brighton and Hove Albion;Burnley|0|0
@@ -3723,7 +3723,7 @@
 8650|Matt Grimes|18|0|2014|2026|Swansea City;Coventry City|0|0
 8658|Ollie Watkins|221|91|2020|2025|Aston Villa|13|2
 8691|Charlie Taylor|169|1|2017|2024|Burnley;Southampton|0|0
-8707|Dan Burn|245|7|2013|2026|Fulham;Brighton and Hove Albion;Newcastle United|0|0
+8707|Dan Burn|246|7|2013|2026|Fulham;Brighton and Hove Albion;Newcastle United|0|0
 8709|William Kvist|8|0|2013|2013|Fulham|0|0
 8710|Patrick Roberts|7|0|2013|2025|Fulham;Manchester City;Norwich City;Sunderland|0|0
 8712|Moussa Dembélé|2|0|2013|2013|Fulham|0|0
@@ -3734,7 +3734,7 @@
 8888|Joe Lolley|6|1|2017|2017|Huddersfield Town|0|0
 8889|Nahki Wells|9|0|2017|2017|Burnley|0|0
 8897|Aaron Cresswell|312|10|2014|2024|West Ham United|0|0
-8900|Tyrone Mings|195|6|2015|2026|Bournemouth;Aston Villa|0|0
+8900|Tyrone Mings|196|6|2015|2026|Bournemouth;Aston Villa|0|0
 8923|Amari'i Bell|21|0|2023|2023|Luton Town|0|0
 8935|Freddie Ladapo|1|0|2017|2017|Crystal Palace|0|0
 8945|Sam Byram|61|0|2015|2025|West Ham United;Norwich City;Leeds United|0|0
@@ -3773,16 +3773,16 @@
 9468|Charlie Austin|111|34|2014|2020|Queens Park Rangers;Southampton;West Bromwich Albion|4|1
 9473|Danny Williams|25|0|2017|2018|Huddersfield Town|0|0
 9491|Jack O'Connell|35|0|2019|2020|Sheffield United|0|0
-9566|Harry Maguire|304|15|2014|2026|Hull City;Leicester City;Manchester United|0|0
+9566|Harry Maguire|305|15|2014|2026|Hull City;Leicester City;Manchester United|0|0
 9567|Kieron Freeman|2|0|2019|2019|Sheffield United|0|0
-9576|Dominic Calvert-Lewin|288|79|2016|2026|Everton;Leeds United|7|1
+9576|Dominic Calvert-Lewin|289|79|2016|2026|Everton;Leeds United|7|1
 9581|Jamie Murphy|4|0|2017|2017|Brighton and Hove Albion|0|0
 9595|Michail Antonio|268|68|2015|2024|West Ham United|4|1
 9634|Connor Goldson|3|0|2017|2017|Brighton and Hove Albion|0|0
 9649|Sam McQueen|20|0|2016|2017|Southampton|0|0
 9650|Sam Gallagher|22|1|2013|2018|Southampton|0|0
 9651|Dan Bentley|12|0|2022|2025|Wolverhampton Wanderers|0|0
-9662|Jacob Murphy|231|23|2017|2026|Newcastle United|3|0
+9662|Jacob Murphy|232|23|2017|2026|Newcastle United|3|0
 9762|Daniel Bachmann|12|0|2021|2021|Watford|0|0
 9793|Santiago Vergini|42|0|2013|2014|Sunderland|0|0
 9794|Ignacio Scocco|6|0|2013|2013|Sunderland|0|0
@@ -3804,7 +3804,7 @@
 10123|Marvin Zeegelaar|12|0|2017|2017|Watford|0|0
 10191|Sullay Kaikai|3|0|2015|2017|Crystal Palace|0|0
 10336|Duncan Watmore|37|3|2015|2016|Sunderland|0|0
-10361|Luke O'Nien|21|0|2025|2026|Sunderland|0|0
+10361|Luke O'Nien|22|1|2025|2026|Sunderland|0|0
 10380|Joseph Dodoo|1|0|2015|2015|Leicester City|0|0
 10394|Bertrand Traoré|77|12|2015|2025|Chelsea;Aston Villa;Sunderland|0|0
 10420|David Ospina|29|0|2014|2017|Arsenal|0|0
@@ -3815,7 +3815,7 @@
 10432|Rushian Hepburn-Murphy|2|0|2014|2015|Aston Villa|0|0
 10433|Andre Green|2|0|2015|2015|Aston Villa|0|0
 10435|Fredrik Ulvestad|2|0|2014|2014|Burnley|0|0
-10438|Jay Dasilva|12|1|2026|2026|Coventry City|0|0
+10438|Jay Dasilva|13|1|2026|2026|Coventry City|0|0
 10439|Ola Aina|116|5|2016|2026|Chelsea;Fulham;Nottingham Forest|0|0
 10441|Jérémie Boga|1|0|2017|2017|Chelsea|0|0
 10443|Dominic Solanke|189|43|2017|2026|Liverpool;Bournemouth;Tottenham Hotspur|5|1
@@ -3884,7 +3884,7 @@
 10604|Jota|10|0|2019|2019|Aston Villa|0|0
 10633|Bruno Ecuele Manga|38|0|2018|2018|Cardiff City|0|0
 10634|Tom James|1|0|2013|2013|Cardiff City|0|0
-10651|Joe Gomez|175|0|2015|2026|Liverpool|0|0
+10651|Joe Gomez|176|0|2015|2026|Liverpool|0|0
 10654|Karlan Grant|34|5|2018|2020|Huddersfield Town;West Bromwich Albion|1|0
 10727|Marek Rodák|4|0|2020|2022|Fulham|0|0
 10734|Emerson Hyndman|2|0|2017|2018|Bournemouth|0|0
@@ -3950,7 +3950,7 @@
 11364|Islam Slimani|40|8|2016|2020|Leicester City;Newcastle United|1|0
 11366|André Carrillo|28|1|2017|2017|Watford|0|0
 11373|Kepa Arrizabalaga|142|0|2018|2026|Chelsea;Bournemouth;Arsenal|0|0
-11419|Martin Ødegaard|190|38|2020|2026|Arsenal|3|0
+11419|Martin Ødegaard|191|40|2020|2026|Arsenal|4|0
 11428|Marco Asensio|13|3|2024|2024|Aston Villa|1|0
 11434|Gianluca Scamacca|16|3|2022|2022|West Ham United|0|0
 11575|Rob Holding|98|2|2016|2022|Arsenal|0|0
@@ -3972,7 +3972,7 @@
 12314|Duje Caleta-Car|13|1|2022|2022|Southampton|0|0
 12316|Naby Keïta|84|7|2018|2022|Liverpool|0|0
 12322|Takumi Minamino|40|6|2019|2021|Liverpool;Southampton|0|0
-12337|Nico Elvedi|12|0|2026|2026|Leeds United|0|0
+12337|Nico Elvedi|13|0|2026|2026|Leeds United|0|0
 12359|Terence Kongolo|46|1|2017|2020|Huddersfield Town;Fulham|0|0
 12365|Jordy Clasie|38|1|2015|2016|Southampton|0|0
 12444|Jonas Lössl|71|0|2017|2021|Huddersfield Town;Brentford|0|0
@@ -4023,7 +4023,7 @@
 13285|Kenedy|55|4|2015|2021|Chelsea;Watford;Newcastle United|1|0
 13286|Tammy Abraham|105|28|2015|2026|Chelsea;Swansea City;Aston Villa|5|1
 13340|Luke Dreher|1|0|2018|2018|Crystal Palace|0|0
-13344|Matty Cash|194|10|2020|2026|Aston Villa|1|0
+13344|Matty Cash|195|10|2020|2026|Aston Villa|1|0
 13387|Ramiro Funes Mori|55|4|2015|2017|Everton|0|0
 13388|Callum Connolly|1|0|2015|2015|Everton|0|0
 13389|Tom Davies|164|6|2015|2023|Everton;Sheffield United|0|0
@@ -4032,12 +4032,12 @@
 13485|Bailey Peacock-Farrell|4|0|2020|2020|Burnley|0|0
 13486|Lewie Coyle|13|0|2026|2026|Hull City|0|0
 13490|Yohan Benalouane|16|0|2015|2017|Leicester City|0|0
-13491|Ben Chilwell|181|14|2016|2026|Leicester City;Chelsea;Crystal Palace|0|0
+13491|Ben Chilwell|182|14|2016|2026|Leicester City;Chelsea;Crystal Palace|0|0
 13492|N'Golo Kanté|227|12|2015|2022|Leicester City;Chelsea|0|0
 13494|Shinji Okazaki|114|14|2015|2018|Leicester City|1|0
 13510|Pedro Chirivella|1|0|2015|2015|Liverpool|0|0
 13511|Roberto Firmino|256|82|2015|2022|Liverpool|14|2
-13515|James Justin|142|7|2019|2026|Leicester City;Leeds United|1|0
+13515|James Justin|143|7|2019|2026|Leicester City;Leeds United|1|0
 13522|Maximilian Kilman|186|3|2018|2025|Wolverhampton Wanderers;West Ham United|0|0
 13549|Tosin Adarabioyo|118|4|2020|2026|Fulham;Chelsea;Tottenham Hotspur|0|0
 13552|Manu García|1|0|2015|2015|Manchester City|0|0
@@ -4049,13 +4049,13 @@
 13560|Cameron Borthwick-Jackson|10|0|2015|2015|Manchester United|0|0
 13561|Timothy Fosu-Mensah|49|0|2015|2020|Manchester United;Crystal Palace;Fulham|0|0
 13563|James Weir|1|0|2015|2015|Manchester United|0|0
-13565|Marcus Rashford|303|89|2015|2026|Manchester United;Aston Villa|9|0
+13565|Marcus Rashford|304|89|2015|2026|Manchester United;Aston Villa|9|0
 13573|Cristhian Stuani|23|4|2016|2016|Middlesbrough|1|0
 13622|Joe Worrall|48|1|2022|2025|Nottingham Forest;Burnley|0|0
 13637|George Edmundson|1|0|2024|2024|Ipswich Town|0|0
 13702|Charlie Goode|6|0|2021|2021|Brentford|0|0
 13703|Aaron Ramsdale|195|0|2019|2025|Bournemouth;Sheffield United;Arsenal;Southampton;Newcastle United|0|0
-13706|David Brooks|126|12|2018|2026|Bournemouth|1|0
+13706|David Brooks|127|12|2018|2026|Bournemouth|1|0
 13716|Cuco Martina|45|1|2015|2017|Southampton;Everton|0|0
 13718|Juanmi|12|0|2015|2015|Southampton|0|0
 13777|Jakob Haugaard|5|0|2015|2015|Stoke City|0|0
@@ -4083,15 +4083,15 @@
 13917|Connor Roberts|39|1|2017|2023|Swansea City;Burnley|0|0
 13956|Joe Aribo|53|5|2022|2024|Southampton|0|0
 13957|Papy Djilobodji|18|0|2016|2016|Sunderland|0|0
-13961|Harry Wilson|168|29|2019|2026|Bournemouth;Fulham;Leeds United|2|0
+13961|Harry Wilson|169|29|2019|2026|Bournemouth;Fulham;Leeds United|2|0
 13985|Marko Grujic|8|0|2016|2017|Liverpool|0|0
-13988|Dean Henderson|169|0|2019|2026|Sheffield United;Manchester United;Nottingham Forest;Crystal Palace|0|0
+13988|Dean Henderson|170|0|2019|2026|Sheffield United;Manchester United;Nottingham Forest;Crystal Palace|0|0
 14051|Nathaniel Phillips|19|1|2020|2022|Liverpool|0|0
 14063|Chris Mepham|61|1|2018|2023|Bournemouth|0|0
 14164|Aaron Wan-Bissaka|240|4|2017|2026|Crystal Palace;Manchester United;West Ham United;Aston Villa|0|0
 14170|Levi Lumeka|1|0|2017|2017|Crystal Palace|0|0
 14203|Luke Woolfenden|15|0|2024|2024|Ipswich Town|0|0
-14238|Ryan Yates|124|4|2022|2026|Nottingham Forest|0|0
+14238|Ryan Yates|125|4|2022|2026|Nottingham Forest|0|0
 14242|Ben Brereton|24|6|2023|2024|Sheffield United;Southampton|1|0
 14252|Ryan Manning|24|0|2024|2024|Southampton|0|0
 14283|George Hirst|28|3|2019|2024|Leicester City;Ipswich Town|0|0
@@ -4109,22 +4109,22 @@
 14457|Josh Dasilva|50|4|2021|2025|Brentford|0|0
 14458|Stephy Mavididi|30|4|2024|2024|Leicester City|0|0
 14538|Robert Sánchez|171|0|2020|2026|Brighton and Hove Albion;Chelsea|0|0
-14548|Ben White|180|6|2020|2026|Brighton and Hove Albion;Arsenal|1|0
-14569|Marc Guéhi|180|10|2021|2026|Crystal Palace;Manchester City|0|0
+14548|Ben White|181|6|2020|2026|Brighton and Hove Albion;Arsenal|1|0
+14569|Marc Guéhi|181|10|2021|2026|Crystal Palace;Manchester City|0|0
 14571|Reece James|160|10|2019|2026|Chelsea|1|0
 14575|Trevoh Chalobah|117|10|2021|2025|Chelsea;Crystal Palace|0|0
-14580|Mason Mount|191|32|2019|2026|Chelsea;Manchester United|3|1
-14608|Jayden Bogle|97|7|2020|2026|Sheffield United;Leeds United|0|0
+14580|Mason Mount|192|32|2019|2026|Chelsea;Manchester United|3|1
+14608|Jayden Bogle|98|7|2020|2026|Sheffield United;Leeds United|0|0
 14623|Beni Baningime|8|0|2017|2017|Everton|0|0
-14624|Antonee Robinson|171|1|2020|2026|Fulham|0|0
+14624|Antonee Robinson|172|1|2020|2026|Fulham|0|0
 14636|Nathan Broadhead|19|2|2020|2024|Everton;Ipswich Town|0|0
 14637|Nathan Holland|2|0|2019|2019|West Ham United|0|0
 14656|Ryan Sessegnon|126|12|2018|2026|Fulham;Tottenham Hotspur|0|0
 14671|Matt O'Riley|29|3|2024|2026|Brighton and Hove Albion|0|0
 14685|Elijah Adebayo|27|10|2023|2023|Luton Town|1|1
-14706|Kiernan Dewsbury-Hall|117|15|2021|2026|Leicester City;Chelsea;Everton|0|0
-14716|Harvey Barnes|251|62|2017|2026|Leicester City;Newcastle United|8|0
-14723|Caoimhín Kelleher|76|0|2020|2026|Liverpool;Brentford|0|0
+14706|Kiernan Dewsbury-Hall|118|15|2021|2026|Leicester City;Chelsea;Everton|0|0
+14716|Harvey Barnes|252|62|2017|2026|Leicester City;Newcastle United|8|0
+14723|Caoimhín Kelleher|77|0|2020|2026|Liverpool;Brentford|0|0
 14732|Trent Alexander-Arnold|259|18|2016|2024|Liverpool|0|0
 14742|Rhian Brewster|40|0|2020|2023|Sheffield United|0|0
 14753|Ovie Ejaria|2|0|2016|2016|Liverpool|0|0
@@ -4136,13 +4136,13 @@
 14801|Jadon Sancho|112|12|2021|2025|Manchester United;Chelsea;Aston Villa|0|0
 14804|Tyrese Campbell|4|0|2017|2017|Stoke City|0|0
 14805|Phil Foden|236|69|2017|2026|Manchester City|12|3
-14807|Lukas Nmecha|45|6|2017|2026|Manchester City;Leeds United|0|0
+14807|Lukas Nmecha|46|6|2017|2026|Manchester City;Leeds United|0|0
 14822|Demetri Mitchell|1|0|2016|2016|Manchester United|0|0
 14824|Scott McTominay|178|19|2016|2024|Manchester United|3|0
 14829|Jimmy Dunne|3|1|2020|2020|Burnley|0|0
 14830|Angel Gomes|17|0|2016|2025|Manchester United;Wolverhampton Wanderers|0|0
-14846|Marcus Tavernier|130|24|2022|2026|Bournemouth|1|0
-14897|Sean Longstaff|204|14|2018|2026|Newcastle United;Leeds United|2|0
+14846|Marcus Tavernier|131|24|2022|2026|Bournemouth|1|0
+14897|Sean Longstaff|205|14|2018|2026|Newcastle United;Leeds United|2|0
 14903|Matty Longstaff|14|2|2019|2020|Newcastle United|0|0
 14938|Jamal Lewis|59|1|2019|2022|Norwich City;Newcastle United|0|0
 14944|Todd Cantwell|45|6|2019|2021|Norwich City|0|0
@@ -4161,18 +4161,18 @@
 15116|Japhet Tanganga|27|0|2019|2022|Tottenham Hotspur|0|0
 15128|Luke Amos|1|0|2018|2018|Tottenham Hotspur|0|0
 15139|Marcus Edwards|23|1|2025|2025|Burnley|0|0
-15154|Dara O'Shea|110|4|2020|2026|West Bromwich Albion;Burnley;Ipswich Town|0|0
+15154|Dara O'Shea|111|4|2020|2026|West Bromwich Albion;Burnley;Ipswich Town|0|0
 15170|Marcus Forss|7|0|2021|2021|Brentford|0|0
 15199|Grady Diangana|37|1|2018|2020|West Ham United;West Bromwich Albion|0|0
-15202|Declan Rice|326|25|2016|2026|West Ham United;Arsenal|1|0
+15202|Declan Rice|327|25|2016|2026|West Ham United;Arsenal|1|0
 15211|Conor Coventry|1|0|2022|2022|West Ham United|0|0
 15212|Ben Johnson|92|3|2018|2024|West Ham United;Ipswich Town|0|0
-15259|Morgan Gibbs-White|204|36|2018|2026|Wolverhampton Wanderers;Nottingham Forest|2|1
+15259|Morgan Gibbs-White|205|36|2018|2026|Wolverhampton Wanderers;Nottingham Forest|2|1
 15269|Angus Gunn|32|0|2018|2025|Southampton;Norwich City;Nottingham Forest|0|0
 15285|Matthew Worthington|1|0|2016|2016|Bournemouth|0|0
 15293|Jayson Molumby|1|0|2020|2020|Brighton and Hove Albion|0|0
 15332|Daniel Iversen|12|0|2022|2022|Leicester City|0|0
-15333|Cédric Kipré|1|0|2026|2026|Ipswich Town|0|0
+15333|Cédric Kipré|2|0|2026|2026|Ipswich Town|0|0
 15340|Taiwo Awoniyi|99|23|2022|2026|Nottingham Forest;Coventry City|3|0
 15374|Josh Sims|20|0|2016|2018|Southampton|0|0
 15480|Alireza Jahanbakhsh|50|2|2018|2020|Brighton and Hove Albion|0|0
@@ -4180,7 +4180,7 @@
 15549|Frédéric Guilbert|25|0|2019|2019|Aston Villa|0|0
 15558|Moritz Leitner|9|0|2019|2019|Norwich City|0|0
 15559|Christian Pulisic|98|20|2019|2022|Chelsea|2|1
-15572|Ryan Christie|137|5|2022|2026|Bournemouth|0|0
+15572|Ryan Christie|138|5|2022|2026|Bournemouth|0|0
 15580|Wesley|25|5|2019|2021|Aston Villa|1|0
 15608|Ragnar Klavan|39|1|2016|2017|Liverpool|0|0
 15656|Manuel Akanji|85|2|2022|2024|Manchester City|0|0
@@ -4198,7 +4198,7 @@
 15994|Allan|52|0|2020|2021|Everton|0|0
 16006|Kostas Tsimikas|71|0|2020|2026|Liverpool|0|0
 16035|Nikola Milenkovic|83|5|2024|2026|Nottingham Forest|0|0
-16044|Sasa Lukic|102|2|2022|2026|Fulham;Ipswich Town|0|0
+16044|Sasa Lukic|103|2|2022|2026|Fulham;Ipswich Town|0|0
 16087|Trézéguet|56|8|2019|2021|Aston Villa|2|0
 16088|Dodi Lukébakio|1|0|2017|2017|Watford|0|0
 16130|Max Wöber|16|0|2022|2022|Leeds United|0|0
@@ -4207,7 +4207,7 @@
 16256|Neal Maupay|160|33|2019|2023|Brighton and Hove Albion;Everton;Brentford|1|0
 16268|Carlos Soler|31|1|2024|2024|West Ham United|0|0
 16286|Rodri|196|23|2019|2025|Manchester City|0|0
-16431|Rúben Dias|182|5|2020|2026|Manchester City|0|0
+16431|Rúben Dias|183|5|2020|2026|Manchester City|0|0
 16524|Arnaut Danjuma|37|2|2019|2023|Bournemouth;Tottenham Hotspur;Everton|0|0
 16550|Filip Lesniak|1|0|2016|2016|Tottenham Hotspur|0|0
 16582|Enes Ünal|56|5|2023|2025|Bournemouth|0|0
@@ -4218,7 +4218,7 @@
 16642|Nélson Semedo|165|1|2020|2024|Wolverhampton Wanderers|0|0
 16646|Renato Sanches|12|0|2017|2017|Swansea City|0|0
 16719|Simone Zaza|8|0|2016|2016|West Ham United|0|0
-16723|Matz Sels|99|0|2023|2026|Nottingham Forest|0|0
+16723|Matz Sels|100|0|2023|2026|Nottingham Forest|0|0
 16747|Laurent Depoitre|56|6|2017|2018|Huddersfield Town|0|0
 16758|Maxwel Cornet|49|10|2021|2024|Burnley;West Ham United;Southampton|1|0
 16784|Christopher Nkunku|38|6|2023|2024|Chelsea|0|0
@@ -4251,9 +4251,9 @@
 19677|Brandon Mason|2|0|2016|2016|Watford|0|0
 19678|Domingos Quina|12|1|2018|2019|Watford|0|0
 19680|Gabriel Jesus|243|79|2016|2025|Manchester City;Arsenal|12|1
-19694|Brandon Thomas-Asante|14|2|2026|2026|Coventry City|1|0
+19694|Brandon Thomas-Asante|15|2|2026|2026|Coventry City|1|0
 19723|Jack Taylor|32|1|2024|2024|Ipswich Town|0|0
-19731|Ethan Ampadu|75|1|2017|2026|Chelsea;Sheffield United;Leeds United|0|0
+19731|Ethan Ampadu|76|1|2017|2026|Chelsea;Sheffield United;Leeds United|0|0
 19752|Akin Famewo|1|0|2019|2019|Norwich City|0|0
 19758|Diogo Jota|190|63|2018|2024|Wolverhampton Wanderers;Liverpool|10|1
 19771|Fabri|2|0|2018|2018|Fulham|0|0
@@ -4267,10 +4267,10 @@
 19869|Dominic Thompson|2|0|2021|2021|Brentford|0|0
 19871|Folarin Balogun|2|0|2021|2021|Arsenal|0|0
 19877|Harry Clarke|7|0|2024|2024|Ipswich Town|0|0
-19888|Jacob Ramsey|173|17|2020|2026|Aston Villa;Newcastle United|1|0
+19888|Jacob Ramsey|174|17|2020|2026|Aston Villa;Newcastle United|1|0
 19890|Lewis Brunt|2|0|2021|2022|Leicester City|0|0
 19911|Arijanet Muric|28|0|2023|2024|Burnley;Ipswich Town|0|0
-19919|Jeremie Frimpong|29|0|2025|2026|Liverpool|0|0
+19919|Jeremie Frimpong|30|0|2025|2026|Liverpool|0|0
 19925|Ellis Simms|17|2|2021|2026|Everton;Coventry City|0|0
 19928|Taylor Richards|2|0|2021|2021|Brighton and Hove Albion|0|0
 19929|Ian Poveda|14|0|2020|2020|Leeds United|0|0
@@ -4296,9 +4296,9 @@
 20261|Wout Weghorst|37|2|2021|2022|Burnley;Manchester United|0|0
 20268|Denis Zakaria|7|0|2022|2022|Chelsea|0|0
 20277|Jonny|107|6|2018|2023|Wolverhampton Wanderers|0|0
-20335|Xaver Schlager|14|0|2026|2026|Nottingham Forest|0|0
+20335|Xaver Schlager|15|0|2026|2026|Nottingham Forest|0|0
 20337|Hwang Hee-Chan|133|24|2021|2025|Wolverhampton Wanderers|2|0
-20361|Gustavo Hamer|46|4|2023|2026|Sheffield United;Coventry City|0|0
+20361|Gustavo Hamer|47|4|2023|2026|Sheffield United;Coventry City|0|0
 20430|Ionut Radu|2|0|2023|2023|Bournemouth|0|0
 20473|Marco Bizot|8|0|2025|2026|Aston Villa|0|0
 20479|Wilfred Ndidi|220|7|2016|2024|Leicester City|0|0
@@ -4308,13 +4308,13 @@
 20497|Walter Benítez|6|0|2025|2026|Crystal Palace|0|0
 20499|Malang Sarr|8|0|2021|2021|Chelsea|0|0
 20503|Maxime Le Marchand|28|0|2018|2020|Fulham|0|0
-20505|Olivier Boscagli|24|0|2025|2026|Brighton and Hove Albion|0|0
+20505|Olivier Boscagli|25|0|2025|2026|Brighton and Hove Albion|0|0
 20517|Saïd Benrahma|110|15|2020|2023|West Ham United|1|0
 20538|Badou Ndiaye|13|2|2017|2017|Stoke City|0|0
 20547|Odysseas Vlachodimos|5|0|2023|2023|Nottingham Forest|0|0
-20559|Alisson Becker|269|1|2018|2026|Liverpool|0|0
+20559|Alisson Becker|270|1|2018|2026|Liverpool|0|0
 20566|Wout Faes|65|2|2022|2024|Leicester City|0|0
-20607|Joelinton|217|24|2019|2026|Newcastle United|2|0
+20607|Joelinton|218|24|2019|2026|Newcastle United|2|0
 20646|Isaac Mbenza|22|1|2018|2018|Huddersfield Town|0|0
 20701|Emmanuel Dennis|52|12|2021|2022|Watford;Nottingham Forest|0|0
 20708|Didier Ndong|31|1|2016|2016|Sunderland|0|0
@@ -4322,12 +4322,12 @@
 20745|Romain Saïss|110|9|2018|2021|Wolverhampton Wanderers|0|0
 20750|Hakim Ziyech|64|6|2020|2022|Chelsea|0|0
 20789|Jonathan Benteke|1|0|2016|2016|Crystal Palace|0|0
-20810|Kai Havertz|177|47|2020|2026|Chelsea;Arsenal|3|0
+20810|Kai Havertz|178|48|2020|2026|Chelsea;Arsenal|3|0
 20855|Anel Ahmedhodzic|31|2|2023|2023|Sheffield United|0|0
 20858|Tahith Chong|38|4|2018|2023|Manchester United;Luton Town|0|0
-20874|Jean-Philippe Mateta|168|53|2020|2026|Crystal Palace|9|2
+20874|Jean-Philippe Mateta|169|55|2020|2026|Crystal Palace|10|2
 20929|Ben Wilmot|2|0|2018|2018|Watford|0|0
-20930|Ephron Mason-Clark|9|0|2026|2026|Coventry City|0|0
+20930|Ephron Mason-Clark|10|0|2026|2026|Coventry City|0|0
 20958|Moise Kean|32|2|2019|2021|Everton|0|0
 20959|Fodé Ballo-Touré|6|0|2023|2023|Fulham|0|0
 21127|Jacob Brown|19|2|2023|2023|Luton Town|0|0
@@ -4337,31 +4337,31 @@
 21455|Sorba Thomas|9|1|2026|2026|Hull City|0|0
 21468|Andrew Eleftheriou|1|0|2016|2016|Watford|0|0
 21495|Romain Perraud|49|2|2021|2022|Southampton|0|0
-21519|Justin Kluivert|97|24|2023|2026|Bournemouth|2|2
-21529|Pau Torres|85|2|2023|2026|Aston Villa|0|0
+21519|Justin Kluivert|98|24|2023|2026|Bournemouth|2|2
+21529|Pau Torres|86|2|2023|2026|Aston Villa|0|0
 21532|Michael Obafemi|34|4|2017|2023|Southampton;Burnley|0|0
-21584|Eberechi Eze|190|43|2020|2026|Crystal Palace;Arsenal|7|1
+21584|Eberechi Eze|191|43|2020|2026|Crystal Palace;Arsenal|7|1
 21585|Lloyd Kelly|64|0|2019|2024|Bournemouth;Newcastle United|0|0
 21612|William Troost-Ekong|17|0|2021|2021|Watford|0|0
-21614|Sander Berge|146|3|2019|2026|Sheffield United;Burnley;Fulham|0|0
+21614|Sander Berge|147|3|2019|2026|Sheffield United;Burnley;Fulham|0|0
 21647|Clément Lenglet|40|0|2022|2023|Tottenham Hotspur;Aston Villa|0|0
 21653|Aaron Connolly|45|5|2019|2021|Brighton and Hove Albion|1|0
 21677|Collin Quaner|28|0|2017|2018|Huddersfield Town|0|0
 21714|Samuel Kalu|4|0|2021|2021|Watford|0|0
 21730|Molla Wagué|6|1|2017|2017|Watford|0|0
 21731|Kamil Grosicki|18|0|2016|2020|Hull City;West Bromwich Albion|0|0
-21737|Alexander Isak|113|64|2022|2026|Newcastle United;Liverpool|12|1
+21737|Alexander Isak|114|64|2022|2026|Newcastle United;Liverpool|12|1
 21785|Hannes Delcroix|12|0|2023|2023|Burnley|0|0
 21809|Harry Souttar|12|0|2022|2022|Leicester City|0|0
 21887|Conor Gallagher|163|20|2020|2026|West Bromwich Albion;Crystal Palace;Chelsea;Tottenham Hotspur|3|0
 21903|Dion Pereira|2|0|2016|2016|Watford|0|0
 21912|Igor Julio|41|0|2023|2025|Brighton and Hove Albion;West Ham United|0|0
-21998|Pedro Neto|194|23|2019|2026|Wolverhampton Wanderers;Chelsea|1|0
+21998|Pedro Neto|195|23|2019|2026|Wolverhampton Wanderers;Chelsea|1|0
 22040|Mario Vrancic|20|1|2019|2019|Norwich City|0|0
-22043|Ethan Pinnock|130|8|2021|2026|Brentford;Coventry City|0|0
+22043|Ethan Pinnock|131|8|2021|2026|Brentford;Coventry City|0|0
 22046|Callum Paterson|27|4|2018|2018|Cardiff City|0|0
 22047|Christoph Zimmermann|20|0|2019|2021|Norwich City|0|0
-22542|Pascal Groß|261|35|2017|2026|Brighton and Hove Albion|3|0
+22542|Pascal Groß|262|36|2017|2026|Brighton and Hove Albion|3|0
 22546|Kiko Femenía|107|2|2017|2021|Watford|0|0
 22561|Siriki Dembélé|6|0|2022|2022|Bournemouth|0|0
 22570|Steve Mounié|59|9|2017|2018|Huddersfield Town|2|0
@@ -4375,15 +4375,15 @@
 22744|Sofyan Amrabat|21|0|2023|2023|Manchester United|0|0
 22795|Nicolò Zaniolo|25|2|2023|2023|Aston Villa|0|0
 22802|Rodrigo Bentancur|119|9|2021|2026|Tottenham Hotspur|1|0
-22857|Gianluigi Donnarumma|48|0|2025|2026|Manchester City|0|0
+22857|Gianluigi Donnarumma|49|0|2025|2026|Manchester City|0|0
 22866|Juraj Kucka|26|1|2021|2021|Watford|0|0
 22870|Patrick Cutrone|14|2|2019|2020|Wolverhampton Wanderers|0|0
 22952|Víctor Camarasa|33|5|2018|2019|Cardiff City;Crystal Palace|0|0
 23033|Lucas Torreira|63|3|2018|2019|Arsenal|0|0
 23152|Kristoffer Klaesson|1|0|2021|2021|Leeds United|0|0
-23194|Vitaly Janelt|174|13|2021|2026|Brentford|1|0
+23194|Vitaly Janelt|175|13|2021|2026|Brentford|1|0
 23199|Marco Stiepermann|24|0|2019|2019|Norwich City|0|0
-23396|Bruno Fernandes|243|76|2019|2026|Manchester United|9|2
+23396|Bruno Fernandes|244|76|2019|2026|Manchester United|9|2
 23520|Loïc Damour|2|0|2018|2018|Cardiff City|0|0
 23556|Mathias Normann|23|1|2021|2021|Norwich City|0|0
 23575|Filip Krovinovic|11|0|2020|2020|West Bromwich Albion|0|0
@@ -4393,7 +4393,7 @@
 23593|Ibrahima Konaté|118|2|2021|2025|Liverpool|0|0
 23599|Timo Werner|87|12|2020|2024|Chelsea;Tottenham Hotspur|2|0
 23612|Cengiz Ünder|9|0|2020|2020|Leicester City|0|0
-23702|Callum Hudson-Odoi|167|20|2017|2026|Chelsea;Nottingham Forest|2|0
+23702|Callum Hudson-Odoi|168|20|2017|2026|Chelsea;Nottingham Forest|2|0
 23704|Tariq Lamptey|104|3|2019|2024|Brighton and Hove Albion;Chelsea|0|0
 23747|Anthony Gordon|176|31|2019|2025|Everton;Newcastle United|1|0
 23764|Djed Spence|59|1|2022|2025|Tottenham Hotspur|0|0
@@ -4401,17 +4401,17 @@
 23793|Calvin Bassey|108|3|2023|2026|Fulham|0|0
 23796|Luke Thomas|82|1|2019|2024|Leicester City;Sheffield United|0|0
 23797|Sidnei Tavares|2|0|2020|2020|Leicester City|0|0
-23811|Neco Williams|156|5|2019|2026|Liverpool;Nottingham Forest|0|0
+23811|Neco Williams|157|5|2019|2026|Liverpool;Nottingham Forest|0|0
 23813|Rhys Williams|9|0|2020|2020|Liverpool|0|0
 23815|Curtis Jones|153|11|2019|2025|Liverpool|1|0
 23820|Rafael Camacho|1|0|2018|2018|Liverpool|0|0
 23822|Liam Millar|2|1|2026|2026|Hull City|0|0
 23834|Brandon Williams|47|1|2019|2021|Manchester United;Norwich City|0|0
-23841|James Garner|128|3|2018|2026|Manchester United;Everton|0|0
+23841|James Garner|129|3|2018|2026|Manchester United;Everton|0|0
 23903|Bali Mumba|1|0|2021|2021|Norwich City|0|0
 23911|Sam Greenwood|25|1|2021|2022|Leeds United|0|0
 23946|Paris Maghoma|8|0|2024|2024|Brentford|0|0
-23968|Morgan Rogers|99|26|2023|2026|Aston Villa;Chelsea|3|0
+23968|Morgan Rogers|100|27|2023|2026|Aston Villa;Chelsea|3|0
 23976|Nathan Ferguson|1|0|2021|2021|Crystal Palace|0|0
 23989|Luke Cundle|4|0|2021|2021|Wolverhampton Wanderers|0|0
 23994|Owen Otasowie|6|0|2020|2020|Wolverhampton Wanderers|0|0
@@ -4420,12 +4420,12 @@
 24151|Xande Silva|1|0|2018|2018|West Ham United|0|0
 24156|Raphinha|65|17|2020|2021|Leeds United|0|0
 24221|Billy Gilmour|81|0|2019|2024|Chelsea;Norwich City;Brighton and Hove Albion|0|0
-24252|Diogo Dalot|187|4|2018|2026|Manchester United|0|0
+24252|Diogo Dalot|188|4|2018|2026|Manchester United|0|0
 24253|Adama Diakhaby|12|0|2018|2018|Huddersfield Town|0|0
 24309|Alfie Doughty|37|2|2023|2023|Luton Town|0|0
 24334|Tyrick Mitchell|220|6|2019|2026|Crystal Palace|1|0
 24353|Lewis O'Brien|13|1|2022|2022|Nottingham Forest|0|0
-24369|Keane Lewis-Potter|128|11|2022|2026|Brentford|2|0
+24369|Keane Lewis-Potter|129|12|2022|2026|Brentford|2|0
 24412|Tom Trybull|16|0|2019|2019|Norwich City|0|0
 24626|Douglas Luiz|196|21|2019|2025|Aston Villa;Nottingham Forest|2|0
 24630|Richarlison|276|75|2017|2026|Watford;Everton;Tottenham Hotspur|7|0
@@ -4437,12 +4437,12 @@
 24708|Tino Anjorin|1|0|2019|2019|Chelsea|0|0
 24716|Nathan Wood|11|0|2024|2024|Southampton|0|0
 24773|Shandon Baptiste|55|2|2021|2023|Brentford|0|0
-24797|Dwight McNeil|259|21|2017|2026|Burnley;Everton;Crystal Palace|2|0
+24797|Dwight McNeil|260|21|2017|2026|Burnley;Everton;Crystal Palace|2|0
 24807|Vítezslav Jaros|1|0|2024|2024|Liverpool|0|0
 24811|Cody Drameh|6|0|2021|2026|Leeds United;Hull City|0|0
-24983|Vitalii Mykolenko|156|4|2021|2026|Everton|0|0
+24983|Vitalii Mykolenko|157|4|2021|2026|Everton|0|0
 24994|Patson Daka|76|10|2021|2024|Leicester City|0|0
-25067|Boubacar Kamara|101|2|2022|2026|Aston Villa|0|0
+25067|Boubacar Kamara|102|2|2022|2026|Aston Villa|0|0
 25068|Morgan Sanson|21|0|2020|2022|Aston Villa|0|0
 25071|Pierre Lees-Melou|33|1|2021|2021|Norwich City|0|0
 25089|Ken Sema|35|1|2018|2021|Watford|0|0
@@ -4460,21 +4460,21 @@
 25312|Nikola Vlasic|31|1|2017|2021|Everton;West Ham United|0|0
 25313|Davide Zappacosta|26|1|2017|2018|Chelsea|0|0
 25329|Tanguy Ndombélé|63|6|2019|2021|Tottenham Hotspur|0|0
-25375|Hayden Hackney|13|0|2026|2026|Everton|0|0
+25375|Hayden Hackney|14|0|2026|2026|Everton|0|0
 25408|Lutsharel Geertruida|28|0|2025|2025|Sunderland|0|0
 25435|Oskar Buur|1|0|2020|2020|Wolverhampton Wanderers|0|0
 25444|Jakub Stolarczyk|10|0|2024|2024|Leicester City|0|0
-25447|Taylor Harwood-Bellis|39|1|2024|2026|Southampton;Aston Villa|0|0
+25447|Taylor Harwood-Bellis|40|1|2024|2026|Southampton;Aston Villa|0|0
 25467|Enock Mwepu|24|2|2021|2022|Brighton and Hove Albion|0|0
-25474|Antoine Semenyo|127|39|2022|2026|Bournemouth;Manchester City|5|0
+25474|Antoine Semenyo|128|39|2022|2026|Bournemouth;Manchester City|5|0
 25540|Mads Bech|15|0|2021|2022|Brentford|0|0
-25892|Kevin Danso|47|0|2019|2026|Southampton;Tottenham Hotspur;Sunderland|0|0
+25892|Kevin Danso|48|0|2019|2026|Southampton;Tottenham Hotspur;Sunderland|0|0
 26076|Diego Rico|39|0|2018|2019|Bournemouth|0|0
-26151|Joachim Andersen|201|4|2020|2026|Fulham;Crystal Palace|0|0
+26151|Joachim Andersen|202|4|2020|2026|Fulham;Crystal Palace|0|0
 26216|Çaglar Söyüncü|98|4|2018|2022|Leicester City|0|0
 26220|Robin Koch|73|0|2020|2022|Leeds United|0|0
 26335|Tijjani Reijnders|28|5|2025|2025|Manchester City|0|0
-26408|Emiliano Buendía|169|17|2019|2026|Norwich City;Aston Villa|0|0
+26408|Emiliano Buendía|170|17|2019|2026|Norwich City;Aston Villa|0|0
 26681|Eiran Cashin|2|0|2024|2024|Brighton and Hove Albion|0|0
 26977|Josh Martin|5|0|2019|2019|Norwich City|0|0
 27090|Teden Mengi|30|1|2023|2023|Luton Town|0|0
@@ -4488,12 +4488,12 @@
 31883|Harrison Ashby|1|0|2021|2021|West Ham United|0|0
 31904|Pervis Estupiñán|84|4|2022|2024|Brighton and Hove Albion|0|0
 31905|Cucho Hernández|25|5|2021|2021|Watford|1|0
-31936|Iliman Ndiaye|80|15|2020|2026|Sheffield United;Everton;Manchester City|1|0
+31936|Iliman Ndiaye|81|16|2020|2026|Sheffield United;Everton;Manchester City|1|0
 32159|Romain Faivre|5|0|2023|2023|Bournemouth|0|0
 32162|Frank Anguissa|58|0|2018|2020|Fulham|0|0
 32229|Pedro Porro|126|9|2022|2026|Tottenham Hotspur|0|0
-32280|James Trafford|46|0|2023|2026|Burnley;Manchester City;Leeds United|0|0
-32289|Fábio Carvalho|47|8|2020|2026|Fulham;Liverpool;Brentford|0|0
+32280|James Trafford|47|0|2023|2026|Burnley;Manchester City;Leeds United|0|0
+32289|Fábio Carvalho|48|8|2020|2026|Fulham;Liverpool;Brentford|0|0
 32298|Edo Kayembe|13|0|2021|2021|Watford|0|0
 32388|Emiliano Marcondes|1|0|2022|2022|Bournemouth|0|0
 32435|Fabián Balbuena|54|3|2018|2020|West Ham United|0|0
@@ -4501,26 +4501,26 @@
 32638|Konstantinos Mavropanos|90|4|2017|2025|Arsenal;West Ham United|1|0
 32673|Rhys Norrington-Davies|5|0|2023|2023|Sheffield United|0|0
 32700|Przemyslaw Placheta|12|0|2021|2021|Norwich City|0|0
-32715|Jack Clarke|45|2|2024|2026|Ipswich Town|0|0
-32728|Viktor Gyökeres|47|14|2025|2026|Arsenal|4|0
+32715|Jack Clarke|46|2|2024|2026|Ipswich Town|0|0
+32728|Viktor Gyökeres|48|14|2025|2026|Arsenal|4|0
 32796|Okay Yokuslu|16|0|2020|2020|West Bromwich Albion|0|0
 32838|Moritz Bauer|15|0|2017|2017|Stoke City|0|0
-32894|Cody Gakpo|135|33|2022|2026|Liverpool|2|0
+32894|Cody Gakpo|136|33|2022|2026|Liverpool|2|0
 32923|Yerry Mina|86|7|2018|2022|Everton|1|0
 32936|Fousseni Diabaté|15|0|2017|2018|Leicester City|0|0
 32989|Michael Olise|82|14|2021|2023|Crystal Palace|2|0
 32995|Jordan Thomas|1|0|2019|2019|Norwich City|0|0
-33032|Evanilson|81|22|2024|2026|Bournemouth|1|0
+33032|Evanilson|82|22|2024|2026|Bournemouth|1|0
 33046|Junior Firpo|43|1|2021|2022|Leeds United|0|0
 33061|Kenny McLean|68|2|2019|2021|Norwich City|0|0
 33066|Onel Hernández|26|1|2019|2019|Norwich City|0|0
 33067|Dennis Srbeny|8|1|2019|2019|Norwich City|0|0
-33124|Pascal Struijk|126|4|2020|2026|Leeds United;Brighton and Hove Albion|0|0
+33124|Pascal Struijk|127|4|2020|2026|Leeds United;Brighton and Hove Albion|0|0
 33128|Chiedozie Ogbene|35|4|2023|2024|Luton Town;Ipswich Town|0|0
 33135|Jack Harrison|181|25|2020|2025|Leeds United;Everton|1|1
 33162|Noah Okafor|41|12|2025|2026|Leeds United|2|0
 33185|Harvey Elliott|99|5|2018|2025|Fulham;Liverpool;Aston Villa|0|0
-33231|Dominik Szoboszlai|117|18|2023|2026|Liverpool|0|0
+33231|Dominik Szoboszlai|118|18|2023|2026|Liverpool|0|0
 33245|Noussair Mazraoui|64|0|2024|2026|Manchester United|0|0
 33280|Mark Flekken|74|0|2023|2024|Brentford|0|0
 33342|Odeluga Offiah|6|0|2022|2023|Brighton and Hove Albion|0|0
@@ -4529,11 +4529,11 @@
 35718|Sebastiaan Bornauw|12|0|2025|2025|Leeds United|0|0
 35731|Dan Neil|3|0|2025|2025|Sunderland|0|0
 35741|Tony Springett|3|0|2021|2021|Norwich City|0|0
-35752|Jorge Cuenca|24|0|2024|2026|Fulham|0|0
+35752|Jorge Cuenca|25|0|2024|2026|Fulham|0|0
 35781|Allan Tchaptchet|1|0|2020|2020|Southampton|0|0
 37221|Álex Moreno|55|2|2022|2024|Aston Villa;Nottingham Forest|0|0
 37587|Florin Andone|26|4|2018|2019|Brighton and Hove Albion|0|0
-37776|Jefferson Lerma|202|10|2018|2026|Bournemouth;Crystal Palace|1|0
+37776|Jefferson Lerma|203|10|2018|2026|Bournemouth;Crystal Palace|1|0
 39606|Sergio Reguilón|81|2|2020|2024|Tottenham Hotspur;Brentford;Manchester United|0|0
 40153|Gonzalo Montiel|14|0|2023|2023|Nottingham Forest|0|0
 40159|Guido Rodríguez|29|0|2024|2025|West Ham United|0|0
@@ -4542,7 +4542,7 @@
 40320|Percy Tau|3|0|2020|2020|Brighton and Hove Albion|0|0
 42331|Christian Nørgaard|131|11|2021|2026|Brentford;Arsenal;Everton|0|0
 42569|Niclas Füllkrug|26|3|2024|2025|West Ham United|0|0
-42894|Tyler Adams|94|2|2022|2026|Leeds United;Bournemouth|0|0
+42894|Tyler Adams|95|2|2022|2026|Leeds United;Bournemouth|0|0
 43010|Santiago Bueno|70|3|2023|2025|Wolverhampton Wanderers|0|0
 43087|Peter Etebo|9|0|2021|2021|Watford|0|0
 43098|Ferran Torres|28|9|2020|2021|Manchester City|2|1
@@ -4556,14 +4556,14 @@
 49139|Sergio Gómez|18|0|2022|2023|Manchester City|0|0
 49144|Jordan Zemura|19|0|2022|2022|Bournemouth|0|0
 49195|Harvey White|1|0|2022|2022|Tottenham Hotspur|0|0
-49254|Jacob Greaves|32|1|2024|2026|Ipswich Town|0|0
+49254|Jacob Greaves|33|1|2024|2026|Ipswich Town|0|0
 49259|Anthony Elanga|155|16|2020|2026|Manchester United;Nottingham Forest;Newcastle United|1|0
 49269|Joe Hodge|6|0|2022|2022|Wolverhampton Wanderers|0|0
 49270|James McAtee|74|6|2021|2026|Manchester City;Sheffield United;Nottingham Forest|0|0
-49293|Cole Palmer|129|50|2021|2026|Manchester City;Chelsea|7|4
-49308|Azor Matusiwa|5|0|2026|2026|Ipswich Town|0|0
+49293|Cole Palmer|130|51|2021|2026|Manchester City;Chelsea|7|4
+49308|Azor Matusiwa|6|0|2026|2026|Ipswich Town|0|0
 49316|Dejan Kulusevski|123|22|2021|2026|Tottenham Hotspur|2|0
-49374|Brennan Johnson|153|26|2022|2026|Nottingham Forest;Tottenham Hotspur;Crystal Palace;Everton|4|0
+49374|Brennan Johnson|154|26|2022|2026|Nottingham Forest;Tottenham Hotspur;Crystal Palace;Everton|4|0
 49461|Halil Dervisoglu|1|0|2022|2022|Brentford|0|0
 49477|Fin Stevens|1|0|2021|2021|Brentford|0|0
 49481|Bukayo Saka|233|63|2018|2026|Arsenal|5|0
@@ -4574,14 +4574,14 @@
 49504|Jesurun Rak-Sakyi|8|0|2021|2023|Crystal Palace|0|0
 49610|Ibrahima Diallo|63|0|2020|2022|Southampton|0|0
 49716|Rúnar Rúnarsson|1|0|2020|2020|Arsenal|0|0
-49726|Mathias Jensen|170|11|2021|2026|Brentford|0|0
-49731|Mikkel Damsgaard|132|6|2022|2026|Brentford|1|0
+49726|Mathias Jensen|171|11|2021|2026|Brentford|0|0
+49731|Mikkel Damsgaard|133|6|2022|2026|Brentford|1|0
 49738|Orel Mangala|66|3|2022|2024|Nottingham Forest;Everton|0|0
-49759|Daichi Kamada|76|1|2024|2026|Crystal Palace|0|0
+49759|Daichi Kamada|77|1|2024|2026|Crystal Palace|0|0
 49761|Sébastien Haller|48|10|2019|2020|West Ham United|1|0
 49796|Ismaïla Sarr|118|27|2019|2026|Watford;Crystal Palace|5|0
-49884|Issa Diop|187|8|2018|2026|West Ham United;Fulham;Ipswich Town|0|0
-49908|Sven Botman|94|4|2022|2026|Newcastle United|0|0
+49884|Issa Diop|188|8|2018|2026|West Ham United;Fulham;Ipswich Town|0|0
+49908|Sven Botman|95|4|2022|2026|Newcastle United|0|0
 49909|Ryan Gravenberch|106|6|2023|2026|Liverpool|0|0
 49956|Antonio Barreca|1|0|2018|2018|Newcastle United|0|0
 49961|Lyanco|36|1|2021|2022|Southampton|0|0
@@ -4590,39 +4590,39 @@
 50151|Jaka Bijol|31|1|2025|2026|Leeds United|0|0
 50165|Ozan Kabak|20|0|2020|2021|Liverpool;Norwich City|0|0
 50230|Andi Zeqiri|9|0|2020|2020|Brighton and Hove Albion|0|0
-50234|Gabriel Magalhães|206|22|2020|2026|Arsenal|1|0
+50234|Gabriel Magalhães|207|22|2020|2026|Arsenal|1|0
 50245|Yves Bissouma|202|5|2018|2025|Brighton and Hove Albion;Tottenham Hotspur|0|0
 50247|Boubakary Soumaré|76|0|2021|2024|Leicester City|0|0
 50252|Nicolas Pepe|80|16|2019|2021|Arsenal|2|0
 50453|Mark Travers|24|0|2018|2024|Bournemouth|0|0
-50460|Jaidon Anthony|83|12|2022|2026|Bournemouth;Burnley;Brentford|0|0
+50460|Jaidon Anthony|84|13|2022|2026|Bournemouth;Burnley;Brentford|0|0
 50498|Luis Sinisterra|51|8|2022|2024|Leeds United;Bournemouth|0|0
 50501|Carlos Vinícius|53|8|2020|2024|Tottenham Hotspur;Fulham|0|0
 50512|Mattéo Guendouzi|57|0|2018|2019|Arsenal|0|0
-50623|Dan Ndoye|37|3|2025|2026|Nottingham Forest|0|0
+50623|Dan Ndoye|38|4|2025|2026|Nottingham Forest|0|0
 50643|Joël Piroe|16|0|2025|2025|Leeds United|0|0
 50661|Ivo Grbic|9|0|2023|2023|Sheffield United|0|0
-50727|Ferdi Kadıoğlu|54|2|2024|2026|Brighton and Hove Albion|0|0
-50842|Chris Richards|106|3|2022|2026|Crystal Palace|0|0
-50848|Joshua Zirkzee|66|6|2024|2026|Manchester United|1|0
+50727|Ferdi Kadıoğlu|55|2|2024|2026|Brighton and Hove Albion|0|0
+50842|Chris Richards|107|3|2022|2026|Crystal Palace|0|0
+50848|Joshua Zirkzee|67|6|2024|2026|Manchester United|1|0
 50856|João Félix|28|5|2022|2024|Chelsea|0|0
 50857|Gedson Fernandes|7|0|2019|2019|Tottenham Hotspur|0|0
 50862|Moussa Niakhaté|35|1|2022|2023|Nottingham Forest|0|0
-50909|Óscar Mingueza|6|0|2026|2026|Crystal Palace|0|0
+50909|Óscar Mingueza|7|0|2026|2026|Crystal Palace|0|0
 50960|Ignacio Pussetto|7|0|2019|2019|Watford|0|0
 51084|Moussa Diaby|38|6|2023|2023|Aston Villa|0|0
 51185|Randal Kolo Muani|30|1|2025|2025|Tottenham Hotspur|0|0
-51199|Nordi Mukiele|44|3|2025|2026|Sunderland|0|0
+51199|Nordi Mukiele|45|3|2025|2026|Sunderland|0|0
 51202|Matheus Cunha|129|42|2022|2026|Wolverhampton Wanderers;Manchester United|4|1
 51209|Josh Sargent|26|2|2021|2021|Norwich City|1|0
-51223|Ian Maatsen|82|1|2023|2026|Chelsea;Aston Villa|0|0
+51223|Ian Maatsen|83|1|2023|2026|Chelsea;Aston Villa|0|0
 51226|Nathan Young-Coombes|1|0|2021|2021|Brentford|0|0
-51229|Levi Colwill|91|4|2022|2026|Brighton and Hove Albion;Chelsea|0|0
+51229|Levi Colwill|92|5|2022|2026|Brighton and Hove Albion;Chelsea|0|0
 51238|Caleb Watts|3|0|2020|2020|Southampton|0|0
 51364|Mohammed Kudus|97|16|2023|2026|West Ham United;Tottenham Hotspur|1|0
 51416|Ørjan Nyland|7|0|2019|2019|Aston Villa|0|0
-51423|John McGinn|247|24|2019|2026|Aston Villa|1|0
-51454|Leif Davis|49|4|2020|2026|Leeds United;Ipswich Town|0|0
+51423|John McGinn|248|24|2019|2026|Aston Villa|1|0
+51454|Leif Davis|50|4|2020|2026|Leeds United;Ipswich Town|0|0
 51479|Nathan Butler-Oyedeji|1|0|2024|2024|Arsenal|0|0
 51498|Bashir Humphreys|20|0|2025|2025|Burnley|0|0
 51505|Max Thompson|1|0|2019|2019|Burnley|0|0
@@ -4634,21 +4634,21 @@
 51557|Jarell Quansah|30|2|2023|2024|Liverpool|0|0
 51574|Tyler Morton|2|0|2021|2021|Liverpool|0|0
 51582|Will Fish|1|0|2020|2020|Manchester United|0|0
-51593|Elliot Anderson|133|7|2020|2026|Newcastle United;Nottingham Forest;Manchester City|0|0
+51593|Elliot Anderson|134|7|2020|2026|Newcastle United;Nottingham Forest;Manchester City|0|0
 51609|Dennis Cirkin|8|0|2025|2025|Sunderland|0|0
 51610|Romaine Mundle|15|0|2025|2026|Sunderland|0|0
 51619|Matthew Craig|1|0|2022|2022|Tottenham Hotspur|0|0
 51648|Chem Campbell|6|0|2021|2022|Wolverhampton Wanderers|0|0
 51690|CJ Egan-Riley|1|0|2021|2021|Manchester City|0|0
 51703|Ali Al Hamadi|11|0|2024|2024|Ipswich Town|0|0
-51730|Yann Gboho|6|1|2026|2026|Coventry City|0|0
+51730|Yann Gboho|7|1|2026|2026|Coventry City|0|0
 51736|Alex Mighten|1|0|2022|2022|Nottingham Forest|0|0
 51754|Joe Gelhardt|41|3|2021|2026|Leeds United;Hull City|0|0
 51775|Mohammed Salisu|68|0|2020|2022|Southampton|0|0
 51807|Joe White|4|0|2023|2023|Newcastle United|0|0
-51813|Liam Delap|79|16|2020|2026|Manchester City;Ipswich Town;Chelsea;Nottingham Forest|2|0
-51830|Georginio Rutter|82|8|2022|2026|Leeds United;Brighton and Hove Albion|0|0
-51942|James Hill|58|0|2023|2026|Bournemouth|0|0
+51813|Liam Delap|80|17|2020|2026|Manchester City;Ipswich Town;Chelsea;Nottingham Forest|2|0
+51830|Georginio Rutter|83|8|2022|2026|Leeds United;Brighton and Hove Albion|0|0
+51942|James Hill|59|1|2023|2026|Bournemouth|0|0
 51999|Mislav Orsic|1|0|2022|2022|Southampton|0|0
 52053|Manuel Benson|8|0|2023|2023|Burnley|0|0
 52153|Moussa Djenepo|73|3|2019|2022|Southampton|0|0
@@ -4656,7 +4656,7 @@
 52723|Julián Alvarez|67|20|2022|2023|Manchester City|2|0
 52931|Alexandre Jankewitz|2|0|2020|2020|Southampton|0|0
 52951|Ki-Jana Hoever|28|0|2020|2025|Wolverhampton Wanderers|0|0
-52989|Wilson Isidor|44|8|2025|2026|Sunderland|0|0
+52989|Wilson Isidor|45|9|2025|2026|Sunderland|0|0
 53063|Samuel Chukwueze|23|3|2025|2025|Fulham|1|0
 53074|Kaine Kesler-Hayden|4|0|2023|2026|Aston Villa;Coventry City|0|0
 53085|Andrew Omobamidele|16|1|2021|2023|Norwich City;Nottingham Forest|0|0
@@ -4668,16 +4668,16 @@
 54000|Giulian Biancone|2|0|2022|2022|Nottingham Forest|0|0
 54056|Femi Seriki|1|0|2020|2020|Sheffield United|0|0
 54144|Imrân Louza|20|0|2021|2021|Watford|0|0
-54156|Jérémy Doku|98|12|2023|2026|Manchester City|1|0
+54156|Jérémy Doku|99|12|2023|2026|Manchester City|1|0
 54312|Miguel Almirón|186|23|2018|2024|Newcastle United|2|0
 54392|Zack Steffen|2|0|2020|2021|Manchester City|0|0
 54760|Matt Turner|17|0|2023|2023|Nottingham Forest|0|0
 54831|Auston Trusty|32|0|2023|2023|Sheffield United|0|0
 54889|Édouard Mendy|75|0|2020|2022|Chelsea|0|0
-54893|Axel Disasi|67|3|2023|2026|Chelsea;Aston Villa;West Ham United;Crystal Palace|0|0
+54893|Axel Disasi|68|3|2023|2026|Chelsea;Aston Villa;West Ham United;Crystal Palace|0|0
 54900|Hassane Kamara|19|1|2021|2021|Watford|0|0
 54989|Marcos Senesi|120|6|2022|2026|Bournemouth;Tottenham Hotspur|0|0
-55556|Carl Rushworth|14|0|2026|2026|Coventry City|0|0
+55556|Carl Rushworth|15|0|2026|2026|Coventry City|0|0
 55642|Konstantinos Tzolakis|14|0|2026|2026|Hull City|0|0
 55700|Bryan Gil|24|0|2021|2023|Tottenham Hotspur|0|0
 55776|Lucas Paquetá|110|16|2022|2025|West Ham United|0|0
@@ -4691,11 +4691,11 @@
 63634|Lucas Perri|16|0|2025|2025|Leeds United|0|0
 63654|Emerson Royal|79|4|2021|2023|Tottenham Hotspur|0|0
 63656|Jean-Clair Todibo|50|0|2024|2025|West Ham United|0|0
-63733|Reinildo Mandava|38|0|2025|2026|Sunderland|0|0
-63741|Enzo Fernández|130|22|2022|2026|Chelsea;Manchester City|1|0
-63836|Bobby Thomas|12|0|2026|2026|Coventry City|0|0
+63733|Reinildo Mandava|39|0|2025|2026|Sunderland|0|0
+63741|Enzo Fernández|131|22|2022|2026|Chelsea;Manchester City|1|0
+63836|Bobby Thomas|13|0|2026|2026|Coventry City|0|0
 63840|Gavin Bazunu|32|0|2022|2022|Southampton|0|0
-63851|Florentino|42|2|2025|2026|Burnley;Ipswich Town|0|0
+63851|Florentino|43|2|2025|2026|Burnley;Ipswich Town|0|0
 64140|Carney Chukwuemeka|37|1|2020|2023|Aston Villa;Chelsea|0|0
 64142|Shola Shoretire|3|0|2020|2021|Manchester United|0|0
 64147|Matty Daly|2|0|2018|2018|Huddersfield Town|0|0
@@ -4707,19 +4707,19 @@
 65782|Jonathan Rowe|13|0|2021|2021|Norwich City|0|0
 65804|Tetê|13|1|2022|2022|Leicester City|0|0
 65961|Crysencio Summerville|84|10|2021|2025|Leeds United;West Ham United|0|0
-65970|Erling Haaland|146|124|2022|2026|Manchester City|29|8
-65987|Sepp van den Berg|71|0|2024|2026|Brentford|0|0
+65970|Erling Haaland|147|125|2022|2026|Manchester City|29|8
+65987|Sepp van den Berg|72|0|2024|2026|Brentford|0|0
 65999|Renan Lodi|28|0|2022|2022|Nottingham Forest|0|0
 66011|Caleb Okoli|19|1|2024|2024|Leicester City|0|0
 66036|Benjamin Sesko|34|12|2025|2026|Manchester United|1|0
 66094|Nuno Tavares|30|1|2021|2023|Arsenal;Nottingham Forest|0|0
 66104|Gabriel Martinelli|191|41|2019|2025|Arsenal|3|0
-66133|Ronald Araujo|14|0|2026|2026|Liverpool|0|0
-66204|William Saliba|132|7|2022|2026|Arsenal|0|0
+66133|Ronald Araujo|15|0|2026|2026|Liverpool|0|0
+66204|William Saliba|133|7|2022|2026|Arsenal|0|0
 66284|Wesley Fofana|99|1|2020|2026|Leicester City;Chelsea|0|0
-66304|Jack Rudoni|14|4|2026|2026|Coventry City|0|0
-66318|Jarrad Branthwaite|98|5|2019|2026|Everton|0|0
-66360|Bryan Mbeumo|183|57|2021|2026|Brentford;Manchester United|7|0
+66304|Jack Rudoni|15|4|2026|2026|Coventry City|0|0
+66318|Jarrad Branthwaite|99|5|2019|2026|Everton|0|0
+66360|Bryan Mbeumo|184|58|2021|2026|Brentford;Manchester United|7|0
 66378|Illan Meslier|107|0|2020|2022|Leeds United|0|0
 66494|Emil Krafth|84|1|2019|2025|Newcastle United|0|0
 66538|Tim Iroegbunam|68|1|2021|2026|Aston Villa;Everton;Hull City|0|0
@@ -4739,7 +4739,7 @@
 66691|Omari Forson|4|0|2023|2023|Manchester United|0|0
 66692|Hugo Bueno|78|1|2022|2025|Wolverhampton Wanderers|0|0
 66735|Ansu Fati|19|2|2023|2023|Brighton and Hove Albion|0|0
-67178|Josko Gvardiol|97|12|2023|2026|Manchester City|1|0
+67178|Josko Gvardiol|98|12|2023|2026|Manchester City|1|0
 67189|Kjell Scherpen|4|0|2026|2026|Ipswich Town|0|0
 67191|Lisandro Martínez|87|3|2022|2026|Manchester United|0|0
 67196|Alex Král|1|0|2021|2021|West Ham United|0|0
@@ -4747,85 +4747,85 @@
 67213|Bobby Clark|6|0|2022|2023|Liverpool|0|0
 67221|Toby Collyer|6|0|2024|2024|Manchester United|0|0
 67238|Yukinari Sugawara|30|1|2024|2024|Southampton|0|0
-67407|Noni Madueke|104|18|2022|2026|Chelsea;Arsenal|1|1
+67407|Noni Madueke|105|18|2022|2026|Chelsea;Arsenal|1|1
 67454|Trincão|28|2|2021|2021|Wolverhampton Wanderers|0|0
 67510|Morato|47|1|2024|2025|Nottingham Forest|0|0
 67546|Illia Zabarnyi|78|1|2022|2024|Bournemouth|0|0
 67631|Fábio Vieira|33|2|2022|2023|Arsenal|0|0
 67634|Vitinha|19|0|2020|2020|Wolverhampton Wanderers|0|0
-67704|Christos Tzolis|24|0|2021|2026|Norwich City;Arsenal|0|0
+67704|Christos Tzolis|25|0|2021|2026|Norwich City;Arsenal|0|0
 67776|Jurriën Timber|72|5|2023|2026|Arsenal|1|0
 67779|Quinten Timber|10|0|2026|2026|Crystal Palace|0|0
-67784|Brian Brobbey|39|10|2025|2026|Sunderland|1|1
-67849|Nico González|46|2|2024|2026|Manchester City;Newcastle United|0|0
+67784|Brian Brobbey|40|10|2025|2026|Sunderland|1|1
+67849|Nico González|47|2|2024|2026|Manchester City;Newcastle United|0|0
 67899|Reda Khadra|1|0|2020|2020|Brighton and Hove Albion|0|0
-67910|Senne Lammens|46|0|2025|2026|Manchester United|0|0
-67928|Maxim De Cuyper|44|4|2025|2026|Brighton and Hove Albion|0|0
+67910|Senne Lammens|47|0|2025|2026|Manchester United|0|0
+67928|Maxim De Cuyper|45|4|2025|2026|Brighton and Hove Albion|0|0
 68086|Naouirou Ahamada|28|0|2022|2023|Crystal Palace|0|0
 68128|Melvin Bard|5|0|2026|2026|Leeds United|0|0
-68150|Rayan Cherki|44|9|2025|2026|Manchester City|1|0
+68150|Rayan Cherki|45|9|2025|2026|Manchester City|1|0
 68219|Arnaud Kalimuendo|14|0|2025|2026|Nottingham Forest|0|0
 68580|Dexter Lembikisa|1|0|2022|2022|Wolverhampton Wanderers|0|0
 68582|Conor Bradley|45|1|2023|2025|Liverpool|0|0
 68583|Jamie Gittens|16|0|2025|2025|Chelsea|0|0
 68593|Hannibal Mejbri|35|2|2020|2025|Manchester United;Burnley|0|0
 68637|Amar Dedic|12|0|2026|2026|Newcastle United|0|0
-68651|David Affengruber|11|0|2026|2026|Fulham|0|0
+68651|David Affengruber|12|0|2026|2026|Fulham|0|0
 68676|Wilfried Gnonto|47|2|2022|2025|Leeds United|0|0
-68827|Malo Gusto|103|2|2023|2026|Chelsea|0|0
+68827|Malo Gusto|104|2|2023|2026|Chelsea|0|0
 68840|Bradley Barcola|12|1|2026|2026|Liverpool|0|0
 68857|Jeremy Sarmiento|15|0|2021|2024|Brighton and Hove Albion|0|0
 68987|Alejandro Garnacho|121|17|2021|2026|Manchester United;Chelsea;Aston Villa|3|0
 69070|Radu Dragusin|35|0|2023|2025|Tottenham Hotspur|0|0
-69176|Amad Diallo|77|11|2020|2026|Manchester United|1|1
+69176|Amad Diallo|78|11|2020|2026|Manchester United|1|1
 69196|Matteo Ruggeri|4|0|2026|2026|Aston Villa|0|0
 69274|Xavi Simons|28|2|2025|2025|Tottenham Hotspur|0|0
 69286|Charlie Cresswell|5|0|2021|2021|Leeds United|0|0
 69288|Stuart McKinstry|1|0|2021|2021|Leeds United|0|0
 69521|Femi Azeez|1|0|2026|2026|Brighton and Hove Albion|0|0
-69595|Adam Wharton|84|2|2023|2026|Crystal Palace|0|0
+69595|Adam Wharton|85|2|2023|2026|Crystal Palace|0|0
 69617|Sonny Perkins|1|0|2021|2021|West Ham United|0|0
 69766|Tawanda Chirewa|10|0|2023|2025|Wolverhampton Wanderers|0|0
 69865|Vinicius Souza|36|1|2023|2023|Sheffield United|0|0
-69914|Riccardo Calafiori|58|4|2024|2026|Arsenal|0|0
+69914|Riccardo Calafiori|59|4|2024|2026|Arsenal|0|0
 70143|Divin Mubama|9|0|2022|2024|West Ham United;Manchester City|0|0
 70216|Isaac Price|2|0|2021|2022|Everton|0|0
 70228|Kaide Gordon|2|0|2021|2023|Liverpool|0|0
 70249|Nicolò Savona|14|2|2025|2025|Nottingham Forest|0|0
 70287|Darwin Núñez|95|25|2022|2024|Liverpool|5|0
-70585|Pep Chavarría|12|0|2026|2026|Chelsea|0|0
+70585|Pep Chavarría|13|0|2026|2026|Chelsea|0|0
 71432|Rayan Aït-Nouri|152|9|2020|2025|Wolverhampton Wanderers;Manchester City|0|0
 71590|Evan Ferguson|68|13|2021|2024|Brighton and Hove Albion;West Ham United|2|1
 71623|Sandro Tonali|92|5|2023|2026|Newcastle United;Tottenham Hotspur|0|0
 71744|Altay Bayindir|10|0|2024|2025|Manchester United|0|0
 71923|Guglielmo Vicario|93|0|2023|2025|Tottenham Hotspur|0|0
 72119|Francisco Sierralta|5|0|2021|2021|Watford|0|0
-72239|Mats Wieffer|56|3|2024|2026|Brighton and Hove Albion|1|0
+72239|Mats Wieffer|57|3|2024|2026|Brighton and Hove Albion|1|0
 72265|Evann Guessand|25|1|2025|2026|Aston Villa;Crystal Palace|0|0
 72360|Ronnie Edwards|1|0|2024|2024|Southampton|0|0
 72371|João Pedro|130|42|2019|2026|Watford;Brighton and Hove Albion;Chelsea|5|1
 72453|Michael Olakigbe|8|0|2023|2023|Brentford|0|0
 74585|Nathan Patterson|56|0|2022|2025|Everton|0|0
 74608|Carlos Forbs|10|0|2024|2024|Wolverhampton Wanderers|0|0
-74761|Bruno Guimarães|165|32|2021|2026|Newcastle United;Arsenal|3|0
+74761|Bruno Guimarães|166|33|2021|2026|Newcastle United;Arsenal|3|0
 74960|Lesley Ugochukwu|73|4|2023|2025|Chelsea;Southampton;Burnley|0|0
 74963|Lorenz Assignon|15|1|2023|2023|Burnley|0|0
 74964|Loum Tchaouna|34|2|2025|2026|Burnley;Coventry City|0|0
-74965|Adrien Truffert|52|1|2025|2026|Bournemouth|0|0
-74976|Alex Scott|89|5|2023|2026|Bournemouth|0|0
-75201|Shea Charles|15|0|2022|2026|Manchester City;Fulham|0|0
+74965|Adrien Truffert|53|1|2025|2026|Bournemouth|0|0
+74976|Alex Scott|90|5|2023|2026|Bournemouth|0|0
+75201|Shea Charles|16|0|2022|2026|Manchester City;Fulham|0|0
 75212|Cesare Casadei|11|0|2023|2023|Chelsea|0|0
 75264|Lucas Gourna-Douath|8|1|2026|2026|Hull City|0|0
 75358|Juanlu Sánchez|1|0|2026|2026|Bournemouth|0|0
 75381|Antony|62|5|2022|2024|Manchester United|0|0
-75382|Florian Wirtz|47|8|2025|2026|Liverpool|0|0
-75413|Milan van Ewijk|13|0|2026|2026|Coventry City|0|0
-75543|Gabriel Gudmundsson|43|0|2025|2026|Leeds United|0|0
+75382|Florian Wirtz|48|8|2025|2026|Liverpool|0|0
+75413|Milan van Ewijk|14|0|2026|2026|Coventry City|0|0
+75543|Gabriel Gudmundsson|44|0|2025|2026|Leeds United|0|0
 75582|Micky van de Ven|87|7|2023|2026|Tottenham Hotspur|1|0
 75678|Woyo Coulibaly|4|0|2024|2024|Leicester City|0|0
-75692|Robin Roefs|49|0|2025|2026|Sunderland|0|0
-75709|Bart Verbruggen|109|0|2023|2026|Brighton and Hove Albion|0|0
-75735|Zian Flemming|41|13|2025|2026|Burnley;Ipswich Town|1|0
+75692|Robin Roefs|50|0|2025|2026|Sunderland|0|0
+75709|Bart Verbruggen|110|0|2023|2026|Brighton and Hove Albion|0|0
+75735|Zian Flemming|42|13|2025|2026|Burnley;Ipswich Town|1|0
 75883|Mike Trésor|22|0|2023|2025|Burnley|0|0
 75989|Filip Jörgensen|11|0|2024|2025|Chelsea|0|0
 75991|Joel Mumbongo|4|0|2020|2020|Burnley|0|0
@@ -4836,7 +4836,7 @@
 76258|Niels Nkounkou|2|0|2020|2020|Everton|0|0
 76261|Jacob Sørensen|10|0|2021|2021|Norwich City|0|0
 76310|Marshall Munetsi|27|3|2024|2025|Wolverhampton Wanderers|0|0
-76353|Daniel Muñoz|95|8|2023|2026|Crystal Palace;Nottingham Forest|0|0
+76353|Daniel Muñoz|96|8|2023|2026|Crystal Palace;Nottingham Forest|0|0
 76426|Luca Netz|14|0|2025|2026|Nottingham Forest|0|0
 76614|Mathys Tel|52|7|2024|2026|Tottenham Hotspur|0|0
 81542|Hugo Ekitiké|28|11|2025|2025|Liverpool|3|0
@@ -4850,7 +4850,7 @@
 98290|Jimi Tauriainen|1|0|2023|2023|Chelsea|0|0
 98300|Omari Hutchinson|63|4|2022|2025|Chelsea;Ipswich Town;Nottingham Forest|0|0
 99281|Rico Lewis|71|3|2022|2026|Manchester City|0|0
-99282|Roméo Lavia|70|2|2022|2026|Southampton;Chelsea|0|0
+99282|Roméo Lavia|71|2|2022|2026|Southampton;Chelsea|0|0
 104260|Niall Huggins|1|0|2020|2020|Leeds United|0|0
 107809|Luke Harris|4|0|2022|2023|Fulham|0|0
 107822|Joe Whitworth|2|0|2022|2022|Crystal Palace|0|0
@@ -4858,23 +4858,23 @@
 107846|Lamare Bogarde|37|0|2024|2026|Aston Villa|0|0
 107869|Scott McKenna|25|0|2022|2023|Nottingham Forest|0|0
 108096|Amadou Onana|114|8|2022|2025|Everton;Aston Villa|0|0
-108291|Emmanuel Emegha|5|4|2026|2026|Chelsea|1|0
+108291|Emmanuel Emegha|6|4|2026|2026|Chelsea|1|0
 108319|Sasa Kalajdzic|13|2|2022|2025|Wolverhampton Wanderers|0|0
 108325|Armel Bella-Kotchap|28|0|2022|2024|Southampton|0|0
-108421|Mamadou Sangaré|14|0|2026|2026|Brentford|0|0
+108421|Mamadou Sangaré|15|0|2026|2026|Brentford|0|0
 108612|Frank Onyeka|85|1|2021|2026|Brentford;Coventry City|0|0
 108613|Jens Cajuste|30|1|2024|2024|Ipswich Town|0|0
 108628|Nayef Aguerd|41|3|2022|2025|West Ham United|0|0
 108751|Jakub Moder|61|0|2020|2024|Brighton and Hove Albion|0|0
-108816|Ibrahim Sangaré|67|2|2023|2026|Nottingham Forest|0|0
+108816|Ibrahim Sangaré|68|2|2023|2026|Nottingham Forest|0|0
 108877|Ladislav Krejcí|28|2|2025|2025|Wolverhampton Wanderers|0|0
 108919|Brooke Norton-Cuffy|10|0|2026|2026|Hull City|0|0
-108922|Lewis Hall|98|3|2022|2026|Chelsea;Newcastle United|0|0
-108936|Kobbie Mainoo|89|4|2022|2026|Manchester United|0|0
+108922|Lewis Hall|99|3|2022|2026|Chelsea;Newcastle United|0|0
+108936|Kobbie Mainoo|90|4|2022|2026|Manchester United|0|0
 108947|Rodrigo Gomes|47|5|2024|2025|Wolverhampton Wanderers|0|0
 108956|Alfie Pond|1|0|2024|2024|Wolverhampton Wanderers|0|0
 108972|Facundo Pellistri|13|0|2022|2023|Manchester United|0|0
-109117|Yéremy Pino|47|5|2025|2026|Crystal Palace|0|0
+109117|Yéremy Pino|48|5|2025|2026|Crystal Palace|0|0
 109138|James McConnell|4|0|2023|2026|Liverpool|0|0
 109478|Jakub Kiwior|44|3|2022|2024|Arsenal|0|0
 109713|Lewis Orford|2|0|2024|2024|West Ham United|0|0
@@ -4886,14 +4886,14 @@
 110203|Emmanuel Agbadou|30|1|2024|2025|Wolverhampton Wanderers|0|0
 110234|Issa Kaboré|24|0|2023|2023|Luton Town|0|0
 110430|Jenson Seelt|2|0|2025|2025|Sunderland|0|0
-110526|Nicolas Jackson|78|30|2023|2026|Chelsea;Aston Villa|4|1
+110526|Nicolas Jackson|79|33|2023|2026|Chelsea;Aston Villa|5|2
 110549|Chadi Riad|11|0|2024|2026|Crystal Palace|0|0
 110958|Melker Ellborg|3|0|2025|2025|Sunderland|0|0
 111022|Max Alleyne|2|0|2025|2025|Manchester City|0|0
 111116|Finley Munroe|1|0|2023|2023|Aston Villa|0|0
 111987|Daniel Jebbison|24|2|2020|2026|Sheffield United;Bournemouth|0|0
 111988|Jackson Tchatchoua|31|0|2025|2025|Wolverhampton Wanderers|0|0
-112203|Moisés Caicedo|161|8|2021|2026|Brighton and Hove Albion;Chelsea|0|0
+112203|Moisés Caicedo|162|8|2021|2026|Brighton and Hove Albion;Chelsea|0|0
 112246|Leo Hjelde|2|0|2021|2021|Leeds United|0|0
 112267|Roman Dixon|1|0|2024|2024|Everton|0|0
 112378|Zain Silcott-Duberry|1|0|2024|2024|Bournemouth|0|0
@@ -4907,65 +4907,65 @@
 112653|Daniel Gore|1|0|2023|2023|Manchester United|0|0
 112674|Dom Ballard|2|0|2022|2022|Southampton|0|0
 112701|David Ozoh|10|0|2022|2023|Crystal Palace|0|0
-112739|Jack Hinshelwood|74|15|2022|2026|Brighton and Hove Albion|2|0
+112739|Jack Hinshelwood|75|15|2022|2026|Brighton and Hove Albion|2|0
 112742|Will Alves|1|0|2024|2024|Leicester City|0|0
-112917|Tyler Dibling|53|2|2024|2026|Southampton;Everton|0|0
+112917|Tyler Dibling|54|3|2024|2026|Southampton;Everton|0|0
 112948|Nico O'Reilly|56|7|2024|2026|Manchester City|1|0
 114273|Alfie Dorrington|1|0|2024|2024|Tottenham Hotspur|0|0
 114296|Stefan Bajcetic|12|1|2022|2023|Liverpool|0|0
-114504|Tarik Muharemovic|14|0|2026|2026|Leeds United|0|0
-114564|Myles Lewis-Skelly|54|1|2024|2026|Arsenal|0|0
+114504|Tarik Muharemovic|15|0|2026|2026|Leeds United|0|0
+114564|Myles Lewis-Skelly|55|1|2024|2026|Arsenal|0|0
 114566|Ethan Nwaneri|34|4|2022|2025|Arsenal|0|0
 114588|Andre Brooks|20|0|2023|2023|Sheffield United|0|0
-114590|William Osula|69|9|2023|2026|Sheffield United;Newcastle United|1|0
-114689|Lukás Hornícek|14|0|2026|2026|Newcastle United|0|0
+114590|William Osula|70|9|2023|2026|Sheffield United;Newcastle United|1|0
+114689|Lukás Hornícek|15|0|2026|2026|Newcastle United|0|0
 114738|Aurèle Amenda|4|0|2026|2026|Coventry City|0|0
 114957|Deniz Undav|22|5|2022|2022|Brighton and Hove Albion|1|0
-115105|Nilson Angulo|21|1|2025|2026|Sunderland|0|0
+115105|Nilson Angulo|22|1|2025|2026|Sunderland|0|0
 115114|Yerson Mosquera|32|0|2024|2025|Wolverhampton Wanderers|0|0
 115151|Dário Essugo|3|0|2025|2025|Chelsea|0|0
 115166|Aaron Hickey|66|0|2022|2026|Brentford|0|0
 115169|Takehiro Tomiyasu|69|2|2021|2026|Arsenal;Crystal Palace|0|0
 115172|Nicolás Domínguez|89|3|2023|2026|Nottingham Forest|0|0
-115255|Ilia Gruev|24|0|2025|2026|Leeds United|0|0
+115255|Ilia Gruev|25|0|2025|2026|Leeds United|0|0
 115256|Nick Woltemade|34|8|2025|2026|Newcastle United|1|0
 115336|Antoni Milambo|1|0|2025|2025|Brentford|0|0
 115371|Tolu Arokodare|33|3|2025|2025|Wolverhampton Wanderers|0|0
 116496|Giorgi Mamardashvili|10|0|2025|2025|Liverpool|0|0
-116665|Milos Kerkez|114|4|2023|2026|Bournemouth;Liverpool|0|0
+116665|Milos Kerkez|115|4|2023|2026|Bournemouth;Liverpool|0|0
 116763|Anass Zaroury|6|0|2023|2023|Burnley|0|0
 116827|Ameen Al-Dakhil|13|1|2023|2023|Burnley|0|0
 116888|Anton Stach|42|6|2025|2026|Leeds United|0|0
 117315|Boubacar Traoré|35|0|2022|2024|Wolverhampton Wanderers|0|0
 117318|Pape Matar Sarr|107|8|2022|2025|Tottenham Hotspur|0|0
-117497|Yoane Wissa|169|47|2021|2026|Brentford;Newcastle United|3|0
+117497|Yoane Wissa|170|47|2021|2026|Brentford;Newcastle United|3|0
 117560|George Abbott|1|0|2022|2022|Tottenham Hotspur|0|0
 117564|Tyler Fredricson|3|0|2024|2025|Manchester United|0|0
 117579|Ollie Scarles|28|0|2024|2025|West Ham United|0|0
 117596|Archie Gray|65|3|2024|2026|Tottenham Hotspur|0|0
 117625|Ben Parkinson|1|0|2023|2023|Newcastle United|0|0
-117647|Lewis Miley|67|3|2022|2026|Newcastle United|0|0
+117647|Lewis Miley|68|3|2022|2026|Newcastle United|0|0
 117732|Kaoru Mitoma|113|23|2022|2025|Brighton and Hove Albion|1|0
 117753|Omari Kellyman|2|0|2023|2023|Aston Villa|0|0
 117754|Zach Abbott|3|0|2025|2025|Nottingham Forest|0|0
 117758|Tom Watson|6|0|2025|2025|Brighton and Hove Albion|0|0
-117763|Rodrigo Muniz|90|22|2023|2026|Fulham|2|0
+117763|Rodrigo Muniz|91|22|2023|2026|Fulham|2|0
 117800|Owen Bevan|1|0|2022|2022|Bournemouth|0|0
 117859|Michael Golding|1|0|2024|2024|Leicester City|0|0
 117974|Mason Burstow|2|0|2023|2023|Chelsea|0|0
 118031|Manuel Ugarte|51|1|2024|2025|Manchester United|0|0
-118036|Victor Torp|10|0|2026|2026|Coventry City|0|0
-118077|Piero Hincapié|33|1|2025|2026|Arsenal|0|0
-118080|Amine Adli|37|4|2025|2026|Bournemouth|0|0
+118036|Victor Torp|11|0|2026|2026|Coventry City|0|0
+118077|Piero Hincapié|34|1|2025|2026|Arsenal|0|0
+118080|Amine Adli|38|4|2025|2026|Bournemouth|0|0
 118083|Mads Hermansen|45|0|2024|2025|Leicester City;West Ham United|0|0
 118095|Anis Ben Slimane|15|0|2023|2023|Sheffield United|0|0
 118112|Jesper Lindstrøm|25|0|2024|2024|Everton|0|0
 118436|Dominic Sadi|1|0|2023|2023|Bournemouth|0|0
-118442|Tyrique George|37|2|2024|2026|Chelsea;Everton|0|0
+118442|Tyrique George|38|2|2024|2026|Chelsea;Everton|0|0
 118447|Sam Amo-Ameyaw|3|0|2022|2024|Southampton|0|0
 118579|Wilson Odobert|69|4|2023|2025|Burnley;Tottenham Hotspur|0|0
 118591|Leny Yoro|64|0|2024|2026|Manchester United|0|0
-118633|Chemsdine Talbi|36|4|2025|2026|Sunderland|0|0
+118633|Chemsdine Talbi|37|4|2025|2026|Sunderland|0|0
 118739|Hugo Larsson|10|1|2026|2026|Fulham|0|0
 119034|Youssef Chermiti|22|0|2023|2024|Everton|0|0
 119041|Jorrel Hato|28|0|2025|2026|Chelsea|0|0
@@ -4974,30 +4974,30 @@
 119078|Renato Veiga|7|0|2024|2024|Chelsea|0|0
 119082|Rodrigo Ribeiro|4|0|2023|2023|Nottingham Forest|0|0
 119292|Jayden Danns|3|0|2023|2024|Liverpool|0|0
-119362|Manuel Ángel|1|0|2026|2026|Fulham|0|0
-119364|Gonzalo García|13|1|2026|2026|Fulham|0|0
+119362|Manuel Ángel|2|0|2026|2026|Fulham|0|0
+119364|Gonzalo García|14|1|2026|2026|Fulham|0|0
 119381|Álex Jiménez|31|1|2025|2025|Bournemouth|0|0
-119386|Víctor Muñoz|13|3|2026|2026|Liverpool|0|0
+119386|Víctor Muñoz|14|3|2026|2026|Liverpool|0|0
 119457|Oliver Arblaster|12|0|2023|2023|Sheffield United|0|0
 119459|Sydie Peck|1|0|2023|2023|Sheffield United|0|0
 119462|Will Lankshear|3|0|2024|2024|Tottenham Hotspur|0|0
 119476|Cristhian Mosquera|22|0|2025|2026|Arsenal|0|0
 119611|Jahmai Simpson-Pusey|2|0|2024|2024|Manchester City|0|0
-119614|Chris Rigg|27|1|2025|2026|Sunderland|0|0
+119614|Chris Rigg|28|1|2025|2026|Sunderland|0|0
 120049|Nehemiah Oriola|1|0|2025|2025|Brighton and Hove Albion|0|0
 120096|Kayky|1|0|2021|2021|Manchester City|0|0
-120109|António Silva|14|0|2026|2026|Bournemouth|0|0
+120109|António Silva|15|0|2026|2026|Bournemouth|0|0
 120417|Valentín Barco|12|0|2023|2026|Brighton and Hove Albion;Chelsea|0|0
 120938|Álvaro Rodríguez|8|0|2026|2026|Bournemouth|0|0
-121610|Kevin|32|1|2025|2026|Fulham|0|0
+121610|Kevin|33|1|2025|2026|Fulham|0|0
 121704|Mike Penders|4|0|2026|2026|Chelsea|0|0
-121972|Ben Gannon-Doak|20|0|2022|2026|Liverpool;Bournemouth|0|0
+121972|Ben Gannon-Doak|21|0|2022|2026|Liverpool;Bournemouth|0|0
 122002|Daizen Maeda|12|1|2026|2026|Ipswich Town|0|0
 122005|Soungoutou Magassa|22|1|2025|2025|West Ham United|0|0
 122056|Max Weiss|3|0|2025|2025|Burnley|0|0
-122126|Trai Hume|51|3|2025|2026|Sunderland|0|0
+122126|Trai Hume|52|3|2025|2026|Sunderland|0|0
 122133|Mateo Joseph|3|0|2022|2022|Leeds United|0|0
-122134|Tatsuhiro Sakamoto|10|2|2026|2026|Coventry City|0|0
+122134|Tatsuhiro Sakamoto|11|2|2026|2026|Coventry City|0|0
 122142|Jayden Meghoma|1|0|2024|2024|Brentford|0|0
 122149|Callum Marshall|2|0|2025|2025|West Ham United|0|0
 122173|Jay Robinson|4|0|2024|2024|Southampton|0|0
@@ -5006,38 +5006,38 @@
 122934|Rasmus Højlund|62|14|2023|2024|Manchester United|1|0
 122944|Joe Knight|1|0|2025|2025|Brighton and Hove Albion|0|0
 122945|Shumaira Mheuka|2|0|2024|2025|Chelsea|0|0
-123299|Ousmane Diomande|7|0|2026|2026|Nottingham Forest|0|0
+123299|Ousmane Diomande|8|0|2026|2026|Nottingham Forest|0|0
 123333|Bilal El Khannouss|32|2|2024|2024|Leicester City|0|0
 123585|Dean Huijsen|32|3|2024|2024|Bournemouth|0|0
-123594|César Palacios|12|1|2026|2026|Fulham|0|0
+123594|César Palacios|13|1|2026|2026|Fulham|0|0
 123672|Nasser Djiga|5|0|2024|2024|Wolverhampton Wanderers|0|0
 123722|Victor Kristiansen|42|0|2022|2024|Leicester City|0|0
-123848|Anan Khalaili|14|1|2026|2026|Crystal Palace|0|0
+123848|Anan Khalaili|15|1|2026|2026|Crystal Palace|0|0
 123910|Kamaldeen Sulemana|44|3|2022|2024|Southampton|1|0
 123998|Antonín Kinsky|27|0|2024|2026|Tottenham Hotspur|0|0
-124052|Igor Thiago|57|25|2024|2026|Brentford|6|1
+124052|Igor Thiago|58|25|2024|2026|Brentford|6|1
 124083|Martial Godo|2|0|2024|2024|Fulham|0|0
 124181|Jamaldeen Jimoh-Aloba|1|0|2025|2025|Aston Villa|0|0
 124319|James Rowswell|1|0|2025|2025|Tottenham Hotspur|0|0
 124366|Ethan Wheatley|3|0|2023|2023|Manchester United|0|0
 124396|Carlos Baleba|96|3|2023|2026|Brighton and Hove Albion;Manchester United|0|0
-124462|Malick Thiaw|48|5|2025|2026|Newcastle United|1|0
+124462|Malick Thiaw|49|5|2025|2026|Newcastle United|1|0
 124531|Maxime Estève|50|0|2023|2025|Burnley|0|0
 124907|George Hemmings|8|0|2025|2026|Aston Villa|0|0
 124944|Noah Sadiki|47|0|2025|2026|Sunderland|0|0
-125075|Josh Acheampong|34|1|2023|2026|Chelsea|0|0
-125089|Malick Fofana|6|0|2026|2026|Sunderland|0|0
+125075|Josh Acheampong|35|1|2023|2026|Chelsea|0|0
+125089|Malick Fofana|7|0|2026|2026|Sunderland|0|0
 125106|Asher Agbinone|2|0|2024|2024|Crystal Palace|0|0
 125169|Luca Koleosho|15|1|2023|2023|Burnley|0|0
-125556|Zion Suzuki|13|0|2026|2026|Aston Villa|0|0
+125556|Zion Suzuki|14|0|2026|2026|Aston Villa|0|0
 125826|Marquinhos|1|0|2022|2022|Arsenal|0|0
-125827|Julio Enciso|71|8|2022|2026|Brighton and Hove Albion;Ipswich Town|0|0
+125827|Julio Enciso|72|8|2022|2026|Brighton and Hove Albion;Ipswich Town|0|0
 126108|Jean-Ricner Bellegarde|83|5|2023|2025|Wolverhampton Wanderers|0|0
-126110|Habib Diarra|24|2|2025|2026|Sunderland|0|0
-126111|Abdoul Ouattara|14|1|2026|2026|Ipswich Town|0|0
-126175|Jaouen Hadjam|5|1|2026|2026|Brighton and Hove Albion|0|0
+126110|Habib Diarra|25|2|2025|2026|Sunderland|0|0
+126111|Abdoul Ouattara|15|1|2026|2026|Ipswich Town|0|0
+126175|Jaouen Hadjam|6|1|2026|2026|Brighton and Hove Albion|0|0
 126317|Simon Adingra|74|9|2023|2025|Brighton and Hove Albion;Sunderland|1|0
-126426|Ao Tanaka|41|2|2025|2026|Leeds United|0|0
+126426|Ao Tanaka|42|2|2025|2026|Leeds United|0|0
 126447|Mohamed-Ali Cho|11|1|2026|2026|Hull City|0|0
 126614|Hidemasa Morita|5|0|2026|2026|Hull City|0|0
 126670|Cheick Doucouré|58|0|2022|2024|Crystal Palace|0|0
@@ -5048,9 +5048,9 @@
 126962|Kim Ji-Soo|3|0|2024|2024|Brentford|0|0
 127393|Quilindschy Hartman|21|0|2025|2025|Burnley|0|0
 127416|Sékou Mara|22|1|2022|2022|Southampton|0|0
-127594|Kevin Schade|116|25|2022|2026|Brentford|4|2
-127605|Marcelino Núñez|2|0|2026|2026|Ipswich Town|0|0
-127644|Abdul Fatawu Issahaku|24|0|2024|2026|Leicester City;Ipswich Town|0|0
+127594|Kevin Schade|117|25|2022|2026|Brentford|4|2
+127605|Marcelino Núñez|3|0|2026|2026|Ipswich Town|0|0
+127644|Abdul Fatawu Issahaku|25|0|2024|2026|Leicester City;Ipswich Town|0|0
 127659|Alex Murphy|4|0|2023|2025|Newcastle United|0|0
 127668|Lorenzo Lucca|4|1|2025|2025|Nottingham Forest|0|0
 127740|Zack Nelson|2|0|2023|2023|Luton Town|0|0
@@ -5060,67 +5060,67 @@
 127846|Callum Olusesi|1|0|2025|2025|Tottenham Hotspur|0|0
 127852|Divine Mukasa|2|0|2025|2025|Manchester City|0|0
 127853|Mikey Moore|14|0|2023|2026|Tottenham Hotspur|0|0
-128136|Stephen Mfuni|9|1|2026|2026|Coventry City|0|0
+128136|Stephen Mfuni|10|1|2026|2026|Coventry City|0|0
 128264|Ryan Trevitt|1|0|2024|2024|Brentford|0|0
 128366|Jack Fletcher|3|0|2025|2025|Manchester United|0|0
 128389|Albert Grønbæk|4|0|2024|2024|Southampton|0|0
-128411|Merlin Röhl|27|1|2025|2026|Everton|0|0
+128411|Merlin Röhl|28|1|2025|2026|Everton|0|0
 128449|Zeki Amdouni|38|5|2023|2025|Burnley|0|0
 128456|Hjalmar Ekdal|27|0|2023|2025|Burnley|0|0
 128643|Oliver Sonne|7|1|2025|2025|Burnley|0|0
-128891|Yehor Yarmoliuk|106|2|2023|2026|Brentford|0|0
+128891|Yehor Yarmoliuk|107|2|2023|2026|Brentford|0|0
 128976|Josh King|54|3|2024|2026|Fulham|0|0
 129096|Jannik Schuster|4|0|2026|2026|Brentford|0|0
 129259|Chema Andrés|11|1|2026|2026|Brighton and Hove Albion|0|0
 129425|Geovany Quenda|8|0|2026|2026|Chelsea|0|0
 129443|Kaye Furo|1|0|2025|2025|Brentford|0|0
-129671|Lewis Koumas|12|0|2026|2026|Liverpool|0|0
+129671|Lewis Koumas|13|0|2026|2026|Liverpool|0|0
 129740|Tom Edozie|3|1|2025|2025|Wolverhampton Wanderers|0|0
 129833|Chido Obi|7|0|2024|2024|Manchester United|0|0
 129952|Harry Howell|4|0|2024|2025|Brighton and Hove Albion|0|0
 130068|Marc Guiu|13|0|2024|2025|Chelsea;Sunderland|0|0
 130150|Bendito Mantato|1|0|2025|2025|Manchester United|0|0
-130151|Shea Lacey|7|0|2025|2026|Manchester United|0|0
+130151|Shea Lacey|8|0|2025|2026|Manchester United|0|0
 130234|Sean Neave|1|0|2025|2025|Newcastle United|0|0
-130665|Trey Nyoni|18|0|2025|2026|Liverpool|0|0
+130665|Trey Nyoni|19|0|2025|2026|Liverpool|0|0
 131312|Ezra Mayers|6|0|2025|2025|West Ham United|0|0
 132285|Bafodé Diakité|24|0|2025|2026|Bournemouth|0|0
 132956|Mamadou Sarr|3|0|2025|2025|Chelsea|0|0
 133025|Jota Silva|32|3|2024|2025|Nottingham Forest|0|0
 133097|Romelle Donovan|4|0|2025|2025|Brentford|0|0
-133104|Jérémy Jacquet|14|0|2026|2026|Liverpool|0|0
-133114|Ayden Heaven|28|0|2024|2026|Manchester United|0|0
+133104|Jérémy Jacquet|15|0|2026|2026|Liverpool|0|0
+133114|Ayden Heaven|29|0|2024|2026|Manchester United|0|0
 133123|Ben Winterburn|5|0|2024|2025|Bournemouth|0|0
 133124|Remy Rees-Dottin|1|0|2024|2024|Bournemouth|0|0
 133169|Andrés García|13|0|2024|2025|Aston Villa|0|0
-133245|Andrey Santos|37|1|2023|2026|Nottingham Forest;Chelsea;Manchester United|0|0
+133245|Andrey Santos|38|1|2023|2026|Nottingham Forest;Chelsea;Manchester United|0|0
 133297|Romain Esse|11|1|2024|2025|Crystal Palace|0|0
 133314|Nobel Mendy|11|1|2026|2026|Hull City|0|0
 133430|Facundo Buonanotte|75|9|2022|2025|Brighton and Hove Albion;Leicester City;Chelsea;Leeds United|0|0
-133460|Michael Kayode|63|2|2024|2026|Brentford|0|0
+133460|Michael Kayode|64|2|2024|2026|Brentford|0|0
 133503|Harry Amass|5|0|2024|2024|Manchester United|0|0
 133603|Lucas Bergvall|57|2|2024|2026|Tottenham Hotspur|0|0
-133612|Charly Alcaraz|61|6|2022|2026|Southampton;Everton|0|0
+133612|Charly Alcaraz|62|6|2022|2026|Southampton;Everton|0|0
 133650|Tyler Fletcher|2|0|2025|2025|Manchester United|0|0
-133679|João Gomes|126|9|2022|2026|Wolverhampton Wanderers;Aston Villa|1|0
+133679|João Gomes|127|9|2022|2026|Wolverhampton Wanderers;Aston Villa|1|0
 133681|Matheus França|14|1|2023|2024|Crystal Palace|0|0
-133890|Dango Ouattara|127|18|2022|2026|Bournemouth;Brentford|2|1
+133890|Dango Ouattara|128|18|2022|2026|Bournemouth;Brentford|2|1
 134048|Jhon Durán|55|12|2022|2024|Aston Villa|1|0
 134176|Brajan Gruda|39|2|2024|2025|Brighton and Hove Albion|0|0
-134234|Rayan|29|6|2025|2026|Bournemouth|0|0
-134286|Harrison Armstrong|30|0|2024|2026|Everton|0|0
-134333|Yasin Ayari|79|8|2022|2026|Brighton and Hove Albion|0|0
+134234|Rayan|30|6|2025|2026|Bournemouth|0|0
+134286|Harrison Armstrong|31|0|2024|2026|Everton|0|0
+134333|Yasin Ayari|80|8|2022|2026|Brighton and Hove Albion|0|0
 134334|Mark O'Mahony|3|0|2023|2023|Brighton and Hove Albion|0|0
-134403|Djordje Petrovic|75|0|2023|2026|Chelsea;Bournemouth|0|0
+134403|Djordje Petrovic|76|0|2023|2026|Chelsea;Bournemouth|0|0
 134486|Brandon Aguilera|1|0|2023|2023|Nottingham Forest|0|0
-134632|Luka Vuskovic|14|1|2026|2026|Brighton and Hove Albion|0|0
+134632|Luka Vuskovic|15|1|2026|2026|Brighton and Hove Albion|0|0
 134709|Joe Johnson|2|0|2023|2023|Luton Town|0|0
 134787|Kaden Braithwaite|1|0|2026|2026|Manchester City|0|0
 134791|Luca Williams-Barnett|6|1|2026|2026|Tottenham Hotspur|0|0
-134796|Rio Ngumoha|31|3|2025|2026|Liverpool|0|0
-135108|Matias Fernandez-Pardo|7|0|2026|2026|Newcastle United|0|0
+134796|Rio Ngumoha|32|3|2025|2026|Liverpool|0|0
+135108|Matias Fernandez-Pardo|8|2|2026|2026|Newcastle United|1|0
 135304|Alex Tóth|11|0|2025|2026|Bournemouth|0|0
-135512|Darío Osorio|7|0|2026|2026|Crystal Palace|0|0
+135512|Darío Osorio|8|0|2026|2026|Crystal Palace|0|0
 135722|Claudio Echeverri|1|0|2024|2024|Manchester City|0|0
 135764|Tymur Tutierov|3|0|2026|2026|Sunderland|0|0
 135804|Olabade Aluko|1|0|2024|2024|Leicester City|0|0
@@ -5133,10 +5133,10 @@
 136952|Mathis Amougou|1|0|2024|2024|Chelsea|0|0
 136974|Joachim Kayi Sanda|2|0|2024|2024|Southampton|0|0
 136982|Bénie Traoré|8|0|2023|2023|Sheffield United|0|0
-137371|Abdukodir Khusanov|37|0|2024|2026|Manchester City|0|0
+137371|Abdukodir Khusanov|38|0|2024|2026|Manchester City|0|0
 137462|Lucas Pires|20|0|2025|2025|Burnley|0|0
 137549|Mohamed Belloumi|13|4|2026|2026|Hull City|1|0
-137832|Junior Kroupi|40|13|2025|2026|Bournemouth|1|0
+137832|Junior Kroupi|41|13|2025|2026|Bournemouth|1|0
 138104|Enzo Le Fée|48|8|2025|2026|Sunderland|0|0
 138107|Alejo Veliz|8|1|2023|2023|Tottenham Hotspur|0|0
 138137|Dilane Bakwa|14|0|2025|2025|Nottingham Forest|0|0
@@ -5144,22 +5144,22 @@
 138981|Justin Devenny|44|2|2024|2025|Crystal Palace|0|0
 139004|Deivid Washington|2|0|2023|2023|Chelsea|0|0
 139644|Enso González|1|0|2023|2023|Wolverhampton Wanderers|0|0
-139648|Murillo|107|3|2023|2026|Nottingham Forest|0|0
+139648|Murillo|108|3|2023|2026|Nottingham Forest|0|0
 139930|Stefanos Tzimas|9|1|2025|2025|Brighton and Hove Albion|0|0
-140055|Marco Palestra|7|0|2026|2026|Chelsea|0|0
+140055|Marco Palestra|8|0|2026|2026|Chelsea|0|0
 140223|Mohamadou Kanté|11|0|2025|2025|West Ham United|0|0
 140364|Ryan Oné|1|0|2023|2023|Sheffield United|0|0
 140546|Veljko Milosavljevic|7|0|2025|2025|Bournemouth|0|0
 141026|Sindre Egeli|2|0|2026|2026|Ipswich Town|0|0
-141181|Max Dowman|10|1|2025|2026|Arsenal|0|0
+141181|Max Dowman|11|1|2025|2026|Arsenal|0|0
 141186|Ryan McAidoo|3|0|2026|2026|Manchester City|0|0
-141425|Ayyoub Bouaddi|9|0|2026|2026|Manchester City|0|0
+141425|Ayyoub Bouaddi|10|0|2026|2026|Manchester City|0|0
 141639|John Victor|5|0|2025|2025|Nottingham Forest|0|0
-142138|Ibrahim Mbaye|11|1|2026|2026|Aston Villa|0|0
+142138|Ibrahim Mbaye|12|1|2026|2026|Aston Villa|0|0
 143214|André|68|1|2024|2025|Wolverhampton Wanderers|0|0
 143218|Jhon Arias|23|1|2025|2025|Wolverhampton Wanderers|0|0
-143240|Diego Gómez|62|8|2024|2026|Brighton and Hove Albion|1|0
-143922|Thierno Barry|52|15|2025|2026|Everton|2|0
+143240|Diego Gómez|63|8|2024|2026|Brighton and Hove Albion|1|0
+143922|Thierno Barry|53|15|2025|2026|Everton|2|0
 144213|Bradley Burrowes|1|0|2025|2025|Aston Villa|0|0
 144265|Yunus Konak|10|0|2024|2024|Brentford|0|0
 144693|Ramón Sosa|19|1|2024|2024|Nottingham Forest|0|0
@@ -5167,55 +5167,56 @@
 144863|Jean-Mattéo Bahoya|3|0|2026|2026|Leeds United|0|0
 144894|Jonah Kusi-Asare|7|0|2025|2025|Fulham|0|0
 145034|Christos Mouzakitis|2|0|2026|2026|Hull City|0|0
-145043|Charalampos Kostoulas|35|5|2025|2026|Brighton and Hove Albion|0|0
+145043|Charalampos Kostoulas|36|6|2025|2026|Brighton and Hove Albion|0|0
 145135|Sam Curtis|1|0|2023|2023|Sheffield United|0|0
-145347|El Hadji Malick Diouf|42|0|2025|2026|West Ham United;Brentford|0|0
+145347|El Hadji Malick Diouf|43|0|2025|2026|West Ham United;Brentford|0|0
 145492|Mateus Mané|28|3|2024|2025|Wolverhampton Wanderers|0|0
+145495|Macaulay Zepa|1|0|2026|2026|Fulham|0|0
 145759|Jeremy Monga|7|0|2024|2024|Leicester City|0|0
 146050|Jun'ai Byfield|1|0|2025|2025|Tottenham Hotspur|0|0
 146354|Luís Guilherme|17|0|2024|2025|West Ham United|0|0
 146391|Christantus Uche|14|0|2025|2025|Crystal Palace|0|0
 146394|Eric da Silva Moreira|2|0|2024|2024|Nottingham Forest|0|0
-146567|Patrick Dorgu|48|5|2024|2026|Manchester United|0|0
+146567|Patrick Dorgu|49|5|2024|2026|Manchester United|0|0
 146676|Promise David|2|0|2026|2026|Brighton and Hove Albion|0|0
-146970|Costinha|12|0|2026|2026|Brighton and Hove Albion|0|0
+146970|Costinha|13|0|2026|2026|Brighton and Hove Albion|0|0
 147032|Pedro Lima|12|0|2024|2025|Wolverhampton Wanderers|0|0
 147052|Malick Yalcouyé|10|2|2026|2026|Brighton and Hove Albion|0|0
-147312|Jaydee Canvot|31|0|2025|2026|Crystal Palace|0|0
+147312|Jaydee Canvot|32|0|2025|2026|Crystal Palace|0|0
 147437|Dayann Méthalie|3|0|2026|2026|Sunderland|0|0
 148162|Gustavo Nunes|3|0|2024|2024|Brentford|0|0
-149630|Aladji Bamba|5|0|2026|2026|Newcastle United|0|0
+149630|Aladji Bamba|6|0|2026|2026|Newcastle United|0|0
 151538|Joél Drakes-Thomas|2|0|2025|2025|Crystal Palace|0|0
 301829|Welington|10|0|2024|2024|Southampton|0|0
 302305|Julio Soler|7|0|2024|2026|Bournemouth|0|0
 302583|Vitor Reis|2|0|2024|2026|Manchester City|0|0
 302663|Mahdi Nicoll-Jazuli|1|0|2026|2026|Chelsea|0|0
 302807|Jerome Abbey|1|0|2025|2025|Wolverhampton Wanderers|0|0
-302900|Bazoumana Touré|6|1|2026|2026|Newcastle United|0|0
+302900|Bazoumana Touré|7|1|2026|2026|Newcastle United|0|0
 303043|Sean Steur|9|0|2026|2026|Newcastle United|0|0
 303085|Robinio Vaz|5|0|2026|2026|Hull City|0|0
 303860|Diego Coppola|5|0|2025|2025|Brighton and Hove Albion|0|0
 303861|Fer López|9|0|2025|2025|Wolverhampton Wanderers|0|0
 304106|Honest Ahanor|3|0|2026|2026|Crystal Palace|0|0
 304123|Igor Jesus|47|8|2025|2026|Nottingham Forest|0|0
-304175|Johan Manzambi|11|2|2026|2026|Aston Villa|0|0
-304238|Jair Cunha|21|1|2025|2026|Nottingham Forest|0|0
-304474|Estêvão|33|4|2025|2026|Chelsea|0|0
+304175|Johan Manzambi|12|3|2026|2026|Aston Villa|0|0
+304238|Jair Cunha|22|1|2025|2026|Nottingham Forest|0|0
+304474|Estêvão|34|4|2025|2026|Chelsea|0|0
 304595|Pablo|14|0|2025|2025|West Ham United|0|0
-308649|Jules Ahoka|6|0|2026|2026|Sunderland|0|0
-313194|Emersonn|14|3|2026|2026|Ipswich Town|0|0
-326089|Alysson|16|4|2025|2026|Aston Villa|0|0
+308649|Jules Ahoka|7|0|2026|2026|Sunderland|0|0
+313194|Emersonn|15|3|2026|2026|Ipswich Town|0|0
+326089|Alysson|17|6|2025|2026|Aston Villa|1|0
 326851|Brian Madjo|6|2|2026|2026|Aston Villa|0|0
 327129|Jocelin Ta Bi|3|0|2025|2026|Sunderland|0|0
 327705|Souza|4|0|2025|2025|Tottenham Hotspur|0|0
 334183|Zadok Yohanna|1|0|2026|2026|Brighton and Hove Albion|0|0
-334200|Michael Svoboda|3|0|2026|2026|Brighton and Hove Albion|0|0
+334200|Michael Svoboda|4|0|2026|2026|Brighton and Hove Albion|0|0
 336928|Jens Hjertø-Dahl|3|0|2026|2026|Hull City|0|0
-337310|Caleb Yirenkyi|10|0|2026|2026|Coventry City|0|0
+337310|Caleb Yirenkyi|11|0|2026|2026|Coventry City|0|0
 337382|Elliot Stroud|11|0|2026|2026|Hull City|0|0
 337567|Lucas Herrington|9|0|2026|2026|Hull City|0|0
 337813|Zavier Gozo|3|0|2026|2026|Crystal Palace|0|0
-337821|Sidiki Cherif|10|1|2026|2026|Coventry City|0|0
+337821|Sidiki Cherif|11|1|2026|2026|Coventry City|0|0
 338602|Allan|4|0|2026|2026|Manchester City|0|0
 338605|Ilyas Ansah|2|0|2026|2026|Hull City|0|0
 338613|Juan Angulo|1|0|2026|2026|Sunderland|0|0

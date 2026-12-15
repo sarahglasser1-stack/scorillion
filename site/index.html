@@ -1175,7 +1175,7 @@ function noteQ(q,key){
     if(key==="h_lost")return "Name a player whose team lost in the NBA Finals (1947-2026 Finals).";}
 if(key==="n_top5")return "Name a top-5 pick in the NFL draft (1974-2026 drafts).";  // Sarah, Dec 12: years, not "onwards"
   if(key==="h_undr")return "Name an NBA player who went undrafted and played in an NBA game (1980-2026).";  // Sarah, Dec 12
-  if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,"Name a $1 alum who played in an NFL game (1974 onwards).");
+  if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,(m,s)=>`Name ${/^[AEIOU]/.test(s)?"an":"a"} ${s} alum who played in an NFL game (1974 onwards).`);
   const t=QNOTE[key];return t&&!q.includes("(")?(q.endsWith("U.S.")?q+" "+t+".":q.replace(/\.$/," "+t+".")):q}
 // From WORD_FROM (Dec 9, live mid-day at her request), Sarah Dec 9: never say "debuted" (answer lists are "played in" since then), and every decade spells out its years,
 // e.g. "the 1980s (1980-1989)". The Premier League began in 1992 and nflverse rosters in 1974, so those ranges start there.
@@ -1356,7 +1356,7 @@ const SLATE_EDIT={
   8:{swap:{"oly_sport:boxing":"oly_ball","h_s6":"hn_s6","epl_decade:2010s":"cfb_bowlwin","nfl_posdec:wide receiver who debuted in the 2020s":"n_short","nfl_draftteam:Cowboys":"nfl_draftteam:Chargers","mlbyr_season:2025":"sal_nba"}},   // Dec 11 (Sarah, cards): ball-sport Olympians for never-medaled (saved for later), bowl winners for the PL decade   // Dec 10: NBA-only versions of the "NBA or WNBA" prompts
   9:{swap:{"nhl_alltime:Detroit Red Wings":"conf_nhle","nfl_college:Tennessee":"nfl_posdec:wide receiver who debuted in the 2020s","wsoccer":"h_undr"},order:["n_top5","nba_decade:1980s","b_d40","nfl_posdec:wide receiver who debuted in the 2020s","wnba","conf_nhle","h_undr"]},   // Dec 12 (Sarah): top-5 picks first, WRs before MLB, undrafted last   // Dec 11 (Sarah): height question moved up to Dec 12, its WRs here
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad50","mlbyr_season:2002":"hn_blue5"}},   // Sarah, Dec 13: stadiums down to 50,000+, a fun blue-bloods question instead of one exact MLB year   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
-  11:{swap:{"mlbyr_season:2021":"mlb_pos:catcher","nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","nfl_college:Florida","hn_t7","mlb_pos:catcher","nhl_alltime:Chicago Blackhawks","n_saf"]},
+  11:{swap:{"nfl_college:Florida":"fl_alum4","mlbyr_season:2021":"nfl_alltime:San Francisco 49ers","nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","fl_alum4","hn_t7","nfl_alltime:San Francisco 49ers","n_saf","nhl_alltime:Chicago Blackhawks"]},   // Sarah, Dec 14: Florida alum in any of the 4 leagues, 49ers instead of catchers, safeties 6th, Blackhawks last
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)"}},   // Sarah, Dec 10: no "both" pairs
   13:{swap:{"h_pr2020":"hn_pr2020","wc_team:France":"n_color"}},   // Dec 11: World Cup questions spread out (no two days running)
   14:{swap:{"mlbyr_season:2004":"b_c1500k","nfl_class:2010":"nfl_div:NFC East"}},

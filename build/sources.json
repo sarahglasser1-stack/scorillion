@@ -233,6 +233,8 @@
  "hn_2010on": "NBA.com all-time player index (same data as nba_decade 2010s + 2020s)",
  "n_2010on": "nflverse rosters (same data as nfl_decade 2010s + 2020s)",
  "nfl_st": "nflverse players + seasonal rosters (K, P, LS), nflverse 1920-1973 rosters (data/nfl_st_pre74.json), Wikipedia 'American football long snappers' category matched to nflverse (data/ls_wiki.json, refresh with build/wiki_cats.py members()), 10 legends",
+ "fl_alum4": "Union of nfl_college Florida (nflverse college_name, 1974 onwards), mlb_college Florida (Lahman CollegePlaying + recent), NBA players in Wikipedia Category:Florida Gators men's basketball players or with NBA.com college Florida (Sarah, Dec 14)",
+ "_career": "Career length for rarity (build/career.py -> data/career.json): MLB = Lahman Appearances G_all (through 2020) + MLB Stats API season stats 2021-now; NHL = NHL Stats API career totals (api.nhle.com, skaters + goalies); NFL = nflverse players.csv seasons + nflverse weekly player_stats games (1999+); NBA/WNBA = NBA.com / WNBA.com player index first-last season",
  "n_saf": "nflverse players/rosters (position, 1974 onwards) + Wikipedia position categories ('American football safeties' etc., build/wiki_nfl_pos.py -> data/nfl_wiki_pos.json) when the nflverse position group fits",
  "n_lb": "nflverse players/rosters (position, 1974 onwards) + Wikipedia position categories ('American football safeties' etc., build/wiki_nfl_pos.py -> data/nfl_wiki_pos.json) when the nflverse position group fits",
  "n_dl": "nflverse players/rosters (position, 1974 onwards) + Wikipedia position categories ('American football safeties' etc., build/wiki_nfl_pos.py -> data/nfl_wiki_pos.json) when the nflverse position group fits",

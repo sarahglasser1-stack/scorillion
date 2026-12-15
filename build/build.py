@@ -278,7 +278,14 @@ for c in CATS:
     # kickers/punters listed K or P on nflverse seasonal rosters 1920-1973 (Sarah, Dec 13 preview: Don Chandler, Tommy Davis, Ben Agajanian bricked)
     if c.id == 'nfl_st' and os.path.exists(D + 'nfl_st_pre74.json'):
         for n, yrs in sorted(json.load(open(D + 'nfl_st_pre74.json')).items()): c.add(n, 3 if len(yrs) >= 5 else 4)
-        for n in ['Jason Kelce', 'Michael Oher', 'Joe Thomas', 'Jordan Mailata', 'Larry Allen', 'Anthony Munoz']: c.add(n, 1)
+    # long snappers before nflverse had an LS position (listed C/TE/LB/G): Wikipedia "American football long snappers"
+    # (data/ls_wiki.json) when the name matches exactly one nflverse player (Trey Junkin, Steve DeOssie; Sarah, Dec 14)
+    if c.id == 'nfl_st' and os.path.exists(D + 'ls_wiki.json'):
+        byn = collections.Counter(key(r['display_name']) for r in nfl)
+        LS_TIER = {'Mike Webster': 2, 'Rob Ninkovich': 3}
+        for t_ in json.load(open(D + 'ls_wiki.json')):
+            n = re.sub(r'\s*\(.*\)$', '', t_)
+            if byn[key(n)] == 1 or n in ('Mike Morris', 'Ryan Benjamin'): c.add(n, LS_TIER.get(n, 4))
 # NFL college template
 fam_rows = collections.defaultdict(set)
 for r in nfl:
@@ -1497,7 +1504,7 @@ for f in idx['fams']:
 FAME_F = os.path.join(ROOT, 'data', 'fame.json')
 FAME = json.load(open(FAME_F)) if os.path.exists(FAME_F) else {}
 GEMS = json.load(open(os.path.join(HERE, 'gems.json'))) if os.path.exists(os.path.join(HERE, 'gems.json')) else {}  # hand-picked gems: {"prompt id": "Name"}
-NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors cfb_bowlwin cfb_bowl10 cfb_champ r_stad75 cfb_d1 cfb_d2 cfb_d3'.split())
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors cfb_bowlwin cfb_bowl10 cfb_champ r_stad75 r_stad50 cfb_d1 cfb_d2 cfb_d3'.split())
 FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer', 'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
 def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
 def cutoffs(n):
@@ -1565,6 +1572,28 @@ READS_ANY = {}
 for k_, f_ in FAME.items():
     if f_ and f_[0] and f_[1] is not None:
         for ck_ in (key(k_.split('|')[0]), canon_key(k_.split('|')[0])): READS_ANY[ck_] = max(READS_ANY.get(ck_, 0), f_[1])
+# 8) data/career.json (build/career.py): how long each player actually played (Sarah, Dec 14: O'Koyea Dickson, 7 MLB games,
+#    7 at-bats, "fewest games played, fewest days played"). Career length in full seasons (games / a season's games where we
+#    have games, else seasons): rank += CAREER_W * log10(1 + seasons). A cup-of-coffee player sinks below a 10-year
+#    journeyman with the same reads, and the 100 (the lowest-ranked sleeper) leans to the shortest careers.
+#    From game day CAREER_FROM (Dec 16) on; needs 60%+ of the prompt's looked-up names covered. Active players (last season
+#    CAREER_ACTIVE or later) and names with no source get the prompt's median, so they neither rise nor sink.
+CAREER = _load('career.json')
+CAREER_W, CAREER_FROM, CAREER_ACTIVE = .5, 12, 2025
+SEASON_G = {'baseball': lambda y: 154 if y and y < 1961 else 162, 'hockey': lambda y: 82, 'basketball': lambda y: 82,
+            'football': lambda y: 14 if y and y < 1978 else 16 if y and y < 2021 else 17}
+CAREER_KEY = {}
+for g_, d_ in CAREER.items():
+    if not isinstance(d_, dict): continue
+    for nm_, (gm_, ss_, y0_, y1_) in d_.items():
+        # still playing (last season 2025+): a short career so far says nothing about fame (a rookie star), so no number
+        se_ = float('inf') if (y1_ or 0) >= CAREER_ACTIVE else min(ss_, gm_ / SEASON_G[g_](y0_)) if gm_ else ss_
+        for k_ in {(g_, key(nm_)), ('any', key(nm_))}: CAREER_KEY[k_] = max(CAREER_KEY.get(k_, 0), se_)
+def career_seasons(g, name):
+    """full seasons played (None if we have no source for this player)"""
+    k = key(name); v = CAREER_KEY.get((g if g in SEASON_G else 'any', k))
+    if v is None: v = CAREER_KEY.get((g if g in SEASON_G else 'any', canon_key(name)))
+    return None if v == float('inf') else v
 SIZE = {c['id']: len(c['e']) for c in outc} | {f['fam'] + ':' + v['v']: len(v['i']) for f in outf for v in f['v']}
 CROWD_FAM = collections.defaultdict(list)   # (sport group, name key) -> [(share, players, prompt size)]
 for d_, day_ in CROWD.items():
@@ -1624,6 +1653,12 @@ def rarity(pid, names, old):
             for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
         if fresh(pid) and all(ttl[i] in LINKS for i in matched):
             for i in matched: sc[i] += LINK_W * math.log10(LINKS.get(ttl[i], 0) + 1)
+        if DAY_OF.get(pid, 10 ** 6) >= CAREER_FROM:
+            cs = {i: career_seasons(g, names[i]) for i in matched}
+            have = sorted(x for x in cs.values() if x is not None)
+            if len(have) + sum(1 for i in matched if CAREER_KEY.get((g if g in SEASON_G else 'any', key(names[i]))) == float('inf')) >= .6 * len(matched) and have:
+                med = have[len(have) // 2]
+                for i in matched: sc[i] += CAREER_W * math.log10(1 + (cs[i] if cs[i] is not None else med))
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4

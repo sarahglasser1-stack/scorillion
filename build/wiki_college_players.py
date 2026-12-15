@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wiki_cats import page
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOTS = {'mbb': "College men's basketball players in the United States", 'wbb': "College women's basketball players in the United States",
-         'base': 'College baseball players in the United States'}
+         'base': 'College baseball players in the United States', 'fb': 'College football players in the United States by state'}
 sport = sys.argv[1]
 out_f = os.path.join(ROOT, 'data', f'college_wiki_{sport}.json')
 out = json.load(open(out_f)) if os.path.exists(out_f) else {}

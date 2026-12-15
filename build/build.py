@@ -286,6 +286,60 @@ for c in CATS:
         for t_ in json.load(open(D + 'ls_wiki.json')):
             n = re.sub(r'\s*\(.*\)$', '', t_)
             if byn[key(n)] == 1 or n in ('Mike Morris', 'Ryan Benjamin'): c.add(n, LS_TIER.get(n, 4))
+# Transfers nflverse misses (it often keeps only the last school: Feleipe Franks = Arkansas, never Florida; Sarah, Dec 15).
+# Wikipedia "<Team> football players" categories (build/wiki_college_players.py fb -> data/college_wiki_fb.json) add the
+# player at every school he played for (appended to his college_name). Each category is matched to nflverse's school name by majority vote of its
+# unique-name players. A title is added to another school only when it is one nflverse player (no namesake), has no
+# suffix/disambiguator that contradicts him, and the same Wikipedia article is also in a category of a school nflverse
+# already lists for him (no school in nflverse = skipped). That cross-check keeps namesakes out (John Brantley the Gators QB
+# is not the 1989 Georgia linebacker).
+CFB_TRANSFERS = collections.defaultdict(set)
+if os.path.exists(D + 'college_wiki_fb.json'):
+    _byk = collections.defaultdict(list)
+    for r in nfl: _byk[key(r['display_name'])].append(r)
+    POSW = {'QB': 'quarterback', 'RB': 'running back', 'FB': 'fullback', 'WR': 'wide receiver', 'TE': 'tight end', 'OL': 'lineman', 'T': 'tackle',
+            'DL': 'lineman', 'LB': 'linebacker', 'DB': 'back', 'CB': 'cornerback', 'S': 'safety', 'SAF': 'safety', 'K': 'kicker', 'P': 'punter',
+            'DE': 'defensive end', 'DT': 'defensive tackle', 'OT': 'tackle', 'G': 'guard', 'OG': 'guard', 'C': 'center', 'LS': 'long snapper', 'SPEC': 'kicker'}
+    def _cols(r): return {c.strip() for c in r['college_name'].split(';') if c.strip() and c.strip() != 'NA'}
+    def _match(t):
+        m = re.match(r'^(.*?)(?:\s*\(([^)]*)\))?$', t); base, dis = m.group(1), (m.group(2) or '')
+        rs = _byk.get(key(base), [])
+        if len(rs) != 1: return None
+        r = rs[0]
+        suf = re.search(r'\b(II|III|IV|V)$', base)
+        if suf and not r['display_name'].endswith(suf.group(1)): return None
+        if dis:
+            d_ = dis.lower(); yr = re.search(r'born (\d{4})', d_)
+            if yr and r['birth_date'][:4] != yr.group(1): return None
+            if re.search(r'coach|executive|official|politician|baseball|basketball|actor|wrestler', d_): return None
+            rest = re.sub(r',?\s*born \d{4}', '', d_).strip(' ,')
+            pw = {POSW.get(r['position'], '?'), POSW.get(r['position_group'], '?')}
+            if rest and rest not in ('american football', 'gridiron football', 'football', 'american football player') and not any(w in rest for w in pw):
+                return None
+        return r
+    _cw = json.load(open(D + 'college_wiki_fb.json', encoding='utf-8'))
+    _hits, _school = {}, {}
+    for cat_, titles in _cw.items():
+        hs = [(t_, _match(t_)) for t_ in titles]; hs = [(t_, r) for t_, r in hs if r]
+        votes = collections.Counter(c for _, r in hs for c in _cols(r))
+        if not votes: continue
+        sc, nv = votes.most_common(1)[0]
+        if nv >= 3 and nv >= 0.5 * len(hs): _school[cat_] = sc; _hits[cat_] = hs
+    _title_schools = collections.defaultdict(set)
+    for cat_, hs in _hits.items():
+        for t_, _ in hs: _title_schools[t_].add(_school[cat_])
+    _add = []
+    for cat_, hs in _hits.items():
+        sc = _school[cat_]
+        for t_, r in hs:
+            have = _cols(r)
+            if sc in have: continue
+            if not have or not (have & _title_schools[t_]): continue   # no school to cross-check (Tyler Moore, 2026 TE, is not the
+            # Florida/Nebraska lineman), or the cross-check failed: likely a namesake
+            CFB_TRANSFERS[sc].add(r['display_name']); _add.append((r, sc))
+    for r, sc in _add:   # every later use of college_name (nfl_college, conferences, D3, more.py) sees the transfer school
+        if sc not in _cols(r): r['college_name'] = (r['college_name'] + '; ' + sc) if _cols(r) else sc
+    print('  cfb transfers from Wikipedia:', sum(len(v) for v in CFB_TRANSFERS.values()), 'adds over', len(CFB_TRANSFERS), 'schools')
 # NFL college template
 fam_rows = collections.defaultdict(set)
 for r in nfl:

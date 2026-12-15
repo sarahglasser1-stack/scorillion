@@ -1572,6 +1572,28 @@ READS_ANY = {}
 for k_, f_ in FAME.items():
     if f_ and f_[0] and f_[1] is not None:
         for ck_ in (key(k_.split('|')[0]), canon_key(k_.split('|')[0])): READS_ANY[ck_] = max(READS_ANY.get(ck_, 0), f_[1])
+# 8) data/career.json (build/career.py): how long each player actually played (Sarah, Dec 14: O'Koyea Dickson, 7 MLB games,
+#    7 at-bats, "fewest games played, fewest days played"). Career length in full seasons (games / a season's games where we
+#    have games, else seasons): rank += CAREER_W * log10(1 + seasons). A cup-of-coffee player sinks below a 10-year
+#    journeyman with the same reads, and the 100 (the lowest-ranked sleeper) leans to the shortest careers.
+#    From game day CAREER_FROM (Dec 16) on; needs 60%+ of the prompt's looked-up names covered. Active players (last season
+#    CAREER_ACTIVE or later) and names with no source get the prompt's median, so they neither rise nor sink.
+CAREER = _load('career.json')
+CAREER_W, CAREER_FROM, CAREER_ACTIVE = .5, 12, 2025
+SEASON_G = {'baseball': lambda y: 154 if y and y < 1961 else 162, 'hockey': lambda y: 82, 'basketball': lambda y: 82,
+            'football': lambda y: 14 if y and y < 1978 else 16 if y and y < 2021 else 17}
+CAREER_KEY = {}
+for g_, d_ in CAREER.items():
+    if not isinstance(d_, dict): continue
+    for nm_, (gm_, ss_, y0_, y1_) in d_.items():
+        # still playing (last season 2025+): a short career so far says nothing about fame (a rookie star), so no number
+        se_ = float('inf') if (y1_ or 0) >= CAREER_ACTIVE else min(ss_, gm_ / SEASON_G[g_](y0_)) if gm_ else ss_
+        for k_ in {(g_, key(nm_)), ('any', key(nm_))}: CAREER_KEY[k_] = max(CAREER_KEY.get(k_, 0), se_)
+def career_seasons(g, name):
+    """full seasons played (None if we have no source for this player)"""
+    k = key(name); v = CAREER_KEY.get((g if g in SEASON_G else 'any', k))
+    if v is None: v = CAREER_KEY.get((g if g in SEASON_G else 'any', canon_key(name)))
+    return None if v == float('inf') else v
 SIZE = {c['id']: len(c['e']) for c in outc} | {f['fam'] + ':' + v['v']: len(v['i']) for f in outf for v in f['v']}
 CROWD_FAM = collections.defaultdict(list)   # (sport group, name key) -> [(share, players, prompt size)]
 for d_, day_ in CROWD.items():
@@ -1603,6 +1625,14 @@ def crowd_cap(pid, g, name, n):
         rows = [r for g_ in ({g, 'any'} if g != 'any' else CROWD_GROUPS) for r in CROWD_FAM.get((g_, key(name)), ())]
     best = max((s for s, k, sz, p, dn in rows if dn < day and k >= 5 and (p == pid or sz >= n or same_team(p, pid))), default=0)
     return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
+NEW3_FROM = 11   # Dec 15: first game day with the namesake rule (7)
+NS_STAR = 1000   # reads a day: a namesake this famous keeps the usual tiers, since nearly everyone typing the name means him
+ANS_SPORTS = globals().get('ANS_SPORTS', {})
+NAMESAKE, NAMESAKE_HIT = {}, {}
+for k_, f_ in FAME.items():
+    nm_, g_ = k_.rsplit('|', 1)
+    if g_ != 'any' and f_ and f_[0] and f_[1] is not None: NAMESAKE.setdefault(nm_, {})[g_] = (f_[0], f_[1])
+NAMESAKE = {nm_: d_ for nm_, d_ in NAMESAKE.items() if len({x[0] for x in d_.values()}) > 1}
 def rarity(pid, names, old):
     """names, old tiers -> new tiers (0-5), with one 5 (the gem) once the prompt's lookups are in. Deterministic."""
     g = fgroup(pid); n = len(names)
@@ -1623,6 +1653,12 @@ def rarity(pid, names, old):
             for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
         if fresh(pid) and all(ttl[i] in LINKS for i in matched):
             for i in matched: sc[i] += LINK_W * math.log10(LINKS.get(ttl[i], 0) + 1)
+        if DAY_OF.get(pid, 10 ** 6) >= CAREER_FROM:
+            cs = {i: career_seasons(g, names[i]) for i in matched}
+            have = sorted(x for x in cs.values() if x is not None)
+            if len(have) + sum(1 for i in matched if CAREER_KEY.get((g if g in SEASON_G else 'any', key(names[i]))) == float('inf')) >= .6 * len(matched) and have:
+                med = have[len(have) // 2]
+                for i in matched: sc[i] += CAREER_W * math.log10(1 + (cs[i] if cs[i] is not None else med))
         c = cutoffs(n)
         for r, i in enumerate(sorted(matched, key=lambda i: (-sc[i], old[i], names[i]))):
             t[i] = 0 if r < c[0] else 1 if r < c[1] else 2 if r < c[2] else 3 if r < c[3] else 4
@@ -1649,13 +1685,29 @@ def rarity(pid, names, old):
             elif k in HON_MAJOR.get(hg, ()): t[i] = min(t[i], 3)
     if (ready and fresh(pid)) or new2:
         for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n), POP_CAP[(g, key(names[i]))])
+    # 7) Namesakes on multi-sport prompts (Sarah, Dec 14): "Matt Ryan" on the LA prompt can only be the 12-game Laker, yet
+    #    the Falcons QB's fame, MVP and crowd picks made him a layup. When a name belongs to different people in different
+    #    sports and the famous one never played the sport(s) that put this answer on the prompt, the answer is judged by
+    #    its own sport's reads only: a buzzer-beater if 100+ reads a day, else a sleeper. Unless the famous one is a
+    #    superstar (NS_STAR reads a day): then nearly everyone typing the name means him, and the usual tiers stand. It never becomes the 100, and
+    #    build/morning.py leaves it alone (data/namesakes.json), since most same-day picks are guesses at the famous one.
+    asp = ANS_SPORTS.get(pid) if g == 'any' and DAY_OF.get(pid, 10 ** 6) >= NEW3_FROM else None
+    nsk = set()
+    for i in range(n if asp else 0):
+        ns_, S_ = NAMESAKE.get(names[i]), asp.get(names[i])
+        if not ns_ or not S_: continue
+        top_ = max(ns_, key=lambda s_: ns_[s_][1])
+        if top_ in S_ or ns_[top_][1] >= NS_STAR: continue   # a superstar's name (Tim Duncan on Philadelphia) is a guess at him
+        own_ = max((ns_[s_][1] for s_ in S_ if s_ in ns_), default=0)
+        t[i] = max(t[i], 3 if own_ >= 100 else 4); nsk.add(i)
+    if nsk: NAMESAKE_HIT[pid] = sorted(names[i] for i in nsk)
     rv = REVIEW.get(pid, {})
     for i in range(n):
         if names[i] in rv: t[i] = max(0, min(4, int(rv[names[i]])))
     gem = None
     if pid in GEMS and GEMS[pid] in names: gem = names.index(GEMS[pid])
     elif ready:
-        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv), key=lambda i: (-sc[i], names[i]))
+        deep = sorted((i for i in matched if t[i] == 4 and names[i] not in rv and i not in nsk), key=lambda i: (-sc[i], names[i]))
         # Sarah, 2026-12-08: the 100 is the least-known name on the prompt, i.e. the sleeper whose Wikipedia page is read least
         # (names with no page we could pin down aren't eligible, so the gem is always a real, checkable player)
         # a name whose page needs a "(running back)"-style tag shares it with someone else (Andrew Jackson), so it's skipped
@@ -1670,6 +1722,7 @@ for f in outf:
     for v in f['v']:
         v['t'] = rarity(f['fam'] + ':' + v['v'], [f['p'][i][0] for i in v['i']], [f['p'][i][1] for i in v['i']])
 json.dump(idx, open(O + 'index.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(NAMESAKE_HIT, open(os.path.join(ROOT, 'data', 'namesakes.json'), 'w'), indent=1, ensure_ascii=False, sort_keys=True)
 # old names that players still type (Sarah, Dec 8 edge-case pass)
 NAME_ALIAS = {"Metta World Peace": ["Ron Artest"], "Kareem Abdul-Jabbar": ["Lew Alcindor"], "World B. Free": ["Lloyd Free"], "Enes Freedom": ["Enes Kanter"]}
 for c in outc:

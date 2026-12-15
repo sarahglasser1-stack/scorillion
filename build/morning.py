@@ -44,6 +44,8 @@ def main():
     for r in picks(a.day): by.setdefault(r['prompt'], []).append(r)
     rv_path = os.path.join(HERE, 'review.json'); rv_raw = open(rv_path, encoding='utf-8').read(); rv = json.loads(rv_raw)
     changes, files = [], {}
+    # namesakes judged by their own sport (build.py rule 7): today's picks are mostly guesses at the famous namesake
+    nsf = os.path.join(ROOT, 'data', 'namesakes.json'); NS = json.load(open(nsf, encoding='utf-8')) if os.path.exists(nsf) else {}
     for pid, rows in sorted(by.items()):
         total = max(r['total'] for r in rows)
         if total < a.min_players: print(f'skip {pid}: {total} players'); continue
@@ -59,6 +61,7 @@ def main():
         data = files[f][1]
         def lower(name, t):
             if t in (0, 5): return t                       # warm-ups and the day's 100 stay put
+            if name in NS.get(pid, ()): return t           # namesake of a famous player from another sport
             c = cap(share.get(name, 0))
             if c < t:
                 changes.append((pid, name, t, c, round(100 * share[name], 2)))

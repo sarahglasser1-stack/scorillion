@@ -60,6 +60,10 @@ if __name__ == '__main__':
                         # snap counts say which side he actually played: offense or defense snaps
                         if float(r.get('offense_snaps') or 0) > 0: side[f]['O'].add(r['player'])
                         if float(r.get('defense_snaps') or 0) > 0: side[f]['D'].add(r['player'])
+                        # ...and his listed position counts too, like the pre-2013 rosters: a linebacker who only played
+                        # special teams for a team is still one of its defensive players (Jason Cabinda, 2019 Lions; Dec 15)
+                        for pos in (r.get('position') or '').upper().split('/'):
+                            if SIDE.get(pos): side[f][SIDE[pos]].add(r['player'])
         else:
             for r in csv.DictReader(io.StringIO(curl(NFLV + f'rosters/roster_{y}.csv'))):
                 if r['status'] in ('ACT', 'TRC', 'TRD', 'TRT', 'TRL'):

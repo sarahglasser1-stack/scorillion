@@ -40,6 +40,20 @@ def entries(pid):
     return [(d['p'][i][0], t) for i, t in zip(x['i'], x['t'])]
 
 
+CAREER = None
+def career_str(n, g):
+    global CAREER
+    if CAREER is None:
+        f = os.path.join(ROOT, 'data', 'career.json'); CAREER = json.load(open(f)) if os.path.exists(f) else {}
+    for g2 in ([g] if g in ('baseball', 'football', 'basketball', 'hockey') else ['baseball', 'football', 'basketball', 'hockey']):
+        c = (CAREER.get(g2) or {}).get(n)
+        if c:
+            gm, ss, y0, y1 = c
+            yrs = f"{y0}-{y1}" if y0 else ('active' if y1 else '')
+            return f"{gm if gm else '?'} games, {ss} season{'s' if ss != 1 else ''} {yrs}" + (' (active)' if (y1 or 0) >= 2025 and y0 else '')
+    return 'career ?'
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'list'
     day = day_arg()
@@ -88,6 +102,14 @@ def main():
                 if t >= 4 and t != 5 and tag and (-r) >= 100 and n not in rv: bad = 'honored player rated sleeper'
                 if t == 0 and not tag and (-r) < 150 and n not in rv: bad = 'warm-up with no honors and few reads'
                 if bad: flags += 1; print(f'  FLAG {TN[t]:13} {n:28} reads/day {-r:>8}  {tag}: {bad}')
+        if cmd == 'list':
+            # the 100 should be the least-known name (Sarah, Dec 8) and lean to the shortest careers (Sarah, Dec 14: O'Koyea
+            # Dickson, 7 MLB games). Fewest reads first; career = full seasons played (games / a season where we have games).
+            deep = sorted(((reads.get(n) or 0), n, t) for n, t in es if t >= 4 and (reads.get(n) or -1) >= 0)[:10]
+            if deep: print('  100 candidates (fewest reads; career from data/career.json, "active" = still playing):')
+            for r, n, t in deep:
+                cl = career_str(n, g)
+                print(f"    {'GEM ' if t == 5 else '    '}{n:28} reads/day {r:>8}  {cl}")
     if cmd == 'check':
         print(f'\n{flags} flagged')
         sys.exit(1 if flags else 0)

@@ -659,6 +659,41 @@ if os.path.exists(D + 'oly_wiki_lists.json'):
         gone = {key(x) for x in W.get(c.id + ':stripped', []) + W.get('stripped', [])}
         for k_ in [k_ for k_, e in c.e.items() if any(key(x) in gone for x in [e[0]] + e[2:]) and not any(key(x) in official for x in [e[0]] + e[2:])]:
             del c.e[k_]
+# Dec 14 (Sarah: every missing source goes into the build): the same Wikipedia medalist tables for EVERY sport
+# (oly_wiki_lists.json 'all', build/wiki_oly_lists.py) repair names on every other Olympic prompt too. Safe matches only:
+# the exact name, or oly.csv's accent-stripped spelling ("Flix Snchez" -> "Félix Sánchez"); and anyone whose only medals
+# were stripped (struck through in those tables or on "List of stripped Olympic medals") is dropped, like oly_track.
+OLY_ALL = {}
+if os.path.exists(D + 'oly_wiki_lists.json'):
+    _W = json.load(open(D + 'oly_wiki_lists.json', encoding='utf-8'))
+    _pairs = _W.get('all', []) + _W.get('oly_track', [])
+    _ascii = lambda s_: ''.join(ch for ch in s_ if ord(ch) < 128)
+    OLY_ALL = dict(official={key(x) for p_ in _pairs for x in p_},
+                   gone={key(x) for x in _W.get('stripped', []) + _W.get('all:stripped', []) + _W.get('oly_track:stripped', [])},
+                   garbled={}, forms=collections.defaultdict(set))
+    for t_, sh_ in _pairs:
+        if len(t_.split()) < 2: continue
+        if _ascii(t_) != t_: OLY_ALL['garbled'].setdefault(re.sub(r'\s+', ' ', _ascii(t_)).strip(), t_)
+        for x in (t_, sh_):
+            if len(x.split()) > 1 and key(x) != key(t_): OLY_ALL['forms'][key(t_)].add(x)
+def oly_repair(n):
+    """(name to show, extra aliases) for an Olympic answer"""
+    if not OLY_ALL: return n, []
+    t_ = OLY_ALL['garbled'].get(n, n)
+    return t_, sorted(OLY_ALL['forms'].get(key(t_), ())) + ([n] if t_ != n else [])
+def oly_stripped_only(names):
+    return OLY_ALL and any(key(x) in OLY_ALL['gone'] for x in names) and not any(key(x) in OLY_ALL['official'] for x in names)
+if OLY_ALL:
+    for c in CATS:
+        if not c.id.startswith('oly_') or c.id in ('oly_sports', 'oly_track'): continue
+        for k_ in list(c.e):
+            e = c.e[k_]
+            if oly_stripped_only([e[0]] + e[2:]): del c.e[k_]; continue
+            t_, al_ = oly_repair(e[0])
+            if t_ != e[0]:
+                old_ = e[0]; e[0] = t_; e[2:] = [x for x in e[2:] if key(x) != key(t_)] + [old_]
+            for x in al_:
+                if key(x) != key(e[0]) and x not in e[2:]: e.append(x)
 # Olympic sports ever + templates
 osp = Cat('oly_sports', 'Olympic history', 'Name a sport that has been on the Olympic program, ever.', 'Including the ones they dropped (tug of war, art competitions).')
 spc = collections.Counter(r['Sport'] for r in oly)
@@ -762,10 +797,22 @@ for r in nfl:
 pdec = {k: v for k, v in pdec.items() if k in pbase}
 # Sarah, Dec 9: say "played", not "debuted": any season from rookie_season to last_season in the decade counts; prompt sets stay the debut ones
 rdec = {d: v for d, v in rdec.items() if len(v) >= 150}
+# Dec 14: Wikipedia position categories too (build/wiki_nfl_pos.py), when the nflverse position group fits: pre-2000 players
+# are mostly a bare 'DB'/'DL' in nflverse (Kenny Easley, safety). Same rule as more.py's n_saf / n_lb / n_dl / n_te.
+_NWP = json.load(open(D + 'nfl_wiki_pos.json', encoding='utf-8')) if os.path.exists(D + 'nfl_wiki_pos.json') else {}
+_NWK = {p_: {key(re.sub(r'\s*\(.*?\)$', '', n_)) for n_ in v_} for p_, v_ in _NWP.items() if p_ != 'no1'}
+# namesakes can't be told apart by name alone (Aaron Smith the 1999 DE vs other Aaron Smiths): only names that belong to exactly
+# one nflverse player and one Wikipedia article across these categories
+_nc = collections.Counter(key(r['display_name']) for r in nfl)
+_wc = collections.Counter(key(re.sub(r'\s*\(.*?\)$', '', n_)) for n_ in {t_ for p_, v_ in _NWP.items() if p_ != 'no1' for t_ in v_})
+_NWK = {p_: {k_ for k_ in v_ if _nc[k_] == 1 and _wc[k_] == 1} for p_, v_ in _NWK.items()}
+_WG = {'S': ('safety', {'DB'}), 'CB': ('cornerback', {'DB'}), 'LB': ('linebacker', {'LB', 'DL'}), 'DE': ('defensive end', {'DL', 'LB'}),
+       'DT': ('defensive tackle', {'DL'}), 'TE': ('tight end', {'TE'})}
 for r in nfl:
     a, b = r['rookie_season'], r['last_season'] or r['rookie_season']
     if not (a.isdigit() and b.isdigit()): continue
     gs = {GROUP.get(p) for p in {r['position']} | set(NPOS_ALL.get(r['gsis_id'], []))} - {None}
+    gs |= {g_ for p_, (g_, grp_) in _WG.items() if key(r['display_name']) in _NWK.get(p_, ()) and r.get('position_group') in grp_}
     for y in range(int(a), int(b) + 1):
         d = str(y)[:3] + '0s'
         if d in rdec: rdec[d].add(r['display_name'])
@@ -773,6 +820,9 @@ for r in nfl:
             if (g, d) in pdec: pdec[(g, d)].add(r['display_name'])
 FAMS.append(dict(fam='nfl_decade', label='NFL by decade', q='Name an NFL player who played in the {v}.', hint='Any position, any season in that decade.',
                  people=people, variants=rdec))
+# Sarah's calls (kept on rebuilds): J.J. Watt counts on 2010s linebackers (PR 50, played OLB in Houston's 3-4); Darius Leonard
+for g_, d_, n_ in [('linebacker', '2010s', 'J.J. Watt'), ('linebacker', '2010s', 'Darius Leonard')]:
+    if (g_, d_) in pdec: pdec[(g_, d_)].add(n_); people.setdefault(n_, 1)
 FAMS.append(dict(fam='nfl_posdec', label='NFL eras', q='Name an NFL {v}.', hint='Any season in that decade. Any team.',
                  people=people, variants={f"{g} who debuted in the {d}": v for (g, d), v in pdec.items() if len(v) >= 60},
                  base={f"{g} who debuted in the {d}": v for (g, d), v in pdec_base.items() if len(v) >= 60}))
@@ -811,6 +861,22 @@ FAMS.append(dict(fam='oly_games', label='Olympic Games', q='Name a medalist from
 CNAME = {'USA':'the USA','UK':'Great Britain'}
 FAMS.append(dict(fam='oly_sc', label='Olympic deep cuts', q='Name an Olympic {v}.', hint='Any Games, 1896 to 2026.',
                  people=opeople, variants={f"{sp.lower()} medalist from {CNAME.get(c, c)}": v for (sp, c), v in sc.items() if len(v) >= 45 and sp != 'Art Competitions'}))
+# Dec 14: same Wikipedia repair for the Olympic families (accent fixes, stripped-only medalists out). They share opeople.
+if OLY_ALL:
+    _ren = {}
+    for n_ in list(opeople):
+        if oly_stripped_only([n_]): _ren[n_] = None
+        else:
+            t_, _ = oly_repair(n_)
+            if t_ != n_: _ren[n_] = t_
+    for n_, t_ in _ren.items():
+        tier_ = opeople.pop(n_)
+        if t_: opeople[t_] = min(opeople.get(t_, 9), tier_)
+    # in place: more.py adds more oly_sport variants straight from bysport later
+    for s_ in [s_ for f_ in FAMS if f_['fam'].startswith('oly_') for s_ in f_['variants'].values()] + list(bysport.values()) + list(bycountry.values()):
+        for n_ in [n_ for n_ in s_ if n_ in _ren]:
+            s_.discard(n_)
+            if _ren[n_]: s_.add(_ren[n_])
 
 # ---------- big-sport broad prompts (lots of answers, real warm-ups) ----------
 # Olympians across multiple Games
@@ -912,13 +978,52 @@ for c in CATS:
 
 # ---------- NBA.com official data: NBA + WNBA together ----------
 NB = json.load(open(D + 'nba.json')) if os.path.exists(D + 'nba.json') else None
+# NBA single-game feats: nba.json 'stat' (NBA.com, 1983-84 on) was off by one on several feats (Dec 12: Shaq "6 steals",
+# career high 5). The NBA lists now come from real box scores, 1983-84 on: data/nba_feats_espn.json (build/espn_nba_feats.py:
+# ESPN from 1993-94, NBA.com before). NBA_PRE94 (off): also keep old nba.json names from careers that began before 1993-94.
+NBA_PRE94 = False
+ESPN_NBA_NAME = {'Armon Gilliam': 'Armen Gilliam', 'Charles Daniel Smith': 'Charles Smith', 'Danny Schayes': 'Dan Schayes',
+                 'Eddie A. Johnson': 'Eddie Johnson', 'Enes Freedom': 'Enes Kanter Freedom', 'Fat Lever': 'Lafayette Lever',
+                 'Isaac Austin': 'Ike Austin', 'John Hotrod Williams': 'John Williams', 'Larry D. Johnson': 'Larry Johnson',
+                 'Mark G. Davis': 'Mark Davis', 'Ronald Murray': 'Flip Murray', 'Steve Smith': 'Steven Smith', 'Tyrone Bogues': 'Muggsy Bogues'}
+if NB and os.path.exists(D + 'nba_feats_espn.json'):
+    _EF = json.load(open(D + 'nba_feats_espn.json', encoding='utf-8'))
+    _frm, _nm = {}, {}
+    for _l in NB['pi'].split('\n'):
+        _f = _l.split('|')
+        if len(_f) > 10:
+            _n = (_f[0] + ' ' + _f[1]).strip(); _nm.setdefault(key(_n), set()).add(_n)
+            _frm[key(_n)] = min(_frm.get(key(_n), 9999), int(_f[9]) if _f[9].isdigit() else 0)
+    for _sid, _names in _EF.items():
+        if _sid.startswith('_') or _sid + '_00' not in NB['stat']: continue
+        _new = []
+        for _n in _names:
+            _n = ESPN_NBA_NAME.get(_n, _n)
+            if len(_nm.get(key(_n), ())) == 1: _n = next(iter(_nm[key(_n)]))   # NBA.com spelling (Dončić), only when unambiguous (not Gary Payton / II)
+            if _n not in _new: _new.append(_n)
+        _nk = {key(x) for x in _new}
+        _old = [x for x in NB['stat'][_sid + '_00'].split(';') if x]
+        _pre = [x for x in _old if key(x) not in _nk and _frm.get(key(x), 0) < 1993] if NBA_PRE94 else []
+        NB['stat'][_sid + '_00'] = ';'.join(_new + _pre)
 if NB:
     hfame = {}
     for c in CATS:
         if c.id in ('nba_all', 'nba', 'wnba'):
             for e in c.e.values():
                 for n in [e[0]] + e[2:]: hfame[key(n)] = min(hfame.get(key(n), 9), e[1])
-    hrows = {}
+    class MultiRows(dict):
+        """name -> row, but namesakes (Patrick Ewing / Ewing Jr., Glen Rice / Jr.) keep every row: items() walks ALL rows, so
+        college, years and ppg prompts see each player; get()/[] give the longest career (tiers). Dec 14: was last-row-wins."""
+        def __init__(self): super().__init__(); self.all = []
+        def __setitem__(self, n, r):
+            self.all.append((n, r))
+            if n not in self or r['yrs'] > dict.__getitem__(self, n)['yrs']: dict.__setitem__(self, n, r)
+        def items(self): return list(self.all)
+        def values(self): return [r for _, r in self.all]
+    hrows = MultiRows()
+    # NBA.com's index shows active players' CURRENT-season ppg; ESPN career averages replace it (build/espn_nba_career.py, Dec 14)
+    CPPG = json.load(open(D + 'nba_career_ppg.json', encoding='utf-8')) if os.path.exists(D + 'nba_career_ppg.json') else {}
+    CPPG = {key(k_): v_ for k_, v_ in CPPG.items()}
     hspans = collections.defaultdict(list)  # name -> every (lg, frm, to) row: namesakes (Patrick Ewing / Jr.) must not overwrite each other's years
     for lg, blob in (('nba', NB['pi']), ('wnba', NB['w'])):
         for line in blob.split('\n'):
@@ -929,6 +1034,7 @@ if NB:
             except: ppg = 0
             try: yrs = int(f[10] or 0) - int(f[9] or 0) + 1
             except: yrs = 1
+            if lg == 'nba' and key(n) in CPPG and str(f[10]).isdigit() and int(f[10]) >= 2024: ppg = CPPG[key(n)]
             hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9], to=f[10])
             hspans[n].append((lg, f[9], f[10]))
     def htier(n):
@@ -1418,13 +1524,17 @@ def too_old(fam, v):
     if fam == 'nfl_decade': return y is not None and y < 1970
     if fam == 'nfl_posdec': return y is not None and y < 1980
     return False
+# live variants are never dropped by a rebuild either (Dec 14: ESPN career ppg moved a few Pacers stars from tier 1 to 2,
+# and nba_alltime:Pacers fell under its warm-up minimum)
+try: LIVEV = {f_['fam'] + ':' + v_[0] for f_ in json.load(open(os.path.join(ROOT, 'site', 'data', 'index.json')))['fams'] for v_ in f_['v']}
+except Exception: LIVEV = set()
 def famout(f):
     names = sorted(f['people'].keys())
     idx = {n: i for i, n in enumerate(names)}
     vs = [{'v': v, 'i': sorted(idx[n] for n in s if n in idx)} for v, s in f['variants'].items()]
     vs = [v for v in vs if len(v['i']) >= 12]
     tiers = {i: f['people'][n] for n, i in idx.items()}
-    ok = lambda v, ii: len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known_v', {}).get(v, f.get('known', 8)) and not too_old(f['fam'], v)
+    ok = lambda v, ii: (len(ii) >= max(12, f.get('min', 150)) and sum(1 for i in ii if tiers[i] <= 1) >= f.get('known_v', {}).get(v, f.get('known', 8)) and not too_old(f['fam'], v)) or (f['fam'] + ':' + v in LIVEV and len(ii) >= 12)
     if 'base' in f:   # extra answers never add a variant: keep exactly the ones the base answer sets pass
         vs = [v for v in vs if v['v'] in f['base'] and ok(v['v'], [idx[n] for n in f['base'][v['v']] if n in idx])]
     else:
@@ -1449,7 +1559,14 @@ for c in CATS:
 for c in CATS: retier(c)
 MIN_ANS, MIN_KNOWN = 150, 8
 def known(es): return sum(1 for e in es if e[1] <= 1)
-keep = lambda c: len(c.e) >= getattr(c, 'min', MIN_ANS) and known(c.e.values()) >= getattr(c, 'known', MIN_KNOWN)
+# A prompt that's already in the game (the committed site/data/index.json) is never dropped by a rebuild:
+# its answer/warm-up minimums applied when it was added, and dropping it later reshuffles slates (Dec 14: a rebuild of main
+# dropped 54 live prompts, the fun-batch letters/heights/March Madness lists, because their tiers came out differently).
+try:
+    _LIVE_IDX = json.load(open(os.path.join(ROOT, 'site', 'data', 'index.json')))
+    LIVE = {c['id'] for c in _LIVE_IDX['cats']}
+except Exception: LIVE = set()
+keep = lambda c: (len(c.e) >= getattr(c, 'min', MIN_ANS) and known(c.e.values()) >= getattr(c, 'known', MIN_KNOWN)) or (c.id in LIVE and len(c.e) >= 12)
 outc = [c.out() for c in CATS if keep(c)]
 print('dropped (too few answers or warm-ups):', sorted(c.id for c in CATS if not keep(c)))
 RELABEL={'mlb_hr':'MLB sluggers','mlb_wins':'MLB pitching','nfl_def':'NFL defense','nfl_st':'NFL special teams','nfl_ol':'NFL O-line','nfl_wr':'NFL receivers','nfl_rb':'NFL running backs','qb':'NFL QBs'}

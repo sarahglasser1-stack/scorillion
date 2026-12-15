@@ -1465,7 +1465,7 @@ QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84
  'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
  'mlb_ws':'Name a player who has won a World Series (1903 onwards).','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
  'nfl_decade':'Name an NFL player who played in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
- 'nba_all':'Name anyone who has ever played in the NBA.','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
+ 'nba_all':'Name anyone who has ever played in the NBA (no preseason).','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
 for c in outc: c['q'] = QFIX.get(c['id'], c['q'])
 for f in outf: f['q'] = QFIX.get(f['fam'], f['q'])
 import os

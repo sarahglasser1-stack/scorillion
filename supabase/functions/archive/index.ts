@@ -3,7 +3,7 @@
 // (and, right after a sign-in link, the sign-in token); this checks the tables that only the Stripe webhook writes
 // and answers with the games this player may open. The page never keeps a "paid" flag of its own.
 //
-// POST {"pid": "<player id>", "token": "<access token from a sign-in link, optional>"}
+// POST {"pid": "<player id>", "token": "<access token from a sign-in link, optional>", "pass": "<friends link code, optional>"}
 //   -> {"paid": true,  "who": "sa•••@gmail.com", "days": [{"num": 6, "day": "2026-12-09", "ids": [...7 prompt ids]}, ...]}
 //   -> {"paid": false, "days": [<the free games only>]}
 //   "sports": ["nfl", "nba"] = the NFL-only / NBA-only archives this player may open ($1.99 each, or both with the $4.99 unlock).
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "POST only" }, origin, 405);
-  let body: { pid?: unknown; token?: unknown };
+  let body: { pid?: unknown; token?: unknown; pass?: unknown };
   try { body = await req.json(); } catch { return json({ error: "bad json" }, origin, 400); }
   const pid = typeof body.pid === "string" ? body.pid : "";
   if (pid.length < 8 || pid.length > 64) return json({ error: "bad pid" }, origin, 400);
@@ -83,6 +83,19 @@ Deno.serve(async (req) => {
     if (dev) {
       const a = await access(dev.email);
       if (a.main || a.sports.length) { email = dev.email; paid = a.main; sub = a.sub; sports = a.sports; }
+    }
+  }
+  // 3. private friends link (Sarah, Dec 15, supabase/friends_pass.sql): ?pass=<code> unlocks everything on this device.
+  // Never written to archive_access / sport_access, so it stays out of sales counts. Turning the code off ends it everywhere.
+  if (!email) {
+    if (typeof body.pass === "string" && body.pass.length >= 6 && body.pass.length <= 64) {
+      const { data: p } = await db.from("archive_passes").select("code").eq("code", body.pass).eq("active", true).maybeSingle();
+      if (p) await db.from("archive_pass_devices").upsert({ player: pid, code: p.code });
+    }
+    const { data: pd } = await db.from("archive_pass_devices").select("code").eq("player", pid).maybeSingle();
+    if (pd) {
+      const { data: p } = await db.from("archive_passes").select("active").eq("code", pd.code).maybeSingle();
+      if (p?.active) return json({ paid: true, sports: ["nfl", "nba"], who: "FRIENDS PASS", pass: true, days: await allDays() }, origin);
     }
   }
   if (!email) return json({ paid: false, sports: [], days: await freeDays() }, origin);

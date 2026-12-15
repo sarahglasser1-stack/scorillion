@@ -2010,6 +2010,10 @@ const ARCHIVE_ON=true;    // Sarah, Dec 11: launch the archive FREE while Stripe
 // Paywall switch. false = free for everyone: the 7 prompts per game come from the public data/archive.json (and slateFor()
 // for a day not in it yet). true = paid: days come only from the Supabase "archive" function (delete data/archive.json then).
 const ARCH_PAID=true;   // Sarah, Dec 11 evening: paywall on (Stripe live)
+// Private friends link (Sarah, Dec 15): ?pass=<code> is kept on this device and sent to the "archive" function, which alone
+// decides if it's real (supabase/friends_pass.sql). The code is never in this page. It's taken out of the address bar right away.
+(()=>{const u=new URL(location.href),p=u.searchParams.get("pass");if(!p)return;if(/^[\w-]{6,64}$/.test(p))store.set("scorillion-pass",p);
+  u.searchParams.delete("pass");history.replaceState(history.state,"",u.pathname+u.search+u.hash)})();
 (()=>{const v=new URLSearchParams(location.search).get("archive");if(v==="preview")store.set("scorillion-archive-preview",1);if(v==="off")localStorage.removeItem("scorillion-archive-preview")})();
 // The iOS/Android app never shows the archive: Apple and Google don't allow selling it through Stripe inside an app,
 // so in the app there's no archive page, button, menu item, paywall or email sign-in. It stays a website feature.
@@ -2042,7 +2046,7 @@ const ARCH_PORTAL="https://billing.stripe.com/p/login/9B600i0yo9bX3il6hu3ks00";
 const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nfl" or "nba"
   pid(){let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}return id},
   async ask(token){const r=await fetch(SUPA.url+"/functions/v1/archive",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
-      body:JSON.stringify(token?{pid:this.pid(),token}:{pid:this.pid()})});if(!r.ok)throw r.status;this.st=await r.json();return this.st},
+      body:JSON.stringify(Object.assign({pid:this.pid()},token?{token}:{},store.get("scorillion-pass")?{pass:store.get("scorillion-pass")}:{}))});if(!r.ok)throw r.status;this.st=await r.json();return this.st},
   async load(){if(!this.st&&!ARCH_PAID){try{const a=await getJSON("data/archive.json");
       this.st={paid:true,free:true,days:Object.entries(a.days||{}).map(([n,ids])=>({num:+n,ids}))}}catch(e){this.st={paid:true,free:true,days:[]}}}
     if(!this.st){const t=window.__archTok;window.__archTok=null;try{await this.ask(t)}catch(e){return null}}return this.st},

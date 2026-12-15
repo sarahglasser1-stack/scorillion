@@ -1465,6 +1465,31 @@ def add(g):
             FAMS.append(dict(fam='city', label='Cities', q='Name anyone who has played for a {v} pro team (years in that city only).',
                              hint='Every pro team while it played there: majors, women\'s leagues, minor leagues and old leagues. Boston includes the Patriots and Revolution.',
                              people=people_of(cv), variants=cv, known=5))
+        # The sport each city answer played there (Sarah, Dec 14: "Matt Ryan" on the LA prompt is the 12-game Laker, but
+        # the Falcons QB's fame, MVP and crowd picks made him a layup). A team category's sport is the sport most of its
+        # players are looked up under in fame.json; Lahman and the team-prompt lists add theirs. build.py's namesake rule reads it.
+        FJ = json.load(open(D + 'fame.json', encoding='utf-8')) if os.path.exists(D + 'fame.json') else {}
+        SG = ('basketball', 'football', 'baseball', 'hockey', 'soccer')
+        def cat_sport(names):
+            cnt = collections.Counter(s_ for n in names for s_ in SG if (FJ.get(n + '|' + s_) or [None])[0])
+            return cnt.most_common(1)[0][0] if cnt else None
+        FAM_SPORT = {'mlb_team': 'baseball', 'nba_team': 'basketball', 'wnba_alltime': 'basketball', 'nhl_alltime': 'hockey', 'nhl_team': 'hockey'}
+        def sports_of(city, extra):
+            out = collections.defaultdict(set)
+            for names in CITY.get(city, {}).values():
+                s_ = cat_sport(names)
+                if s_:
+                    for n in names: out[n].add(s_)
+            for s_, names in extra:
+                for n in names: out[n].add(s_)
+            return dict(out)
+        AS = {'city_lv': sports_of('lv', [('hockey', fam_v('nhl_team', 'Vegas Golden Knights'))]),
+              'city_la': sports_of('la', [('baseball', lahman(dodgers) | fam_v('mlb_team', 'Dodgers') | fam_v('mlb_team', 'Angels')),
+                                          ('basketball', fam_v('nba_team', 'Los Angeles Lakers') | fam_v('nba_team', 'LA Clippers') | fam_v('wnba_alltime', 'Los Angeles Sparks')),
+                                          ('hockey', fam_v('nhl_alltime', 'Los Angeles Kings'))])}
+        for c, lab in LAB.items():
+            if c in CITY: AS['city:' + lab] = sports_of(c, [('baseball', lahman(LAH[c]))] + [(FAM_SPORT[f], fam_v(f, t)) for f, t in REC[c]])
+        g['ANS_SPORTS'] = AS
     NF = json.load(open(D + 'nfl_franchises.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchises.json') else None
     if NF:
         DIV = {'AFC East': 'BUF MIA NE NYJ', 'AFC North': 'BAL CIN CLE PIT', 'AFC South': 'HOU IND JAX TEN', 'AFC West': 'DEN KC LV LAC',
@@ -1529,6 +1554,8 @@ def add(g):
                         v = set().union(*CITY[c].values()) | lahman(LAH2[c]) | set().union(*[fam_v('mlb_team', t) for t in MLB2[c]])
                         f['variants'][lab] = v
                         for n in v: f['people'].setdefault(n, btier(n))
+                        if 'ANS_SPORTS' in g:
+                            g['ANS_SPORTS']['city:' + lab] = sports_of(c, [('baseball', lahman(LAH2[c]) | set().union(*[fam_v('mlb_team', t) for t in MLB2[c]]))])
         if 'clubs' in CITY:
             CL = {'Real Madrid CF players': 'Real Madrid', 'FC Barcelona players': 'Barcelona', 'Juventus FC players': 'Juventus', 'AC Milan players': 'AC Milan',
                   'Inter Milan players': 'Inter Milan', 'FC Bayern Munich footballers': 'Bayern Munich', 'Borussia Dortmund players': 'Borussia Dortmund',

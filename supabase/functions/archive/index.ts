@@ -95,7 +95,10 @@ Deno.serve(async (req) => {
     const { data: pd } = await db.from("archive_pass_devices").select("code").eq("player", pid).maybeSingle();
     if (pd) {
       const { data: p } = await db.from("archive_passes").select("active").eq("code", pd.code).maybeSingle();
-      if (p?.active) return json({ paid: true, sports: ["nfl", "nba"], who: "FRIENDS PASS", pass: true, days: await allDays() }, origin);
+      if (p?.active) {
+        await db.from("archive_pass_devices").update({ last_seen: new Date().toISOString() }).eq("player", pid);
+        return json({ paid: true, sports: ["nfl", "nba"], who: "FRIENDS PASS", pass: true, days: await allDays() }, origin);
+      }
     }
   }
   if (!email) return json({ paid: false, sports: [], days: await freeDays() }, origin);

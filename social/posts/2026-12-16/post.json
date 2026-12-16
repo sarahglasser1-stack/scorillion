@@ -1,0 +1,18 @@
+{
+  "slides": [
+    {
+      "layout": "stat",
+      "kicker": "thank you",
+      "number": "300,000+",
+      "lines": ["of you have played."]
+    },
+    {
+      "layout": "stat",
+      "kicker": "since dec 7",
+      "number": "345,000+",
+      "lines": ["games finished."],
+      "note": "how well do you know ball?"
+    }
+  ],
+  "caption": "300,000 of you have played scorillion. thank you. keep the streak going"
+}

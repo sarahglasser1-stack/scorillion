@@ -1884,7 +1884,10 @@ def add(g):
                 for t_ in titles:
                     n_ = re.sub(r'\s*\([^)]*\)$', '', t_)
                     posk[key(n_)].add(p_); posk[fl_key(n_)].add(p_)
-            def pos_of(n_): return posk.get(key(n_)) or posk.get(fl_key(n_)) or set()
+            # each player's own article (infobox + its position categories), keyed by the NBA.com name: catches name forms the
+            # category titles miss (Marcelo/Marcelinho Huertas, Anfernee/Penny Hardaway) and players with no category (Sarah, Dec 16)
+            POSI = json.load(open(D + 'hoops_pos_infobox.json', encoding='utf-8')) if os.path.exists(D + 'hoops_pos_infobox.json') else {}
+            def pos_of(n_): return (posk.get(key(n_)) or posk.get(fl_key(n_)) or set()) | set(POSI.get(n_, {}).get('p', ''))
             def season0(names):
                 ys = [int(hrows[n_]['frm']) for n_ in names if n_ in hrows and str(hrows[n_]['frm']).isdigit()]
                 return min(ys) if ys else None

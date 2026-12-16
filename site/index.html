@@ -887,7 +887,7 @@ function buildIndex(entries){
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 // prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
 const TEAMNAMES=new Set("teams wteams nbateams nhlteams minors".split(" "));
-const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies film_true film_fb film_bb moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
+const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies film_true film_fb film_bb masc_nflnba team_other moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};

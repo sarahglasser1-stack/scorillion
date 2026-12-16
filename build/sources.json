@@ -290,5 +290,7 @@
  "cfb_bowlloss": "Wikipedia 'List of NCAA Division I FBS football bowl records' losses column (build/wiki_cfb.py -> data/cfb_wiki.json; Sarah, Dec 16)",
  "film_true": "Wikipedia categories 'Sports films based on actual events', 'Biographical films about sportspeople', 'Documentary films about sports' + subcategories (build/wiki_films.py -> data/films_wiki.json; Sarah, Dec 16)",
  "film_fb": "Wikipedia categories 'American football films', 'Documentary films about American football', 'NFL Films' + subcategories (build/wiki_films.py; Sarah, Dec 16)",
- "film_bb": "Wikipedia categories 'Basketball films', 'Documentary films about basketball', 'Films about the NBA' + subcategories (build/wiki_films.py; Sarah, Dec 16)"
+ "film_bb": "Wikipedia categories 'Basketball films', 'Documentary films about basketball', 'Films about the NBA' + subcategories (build/wiki_films.py; Sarah, Dec 16)",
+ "masc_nflnba": "Wikipedia 'List of NFL mascots' + 'List of NBA mascots' (current and former tables; build/wiki_mascots.py -> data/mascots_wiki.json; Sarah, Dec 16)",
+ "team_other": "Wikipedia 'List of professional sports teams in the United States and Canada', every sport except basketball and football, current teams only (build/wiki_proteams.py -> data/proteams_wiki.json; Sarah, Dec 16)"
 }

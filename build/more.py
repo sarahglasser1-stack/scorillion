@@ -2323,7 +2323,7 @@ def add(g):
         import mascots as _masc
         mc = next((c_ for c_ in CATS if c_.id == 'mascot'), None)
         if mc:
-            hand_ = [list(e_) for e_ in mc.e.values()]
+            hand_ = _masc.old_hand(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'old_cats.json'))
             mc.e.clear()
             for e_ in _masc.build(json.load(open(D + 'mascots_wiki.json', encoding='utf-8')), hand_): mc.add(e_[0], e_[1], e_[2:])
     # 4) "Name a <league> player whose last name starts with <letter>" (Sarah, Dec 11): every league, every letter with 100+ players.

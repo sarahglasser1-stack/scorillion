@@ -21,7 +21,8 @@ def plain(c):
     return re.sub(r'\s+', ' ', c).strip(' |!-–:;,.')
 
 def split(s):
-    s = re.sub(r'\([^)]*\)', '', plain(re.sub(r'\[\d+\]', '', s)))
+    s = re.sub(r'\([^)]*\)', '', plain(re.sub(r'\[(?:\d+|[a-z])\]', '', s)))
+    s = re.split(r' [–—] ', s)[0]   # "Bowser – Boomer's counterpart"
     out = []
     for p in re.split(r',|;|\band\b|&|/|\bor\b', re.sub(r'\[\d+\]|\[\[|\]\]', '', s)):
         p = plain(p).strip(' "()')
@@ -55,7 +56,7 @@ def bold_after_heading(txt):
 
 def html_col(title, pat=r'^mascot|^name$|^mascot name', nth=None):
     """values of the mascot column in every table of the rendered page (pandas.read_html)"""
-    h = get('https://en.wikipedia.org/wiki/' + title.replace(' ', '_')) or ''
+    h = re.sub(r'<br[^>]*>', ', ', get('https://en.wikipedia.org/wiki/' + title.replace(' ', '_')) or '')   # Jazz Bear<br/>Lil Bear
     out = []
     try: tabs = pd.read_html(io.StringIO(h))
     except ValueError: return out

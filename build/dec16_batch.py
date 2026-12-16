@@ -113,15 +113,42 @@ put('film_bb', 'film_bb', 'Movie night', 'Name a basketball movie or documentary
 
 # 5) mascots: Wikipedia lists replace the hand list (same code as build/more.py); keeps the live prompt's id, question and gem
 import sys; sys.path.insert(0, B); import mascots
-MASC = mascots.build(json.load(open(D + 'mascots_wiki.json', encoding='utf-8')), load('mascot'))
+HAND_M = mascots.old_hand(B + 'old_cats.json')
+MASC = mascots.build(json.load(open(D + 'mascots_wiki.json', encoding='utf-8')), HAND_M)
 for e in MASC:
     if e[0] == 'Willie' or 'World Cup Willie' in e[2:]: e[1] = 5   # the prompt's gem (build/gems.json: World Cup Willie)
+
+# 6) NFL or NBA mascot (Sarah, Dec 16: "yes do NFL or NBA"), current and former, from the same Wikipedia lists
+MW = json.load(open(D + 'mascots_wiki.json', encoding='utf-8'))
+put('masc_nflnba', 'masc_nflnba', 'Mascots', 'Name an NFL or NBA mascot (current or former).',
+    'Team mascots, costumed or live (Benny the Bull, Swoop, Thunder). Mini and sidekick mascots count.', 'mixed',
+    mascots.build({'nfl': MW['nfl'], 'nba': MW['nba']}, HAND_M),
+    "Wikipedia 'List of NFL mascots' + 'List of NBA mascots' (current and former tables; build/wiki_mascots.py -> data/mascots_wiki.json; Sarah, Dec 16)")
+
+# 7) current U.S./Canada pro team that doesn't play basketball or football (Sarah, Dec 16), every league and level
+PT = json.load(open(D + 'proteams_wiki.json', encoding='utf-8'))
+known_t = {}
+for cid in ('teams', 'minors', 'wteams'):
+    for e in load(cid): known_t.setdefault(e[0], e)
+def team_entry(n):
+    e = known_t.get(n)
+    w = n.split()
+    STOP = {'City', 'City FC', 'United', 'United FC', 'Club', 'Golf Club', 'Racing', 'Motorsports', 'Curling Club', 'Lacrosse Club', 'Soccer Club', 'FC'}
+    al = [x for x in (' '.join(w[1:]), ' '.join(w[2:]), w[-1]) if len(w) > 1 and len(x) >= 4 and x != n and x not in STOP and not x.endswith((' GC', ' SC'))]
+    out = [n, min(e[1], 4) if e else 4] + [a for a in (e[2:] if e else []) if a not in STOP]
+    for a in al:
+        if a not in out[2:]: out.append(a)
+    return out
+put('team_other', 'team_other', 'Pro teams', "Name a current pro sports team in the U.S. or Canada that doesn't play basketball or football.",
+    'Any level: MLB, minor league and independent baseball, NHL, AHL, ECHL, PWHL, MLS, NWSL, USL, lacrosse, rugby, cricket, softball, volleyball, ultimate, golf (TGL), racing teams...', 'mixed',
+    [team_entry(n) for k, v in PT.items() if k.split('|')[0] not in ('Basketball', 'Football') for n in v],
+    "Wikipedia 'List of professional sports teams in the United States and Canada', every sport except basketball and football, current teams only (build/wiki_proteams.py -> data/proteams_wiki.json; Sarah, Dec 16)")
 
 # one gem (tier 5, "one in a krillion") per prompt: a one-season player on a long-gone team, or the deepest list entry
 GEMS = {'nfl_reg_ne': 'Duke Osborn', 'nfl_reg_mw': 'Oke Carlson', 'nfl_reg_s': 'Austin Brunklacher', 'nfl_reg_w': 'Juddy Ash',
         'nba_reg_ne': 'Armand Cure', 'nba_reg_mw': 'Ben Schadler', 'nba_reg_s': 'Al Negratti', 'nba_reg_w': 'Bob Royer',
         'lin_nfl_n': 'Jimmy Manion', 'lin_nba_n': 'Chet Aubuchon', 'cfb_bowlloss': 'Charlotte', 'film_true': '0-41*',
-        'film_fb': '$1,000 a Touchdown', 'film_bb': '250 Steps'}
+        'film_fb': '$1,000 a Touchdown', 'film_bb': '250 Steps', 'masc_nflnba': 'Major Tuddy', 'team_other': 'Alpine Cowboys'}
 for cid, g in GEMS.items():
     es = out[cid][1]
     for e in es:

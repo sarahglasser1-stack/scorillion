@@ -10,13 +10,16 @@ def short_forms(n):
     m = re.match(r'^(.+?) the (.+)$', n)
     if m: out += [m.group(1) + ' ' + m.group(2), m.group(1)]
     return [x for x in out if len(k(x)) >= 3]
+def old_hand(path):
+    """the original hand list (build/old_cats.json 'mascot': 5 tiers, entries split by ';', aliases by '|')"""
+    import json
+    c = next(c for c in json.load(open(path, encoding='utf-8')) if c['id'] == 'mascot')
+    return [[a[0], t] + a[1:] for t, row in enumerate(c['t']) for a in (x.split('|') for x in row.split(';') if x and not x.endswith(' dup'))]
 def build(wiki, hand):
     """wiki: {league: [names]}; hand: [[name, tier, aliases...]] -> [[name, tier, aliases...]]"""
     names = sorted({n for v in wiki.values() for n in v})
     ent = {n: [n, 4] + short_forms(n) for n in names}
-    keys = {}
-    for n, e in ent.items():
-        for x in [n] + e[2:]: keys.setdefault(k(x), n)
+    keys = {k(n): n for n in names}   # full names only: short forms ("Benny") would pull Benny the Bear onto Benny the Bull
     for h in hand:
         forms = [h[0]] + h[2:]
         hit = next((keys[k(x)] for x in forms if k(x) in keys), None)

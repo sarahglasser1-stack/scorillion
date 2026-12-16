@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:padding="12dp">
+
+    <LinearLayout android:id="@+id/w_before" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🐐" android:textSize="44sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:text="PLAY\nSCORILLION" android:gravity="center" android:lineSpacingExtra="5dp"
+            android:fontFamily="@font/press_start" android:textColor="#ffc83a" android:textSize="11sp" />
+        <TextView android:id="@+id/w_live" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:fontFamily="@font/vt323" android:textColor="#8d97b5" android:textSize="17sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/w_after" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center" android:visibility="gone">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🐐" android:textSize="26sp" />
+        <TextView android:id="@+id/w_score" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:fontFamily="@font/press_start" android:textColor="#4fd36a" android:textSize="20sp" />
+        <TextView android:id="@+id/w_played" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:fontFamily="@font/vt323" android:textColor="#8d97b5" android:textSize="17sp" />
+        <Chronometer android:id="@+id/w_next" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFamily="@font/vt323" android:textColor="#f2eedf" android:textSize="17sp" />
+    </LinearLayout>
+</FrameLayout>

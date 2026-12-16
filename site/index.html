@@ -1039,6 +1039,9 @@ const APP=(()=>{
         const s=i===0?streak():0;
         out.push({id:100+i,title:"scorillion",body:s>1?`keep the ${s}-day streak alive. today's 7 prompts are up.`:"today's 7 prompts are up. how well do you know ball?",schedule:{at:at.toISOString()}})}
       if(out.length)await call("LocalNotifications","schedule",{notifications:out}).catch(()=>{})},
+    // home screen widget (app only): today's ET date + your score (-1 = not played yet). the widget works out the game # itself.
+    widget(){if(!native)return; const d=etDate(), sc=(store.get("scorillion-scores")||{})[d];
+      call("ScorillionWidget","update",{day:d,score:sc==null?-1:sc}).catch(()=>{})},
     async setRemind(on){
       if(on){const p=await call("LocalNotifications","requestPermissions").catch(()=>({display:"denied"}));
         if(p.display!=="granted"){$("mRemind").textContent="REMINDER: BLOCKED";return}}
@@ -1842,7 +1845,7 @@ async function applyFix(){try{
   let e=null; for(const g of String(typed).split("|")){const r=judge(idx,g); if(r.type==="hit"){e=r.e;break}}
   if(!e) return false;
   Object.assign(s.results[i],{ans:e.n,key:keyOf(e.n),tier:e.t,pts:TIERS[e.t].pts,fixed:1}); s.fixed=1; store.set(DAILY_KEY,s);
-  const sc=store.get("scorillion-scores")||{}; sc[s.date]=total(s.results); store.set("scorillion-scores",sc);
+  const sc=store.get("scorillion-scores")||{}; sc[s.date]=total(s.results); store.set("scorillion-scores",sc); APP.widget();
   const gs=store.get("scorillion-games")||{}; if(gs[s.date]){gs[s.date].t=s.results.map(r=>r.tier);gs[s.date].a=nicheOf(s.results);store.set("scorillion-games",gs)}
   const c=await crowdDb(); if(c) await c.put({day:s.date,num:s.num,score:total(s.results),picks:s.results.map(r=>r.key||""),ids:s.results.map(r=>r.id||"")});
   return true}catch(e){return false}}
@@ -1890,7 +1893,7 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   // the end screen shows each question as it reads now (Dec 9: "debuted" became "played"), not the copy saved with the game
   try{const cur=new Map(allPrompts().map(p=>[p.id,p.q]));for(const r of g.results){const q=cur.get(r.id);if(q)r.q=q}}catch(e){}
   const t=total(g.results), ft=t*FT_PER_PT;
-  if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h);
+  if(g.mode==="daily"&&g.date){const h=store.get("scorillion-scores")||{};h[g.date]=t;store.set("scorillion-scores",h);APP.widget();
     const gs=store.get("scorillion-games")||{};gs[g.date]={n:g.num,t:g.results.map(r=>r.tier),a:nicheOf(g.results)};store.set("scorillion-games",gs)}
   const SP=SPORT[g.mode];
   $("endLabel").textContent=g.mode==="daily"?"FINAL · GAME #"+g.num:g.mode==="archive"?"FINAL · "+archName(g)+"ARCHIVE · GAME #"+g.num:SP?"FINAL · "+SP.name+" #"+g.num:"FINAL";
@@ -2353,7 +2356,8 @@ if(APP.native){
   $("mRemind").hidden=false; $("mRemind").textContent="REMINDER: "+(store.get("scorillion-remind")?"10 AM":"OFF");
   $("mRemind").onclick=()=>APP.setRemind(!store.get("scorillion-remind"));
   $("copyBtn").textContent="SHARE RESULT";
-  APP.remind();
+  APP.remind(); APP.widget();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)APP.widget()});
 }else if(/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname)){
   // web: work offline (and from the home screen), and browser pings
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});

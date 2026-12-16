@@ -2317,6 +2317,15 @@ def add(g):
             c = Cat(cid, v['cat']['label'], v['cat']['q'], v['cat']['hint'], fam=v['cat'].get('fam'))
             for e in v['entries']: c.add(e[0], e[1], e[2:])
             new.append(c)
+    # Mascots from Wikipedia's mascot lists (build/wiki_mascots.py -> data/mascots_wiki.json), replacing the hand list (Sarah, Dec 9/16);
+    # the old hand entries only lend their tiers and spellings (build/mascots.py)
+    if os.path.exists(D + 'mascots_wiki.json'):
+        import mascots as _masc
+        mc = next((c_ for c_ in CATS if c_.id == 'mascot'), None)
+        if mc:
+            hand_ = [list(e_) for e_ in mc.e.values()]
+            mc.e.clear()
+            for e_ in _masc.build(json.load(open(D + 'mascots_wiki.json', encoding='utf-8')), hand_): mc.add(e_[0], e_[1], e_[2:])
     # 4) "Name a <league> player whose last name starts with <letter>" (Sarah, Dec 11): every league, every letter with 100+ players.
     #    Last name = last word (Jr./Sr./II dropped); a surname with a particle counts under both letters (De Bruyne: D or B,
     #    Van Exel: V or E). One-name players (Fernandinho) go by that name. Lists: every player who appeared in a game.

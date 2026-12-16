@@ -11,7 +11,7 @@
  "nick": "Wikipedia nickname lists: sportspeople, baseball, basketball, North American football, ice hockey (build/wiki_lists.py nick) + hand list",
  "rivalry": "Wikipedia: Category:Sports rivalries tree (build/wiki_cats.py rivalry) + hand list",
  "teams": "hand: rebuild from a real source before its next day",
- "mascot": "hand: rebuild from a real source before its next day",
+ "mascot": "Wikipedia: List of NFL / NBA / NHL / Major League Baseball / WNBA / Nippon Professional Baseball / association football / college (US) mascots, List of Olympic mascots, List of FIFA World Cup official mascots + mascot categories (build/wiki_mascots.py -> data/mascots_wiki.json, build/mascots.py; Sarah, Dec 9/16)",
  "leagues": "hand: rebuild from a real source before its next day",
  "sports": "hand: rebuild from a real source before its next day",
  "brands": "hand: rebuild from a real source before its next day",

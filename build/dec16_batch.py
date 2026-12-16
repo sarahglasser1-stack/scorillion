@@ -111,6 +111,12 @@ put('film_bb', 'film_bb', 'Movie night', 'Name a basketball movie or documentary
     'Any level: NBA, college, high school, streetball (Space Jam, Hoosiers, Hoop Dreams, Uncut Gems).', 'mixed',
     films('basketball'), "Wikipedia categories 'Basketball films', 'Documentary films about basketball', 'Films about the NBA' + subcategories (build/wiki_films.py; Sarah, Dec 16)")
 
+# 5) mascots: Wikipedia lists replace the hand list (same code as build/more.py); keeps the live prompt's id, question and gem
+import sys; sys.path.insert(0, B); import mascots
+MASC = mascots.build(json.load(open(D + 'mascots_wiki.json', encoding='utf-8')), load('mascot'))
+for e in MASC:
+    if e[0] == 'Willie' or 'World Cup Willie' in e[2:]: e[1] = 5   # the prompt's gem (build/gems.json: World Cup Willie)
+
 # one gem (tier 5, "one in a krillion") per prompt: a one-season player on a long-gone team, or the deepest list entry
 GEMS = {'nfl_reg_ne': 'Duke Osborn', 'nfl_reg_mw': 'Oke Carlson', 'nfl_reg_s': 'Austin Brunklacher', 'nfl_reg_w': 'Juddy Ash',
         'nba_reg_ne': 'Armand Cure', 'nba_reg_mw': 'Ben Schadler', 'nba_reg_s': 'Al Negratti', 'nba_reg_w': 'Bob Royer',
@@ -127,9 +133,13 @@ if __name__ == '__main__':
     ids = set(out)
     ix['cats'] = [c for c in ix['cats'] if c['id'] not in ids] + [v[0] for v in out.values()]
     json.dump(ix, open(S + 'index.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
+    json.dump(MASC, open(S + 'c_mascot.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
+    for c in ix['cats']:
+        if c['id'] == 'mascot': c['n'], c['e'] = len(MASC), sum(1 for e in MASC if e[1] <= 1)
+    json.dump(ix, open(S + 'index.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     for cid, (_, es, _) in out.items():
         json.dump(es, open(S + f'c_{cid}.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
-    for fn, upd in (('added.json', {k: 101 for k in out}), ('sources.json', {k: v[2] for k, v in out.items()}), ('gems.json', GEMS)):
+    for fn, upd in (('added.json', {k: 101 for k in out}), ('sources.json', {k: v[2] for k, v in out.items()} | {'mascot': "Wikipedia: List of NFL / NBA / NHL / Major League Baseball / WNBA / Nippon Professional Baseball / association football / college (US) mascots, List of Olympic mascots, List of FIFA World Cup official mascots + mascot categories (build/wiki_mascots.py -> data/mascots_wiki.json, build/mascots.py; Sarah, Dec 9/16)"}), ('gems.json', GEMS)):
         d = json.load(open(B + fn, encoding='utf-8')); d.update(upd)
         txt = json.dumps(d, ensure_ascii=(fn != 'sources.json'), indent={'added.json': 0, 'sources.json': 1}.get(fn, 2))
         open(B + fn, 'w', encoding='utf-8').write(txt + '\n')

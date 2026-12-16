@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
+<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<script>
+    window.ezstandalone = window.ezstandalone || {};
+    ezstandalone.cmd = ezstandalone.cmd || [];
+</script>
+<script src="//ezoicanalytics.com/analytics.js"></script>
+<!-- /Ezoic head -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
 <script>if(location.hostname==="scorillion.io"||location.hostname==="www.scorillion.io"){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-YKTSP0E1SE";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-YKTSP0E1SE",{allow_google_signals:false,allow_ad_personalization_signals:false})}</script>
 <!-- Google AdSense (pub-2286962100888578). Plain tag so Google's crawler can verify the site; the app build strips it (app/scripts/copy-web.mjs). No auto ads unless turned on in AdSense. -->
@@ -272,4 +283,11 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 document.addEventListener("keydown",e=>{if(e.key==="Escape")menuOpen(false)});
 }
 </script>
+<!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
+<script>
+  ezstandalone.cmd.push(function () {
+    ezstandalone.showAds();
+  });
+</script>
+<!-- /Ezoic showAds -->
 </body></html>

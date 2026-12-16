@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
+<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<script>
+    window.ezstandalone = window.ezstandalone || {};
+    ezstandalone.cmd = ezstandalone.cmd || [];
+</script>
+<script src="//ezoicanalytics.com/analytics.js"></script>
+<!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
@@ -501,6 +511,19 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 .meta .nw{white-space:nowrap}#card .h{text-wrap:balance}
 @media (max-width:720px){body:has(#result:not([hidden])) #you{opacity:0}}
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
+/* Ezoic anchor ad (CSS from Ezoic, Dec 15; same as staging PRs 3, 4, 8): lift the fixed panels, footer and glow above the bottom anchor ad. Falls back to 0 when there's no anchor. */
+body:not(.kb) #game,
+#lobby,
+#end {
+  bottom: var(--ez-anchor-bottom-h, 0px);
+}
+#lobbyFoot {
+  bottom: var(--ez-anchor-bottom-h, 0px);
+}
+body.in-lobby #world {
+  bottom: var(--ez-anchor-bottom-h, 0px);
+}
+#glow{bottom:var(--ez-anchor-bottom-h,0px)} /* keep the faint light just above the anchor ad */
 /* Sarah, Dec 16: home menu on computers runs at 85% and sits centered between the top bar and the footer */
 :root{--home-scale:.85}
 /* Sarah, Dec 16: no stadium on the home screen (matches staging); the faint glow (#glow) stays */
@@ -1585,6 +1608,8 @@ function fitLobby(){const lb=$("lobby");if(!lb)return;for(const c of lb.children
   const C=$("howBtn").getBoundingClientRect().bottom-lb.firstElementChild.getBoundingClientRect().top;
   const avail=$("lobbyFoot").getBoundingClientRect().top-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
   if(C>avail)set(Math.max(window.innerWidth<=720?.8:.56,S*avail/C))}
+// Ezoic sets --ez-anchor-bottom-h when its bottom anchor ad shows or closes: re-fit the home menu then (same as staging).
+{let lastWB=null;setInterval(()=>{const w=$("world");if(!w)return;const v=getComputedStyle(w).bottom;if(v!==lastWB){lastWB=v;fitStadium()}},500)}
 function fitStadium(){fitLobby();const st=$("stadium");if(!st)return;let lift=0;
   if(document.body.classList.contains("in-lobby")){
     const top=window.innerHeight-parseFloat(st.style.bottom)-st.offsetHeight+Y(curAlt);
@@ -2455,3 +2480,10 @@ loadIndex().then(()=>{$("loadNote").textContent="";
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
   .catch(()=>{$("loadNote").textContent="Couldn't load the prompt book. Refresh to try again."});
 </script>
+<!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
+<script>
+  ezstandalone.cmd.push(function () {
+    ezstandalone.showAds();
+  });
+</script>
+<!-- /Ezoic showAds -->

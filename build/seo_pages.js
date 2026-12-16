@@ -106,6 +106,16 @@ function page({ title, desc, canon, body }) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
+<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<script>
+    window.ezstandalone = window.ezstandalone || {};
+    ezstandalone.cmd = ezstandalone.cmd || [];
+</script>
+<script src="//ezoicanalytics.com/analytics.js"></script>
+<!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
 <script>if(location.hostname==="scorillion.io"||location.hostname==="www.scorillion.io"){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-YKTSP0E1SE";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-YKTSP0E1SE",{allow_google_signals:false,allow_ad_personalization_signals:false})}</script>
@@ -127,6 +137,13 @@ function page({ title, desc, canon, body }) {
 ${body}
 </main>
 <footer class="foot"><a href="./">past answers</a> <a href="../about.html">about</a> <a href="../faq.html">faq</a> <a href="../privacy.html">privacy</a> <a href="../contact.html">contact</a><small>© 2026 scorillion · not affiliated with any league, team or player</small></footer>
+<!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
+<script>
+  ezstandalone.cmd.push(function () {
+    ezstandalone.showAds();
+  });
+</script>
+<!-- /Ezoic showAds -->
 </body>
 </html>
 `;

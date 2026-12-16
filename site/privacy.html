@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
+<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<script>
+    window.ezstandalone = window.ezstandalone || {};
+    ezstandalone.cmd = ezstandalone.cmd || [];
+</script>
+<script src="//ezoicanalytics.com/analytics.js"></script>
+<!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
@@ -76,5 +86,12 @@
 <p>if this policy changes, the date at the top changes with it.</p>
 </main>
 <footer class="foot"><a href="games/">past answers</a> <a href="about.html">about</a> <a href="faq.html">faq</a> <a href="privacy.html" aria-current="page">privacy</a> <a href="contact.html">contact</a><small>© 2026 scorillion · not affiliated with any league, team or player</small></footer>
+<!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
+<script>
+  ezstandalone.cmd.push(function () {
+    ezstandalone.showAds();
+  });
+</script>
+<!-- /Ezoic showAds -->
 </body>
 </html>

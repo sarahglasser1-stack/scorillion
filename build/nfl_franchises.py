@@ -51,7 +51,16 @@ if __name__ == '__main__':
     side = collections.defaultdict(lambda: collections.defaultdict(set))   # franchise -> 'O'/'D' -> names (Sarah, Dec 10: offense x team, defense x team)
     first = {}   # franchise -> first season with a roster
     seasons = collections.defaultdict(lambda: collections.defaultdict(set))   # franchise -> season -> names, Super Bowl era (title prompts, Sarah Dec 11)
+    # franchise -> season -> names on injured reserve / PUP at season's end (Sarah, Dec 16: Sebastian Vollmer spent 2016 on PUP
+    # and still got the Super Bowl LI ring; Ty Law finished 2004 on IR). Only the Super Bowl prompts use this, never "played for".
+    reserve = collections.defaultdict(lambda: collections.defaultdict(set))
+    births = collections.defaultdict(set)   # name -> birth dates; 2+ = namesakes (Tony Hill the 1977 WR vs the 1992 DE)
     for y in range(1920, THIS_YEAR + 1):
+        roster = list(csv.DictReader(io.StringIO(curl(NFLV + f'rosters/roster_{y}.csv'))))
+        for r in roster:
+            if r.get('birth_date'): births[r['full_name']].add(r['birth_date'])
+            if y >= 1966 and r['status'] in ('RES', 'PUP'):
+                for f in franchise(r['team'], y): reserve[f][y].add(r['full_name'])
         if y >= 2013:
             for r in csv.DictReader(io.StringIO(curl(NFLV + f'snap_counts/snap_counts_{y}.csv'))):
                 if r['game_type'] != 'SB':
@@ -65,7 +74,7 @@ if __name__ == '__main__':
                         for pos in (r.get('position') or '').upper().split('/'):
                             if SIDE.get(pos): side[f][SIDE[pos]].add(r['player'])
         else:
-            for r in csv.DictReader(io.StringIO(curl(NFLV + f'rosters/roster_{y}.csv'))):
+            for r in roster:
                 if r['status'] in ('ACT', 'TRC', 'TRD', 'TRT', 'TRL'):
                     for f in franchise(r['team'], y):
                         out[f].add(r['full_name']); first[f] = min(first.get(f, y), y)
@@ -75,5 +84,7 @@ if __name__ == '__main__':
     json.dump({k: sorted(v) for k, v in sorted(out.items())}, open(D + 'nfl_franchises.json', 'w'), ensure_ascii=False, indent=0)
     json.dump({k: {'first': first.get(k), 'O': sorted(v['O']), 'D': sorted(v['D'])} for k, v in sorted(side.items())}, open(D + 'nfl_franchise_side.json', 'w'), ensure_ascii=False, indent=0)
     json.dump({k: {str(y): sorted(n) for y, n in sorted(v.items())} for k, v in sorted(seasons.items())}, open(D + 'nfl_franchise_seasons.json', 'w'), ensure_ascii=False, indent=0)
+    json.dump({'reserve': {k: {str(y): sorted(n) for y, n in sorted(v.items())} for k, v in sorted(reserve.items())},
+               'namesakes': sorted(n for n, b in births.items() if len(b) > 1)}, open(D + 'nfl_franchise_reserve.json', 'w'), ensure_ascii=False, indent=0)
     print({k: (len(v['O']), len(v['D'])) for k, v in sorted(side.items())})
     print({k: len(v) for k, v in sorted(out.items())})

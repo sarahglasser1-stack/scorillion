@@ -586,8 +586,35 @@ def fetch_epl_info():
     return {'epl_info.json': jdump(dict(sorted(info.items(), key=lambda kv: int(kv[0]))))}
 
 
+def fetch_nba_feats_espn():
+    """data/nba_feats_espn.json (NBA single-game feats from real box scores, PR 206 + Dec 14): adds this season's new
+    feat names from ESPN box scores (build/espn_nba_feats.py). Append-only: past seasons come from the full summarize run
+    (raw files in the project's hoops-feats folder)."""
+    import tempfile, subprocess, importlib.util
+    path = D + 'nba_feats_espn.json'
+    if not os.path.exists(path): raise RuntimeError('nba_feats_espn.json missing')
+    tmp = tempfile.mkdtemp(); y = season_now() + 1
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'espn_nba_feats.py'), 'fetch', str(y), str(y), tmp], check=True)
+    spec = importlib.util.spec_from_file_location('enf', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'espn_nba_feats.py'))
+    enf = importlib.util.module_from_spec(spec); spec.loader.exec_module(enf)
+    cur = json.load(open(os.path.join(tmp, f'nba_{y}.json')))
+    out = json.load(open(path))
+    for n, eid, p_, r_, a_, b_, s_, t_ in cur['lines']:
+        for k, ok in enf.TH.items():
+            if ok(p_, r_, a_, b_, s_, t_) and n not in out[k]: out[k] = sorted(out[k] + [n])
+    return {'nba_feats_espn.json': json.dumps(out, ensure_ascii=False, indent=0).encode()}
+
+
+def fetch_nba_career():
+    """data/nba_career_ppg.json: ESPN career ppg for current NBA players (NBA.com's index shows their current season)."""
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'espn_nba_career.py')], check=True)
+    return {'nba_career_ppg.json': open(D + 'nba_career_ppg.json', 'rb').read()}
+
+
 FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, rosters10=fetch_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def, nfl_pos=fetch_nfl_pos, epl_info=fetch_epl_info,
-                nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards)
+                nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards,
+                nba_feats_espn=fetch_nba_feats_espn, nba_career=fetch_nba_career)
 
 
 def save(name, data):

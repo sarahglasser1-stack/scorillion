@@ -7,33 +7,86 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0F0FE48518EA66727A44F666 /* ScorillionWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4BF86C3F5C7EA9636860CAD1 /* ScorillionWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1BE1708122D8879F2051C559 /* PressStart2P.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5048D40EFBDBE232D66FC722 /* PressStart2P.ttf */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		458D1D6F4AFAA745D546938A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 943CC0A88167C7A3E5DD8B1C /* WidgetKit.framework */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		525FB0A3715E56C2E74F5BEA /* ScorillionWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338399FC894C340FEBD6893F /* ScorillionWidget.swift */; };
+		7CB22447CB4FFAD4994426D7 /* VT323.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6C3E1174A9C3580D1B872A55 /* VT323.ttf */; };
+		856D1012FAB750C174A619E2 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9BAA91236BE4F1FD63C35A6C /* SwiftUI.framework */; };
+		8F5787F28D185F4E22CA7FC1 /* WidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7862F15D352C7BD2D76E8CFB /* WidgetPlugin.swift */; };
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		A3DF01CB8A72D16F34CFB885 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6509DA01DDABC881961BD234 /* Foundation.framework */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F26ABCE6349C12C38E0FFF09 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BCA14696BE3638829934B3A2;
+			remoteInfo = ScorillionWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9C62AB27E578FE6BE9B0E19E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0F0FE48518EA66727A44F666 /* ScorillionWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		338399FC894C340FEBD6893F /* ScorillionWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScorillionWidget.swift; sourceTree = "<group>"; };
+		4BF86C3F5C7EA9636860CAD1 /* ScorillionWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ScorillionWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
+		5048D40EFBDBE232D66FC722 /* PressStart2P.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = PressStart2P.ttf; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		6509DA01DDABC881961BD234 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		6A32B4335587E06D815B73C9 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		6C3E1174A9C3580D1B872A55 /* VT323.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = VT323.ttf; sourceTree = "<group>"; };
+		7862F15D352C7BD2D76E8CFB /* WidgetPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetPlugin.swift; sourceTree = "<group>"; };
+		84CC3084C2496393B7D3E35F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		87BCE2FA46049AF0399E4D6C /* ScorillionWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ScorillionWidget.entitlements; sourceTree = "<group>"; };
+		943CC0A88167C7A3E5DD8B1C /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		9BAA91236BE4F1FD63C35A6C /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		00CD3FC7D3B549C3FC461107 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3DF01CB8A72D16F34CFB885 /* Foundation.framework in Frameworks */,
+				458D1D6F4AFAA745D546938A /* WidgetKit.framework in Frameworks */,
+				856D1012FAB750C174A619E2 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -45,11 +98,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2EFCFDE9FA6CCFD0588BEFB8 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				6509DA01DDABC881961BD234 /* Foundation.framework */,
+				943CC0A88167C7A3E5DD8B1C /* WidgetKit.framework */,
+				9BAA91236BE4F1FD63C35A6C /* SwiftUI.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				D85599BCAE5070FF8820813E /* Frameworks */,
+				D55AB7F3C9B0F482A869983A /* ScorillionWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -57,6 +122,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				4BF86C3F5C7EA9636860CAD1 /* ScorillionWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,8 +140,31 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				7862F15D352C7BD2D76E8CFB /* WidgetPlugin.swift */,
+				6A32B4335587E06D815B73C9 /* App.entitlements */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		D55AB7F3C9B0F482A869983A /* ScorillionWidget */ = {
+			isa = PBXGroup;
+			children = (
+				338399FC894C340FEBD6893F /* ScorillionWidget.swift */,
+				5048D40EFBDBE232D66FC722 /* PressStart2P.ttf */,
+				6C3E1174A9C3580D1B872A55 /* VT323.ttf */,
+				84CC3084C2496393B7D3E35F /* Info.plist */,
+				87BCE2FA46049AF0399E4D6C /* ScorillionWidget.entitlements */,
+			);
+			name = ScorillionWidget;
+			path = ScorillionWidget;
+			sourceTree = "<group>";
+		};
+		D85599BCAE5070FF8820813E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				2EFCFDE9FA6CCFD0588BEFB8 /* iOS */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -88,10 +177,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				9C62AB27E578FE6BE9B0E19E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7BC6829E00990258DDD50762 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -100,6 +191,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		BCA14696BE3638829934B3A2 /* ScorillionWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 47E892236C7434CE97EF06C4 /* Build configuration list for PBXNativeTarget "ScorillionWidget" */;
+			buildPhases = (
+				47E41837B0B1EE0198D591D2 /* Sources */,
+				00CD3FC7D3B549C3FC461107 /* Frameworks */,
+				25FD18FCA402BB76B5939254 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScorillionWidget;
+			productName = ScorillionWidget;
+			productReference = 4BF86C3F5C7EA9636860CAD1 /* ScorillionWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -134,11 +242,21 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				BCA14696BE3638829934B3A2 /* ScorillionWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		25FD18FCA402BB76B5939254 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BE1708122D8879F2051C559 /* PressStart2P.ttf in Resources */,
+				7CB22447CB4FFAD4994426D7 /* VT323.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -154,6 +272,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		47E41837B0B1EE0198D591D2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				525FB0A3715E56C2E74F5BEA /* ScorillionWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -162,10 +288,20 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
+				8F5787F28D185F4E22CA7FC1 /* WidgetPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7BC6829E00990258DDD50762 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ScorillionWidget;
+			target = BCA14696BE3638829934B3A2 /* ScorillionWidget */;
+			targetProxy = F26ABCE6349C12C38E0FFF09 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -291,6 +427,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -313,6 +450,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -330,9 +468,67 @@
 			};
 			name = Release;
 		};
+		BB6D0E3FCB1D403B216F685E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ScorillionWidget/ScorillionWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScorillionWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.scorillion.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		DD15E32C3BF21EFA5EE3E9C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = ScorillionWidget/ScorillionWidget.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ScorillionWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.scorillion.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		47E892236C7434CE97EF06C4 /* Build configuration list for PBXNativeTarget "ScorillionWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB6D0E3FCB1D403B216F685E /* Release */,
+				DD15E32C3BF21EFA5EE3E9C9 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -503,6 +503,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
 /* Sarah, Dec 16: home menu on computers runs at 85% and sits centered between the top bar and the footer */
 :root{--home-scale:.85}
+/* Sarah, Dec 16: no stadium on the home screen (matches staging); the faint glow (#glow) stays */
+#stadium{display:none!important}
 @media (min-width:721px) and (min-height:501px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 98px);padding-bottom:86px}}
 /* Sarah, Dec 16: on phones the menu sat cramped near the top; center it between the menu button and the footer instead */
 @media (max-width:720px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 132px);padding-bottom:84px}}

@@ -1363,5 +1363,19 @@
 "n_conf_b12": 50,
 "ini_nfl_z": 21,
 "fl_alum4": 101,
-"nfl_ca": 101
+"nfl_ca": 101,
+"nfl_reg_ne": 101,
+"nba_reg_ne": 101,
+"nfl_reg_mw": 101,
+"nba_reg_mw": 101,
+"nfl_reg_s": 101,
+"nba_reg_s": 101,
+"nfl_reg_w": 101,
+"nba_reg_w": 101,
+"lin_nfl_n": 101,
+"lin_nba_n": 101,
+"cfb_bowlloss": 101,
+"film_true": 101,
+"film_fb": 101,
+"film_bb": 101
 }

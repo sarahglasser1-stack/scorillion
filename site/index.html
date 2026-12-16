@@ -1410,7 +1410,10 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
 const draftCut=(p,d)=>(d>=WEEK_FROM&&p.kind==="fam"&&/^(mlbyr_season|nhl_season|nfl_class|nba_class|nfl_r1pos)$/.test(p.fam))||d>=WEEK_FROM&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 // Sarah, Dec 10: no more "played for both" pairs, and NBA and WNBA are separate (their own NBA-only / WNBA-only prompts) from day 21
 const COMBO=new Set(["h_p40","h_p50","h_p35","h_td","h_r20","h_a15","h_t8","h_b7","h_pr2020","h_s6","h_p30r15","h_a12","h_t7","h_15yr","l_hoops"]);
-const pairCut=(p,d)=>d>=WEEK_FROM&&(p.kind==="fam"?/_pair$/.test(p.fam)||p.fam==="hoops_college":COMBO.has(p.id));
+// Sarah, Dec 16: always sourced lists. Prompts whose answers are still hand-written (build/sources.json "hand: ...") stop
+// rotating from day 17 (Dec 21). Take an id out of this set once its list is rebuilt from a real source.
+const HAND=new Set(["teams","mascot","leagues","sports","brands","nhl","fight","coach","suits","animal","cricket","rugby","cycling","trophy","horse","motor","movies","booth","moment","action","cue","worldclubs"]), HAND_FROM=17;
+const pairCut=(p,d)=>(d>=HAND_FROM&&p.kind==="cat"&&HAND.has(p.id))||d>=WEEK_FROM&&(p.kind==="fam"?/_pair$/.test(p.fam)||p.fam==="hoops_college":COMBO.has(p.id));
 const SLATE_EDIT={
   3:{order:["mlb_decade:2020s","venue","h_r20","nfl_college:Penn State","nba_drdec:2010s","nfl_posdec:tight end who debuted in the 2010s","nba_team:New York Knicks"]},   // as played (the wider "played" lists changed the easiest-first weights)
   5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},

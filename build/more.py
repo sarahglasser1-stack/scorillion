@@ -76,7 +76,7 @@ def add(g):
                 if lg_ == 'nba' and a.isdigit() and b.isdigit():
                     for y in range(int(a), int(b) + 1):
                         if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(n)
-        FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who played in the {v}.', hint='Any season that started in that decade.',
+        FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who played in the {v} (no preseason).', hint='Any season that started in that decade.',
                          people=g['hpeople'] | {n: htier(n) for s in dec.values() for n in s}, variants=dec, known=5))
 
     # ---------- NHL (NHL.com) ----------
@@ -1903,7 +1903,7 @@ def add(g):
             n_ = re.sub(r'\s*\([^)]*\)$', '', t_); glk.add(key(n_)); glk.add(fl2(n_))
         nba_names = sorted({x for names in NB['fp'].values() for x in names.split(';') if x})
         gl = [(n_, htier(n_)) for n_ in nba_names if key(n_) in glk or fl2(n_) in glk]
-        cat('hn_gl', 'Called up', 'Name a G League player who has also played in an NBA game (2001-02 onwards).',
+        cat('hn_gl', 'Called up', 'Name a G League player who has also played in an NBA game (2001-02 onwards, no preseason).',
             'Played for any G League or D-League team, and in at least one NBA game.', gl,
             warm=['Danny Green', 'Fred VanVleet', 'Alex Caruso', 'Duncan Robinson', 'Jordan Clarkson', 'Pascal Siakam', 'Clint Capela'])
         print('  hn_gl', len(gl))
@@ -1985,12 +1985,12 @@ def add(g):
                     if hit: s_.add(hit)
                 if len(s_) >= 50: vv[SHORT.get(col, col)] = s_
             FAMS.append(dict(fam=lg + '_college', label=('NBA' if lg == 'nba' else 'WNBA') + ' by college',
-                             q=f'Name {word} player who played college ball at {{v}} ({span}).', hint='Played college ball there, even for a year or after a transfer.',
+                             q=f'Name {word} player who played college ball at {{v}} ({span}' + (', no preseason' if lg == 'nba' else '') + ').', hint='Played college ball there, even for a year or after a transfer.',
                              people={n_: htier(n_) for v_ in vv.values() for n_ in v_}, variants=vv, min=50, known=0))
             if lg == 'nba':   # Dec 13 (Sarah): one prompt for the five blue bloods together, same lists (was hand-made, PR 220)
                 b5 = set().union(*[vv.get(s5, set()) for s5 in ('Duke', 'North Carolina', 'Kentucky', 'Kansas', 'UCLA')])
-                c5 = cat('hn_blue5', 'Blue bloods', 'Name an NBA player who played college ball at Duke, North Carolina, Kentucky, Kansas or UCLA (1946-47 to now).',
-                         'Any of the five blue bloods. One game in the NBA counts.', [(n_, htier(n_)) for n_ in sorted(b5)], fam='hn_blue5')
+                c5 = cat('hn_blue5', 'Blue bloods', 'Name an NBA player who played college ball at Duke, North Carolina, Kentucky, Kansas or UCLA (1946-47 to now, no preseason).',
+                         'Any of the five blue bloods. One regular-season or playoff NBA game counts.', [(n_, htier(n_)) for n_ in sorted(b5)], fam='hn_blue5')
                 c5.min, c5.known = 100, 3
 
     # MLB by college (Sarah, Dec 11): Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories
@@ -2293,7 +2293,7 @@ def add(g):
               'Big East': ['Patrick Ewing', 'Allen Iverson', 'Ray Allen', 'Kemba Walker', 'Jalen Brunson', 'Dwyane Wade']}
         if NB:
             for cf, (sid, eg) in CX.items():
-                cat('hn_conf_' + sid, 'Conference call', f'Name an NBA player who played college ball at a current {cf} school (1946-47 to now).',
+                cat('hn_conf_' + sid, 'Conference call', f'Name an NBA player who played college ball at a current {cf} school (1946-47 to now, no preseason).',
                     f'{cf} members for 2026-27 ({eg}...), whatever conference the school was in back then. The college NBA.com lists.',
                     [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and conf_of(r['col']) == cf], fam='hn_conf', warm=HW[cf])
         for cf, (sid, eg) in CX.items():

@@ -501,6 +501,11 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 .meta .nw{white-space:nowrap}#card .h{text-wrap:balance}
 @media (max-width:720px){body:has(#result:not([hidden])) #you{opacity:0}}
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
+/* Sarah, Dec 16: home menu on computers runs at 85% and sits centered between the top bar and the footer */
+:root{--home-scale:.85}
+@media (min-width:721px) and (min-height:501px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 98px);padding-bottom:86px}}
+/* Sarah, Dec 16: on phones the menu sat cramped near the top; center it between the menu button and the footer instead */
+@media (max-width:720px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 132px);padding-bottom:84px}}
 </style>
 </head>
 <body>
@@ -1569,7 +1574,16 @@ function buildWorld(){
   setAlt(curAlt,true); if(window._tl!=null) tierLines(window._tl); fitStadium();
 }
 // On the home screen, sink the stadium below the menu text so they never overlap; it rises back when play starts.
-function fitStadium(){const st=$("stadium");if(!st)return;let lift=0;
+// Computers: the home menu sits centered between the top bar and the footer at --home-scale; phones at full size.
+// If it doesn't fit, scale the whole menu down evenly instead of letting it run under the footer.
+function fitLobby(){const lb=$("lobby");if(!lb)return;for(const c of lb.children)if(c.id!=="lobbyFoot")c.style.zoom="";
+  if(!document.body.classList.contains("in-lobby"))return;
+  const S=window.innerWidth<=720?1:(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--home-scale"))||1);
+  const set=z=>{for(const c of lb.children)if(c.id!=="lobbyFoot")c.style.zoom=z.toFixed(3)};if(S!==1)set(S);
+  const C=$("howBtn").getBoundingClientRect().bottom-lb.firstElementChild.getBoundingClientRect().top;
+  const avail=$("lobbyFoot").getBoundingClientRect().top-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
+  if(C>avail)set(Math.max(window.innerWidth<=720?.8:.56,S*avail/C))}
+function fitStadium(){fitLobby();const st=$("stadium");if(!st)return;let lift=0;
   if(document.body.classList.contains("in-lobby")){
     const top=window.innerHeight-parseFloat(st.style.bottom)-st.offsetHeight+Y(curAlt);
     lift=Math.max(0,Math.ceil($("howBtn").getBoundingClientRect().bottom+$("lobby").scrollTop+16-top))}

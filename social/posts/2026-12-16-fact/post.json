@@ -1,0 +1,23 @@
+{
+  "slides": [
+    {
+      "layout": "title",
+      "goat": true,
+      "lines": ["the first bowl game", "ended *49-0*."],
+      "sub": "rose bowl, jan 1, 1902."
+    },
+    {
+      "layout": "fact",
+      "kicker": "fun fact",
+      "lines": [
+        "the losing team quit",
+        "with *8* minutes left.",
+        "",
+        "so pasadena dropped football",
+        "for *13* years.",
+        "chariot races instead."
+      ]
+    }
+  ],
+  "caption": "michigan won the first bowl game 49-0 and pasadena went with chariot races for the next 13 years"
+}

@@ -1193,7 +1193,8 @@ function wordQ(q,fam){q=q.replace(/ who debuted in the /g," who played in the ")
 function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
   if(k==="tennis")return "Name a men's or women's tennis player who won a Grand Slam singles title (all time).";
   return q.replace(/\((?:19\d\d-\d\d) to now\)/,"(all time)").replace("(1871 through 2026)","(all time)").replace("(1947-2026 drafts)","(all-time drafts)").replace(/\((?:1896-202[46]|1924-2026) Games\)/,"(all time)")
-    .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")}
+    .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")
+    .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
   const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});

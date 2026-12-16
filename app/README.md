@@ -7,6 +7,7 @@ The game in `../site` wrapped with [Capacitor](https://capacitorjs.com) so it ca
 - **daily reminder** (menu > REMINDER): a 10 AM nudge, skipped on days you already played, with your streak in it.
 - **share sheet**: "SHARE RESULT" opens the phone's share menu (iMessage, IG, etc.) instead of copy-paste.
 - **haptics**: a buzz on every answer, a big one for a 🐐.
+- **home screen widget** ("play scorillion"): a small square with the goat, PLAY SCORILLION and "game #N is live". Once you've played, it shows your score and a countdown to the next game (midnight ET). iOS: `ios/App/ScorillionWidget` (WidgetKit) + `App/WidgetPlugin.swift`; Android: `ScorillionWidget.java` + `WidgetPlugin.java`. The game sends today's date + score through `APP.widget()` in `index.html`.
 - portrait-locked, full-screen, pixel goat icon and dark splash.
 
 ## what the app leaves out
@@ -29,7 +30,8 @@ Needs Node 24+, Xcode (free, Mac App Store), and for Android, Android Studio.
     npm run android    # same, opens Android Studio
 
 In Xcode: pick the **App** target > Signing & Capabilities > Team = your Apple Developer account. Then Product > Archive > Distribute App > App Store Connect.
-Before each new upload, bump the version (General > Version / Build).
+Do the same for the **ScorillionWidget** target (same Team). Both targets use the App Group `group.io.scorillion.app`; with "Automatically manage signing" on, Xcode registers it for you the first time.
+Before each new upload, bump the version on both targets (General > Version / Build).
 
 Icons: `python3 app/scripts/make_icons.py` (from the repo root) redraws them from the pixel goat, then `npm run icons` fills the iOS and Android icon sets.
 

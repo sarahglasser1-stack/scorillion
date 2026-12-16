@@ -1193,7 +1193,8 @@ function wordQ(q,fam){q=q.replace(/ who debuted in the /g," who played in the ")
 function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
   if(k==="tennis")return "Name a men's or women's tennis player who won a Grand Slam singles title (all time).";
   return q.replace(/\((?:19\d\d-\d\d) to now\)/,"(all time)").replace("(1871 through 2026)","(all time)").replace("(1947-2026 drafts)","(all-time drafts)").replace(/\((?:1896-202[46]|1924-2026) Games\)/,"(all time)")
-    .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")}
+    .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")
+    .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
   const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
@@ -1291,6 +1292,10 @@ const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
    The main game checks its own last 6 days and the NFL/NBA days already published; the NFL/NBA games give way to the main
    game (they check its days 6 either side) and to each other's published days. Plus a hard block: no New York at all Dec 17-23. */
 const WEEK_FROM=13, WEEK=7;
+// Sarah, Dec 16: at most one deep cut a game (main game from day 16, days 13-15 set by hand; PLAY NFL/NBA from Dec 17).
+// kind of question, for "PLAY NFL/NBA never ask what the main game asks that week": height/weight lists are one kind, All-Star lists one kind, else the family
+const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":p.fam;
+const DEEP_FROM=16, DEEP_N=250, deep=p=>((p.n||0)<DEEP_N&&!/(_team|_alltime)$/.test(p.fam||""))||/^(nfl_posdec|nba_tpos_[gfc]|wnba_tpos_[gfc])$/.test(p.fam||"");   // deep cut = under 250 answers (team rosters aside), or a position-by-decade / position-by-team question
 const WEEK_BLOCK={13:["NY"],14:["NY"],15:["NY"],16:["NY"],17:["NY"],18:["NY"],19:["NY"]};   // Sarah, Dec 16: no Knicks / no New York for a week
 const WK_TEAMF=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|sbteam|ringteam)$/, WK_MULTI=new Set(["Red","White","Blue","Maple","Trail","Golden"]);
 const WK_STATES=["New York","New Jersey","New Mexico","New Hampshire","North Carolina","South Carolina","North Dakota","South Dakota","West Virginia","Rhode Island","Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","Ohio","Oklahoma","Oregon","Pennsylvania","Tennessee","Texas","Utah","Vermont","Virginia","Washington","Wisconsin","Wyoming"];
@@ -1370,6 +1375,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
       if(d>=WEEK_FROM&&wkBad(p,d,s)) return false;            // no team / state / school twice in 7 days (all three games)
+      if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;   // at most one deep cut a game (Sarah, Dec 16)
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
     if(d>=NAR_FROM){   // a fun NBA/NFL question leads the picks, if one is still unplayed (never a repeat for it)
@@ -1415,6 +1421,9 @@ const SLATE_EDIT={
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad50","mlbyr_season:2002":"hn_blue5"}},   // Sarah, Dec 13: stadiums down to 50,000+, a fun blue-bloods question instead of one exact MLB year   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
   11:{swap:{"nfl_college:Florida":"fl_alum4","mlbyr_season:2021":"nfl_alltime:San Francisco 49ers","nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","fl_alum4","hn_t7","nfl_alltime:San Francisco 49ers","n_saf","nhl_alltime:Chicago Blackhawks"]},   // Sarah, Dec 14: Florida alum in any of the 4 leagues, 49ers instead of catchers, safeties 6th, Blackhawks last
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","rivalry":"tennis","nfl_r1pos:linebacker":"nfl_ca","wc_tour:2018 men's World Cup":"oly_winter"},order:["nba_alltime:Knicks","nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","nfl_ca","nba_tpos_g:Los Angeles Lakers (1948-49 to now)","tennis","b_hr30","oly_winter"]},   // Sarah, Dec 15: no rivalry/derby, no first round, no No. 1 ranking (Krillion did it); California schools; Winter Olympics instead of a 2nd World Cup day in a row; open with NBA/NFL   // Sarah, Dec 10: no "both" pairs
+  13:{swap:{"h_fr7":"h_fr5","nba_decade:2000s":"h_ppg15r","nhl":"k_hof"},order:["h_fr5","mlb","wc_tour:2010 men's World Cup","nfl_draftteam:Steelers","h_ppg15r","f_rush150","k_hof"]},   // Sarah, Dec 16: 5+ franchises (7 felt hard), a 15-ppg career average, Hockey Hall of Fame instead of the hand-made "NHL star" list
+  14:{swap:{"n_h80":"n_h78","b_sb50":"b_csb50"},order:["n_h78","s_a200","nba","oly_games:Rio de Janeiro 2016 Summer Games","nba_team:Phoenix Suns","nfl_posdec:defensive tackle who debuted in the 1990s","b_csb50"]},   // Sarah, Dec 16: 6-foot-6, 50 career steals
+  15:{swap:{"n_w340":"hn_w250"},order:["hn_w250","nhl_all","b_avg300","nfl_college:LSU","nba_decade:1990s","s_brace","nba_alltime:Mavericks"]},   // Sarah, Dec 16: open with an NBA question (Dec 18 opens with NFL)
   16:{pin:["n_cfp26"]},   // Sarah, Dec 13: a College Football Playoff question on the first-round weekend (Dec 20). Days 13-20 hand swaps dropped Dec 16: the one-week rule reshuffles them and the day-21 rules now start at 13
   99:{pin:["c_mmwin"]},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
   104:{pin:["c_mm_no16"]},   // March Madness first round (Thu Mar 18, 2027)
@@ -1460,6 +1469,8 @@ function sportSlateFor(sp,k,pinned){
   const every=allPrompts().filter(S.ok).sort((a,b)=>a.id<b.id?-1:1), byId={}; for(const p of every)byId[p.id]=p;
   const uses={}, lastId={}, lastFam={}; let out=[];
   const lastSubj={}, other=wkSportDays(sp), mainK=j=>(mainS[j]||[]).flatMap(subjOf);   // one-week rule (Sarah, Dec 16)
+  const allBy={}; for(const p of allPrompts())allBy[p.id]=p;
+  const mainF=j=>(mainS[j]||[]).map(x=>(x.fam?x:allBy[x.id]||{})).filter(x=>x.kind==="cat").map(qKind);   // Sarah, Dec 16: never the same kind of question as the main game that week (15 ppg vs 10 ppg)
   const wkBad=(p,d,m,s)=>{const blk=WEEK_BLOCK[m]||[];for(const k of subjOf(p)){if(blk.includes(k))return true;if(k==="NY")continue;
     if(lastSubj[k]!=null&&d-lastSubj[k]<WEEK)return true;if(s.some(x=>subjOf(x).includes(k)))return true;
     for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainK(j).includes(k))return true;                 // the main game wins, either side
@@ -1476,6 +1487,9 @@ function sportSlateFor(sp,k,pinned){
       s=[]; const fams=new Set(), teams=new Set();
       const fits=(p,lv)=>{
         if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
+        if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
+        if(m>=WEEK_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;   // at most one deep cut a game
+        if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);

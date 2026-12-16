@@ -1927,6 +1927,9 @@ def add(g):
     # (active or traded mid-season) and snap counts 2013 on (took a snap that season), by franchise (build/nfl_franchises.py)
     SBL = json.load(open(D + 'nfl_sb.json', encoding='utf-8')) if os.path.exists(D + 'nfl_sb.json') else None
     FSZ = json.load(open(D + 'nfl_franchise_seasons.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_seasons.json') else None
+    # + injured reserve / PUP at season's end: they got rings too (Sarah, Dec 16: Sebastian Vollmer 2016 PUP, Ty Law 2004 IR)
+    FRS = json.load(open(D + 'nfl_franchise_reserve.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_reserve.json') else {}
+    FRN, FRS = set(FRS.get('namesakes', ())), FRS.get('reserve', {})   # a namesake's reserve season never adds a 2nd ring (Tony Hill, Willie Jones)
     if SBL and FSZ:
         TC = {'Baltimore Colts': 'IND', 'Indianapolis Colts': 'IND', 'Oakland Raiders': 'LV', 'Los Angeles Raiders': 'LV', 'Las Vegas Raiders': 'LV',
               'St. Louis Rams': 'LA', 'Los Angeles Rams': 'LA', 'Washington Redskins': 'WAS', 'Washington Commanders': 'WAS', 'San Diego Chargers': 'LAC',
@@ -1937,26 +1940,30 @@ def add(g):
                 'New York Jets': 'NYJ', 'Philadelphia Eagles': 'PHI', 'Pittsburgh Steelers': 'PIT', 'San Francisco 49ers': 'SF', 'Seattle Seahawks': 'SEA',
                 'Tampa Bay Buccaneers': 'TB'} | TC
         NOWN = {'IND': 'Colts', 'LV': 'Raiders', 'LA': 'Rams', 'WAS': 'Washington Redskins', 'LAC': 'Chargers', 'TEN': 'Titans'}
-        rings, app, byteam = collections.Counter(), set(), collections.defaultdict(set)
+        rings, app, byteam, ronly = collections.Counter(), set(), collections.defaultdict(set), set()
         y1 = max(y for y, w, l in SBL)
         for y, w, l in SBL:
             for tm, won in ((w, 1), (l, 0)):
                 c_ = NFLC.get(tm)
                 ns = set(FSZ.get(c_, {}).get(str(y), ())) if c_ else set()
+                rs = set(FRS.get(c_, {}).get(str(y), ())) - ns if c_ else set()
+                ns |= rs
                 if c_ and not ns: print('  no roster', y, tm)
                 app |= ns
                 if won:
-                    for n_ in ns: rings[n_] += 1
+                    for n_ in ns:
+                        if n_ in rs and n_ in FRN: ronly.add(n_); continue
+                        rings[n_] += 1
                     byteam[NOWN.get(c_, tm.split()[-1] if tm != 'San Francisco 49ers' else '49ers')] |= ns
         pt = lambda n_: g['people'].get(n_, 4)
         span = f'(1966-{y1} seasons)'
-        cat('n_sbwin', 'Super Bowl', f'Name a player who won a Super Bowl {span}.', 'Played for the winning team that season.', [(n_, pt(n_)) for n_ in rings], fam='n_sbwin',
+        cat('n_sbwin', 'Super Bowl', f'Name a player who won a Super Bowl {span}.', 'On the winning team that season. Injured reserve counts.', [(n_, pt(n_)) for n_ in set(rings) | ronly], fam='n_sbwin',
             warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning', 'Jalen Hurts', 'Eli Manning'])
-        cat('n_sbapp', 'Super Bowl', f'Name a player who won an AFC or NFC title {span}.', 'Played for either Super Bowl team that season; pre-1970 AFL and NFL champions count.',
+        cat('n_sbapp', 'Super Bowl', f'Name a player who won an AFC or NFC title {span}.', 'On either Super Bowl team that season (injured reserve counts); pre-1970 AFL and NFL champions count.',
             [(n_, pt(n_)) for n_ in app], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning'])
-        cat('n_sbring2', 'Super Bowl', f'Name a player who won two or more Super Bowls {span}.', 'Played for the winning team in two or more seasons.',
+        cat('n_sbring2', 'Super Bowl', f'Name a player who won two or more Super Bowls {span}.', 'On the winning team in two or more seasons. Injured reserve counts.',
             [(n_, pt(n_)) for n_, k_ in rings.items() if k_ >= 2], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Joe Montana', 'Jerry Rice'])
-        FAMS.append(dict(fam='nfl_sbteam', label='Super Bowl', q='Name a player who won a Super Bowl with the {v}' + f' {span}.', hint='Played for that team in a season it won the Super Bowl.',
+        FAMS.append(dict(fam='nfl_sbteam', label='Super Bowl', q='Name a player who won a Super Bowl with the {v}' + f' {span}.', hint='On that team in a season it won the Super Bowl. Injured reserve counts.',
                          people={n_: pt(n_) for v_ in byteam.values() for n_ in v_}, variants=dict(byteam), min=50, known=0))
 
     # College to pro, one school per prompt (Sarah, Dec 11): NBA.com / WNBA.com college field + Wikipedia school player

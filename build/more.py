@@ -159,6 +159,8 @@ def add(g):
         for k, c in car.items():
             if c[stat] >= n: out.setdefault(nm[k], tier[k])
         return list(out.items())
+    cat('b_csb50', 'Career milestones', 'Name an MLB player with 50 career stolen bases (all time).', 'Regular season, any era.', career('SB', 50),
+        warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Ichiro Suzuki', 'Shohei Ohtani', 'Derek Jeter'])   # Sarah, Dec 16: career, not a single season
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
     cat('b_c300hr', 'Career milestones', 'Name an MLB player with 250 career home runs.', 'Regular season, any era.', career('HR', 250), fam='mlb_hr',
@@ -318,6 +320,9 @@ def add(g):
         nfr = collections.Counter()
         for team, names in NB['fp'].items():
             for x in {x for x in names.split(';') if x}: nfr[x] += 1
+        # Sarah, Dec 16: easier step (5+), same franchise counting
+        cat('h_fr5', 'Journeymen', 'Name an NBA player who played for 5 or more franchises (all time).', 'Relocated franchises count once (Sonics and Thunder are one).',
+            [(n, htier(n)) for n, c in nfr.items() if c >= 5], warm=['Vince Carter', 'Dwight Howard', 'Chris Paul', 'Carmelo Anthony', 'Jeremy Lin', 'Kevin Durant'])
         cat('h_fr7', 'Journeymen', 'Name an NBA player who played for 7 or more franchises.', 'Relocated franchises count once (Sonics and Thunder are one).',
             [(n, htier(n)) for n, c in nfr.items() if c >= 7], warm=['Chucky Brown', 'Ish Smith', 'Joe Smith', 'Tony Massenburg', 'Jim Jackson', 'Kevin Ollie'])
         cat('h_p35', 'Big nights', 'Name an NBA or WNBA player who scored 35 in a game.', hh, feat('p35'), fam='h_p40',
@@ -335,6 +340,8 @@ def add(g):
     nh = 'Listed height and weight, anyone since 1974.'
     cat('n_w340', 'Big boys', 'Name an NFL player listed at 340 pounds or more.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if wt(r) >= 340],
         warm=['Vita Vea', 'Dexter Lawrence', 'Jordan Mailata', 'Trent Brown', 'Albert Haynesworth', 'Haloti Ngata', 'Jonathan Ogden', 'Ted Washington', 'Tony Siragusa', 'Mekhi Becton', 'Gilbert Brown', 'Orlando Brown'])
+    cat('n_h78', 'Giants', 'Name an NFL player listed at 6-foot-6 or taller (1974 onwards).', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if ht(r) >= 78],
+        warm=['Calais Campbell', 'Rob Gronkowski', 'Josh Allen', 'Justin Herbert', 'J.J. Watt', 'Trent Brown', 'Jonathan Ogden', 'Joe Flacco'])   # Sarah, Dec 16: 6-6 instead of 6-8
     cat('n_h80', 'Giants', 'Name an NFL player listed at 6-foot-8 or taller.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if ht(r) >= 80],
         warm=['Calais Campbell', 'Jordan Mailata', 'Jonathan Ogden', 'Too Tall Jones', 'Harold Carmichael', 'Nate Solder', 'Alejandro Villanueva', 'Joe Alt', 'Trent Brown', 'Bryant McKinnie', 'Sebastian Vollmer'])
     cat('n_short', 'Small but mighty', 'Name an NFL player listed at 5-foot-8 or shorter.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < ht(r) <= 68],
@@ -612,6 +619,14 @@ def add(g):
         warm=['Joe Torre', 'Tony La Russa', 'Bobby Cox', 'Dave Roberts', 'Terry Francona', 'Aaron Boone', 'Casey Stengel', 'Connie Mack'])
     # NBA career scoring ladder (same NBA.com averages as h_ppg15)
     if NB:
+        # Sarah, Dec 16: a real 15 ppg (h_ppg15 was lowered to 12)
+        cat('h_ppg15r', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career (all time).', 'Career regular-season scoring average, per NBA.com (ESPN for current players).',
+            [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 15], fam='h_ppg15', warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Allen Iverson'])
+        # Sarah, Dec 16: current NBA players at 250+ lbs (ESPN rosters, build/espn_nba_weights.py)
+        if os.path.exists(D + 'nba_weights_espn.json'):
+            wts = json.load(open(D + 'nba_weights_espn.json'))
+            cat('hn_w250', 'Big men', 'Name a current NBA player listed at 250 pounds or more (2026-27 rosters).', 'Listed weight on current NBA rosters (ESPN).',
+                [(n, htier(n)) for n, w in wts.items() if w >= 250], warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Bam Adebayo'])
         for cid, x, warm in [('h_ppg10', 10, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan']),
                              ('h_ppg20', 20, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Allen Iverson', 'Luka Doncic'])]:
             cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per NBA.com.',

@@ -612,9 +612,16 @@ def fetch_nba_career():
     return {'nba_career_ppg.json': open(D + 'nba_career_ppg.json', 'rb').read()}
 
 
+def fetch_nba_weights():
+    """data/nba_weights_espn.json: current NBA rosters' listed weights (ESPN), for hn_w250 (Sarah, Dec 16)."""
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'espn_nba_weights.py')], check=True)
+    return {'nba_weights_espn.json': open(D + 'nba_weights_espn.json', 'rb').read()}
+
+
 FETCHERS = dict(nhl=fetch_nhl, nhl_po=fetch_nhl_po, epl=fetch_epl, mlb=fetch_mlb, nba=fetch_nba, nfl_feats=fetch_nfl_feats, nba_disc=fetch_nba_disc, hoops_extra=fetch_hoops_extra, nba_rosters10=fetch_nba_rosters10, rosters10=fetch_rosters10, nfl_pen=fetch_nfl_pen, nfl_def=fetch_nfl_def, nfl_pos=fetch_nfl_pos, epl_info=fetch_epl_info,
                 nflverse=fetch_nflverse, lahman=fetch_lahman, awards=fetch_awards,
-                nba_feats_espn=fetch_nba_feats_espn, nba_career=fetch_nba_career)
+                nba_feats_espn=fetch_nba_feats_espn, nba_career=fetch_nba_career, nba_weights=fetch_nba_weights)
 
 
 def save(name, data):

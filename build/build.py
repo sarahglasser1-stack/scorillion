@@ -581,6 +581,8 @@ def oalts(n):
     t = n.split()
     a = []
     if len(t) > 2: a += [t[0] + ' ' + t[-1], t[0] + ' ' + t[1]]
+    if len(t) >= 2 and t[-1].count('-') == 1:   # double surnames both ways: Rothenburger-Luding = Luding-Rothenburger
+        x, y = t[-1].split('-'); a.append(' '.join(t[:-1] + [y + '-' + x]))
     return a
 def ocat(cid, label, q, hint, pred):
     c = Cat(cid, label, q, hint)
@@ -939,22 +941,25 @@ if OLY_ALL:
 
 # ---------- big-sport broad prompts (lots of answers, real warm-ups) ----------
 # Olympians across multiple Games
-pg = {}   # fl_key -> dict(n, games:set, medals:int, golds:set(games), sports:set, tier)
+pg = {}   # athlete -> dict(n, games:set, medals:int, golds:set(games), sports:set, tier)
 for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); k = fl_key(n)
     if k in ostar_name: n = ostar_name[k]
-    for sp_ in {m[3] for m in ms}:
-        ms_ = [m for m in ms if m[3] == sp_]
-        d = pg.setdefault(k + '|' + sp_, dict(n=n, games=set(), medals=0, golds=set(), t=otier(i)))
-        d['games'] |= {m[0] for m in ms_}; d['medals'] += len(ms_); d['golds'] |= {m[0] for m in ms_ if m[2] == 'Gold'}
-        d['t'] = min(d['t'], otier(i))
+    # Sarah, Dec 16 (standing rule): an athlete counts ALL their medals, every Games and every sport (Clara Hughes:
+    # 2 cycling + 4 speed skating = 6), so one entry per athlete, not per sport
+    # keyed by the athlete's oly.csv ID, so namesakes (Aleksandr Popov the swimmer vs the biathlete) never merge
+    d = pg.setdefault('id:' + i, dict(n=n, games=set(), medals=0, golds=set(), t=otier(i), fk=k, sports={m[3] for m in ms}))
+    d['games'] |= {m[0] for m in ms}; d['medals'] += len(ms); d['golds'] |= {m[0] for m in ms if m[2] == 'Gold'}
+    d['t'] = min(d['t'], otier(i))
+pg_fk = collections.defaultdict(list)
+for d in pg.values(): pg_fk[d['fk']].append(d)
 for r in RECENT:
     sp = {OCODE.get(c) for c in r['codes']} - {None}
-    hit = None
-    for spn in sp:
-        kk = fl_key(r['n']) + '|' + spn
-        if kk in pg: hit = pg[kk]; break
-    if not hit: hit = pg.setdefault(fl_key(r['n']) + '|' + (sorted(sp)[0] if sp else '?'), dict(n=r['n'], games=set(), medals=0, golds=set(), t=rtier(r)))
+    # 2018-2026 medals join the same athlete's earlier medals: same name + same sport first, else the only medalist with that name
+    same = pg_fk.get(fl_key(r['n']), [])
+    hits = [d for d in same if d['sports'] & sp] or (same if len(same) == 1 else [])
+    if len(hits) > 1: hits = [max(hits, key=lambda d: max(g[:4] for g in d['games']))]   # namesakes in one sport: the most recent one (Aldo Montano 2004-2020, not his grandfather)
+    hit = hits[0] if len(hits) == 1 else pg.setdefault('r:' + fl_key(r['n']) + '|' + ','.join(sorted(sp)), dict(n=r['n'], games=set(), medals=0, golds=set(), t=rtier(r)))
     hit['games'].add(r['games']); hit['medals'] += len(r['m'])
     if 'G' in r['m']: hit['golds'].add(r['games'])
     hit['t'] = min(hit['t'], rtier(r))
@@ -966,7 +971,7 @@ def multi_cat(cid, label, q, hint, ok, tf):
     for n in OWARM:
         if key(n) in c.e: c.e[key(n)][1] = 0
     return c
-CATS.append(multi_cat('oly_multi', 'Olympic longevity', 'Name an athlete who won medals at two or more different Olympic Games.', 'Summer or Winter. Same sport, different Games.',
+CATS.append(multi_cat('oly_multi', 'Olympic longevity', 'Name an athlete who won medals at two or more different Olympic Games.', 'Summer or Winter. Any sport, different Games.',
     lambda d: len(d['games']) >= 2, lambda d: 1 if len(d['games']) >= 4 else 2 if len(d['games']) == 3 else 3 if d['medals'] >= 3 else 4))
 CATS.append(multi_cat('oly_3med', 'Olympic medal haul', 'Name an athlete with three or more career Olympic medals.', 'Any color, any sport, any Games.',
     lambda d: d['medals'] >= 3, lambda d: 1 if d['medals'] >= 8 else 2 if d['medals'] >= 5 else 3 if d['medals'] >= 4 else 4))

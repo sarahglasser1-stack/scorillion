@@ -624,7 +624,7 @@ body.in-lobby #world {
   <div class="lbp pg">
     <h2 id="archH">THE ARCHIVE</h2>
     <p class="lbp-sub" id="archSub">EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY</p>
-    <div class="arch-tabs" id="archTabs" hidden><button type="button" data-go="archive">ALL</button><button type="button" data-go="nfl-archive">NFL</button><button type="button" data-go="nba-archive">NBA</button></div>
+    <div class="arch-tabs" id="archTabs" hidden><button type="button" data-go="archive">ALL</button><button type="button" data-go="nfl-archive">NFL</button><button type="button" data-go="nba-archive">NBA</button><button type="button" data-go="mlb-archive">MLB</button></div>
     <p class="ap-ok" id="archOk" hidden></p>
     <ol class="arch-list" id="archTop" hidden></ol>
     <div class="arch-pay" id="archUnlock" hidden>
@@ -1255,10 +1255,10 @@ function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
     .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
   const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 
@@ -1395,7 +1395,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
   // and a template family (e.g. "played for the {team}") rests a few days between uses.
   // a prompt added after launch carries d = the first game day it can appear, so earlier days replay exactly as they were played
-  const every=allPrompts().slice().sort((a,b)=>a.id<b.id?-1:1);
+  const every=allPrompts().filter(p=>!p.so).sort((a,b)=>a.id<b.id?-1:1);   // so: sport-game-only prompts (Dec 17 MLB bios) never play in the main game
   const grp0=p=>p.kind==="fam"?"T:"+p.fam.split("_")[0]:p.fam.replace(/_hand$/,"");
   const BIG=new Set(["basketball","football","baseball","soccer","olympics","athletes"]);
   const lastId={}, lastGrp={}, uses={}; let out=null;
@@ -1529,13 +1529,21 @@ const sportNumber=sp=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-D
 const sportLive=sp=>etDate()>=sportLaunch(sp);
 // team words a question is about ("Dallas Cowboys (1960 onwards...)" -> "cowboys"), so one game never asks about the same team twice
 const teamOf=p=>p.kind==="fam"&&p.v?String(p.v).replace(/\s*\(.*$/,"").trim().split(/\s+/).pop().toLowerCase():null;
-const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[od]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
+const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
+// Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
+// years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
+const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
+const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+  if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
+  if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
+  if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
+  if(/^bb_(ctpos|cpos|stpos)$|^mlb_(p|c|1b|2b|3b|ss|of)_team$|^mlb_pos$/.test(f))return "pos";return null};   // Dec 17: team / birthplace / college x position, one a game
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
   const every=allPrompts().filter(S.ok).sort((a,b)=>a.id<b.id?-1:1), byId={}; for(const p of every)byId[p.id]=p;
-  const uses={}, lastId={}, lastFam={}; let out=[];
+  const uses={}, lastId={}, lastFam={}, lastKind={}; let out=[];
   const lastSubj={}, other=wkSportDays(sp), mainK=j=>(mainS[j]||[]).flatMap(subjOf);   // one-week rule (Sarah, Dec 16)
   const allBy={}; for(const p of allPrompts())allBy[p.id]=p;
   const mainF=j=>(mainS[j]||[]).map(x=>(x.fam?x:allBy[x.id]||{})).filter(x=>x.kind==="cat").map(qKind);   // Sarah, Dec 16: never the same kind of question as the main game that week (15 ppg vs 10 ppg)
@@ -1549,7 +1557,7 @@ function sportSlateFor(sp,k,pinned){
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
-      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
+      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
       const r=rng(hashStr(sp+"-day-"+d)), tie={}; for(const p of all)tie[p.id]=r();
       const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
       s=[]; const fams=new Set(), teams=new Set();
@@ -1560,6 +1568,9 @@ function sportSlateFor(sp,k,pinned){
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
+        const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;
+        if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
+        if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
         if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?SPORT_TEAMS:SPORT_TEAMS+1)) return false;
         const t=teamOf(p); if(tq&&t&&teams.has(t)) return false;
@@ -1572,7 +1583,7 @@ function sportSlateFor(sp,k,pinned){
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
     }
-    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
+    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;{const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;if(kd)lastKind[kd]=d}uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
     out=s;
   }
   return out}
@@ -2104,7 +2115,7 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 // About + How to play moved to their own files (about.html, faq.html, privacy.html, contact.html; Sarah, Dec 11, for AdSense).
 // Old links like scorillion.io/#about still land there.
 if(location.hash==="#about"||location.hash==="#how-to-play")location.replace("about.html"+(location.hash==="#how-to-play"?"#how-to-play":""));
-const PAGES={"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"]};
+const PAGES={"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:""};
 function route(scrollMe){const pg=pageNow();
@@ -2115,7 +2126,7 @@ function route(scrollMe){const pg=pageNow();
   if(pg==="leaderboard")openBoard(scrollMe!==false);
   if(pg==="reminder")PUSH.page();
   if(pg==="my-scorillion")drawMe();
-  if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
+  if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
   document.title="Scorillion · "+PAGES[pg][1].toLowerCase(); // set before the URL changes so GA4 logs the right title
   history.pushState({pg:1},"","#"+pg);route(scrollMe)}
@@ -2189,19 +2200,26 @@ const ARCH_PAID=true;   // Sarah, Dec 11 evening: paywall on (Stripe live)
 // The iOS/Android app never shows the archive: Apple and Google don't allow selling it through Stripe inside an app,
 // so in the app there's no archive page, button, menu item, paywall or email sign-in. It stays a website feature.
 const ARCH_SHOWN=!APP.native&&(ARCHIVE_ON||!!store.get("scorillion-archive-preview"));
-if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["nba-archive"]}
+if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["nba-archive"];delete PAGES["mlb-archive"]}
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
-  {url:"https://buy.stripe.com/9B600i0yo9bX3il6hu3ks00",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Sarah, Dec 11: one-time only
+  // Dec 17 (Sarah): new 50/50 test from Dec 18. Both groups get the same $14.99 one-time unlock;
+  // "both" ALSO gets the monthly plan (3 days free, then $4.99 a month), "life" gets $14.99 one time only. That is the one difference.
+  // Devices from the old test (once/trial) are re-drawn. Same Stripe link for $14.99 in both groups.
+  {url:"https://buy.stripe.com/5kQaEWdlaco99GJ0Xa3ks08",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"both"},
+  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
+  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
+  {url:"",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Dec 11-17: $4.99 one time (link 9B600i0yo9bX3il6hu3ks00, ended Dec 17)
   {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
-  {url:"https://buy.stripe.com/5kQ9ASftidsd2eh49m3ks02",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // C: free trial, then $4.99/month (Sarah, Dec 12)
+  {url:"",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // Dec 12-17: free trial, then $4.99/month (link 5kQ9ASftidsd2eh49m3ks02, ended Dec 17)
 ];
-// NFL-only / NBA-only archives (Sarah, Dec 14): $1.99 one time each; the $4.99 unlock above covers both.
+// NFL-only / NBA-only archives (Sarah, Dec 14): one time each, $2.99 from Dec 17 (was $1.99); the full unlock above covers both.
 // After payment: https://scorillion.io/?archive=paid#nfl-archive (or #nba-archive). The webhook knows them by Payment Link id.
 const SPORT_PAY={
-  nfl:{url:"https://buy.stripe.com/8x228qa8Y73P6ux35i3ks03",price:"$1.99"},
-  nba:{url:"https://buy.stripe.com/00w14m5SI0FraKNcFS3ks04",price:"$1.99"}};
+  nfl:{url:"https://buy.stripe.com/eVq9AS0yoco90698pC3ks06",price:"$2.99"},   // $1.99 link was 8x228qa8Y73P6ux35i3ks03
+  nba:{url:"https://buy.stripe.com/14A8wO2Gw5ZL1ad21e3ks05",price:"$2.99"},   // $1.99 link was 00w14m5SI0FraKNcFS3ks04
+  mlb:{url:"https://buy.stripe.com/5kQbJ04OEco98CFbBO3ks09",price:"$2.99"}};   // Sarah, Dec 17: MLB archive too, and the full unlock covers it
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
 // and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
 // is left out of the draw (and a device already put in it falls back into the draw), so the test can start with any links ready.
@@ -2255,9 +2273,9 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
   async page(sc){sc=SPORT[sc]?sc:"";this.sc=sc;const SP=SPORT[sc],key=sc?sc+"-archive":"archive";this.fl(sc?sc+"_arch_open":"open");
     $("archH").textContent=SP?"THE "+SP.name+" ARCHIVE":"THE ARCHIVE";
     $("archSub").textContent=SP?"EVERY PAST "+SP.name+" GAME · SAME 7 PROMPTS AS THAT DAY":"EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY";
-    $("archTabs").hidden=!sportLive()||sportNumber()<2;for(const b of $("archTabs").querySelectorAll("button")){if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+    $("archTabs").hidden=!sportLive()||sportNumber()<2;for(const b of $("archTabs").querySelectorAll("button")){const t=b.dataset.go.slice(0,3);if(SPORT[t])b.hidden=!sportLive(t)||sportNumber(t)<2;if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
     $("archUH").textContent=SP?"UNLOCK THE "+SP.name+" ARCHIVE":"UNLOCK THE ARCHIVE";
-    $("archUP").textContent=SP?"every past "+SP.name+" game + every new one.":"every past game + every new one. the nfl and nba archives come with it.";
+    $("archUP").textContent=SP?"every past "+SP.name+" game + every new one.":"every past game + every new one. the nfl, nba and mlb archives come with it.";
     const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()===key)this.page(sc)},300);return}
     const justPaid=new URLSearchParams(location.search).get("archive")==="paid";
     if(!this.st)L.innerHTML=`<li class="empty">${justPaid?"unlocking your archive…":"loading…"}</li>`;
@@ -2272,10 +2290,10 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
     $("archOk").hidden=!ok||!!st.free;if(ok){$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
       if(ARCH_PORTAL&&st.sub)$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
     $("archUnlock").hidden=ok;if(!ok)this.fl(sc?sc+"_arch_seen":"unlock_seen");
-    if(!ok){$("archFine").textContent=sc?"secure checkout by stripe. no account needed.":{sub:"secure checkout by stripe. renews monthly, cancel anytime.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
-      // sport page: $1.99 for this sport, then the $4.99 everything unlock (main archive + NFL + NBA) as the second choice
+    if(!ok){$("archFine").textContent=sc?"secure checkout by stripe. no account needed.":{sub:"secure checkout by stripe. renews monthly, cancel anytime.",both:"secure checkout by stripe. the monthly plan is free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
+      // sport page: $2.99 for this sport, then the everything unlock (main archive + NFL + NBA) as the second choice
       $("archBuy").innerHTML=(sc&&SPORT_PAY[sc].url?`<button type="button" class="btn go" data-s="${sc}"><span>UNLOCK ${SP.name}<small>one time · yours forever · every past ${SP.name} game, plus every new one</small></span><b>${SPORT_PAY[sc].price}</b></button>`:"")
-        +this.offers().map((o,i)=>`<button type="button" class="btn ${i||sc?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: daily, nfl and nba · "+(o.grp==="once"?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");
+        +this.offers().map((o,i)=>`<button type="button" class="btn ${i||sc?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: daily, nfl, nba and mlb · "+(o.price.startsWith("$")&&o.note.startsWith("one time")?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}
@@ -2303,7 +2321,7 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
     if(a){const by=new Map(allPrompts().map(p=>[p.id,p]));setTimeout(()=>renderEnd({mode:"archive",sp:sc,num:n,date:a.date,results:a.results,slate:(a.ids||[]).map(id=>by.get(id))}),60)}
     else setTimeout(()=>startGame("archive",n,sc),60)}};
 $("archBuy").onclick=e=>{const s=e.target.closest("button[data-s]");if(s){ARCH.buy(SPORT_PAY[s.dataset.s],s.dataset.s+"_arch_tap");return}
-  const b=e.target.closest("button[data-i]");if(b)ARCH.buy(ARCH_PAY[+b.dataset.i],ARCH.sc?ARCH.sc+"_arch_up":"")};
+  const b=e.target.closest("button[data-i]");if(b){const o=ARCH_PAY[+b.dataset.i];ARCH.buy(o,ARCH.sc?ARCH.sc+(o.tap==="life"?"_arch_life":"_arch_up"):(o.tap==="life"?"life_tap":""))}};
 $("archTabs").onclick=e=>{const b=e.target.closest("button[data-go]");if(b&&pageNow()!==b.dataset.go){history.replaceState(history.state,"","#"+b.dataset.go);route()}};
 // Google sign-in (same idea as Krillion's account sign-in, Sarah Dec 11): a paid email gets a login from the webhook, and
 // Supabase links a Google account with that same email to it. Comes back to the page with a token, like the email link.

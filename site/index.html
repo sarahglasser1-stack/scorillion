@@ -425,6 +425,20 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .lb-pop{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:var(--panel);color:var(--chalk);
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 40px rgba(255,200,58,.3)}
 .lb-pop::backdrop{background:rgba(2,4,10,.78)}
+/* kickoff card + 3-2-1 (Sarah, Dec 16) */
+.kick-pop .kick{position:relative;padding:30px 22px 26px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.kick-emo{font-size:54px;line-height:1}
+.kick-pop h3{margin:4px 0 0}
+.kick-meta{margin:0;color:var(--dim);font-size:20px;letter-spacing:.06em;line-height:1.3}
+.kick-streak{margin:0;color:var(--chalk);font-size:20px;letter-spacing:.12em}.kick-streak:empty{display:none}
+.kick-spons{margin:0;color:var(--dim);font-size:17px;letter-spacing:.1em}.kick-spons a{color:var(--amber)}
+.kick-pop .btn.go{align-self:stretch;margin-top:8px}
+.countdown{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;font-family:var(--f-logo);font-size:clamp(72px,22vw,150px);color:var(--amber);text-shadow:6px 6px 0 var(--red)}
+.countdown[hidden]{display:none}
+.countdown.go{font-size:clamp(34px,10vw,72px)}
+.countdown.pop{animation:cdPop .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cdPop{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){.countdown.pop{animation:none}}
 .lb-pop form{position:relative;padding:26px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .lb-pop h3{font-family:var(--f-logo);font-weight:400;font-size:15px;line-height:1.6;color:var(--amber);text-shadow:2px 2px 0 var(--red);margin:0 30px 2px 0}
 .lb-x{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;font-size:22px;color:var(--dim);padding:4px 8px}
@@ -481,7 +495,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   #menu{top:calc(env(safe-area-inset-top,0px) + 120px)}
 }
 /* phones and folded foldables: keep the prompt card clear of the menu button */
-@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 110px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
+@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 124px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
 @media (max-width:360px){body{font-size:18px}.plate{min-width:74px}.plate .k{font-size:11px;letter-spacing:.16em}#answer{font-size:20px;padding:0 10px}#snap{padding:0 10px;font-size:18px;letter-spacing:.1em}#clock{width:54px;font-size:24px}.timebar{margin-left:54px}.answer{gap:10px}}
 /* phone keyboard open: pin the game to the part of the screen you can still see,
    with the question hovering right above the answer box */
@@ -576,6 +590,19 @@ body.in-lobby #world {
     <button class="btn go" type="submit">ADD ME ▲</button>
   </form>
 </dialog>
+<!-- NFL / NBA kickoff card (Sarah, Dec 16): a beat before the sport game starts, then 3-2-1 -->
+<dialog class="lb-pop kick-pop" id="kickPop" aria-labelledby="kickH">
+  <form method="dialog" class="kick">
+    <button type="button" class="lb-x" id="kickX" aria-label="close">✕</button>
+    <div class="kick-emo" id="kickEmo">🏈</div>
+    <h3 id="kickH">NFL #1</h3>
+    <p class="kick-meta">7 prompts · 25 seconds each<br>rarer answers fly higher</p>
+    <p class="kick-streak" id="kickStreak"></p>
+    <p class="kick-spons" id="kickSpons" hidden></p>
+    <button class="btn go" type="button" id="kickGo">▲ KICK OFF ▲</button>
+  </form>
+</dialog>
+<div class="countdown" id="countdown" hidden aria-live="assertive"></div>
 <section id="lbPage" hidden aria-labelledby="lbPageH">
   <div class="lbp-bar"><button type="button" class="lb-x pgX" id="lbPageX" aria-label="close">✕</button></div>
   <div class="lbp">
@@ -1687,6 +1714,7 @@ async function startGame(mode,num,sp){
   G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber():gameNumber(),sp:mode==="archive"&&SPORT[sp]?sp:""};
   curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?archName(G)+"ARCHIVE #"+G.num:isSport(mode)?SPORT[mode].name+" #"+G.num:"UNLIMITED";
   {const sh=isSport(mode)?sponsorHTML(mode):"";$("qSpons").innerHTML=sh;$("qSpons").hidden=!sh}
+  if(isSport(mode)){$("card").hidden=true;$("bar").hidden=true;await countdown(GO_WORD[mode]||"PLAY BALL")}
   startRound();
 }
 const archName=g=>g&&g.sp&&SPORT[g.sp]?SPORT[g.sp].name+" ":"";   // "NFL " in NFL archive labels
@@ -2039,7 +2067,23 @@ $("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate()
 $("lobbyBtn").onclick=initLobby; 
 // PLAY NFL / PLAY NBA: today's sport game, or its results if already played today
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
-    renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else startGame(sp)}
+    renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else kickoff(sp)}
+// The kickoff card: "🏈 NFL #4", the rules, your streak and the sponsor, then KICK OFF (NFL) / TIP OFF (NBA).
+const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF"};
+function kickoff(sp){const d=$("kickPop"),S=SPORT[sp];
+  $("kickEmo").textContent=S.emo;$("kickH").textContent=S.name+" #"+sportNumber();
+  const st=sportStreak(sp);$("kickStreak").textContent=st?"🔥 "+S.name+" STREAK "+st:"";
+  const sh=sponsorHTML(sp);$("kickSpons").innerHTML=sh;$("kickSpons").hidden=!sh;
+  $("kickGo").textContent="▲ "+(GO_WORD[sp]||"PLAY BALL")+" ▲";
+  $("kickGo").onclick=()=>{ARCH.fl(sp+"_kick");d.close();startGame(sp)};
+  try{d.showModal()}catch(e){startGame(sp)}}
+$("kickX").onclick=()=>$("kickPop").close();
+$("kickPop").addEventListener("click",e=>{if(e.target===$("kickPop"))$("kickPop").close()});
+// 3-2-1, then KICK OFF! / TIP OFF!, before the first prompt and its clock
+function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0;const steps=["3","2","1",word+"!"];
+  const tick=()=>{if(i>=steps.length){c.hidden=true;c.className="countdown";res();return}
+    c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
+    try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
 for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
   $("m"+SPORT[sp].name).hidden=!sportLive();
   $("m"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
@@ -2332,7 +2376,13 @@ if(window.visualViewport){const vv=visualViewport;let fullH={};const kb=()=>{
   const on=typing&&vv.scale<1.01&&vv.height<(fullH[w]||screen.height*.8)-120;
   const r=document.documentElement.style;
   r.setProperty("--vvt",Math.round(vv.offsetTop)+"px");r.setProperty("--vvh",Math.round(vv.height)+"px");
-  r.setProperty("--barh",$("bar").offsetHeight+"px");document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340)};
+  r.setProperty("--barh",$("bar").offsetHeight+"px");
+  // Sarah, Dec 16: the question used to jump down to the answer box. Now it glides there (and back up).
+  const card=$("card"),was=document.body.classList.contains("kb"),move=was!==on&&!card.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches,y0=move?card.getBoundingClientRect().top:0;
+  document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340);
+  if(move){const dy=y0-card.getBoundingClientRect().top;if(Math.abs(dy)>4){card.classList.remove("rise");card.style.transition="none";card.style.transform=`translate(-50%,${dy}px)`;
+    void card.offsetWidth;card.style.transition="transform .42s cubic-bezier(.22,.8,.24,1)";card.style.transform="translateX(-50%)";
+    clearTimeout(card._glide);card._glide=setTimeout(()=>{card.style.transition="";card.style.transform=""},460)}}};
   vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);
   $("answer").addEventListener("focus",()=>setTimeout(kb,60));$("answer").addEventListener("blur",()=>setTimeout(kb,60));kb()}
 

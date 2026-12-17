@@ -624,7 +624,7 @@ body.in-lobby #world {
   <div class="lbp pg">
     <h2 id="archH">THE ARCHIVE</h2>
     <p class="lbp-sub" id="archSub">EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY</p>
-    <div class="arch-tabs" id="archTabs" hidden><button type="button" data-go="archive">ALL</button><button type="button" data-go="nfl-archive">NFL</button><button type="button" data-go="nba-archive">NBA</button></div>
+    <div class="arch-tabs" id="archTabs" hidden><button type="button" data-go="archive">ALL</button><button type="button" data-go="nfl-archive">NFL</button><button type="button" data-go="nba-archive">NBA</button><button type="button" data-go="mlb-archive">MLB</button></div>
     <p class="ap-ok" id="archOk" hidden></p>
     <ol class="arch-list" id="archTop" hidden></ol>
     <div class="arch-pay" id="archUnlock" hidden>
@@ -2104,7 +2104,7 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 // About + How to play moved to their own files (about.html, faq.html, privacy.html, contact.html; Sarah, Dec 11, for AdSense).
 // Old links like scorillion.io/#about still land there.
 if(location.hash==="#about"||location.hash==="#how-to-play")location.replace("about.html"+(location.hash==="#how-to-play"?"#how-to-play":""));
-const PAGES={"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"]};
+const PAGES={"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:""};
 function route(scrollMe){const pg=pageNow();
@@ -2115,7 +2115,7 @@ function route(scrollMe){const pg=pageNow();
   if(pg==="leaderboard")openBoard(scrollMe!==false);
   if(pg==="reminder")PUSH.page();
   if(pg==="my-scorillion")drawMe();
-  if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
+  if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
   document.title="Scorillion · "+PAGES[pg][1].toLowerCase(); // set before the URL changes so GA4 logs the right title
   history.pushState({pg:1},"","#"+pg);route(scrollMe)}
@@ -2189,7 +2189,7 @@ const ARCH_PAID=true;   // Sarah, Dec 11 evening: paywall on (Stripe live)
 // The iOS/Android app never shows the archive: Apple and Google don't allow selling it through Stripe inside an app,
 // so in the app there's no archive page, button, menu item, paywall or email sign-in. It stays a website feature.
 const ARCH_SHOWN=!APP.native&&(ARCHIVE_ON||!!store.get("scorillion-archive-preview"));
-if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["nba-archive"]}
+if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["nba-archive"];delete PAGES["mlb-archive"]}
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
@@ -2207,7 +2207,8 @@ const ARCH_PAY=[
 // After payment: https://scorillion.io/?archive=paid#nfl-archive (or #nba-archive). The webhook knows them by Payment Link id.
 const SPORT_PAY={
   nfl:{url:"https://buy.stripe.com/eVq9AS0yoco90698pC3ks06",price:"$2.99"},   // $1.99 link was 8x228qa8Y73P6ux35i3ks03
-  nba:{url:"https://buy.stripe.com/14A8wO2Gw5ZL1ad21e3ks05",price:"$2.99"}};  // $1.99 link was 00w14m5SI0FraKNcFS3ks04
+  nba:{url:"https://buy.stripe.com/14A8wO2Gw5ZL1ad21e3ks05",price:"$2.99"},   // $1.99 link was 00w14m5SI0FraKNcFS3ks04
+  mlb:{url:"https://buy.stripe.com/5kQbJ04OEco98CFbBO3ks09",price:"$2.99"}};   // Sarah, Dec 17: MLB archive too, and the full unlock covers it
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
 // and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
 // is left out of the draw (and a device already put in it falls back into the draw), so the test can start with any links ready.
@@ -2261,9 +2262,9 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
   async page(sc){sc=SPORT[sc]?sc:"";this.sc=sc;const SP=SPORT[sc],key=sc?sc+"-archive":"archive";this.fl(sc?sc+"_arch_open":"open");
     $("archH").textContent=SP?"THE "+SP.name+" ARCHIVE":"THE ARCHIVE";
     $("archSub").textContent=SP?"EVERY PAST "+SP.name+" GAME · SAME 7 PROMPTS AS THAT DAY":"EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY";
-    $("archTabs").hidden=!sportLive()||sportNumber()<2;for(const b of $("archTabs").querySelectorAll("button")){if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+    $("archTabs").hidden=!sportLive()||sportNumber()<2;for(const b of $("archTabs").querySelectorAll("button")){const t=b.dataset.go.slice(0,3);if(SPORT[t])b.hidden=!sportLive(t)||sportNumber(t)<2;if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
     $("archUH").textContent=SP?"UNLOCK THE "+SP.name+" ARCHIVE":"UNLOCK THE ARCHIVE";
-    $("archUP").textContent=SP?"every past "+SP.name+" game + every new one.":"every past game + every new one. the nfl and nba archives come with it.";
+    $("archUP").textContent=SP?"every past "+SP.name+" game + every new one.":"every past game + every new one. the nfl, nba and mlb archives come with it.";
     const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()===key)this.page(sc)},300);return}
     const justPaid=new URLSearchParams(location.search).get("archive")==="paid";
     if(!this.st)L.innerHTML=`<li class="empty">${justPaid?"unlocking your archive…":"loading…"}</li>`;
@@ -2281,7 +2282,7 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
     if(!ok){$("archFine").textContent=sc?"secure checkout by stripe. no account needed.":{sub:"secure checkout by stripe. renews monthly, cancel anytime.",both:"secure checkout by stripe. the monthly plan is free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
       // sport page: $2.99 for this sport, then the everything unlock (main archive + NFL + NBA) as the second choice
       $("archBuy").innerHTML=(sc&&SPORT_PAY[sc].url?`<button type="button" class="btn go" data-s="${sc}"><span>UNLOCK ${SP.name}<small>one time · yours forever · every past ${SP.name} game, plus every new one</small></span><b>${SPORT_PAY[sc].price}</b></button>`:"")
-        +this.offers().map((o,i)=>`<button type="button" class="btn ${i||sc?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: daily, nfl and nba · "+(o.price.startsWith("$")&&o.note.startsWith("one time")?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");
+        +this.offers().map((o,i)=>`<button type="button" class="btn ${i||sc?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: daily, nfl, nba and mlb · "+(o.price.startsWith("$")&&o.note.startsWith("one time")?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}

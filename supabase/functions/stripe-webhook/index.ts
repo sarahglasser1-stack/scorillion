@@ -28,11 +28,12 @@ const periodEnd = (sub: any) => sub.items?.data?.[0]?.current_period_end ?? sub.
 const ACTIVE = new Set(["active", "trialing", "past_due"]);   // past_due: Stripe is still retrying the card
 // NFL-only / NBA-only archive Payment Links ($1.99 one time each, Sarah Dec 14) -> sport_access, never archive_access.
 // Matched by Payment Link id, not by amount (Adaptive Pricing can charge in the buyer's own currency).
-const SPORT_LINKS: Record<string, "nfl" | "nba"> = {
+const SPORT_LINKS: Record<string, "nfl" | "nba" | "mlb"> = {
   "plink_1Umgg0AAgUgWgmbgl8skIp2H": "nfl",
   "plink_1Umgi1AAgUgWgmbgf1rc7nWJ": "nba",
   "plink_1UnllBAAgUgWgmbgAEtcRMZd": "nfl", // $2.99 from Dec 17
   "plink_1UnlkjAAgUgWgmbgLZCUJvd9": "nba", // $2.99 from Dec 17
+  "plink_1UnlsdAAgUgWgmbg8w8L2b5u": "mlb", // $2.99 from Dec 17
 };
 const linkId = (l: unknown) => (typeof l === "string" ? l : (l as { id?: string } | null)?.id) ?? "";
 

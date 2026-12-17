@@ -15,7 +15,7 @@ do $$ declare d text; begin
   if d is not null and position('''life_tap''' in d) = 0 then
     execute 'alter table public.archive_funnel drop constraint archive_funnel_step_check';
     execute 'alter table public.archive_funnel add constraint archive_funnel_step_check '
-      || replace(d, 'ARRAY[', 'ARRAY[''life_tap''::text, ''nfl_arch_life''::text, ''nba_arch_life''::text, ''mlb_arch_life''::text, ');
+      || replace(d, 'ARRAY[', 'ARRAY[''life_tap''::text, ''nfl_arch_life''::text, ''nba_arch_life''::text, ''mlb_arch_life''::text, ''mlb_arch_open''::text, ''mlb_arch_seen''::text, ''mlb_arch_tap''::text, ''mlb_arch_up''::text, ''mlb_arch_btn''::text, ');
   end if;
 end $$;
 
@@ -43,3 +43,7 @@ begin
 end $$;
 revoke all on function public.dash_price3_k(text) from public;
 grant execute on function public.dash_price3_k(text) to anon;
+
+-- 5. MLB archive (Sarah, Dec 17): sport_access takes 'mlb' ($2.99 MLB-only buys).
+alter table public.sport_access drop constraint if exists sport_access_sport_check;
+alter table public.sport_access add constraint sport_access_sport_check check (sport in ('nfl', 'nba', 'mlb'));

@@ -30,9 +30,10 @@ srv.listen(0, async () => {
   const { launch } = await p.evaluate(() => ({ launch: LAUNCH }));
   const now = etNow(), today = Math.round((Date.parse(now.date + 'T00:00:00Z') - Date.parse(launch + 'T00:00:00Z')) / 864e5);
   const last = today + AHEAD;
-  const computed = await p.evaluate(async n => { await loadIndex(); const o = []; for (let d = 0; d <= n; d++) o.push(slateFor(d).map(x => x.id)); return o }, last);
   // NFL-only / NBA-only games (Sarah, Dec 13): same lock rule, by each game's own day number (0 = SPORT_LAUNCH)
   const liveSports = (() => { try { return JSON.parse(fs.readFileSync(process.argv[2] || '', 'utf8')).sports || {} } catch (e) { return {} } })();
+  // one-week rule (Sarah, Dec 16): the main game checks the NFL/NBA days already published
+  const computed = await p.evaluate(async ([n, ls]) => { await loadIndex(); LINEUP = { days: {}, sports: ls }; const o = []; for (let d = 0; d <= n; d++) o.push(slateFor(d).map(x => x.id)); return o }, [last, liveSports]);
   const sportInfo = await p.evaluate(() => ({ off: SPORT_OFF, launch: SPORT_LAUNCH, list: Object.keys(SPORT) }));
   await b.close();
 
@@ -50,19 +51,29 @@ srv.listen(0, async () => {
     } else days[k] = c;
   }
   if (problems.length) { console.error('::error::' + problems.join('; ')); process.exit(1) }
-  const sports = {};
+  const sports = {}, spIn = {};
   for (const sp of sportInfo.list) {
     const sLast = last - sportInfo.off, sFrozen = frozenUpTo - sportInfo.off, liveDays = (liveSports[sp] && liveSports[sp].days) || {};
     if (sLast < 0) continue;
     const pinned = {};
     for (const [k, ids] of Object.entries(liveDays)) if (+k <= sFrozen && !override && ids.length === 7) pinned[k] = ids;
-    const b2 = await chromium.launch(); const p2 = await b2.newPage(); await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-    await p2.goto(`http://127.0.0.1:${srv.address().port}/`);
-    const sd = await p2.evaluate(async ([sp, n, pin, mainDays]) => { await loadIndex(); LINEUP = { days: mainDays }; const o = {}, pm = Object.assign({}, pin);
-      for (let k = 0; k <= n; k++) { const ids = sportSlateFor(sp, k, pm).map(x => x.id); pm[k] = ids; o[k] = ids } return o }, [sp, sLast, pinned, days]);
-    await b2.close();
+    spIn[sp] = { sLast, sFrozen, pinned };
+  }
+  // all sport games in one page, day by day, so each one sees the other's days (one-week rule, Sarah Dec 16)
+  const b2 = await chromium.launch(); const p2 = await b2.newPage(); await p2.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  await p2.goto(`http://127.0.0.1:${srv.address().port}/`);
+  const sdAll = await p2.evaluate(async ([spIn, mainDays]) => { await loadIndex(); const pm = {}, o = {};
+    for (const sp of Object.keys(spIn)) { pm[sp] = Object.assign({}, spIn[sp].pinned); o[sp] = {} }
+    LINEUP = { days: mainDays, sports: Object.fromEntries(Object.keys(pm).map(sp => [sp, { days: pm[sp] }])) };
+    const n = Math.max(...Object.values(spIn).map(x => x.sLast));
+    for (let k = 0; k <= n; k++) for (const sp of Object.keys(spIn)) { if (k > spIn[sp].sLast) continue;
+      const ids = sportSlateFor(sp, k, pm[sp]).map(x => x.id); pm[sp][k] = ids; o[sp][k] = ids }
+    return o }, [spIn, days]);
+  await b2.close();
+  for (const [sp, x] of Object.entries(spIn)) {
+    const sd = sdAll[sp];
     for (const [k, ids] of Object.entries(sd)) if (ids.length !== 7) problems.push(`${sp} day ${k} has ${ids.length} prompts`);
-    sports[sp] = { launch: sportInfo.launch, locked_through: sFrozen, days: sd };
+    sports[sp] = { launch: sportInfo.launch, locked_through: x.sFrozen, days: sd };
   }
   if (problems.length) { console.error('::error::' + problems.join('; ')); process.exit(1) }
   const out = { v: 1, launch, made: new Date().toISOString(), locked_through: frozenUpTo, days, sports };

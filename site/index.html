@@ -2,6 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
+<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<script>
+    window.ezstandalone = window.ezstandalone || {};
+    ezstandalone.cmd = ezstandalone.cmd || [];
+</script>
+<script src="//ezoicanalytics.com/analytics.js"></script>
+<!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
@@ -117,6 +127,7 @@ canvas.px{image-rendering:pixelated;position:absolute}
 #hudScore{color:var(--turf);text-shadow:0 0 8px rgba(95,212,111,.4)}
 .pips{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
 .pips .row{display:flex;gap:4px}
+.pipLogo{font-family:var(--f-logo);font-size:12.2px;line-height:1;color:var(--amber);text-shadow:1px 1px 0 var(--red),2px 2px 0 #3a0d12;margin-bottom:2px;white-space:nowrap}
 .pips i{width:14px;height:14px;background:#1a2440;box-shadow:inset 0 0 0 2px #26335a}
 .pips i.now{background:var(--amber);box-shadow:none}
 .pips small{font-size:12px;letter-spacing:.22em;color:var(--dim)}
@@ -414,6 +425,20 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .lb-pop{width:min(520px,calc(100vw - 32px));padding:0;border:0;background:var(--panel);color:var(--chalk);
   box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--amber),0 6px 0 6px var(--amber-deep),0 0 40px rgba(255,200,58,.3)}
 .lb-pop::backdrop{background:rgba(2,4,10,.78)}
+/* kickoff card + 3-2-1 (Sarah, Dec 16) */
+.kick-pop .kick{position:relative;padding:30px 22px 26px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.kick-emo{font-size:54px;line-height:1}
+.kick-pop h3{margin:4px 0 0}
+.kick-meta{margin:0;color:var(--dim);font-size:20px;letter-spacing:.06em;line-height:1.3}
+.kick-streak{margin:0;color:var(--chalk);font-size:20px;letter-spacing:.12em}.kick-streak:empty{display:none}
+.kick-spons{margin:0;color:var(--dim);font-size:17px;letter-spacing:.1em}.kick-spons a{color:var(--amber)}
+.kick-pop .btn.go{align-self:stretch;margin-top:8px}
+.countdown{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;font-family:var(--f-logo);font-size:clamp(72px,22vw,150px);color:var(--amber);text-shadow:6px 6px 0 var(--red)}
+.countdown[hidden]{display:none}
+.countdown.go{font-size:clamp(34px,10vw,72px)}
+.countdown.pop{animation:cdPop .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cdPop{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){.countdown.pop{animation:none}}
 .lb-pop form{position:relative;padding:26px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .lb-pop h3{font-family:var(--f-logo);font-weight:400;font-size:15px;line-height:1.6;color:var(--amber);text-shadow:2px 2px 0 var(--red);margin:0 30px 2px 0}
 .lb-x{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;font-size:22px;color:var(--dim);padding:4px 8px}
@@ -460,6 +485,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   .mini-ladder{display:none}
   #rPts{font-size:21px}
   .pips i{width:10px;height:10px}
+  .pipLogo{font-size:9.4px}
   #card{top:calc(env(safe-area-inset-top,0px) + 84px);width:calc(100% - 64px)}
   .mark{font-size:14px}.mark.zone{font-size:15px}
   #clock{width:62px;height:50px;font-size:28px}
@@ -469,7 +495,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   #menu{top:calc(env(safe-area-inset-top,0px) + 120px)}
 }
 /* phones and folded foldables: keep the prompt card clear of the menu button */
-@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 110px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
+@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 124px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
 @media (max-width:360px){body{font-size:18px}.plate{min-width:74px}.plate .k{font-size:11px;letter-spacing:.16em}#answer{font-size:20px;padding:0 10px}#snap{padding:0 10px;font-size:18px;letter-spacing:.1em}#clock{width:54px;font-size:24px}.timebar{margin-left:54px}.answer{gap:10px}}
 /* phone keyboard open: pin the game to the part of the screen you can still see,
    with the question hovering right above the answer box */
@@ -499,6 +525,26 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 .meta .nw{white-space:nowrap}#card .h{text-wrap:balance}
 @media (max-width:720px){body:has(#result:not([hidden])) #you{opacity:0}}
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
+/* Ezoic anchor ad (CSS from Ezoic, Dec 15; same as staging PRs 3, 4, 8): lift the fixed panels, footer and glow above the bottom anchor ad. Falls back to 0 when there's no anchor. */
+body:not(.kb) #game,
+#lobby,
+#end {
+  bottom: var(--ez-anchor-bottom-h, 0px);
+}
+#lobbyFoot {
+  bottom: var(--ez-anchor-bottom-h, 0px);
+}
+body.in-lobby #world {
+  bottom: var(--ez-anchor-bottom-h, 0px);
+}
+#glow{bottom:var(--ez-anchor-bottom-h,0px)} /* keep the faint light just above the anchor ad */
+/* Sarah, Dec 16: home menu on computers runs at 85% and sits centered between the top bar and the footer */
+:root{--home-scale:.85}
+/* Sarah, Dec 16: no stadium on the home screen (matches staging); the faint glow (#glow) stays */
+#stadium{display:none!important}
+@media (min-width:721px) and (min-height:501px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 98px);padding-bottom:86px}}
+/* Sarah, Dec 16: on phones the menu sat cramped near the top; center it between the menu button and the footer instead */
+@media (max-width:720px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 132px);padding-bottom:84px}}
 </style>
 </head>
 <body>
@@ -518,7 +564,7 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 
 <div class="hud" id="hud">
   <div class="plate" id="altPlate"><div class="k">ALTITUDE</div><div class="v" id="hudAlt">0 ft</div></div>
-  <div class="pips"><div class="row" id="pips"></div><small id="pipLabel">GAME #1</small></div>
+  <div class="pips"><div class="pipLogo" aria-hidden="true">SCORILLION</div><div class="row" id="pips"></div><small id="pipLabel">GAME #1</small></div>
   <div class="plate right"><div class="k">SCORE</div><div class="v" id="hudScore">0</div></div>
 </div>
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
@@ -544,6 +590,19 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
     <button class="btn go" type="submit">ADD ME ▲</button>
   </form>
 </dialog>
+<!-- NFL / NBA kickoff card (Sarah, Dec 16): a beat before the sport game starts, then 3-2-1 -->
+<dialog class="lb-pop kick-pop" id="kickPop" aria-labelledby="kickH">
+  <form method="dialog" class="kick">
+    <button type="button" class="lb-x" id="kickX" aria-label="close">✕</button>
+    <div class="kick-emo" id="kickEmo">🏈</div>
+    <h3 id="kickH">NFL #1</h3>
+    <p class="kick-meta">7 prompts · 25 seconds each<br>rarer answers fly higher</p>
+    <p class="kick-streak" id="kickStreak"></p>
+    <p class="kick-spons" id="kickSpons" hidden></p>
+    <button class="btn go" type="button" id="kickGo">▲ KICK OFF ▲</button>
+  </form>
+</dialog>
+<div class="countdown" id="countdown" hidden aria-live="assertive"></div>
 <section id="lbPage" hidden aria-labelledby="lbPageH">
   <div class="lbp-bar"><button type="button" class="lb-x pgX" id="lbPageX" aria-label="close">✕</button></div>
   <div class="lbp">
@@ -775,10 +834,10 @@ const easyOK=(p,d)=>{
   return true;
 };
 // From LADDER_FROM on: steps of the same stat (100-yard game, 150-yard game...) sit at least LADDER_GAP days apart
-const LADDER_FROM=21, LADDER_GAP=14;
+const LADDER_FROM=13, LADDER_GAP=14;
 // Sarah, Dec 11: the "rare" kinds (Olympics, championships/titles, soccer teams) never land on back-to-back days.
 // From RARE_FROM the rotation enforces it; days before that were fixed by hand swaps (SLATE_EDIT 10-19).
-const RARE_FROM=21;
+const RARE_FROM=13;   // was 21; Dec 16 the one-week rule reshuffles days 13+, so the rotation enforces these from 13 (hand swaps 13-20 dropped)
 const rareG=p=>{if(!p)return [];const id=p.kind==="fam"?p.fam:p.id, g=[];
   if(p.s==="olympics"||/^oly_/.test(id))g.push("oly");
   if(/(champ|ring|^n_sb|sbteam|wc_win|fmvp|finalcoach|_finals$|mlb_ws|bowlwin|bowl10|r_wshof|r_sbhof)/.test(id))g.push("title");
@@ -788,7 +847,7 @@ const rareG=p=>{if(!p)return [];const id=p.kind==="fam"?p.fam:p.id, g=[];
 // Sarah, Dec 13 (from day 21): fewer draft/position questions, no two of the same kind back to back, and a fun NBA/NFL one each game.
 // nar(): the "kind" of a question. One draft, one position, one age and one name question per game at most,
 // and the play order never puts two of the same kind (or sport) in a row. fun(): name games, journeymen, size (NBA/NFL only).
-const NAR_FROM=21;
+const NAR_FROM=13;
 const nar=p=>{if(!p)return null;const id=p.kind==="fam"?p.fam:p.id;
   if(/(^n_draft21$|_u25$|^(hn|wn|n)_30$|^b_35$|_age\d|^b_teen$)/.test(id))return "age";
   if(/(draft|_class$|_r1|r1pos|top5|_r[234]$|undr|_late$|_no1$|_pk\d|drdec|^h_r1$|^h_r2$)/.test(id))return "draft";
@@ -1178,7 +1237,7 @@ function noteQ(q,key){
     if(key==="h_lost")return "Name a player whose team lost in the NBA Finals (1947-2026 Finals).";}
 if(key==="n_top5")return "Name a top-5 pick in the NFL draft (1974-2026 drafts).";  // Sarah, Dec 12: years, not "onwards"
   if(key==="h_undr")return "Name an NBA player who went undrafted and played in an NBA game (1980-2026).";  // Sarah, Dec 12
-  if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,(m,s)=>`Name ${/^[AEIOU]/.test(s)?"an":"a"} ${s} alum who played in an NFL game (1974 onwards).`);
+  if(key==="nfl_college")return q.replace(/^Name an NFL player who played college football at (.+) \(1974 onwards\)\.$/,(m,s)=>`Name ${/^[AEIO]|^[FHLMNRSX][A-Z]/.test(s)?"an":"a"} ${s} alum who played in an NFL game (1974 onwards).`);
   const t=QNOTE[key];return t&&!q.includes("(")?(q.endsWith("U.S.")?q+" "+t+".":q.replace(/\.$/," "+t+".")):q}
 // From WORD_FROM (Dec 9, live mid-day at her request), Sarah Dec 9: never say "debuted" (answer lists are "played in" since then), and every decade spells out its years,
 // e.g. "the 1980s (1980-1989)". The Premier League began in 1992 and nflverse rosters in 1974, so those ranges start there.
@@ -1191,7 +1250,8 @@ function wordQ(q,fam){q=q.replace(/ who debuted in the /g," who played in the ")
 function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
   if(k==="tennis")return "Name a men's or women's tennis player who won a Grand Slam singles title (all time).";
   return q.replace(/\((?:19\d\d-\d\d) to now\)/,"(all time)").replace("(1871 through 2026)","(all time)").replace("(1947-2026 drafts)","(all-time drafts)").replace(/\((?:1896-202[46]|1924-2026) Games\)/,"(all time)")
-    .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")}
+    .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")
+    .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
   const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
@@ -1284,6 +1344,51 @@ function drawMe(){const sc=store.get("scorillion-scores")||{},games=store.get("s
 // take turns: the hardest prompt lands in round 4 and the game ends on a middle one (indices into the easiest-first list).
 const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
 /* Daily slates walk a seeded shuffle of every prompt, so nothing repeats until the whole pool has been used. */
+/* ===== One-week rule (Sarah, Dec 16): no team, state or school twice within 7 days, across the main game, PLAY NFL and
+   PLAY NBA. subjOf(p) = the teams ("basketball:Knicks"), states ("state:Texas") and schools ("school:LSU") a question is about.
+   The main game checks its own last 6 days and the NFL/NBA days already published; the NFL/NBA games give way to the main
+   game (they check its days 6 either side) and to each other's published days. Plus a hard block: no New York at all Dec 17-23. */
+const WEEK_FROM=13, WEEK=7;
+// Sarah, Dec 16: at most one deep cut a game (main game from day 16, days 13-15 set by hand; PLAY NFL/NBA from Dec 17).
+// kind of question, for "PLAY NFL/NBA never ask what the main game asks that week": height/weight lists are one kind, All-Star lists one kind, else the family
+const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":p.fam;
+const DEEP_FROM=16, DEEP_N=250, deep=p=>((p.n||0)<DEEP_N&&!/(_team|_alltime)$/.test(p.fam||""))||/^(nfl_posdec|nba_tpos_[gfc]|wnba_tpos_[gfc])$/.test(p.fam||"");   // deep cut = under 250 answers (team rosters aside), or a position-by-decade / position-by-team question
+const WEEK_BLOCK={13:["NY"],14:["NY"],15:["NY"],16:["NY"],17:["NY"],18:["NY"],19:["NY"]};   // Sarah, Dec 16: no Knicks / no New York for a week
+const WK_TEAMF=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|sbteam|ringteam)$/, WK_MULTI=new Set(["Red","White","Blue","Maple","Trail","Golden"]);
+const WK_STATES=["New York","New Jersey","New Mexico","New Hampshire","North Carolina","South Carolina","North Dakota","South Dakota","West Virginia","Rhode Island","Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","Ohio","Oklahoma","Oregon","Pennsylvania","Tennessee","Texas","Utah","Vermont","Virginia","Washington","Wisconsin","Wyoming"];
+const WK_CITY={"Chicago":"Illinois","Boston":"Massachusetts","Philadelphia":"Pennsylvania","Los Angeles":"California","Las Vegas":"Nevada","Dallas":"Texas","Houston":"Texas","Miami":"Florida","Detroit":"Michigan","Atlanta":"Georgia","Denver":"Colorado","Phoenix":"Arizona","Seattle":"Washington","San Francisco":"California","Bay Area":"California","Minneapolis":"Minnesota","Cleveland":"Ohio","Pittsburgh":"Pennsylvania","St. Louis":"Missouri","New York":"New York"};
+const WK_NY=/\b(New York|Knicks|Yankees|Mets|Islanders|Brooklyn|Nets|Liberty|Buffalo|Bills|Sabres|Syracuse|St\. John's|Fordham|Columbia|Army|Cornell|Hofstra|Stony Brook)\b/;
+const wkNick=(v,s)=>{v=String(v).replace(/\s*\(.*$/,"").trim();const w=v.split(/\s+/);
+  return s+":"+(s==="soccer"?v:w.length>1&&WK_MULTI.has(w[w.length-2])?w.slice(-2).join(" "):w[w.length-1])};
+let WK_NICKS=null; const WK_MEMO={};
+function subjOf(p){
+  if(!p||!p.id)return [];
+  if(WK_MEMO[p.id])return WK_MEMO[p.id];
+  if(!p.q){const f=allPrompts().find(x=>x.id===p.id);if(!f)return [];p=f}
+  if(!WK_NICKS){WK_NICKS=new Set();for(const x of allPrompts())if(x.kind==="fam"&&WK_TEAMF.test(x.fam)&&x.v)WK_NICKS.add(wkNick(x.v,x.s))}
+  const K=new Set(), q=p.q, f=p.kind==="fam"?p.fam:"", v=p.kind==="fam"?String(p.v||""):"";
+  const teamQ=f&&WK_TEAMF.test(f);
+  if(teamQ)K.add(wkNick(v,p.s));
+  else if(f&&/_pair$/.test(f))for(const t of v.replace(/\s*\(.*$/,"").split(" and "))K.add(wkNick(t,p.s));
+  else if(f&&/_college$/.test(f))K.add("school:"+v);
+  else for(const n of WK_NICKS){const i=n.indexOf(":"),sp=n.slice(0,i),nm=n.slice(i+1);
+    if((p.s===sp||p.s==="athletes"||p.s==="mixed")&&new RegExp("\\b"+nm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b").test(q))K.add(n)}
+  if(!teamQ&&!/_pair$/.test(f)&&!/_college$/.test(f)){
+    const nickWords=new Set([...WK_NICKS].map(n=>n.slice(n.indexOf(":")+1).split(" ")[0]));
+    for(const st of WK_STATES){const re=new RegExp("\\b"+st+"\\b(?! State| A&M| Tech)","g");let m;
+      while((m=re.exec(q))){const nx=(q.slice(m.index+st.length).match(/^\s+([A-Z][\w.]*)/)||[])[1];
+        if(nx&&nickWords.has(nx))continue;
+        if(/University of\s*$/.test(q.slice(Math.max(0,m.index-15),m.index)))K.add("school:"+st);else K.add("state:"+st)}}
+    if(f==="city")K.add("state:"+(WK_CITY[v]||v));
+    for(const [c,st] of Object.entries(WK_CITY))if(c!=="New York"&&new RegExp("\\b"+c+"\\b").test(q))K.add("state:"+st);
+  }
+  if(WK_NY.test(q)||(p.s==="football"&&/\b(Giants|Jets)\b/.test(q))||(p.s==="hockey"&&/\bRangers\b/.test(q)))K.add("NY");
+  return WK_MEMO[p.id]=[...K]}
+// published NFL/NBA days as main-game day numbers: {mainDay: [keys]}
+function wkSportDays(skip){const o={};if(typeof LINEUP==="undefined"||!LINEUP||!LINEUP.sports)return o;
+  for(const [sp,x] of Object.entries(LINEUP.sports)){if(sp===skip||!x||!x.days)continue;
+    for(const [k,ids] of Object.entries(x.days)){const md=SPORT_OFF+(+k);(o[md]=o[md]||[]).push(...ids.flatMap(id=>subjOf({id})))}}
+  return o}
 function slateFor(day,coll){   // coll: optional array that gets every day's slate 0..day (sport games use it)
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
   // and a template family (e.g. "played for the {team}") rests a few days between uses.
@@ -1294,6 +1399,10 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
   const lastId={}, lastGrp={}, uses={}; let out=null;
   const famN={}, famV={}; for(const p of every) if(p.kind==="cat"){famN[p.fam]=(famN[p.fam]||0)+1; if(p.vr) famV[p.fam]=1}
   const lastVr={}, byId={}; for(const p of every) byId[p.id]=p; let prevRare=new Set();
+  const lastSubj={}, spDays=wkSportDays();   // one-week rule (Sarah, Dec 16)
+  const wkBad=(p,d,s)=>{const blk=WEEK_BLOCK[d]||[];for(const k of subjOf(p)){if(blk.includes(k))return true;if(k==="NY")continue;
+    if(lastSubj[k]!=null&&d-lastSubj[k]<WEEK)return true;if(s.some(x=>subjOf(x).includes(k)))return true;
+    for(let j=d-WEEK+1;j<d;j++)if((spDays[j]||[]).includes(k))return true}return false};
   for(let d=0;d<=day;d++){
     const mix=d>=MIX_FROM;
     const all=every.filter(p=>p.d<=d&&!draftCut(p,d)&&!pairCut(p,d)&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
@@ -1322,6 +1431,8 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(roster(p)&&lv<3&&s.filter(roster).length>=(mix?1:2)) return false;   // at most two "played for / drafted by" prompts a game
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
+      if(d>=WEEK_FROM&&wkBad(p,d,s)) return false;            // no team / state / school twice in 7 days (all three games)
+      if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;   // at most one deep cut a game (Sarah, Dec 16)
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
     if(d>=NAR_FROM){   // a fun NBA/NFL question leads the picks, if one is still unplayed (never a repeat for it)
@@ -1344,18 +1455,22 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       const lastN=d>=NAR_FROM&&ord.length?nar(ord[ord.length-1]):null;
       for(let i=0;i<rest.length;i++){if(rest[i].s===last||(lastN&&nar(rest[i])===lastN))continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
-    out=ord; if(coll)coll[d]=editSlate(ord,d,every);
+    out=ord; {const ed=editSlate(ord,d,every); if(coll)coll[d]=ed; for(const p of ed)for(const k of subjOf(p))if(k!=="NY")lastSubj[k]=d}
   }
   return editSlate(out,day,every);
 }
 // Hand edits to single days (Sarah, Dec 8). The rotation still books the original picks, so no other day moves.
 // swap: {played id: id shown instead}; pin: [ids that must be in the day]; order: the day's ids in play order (after swaps).
+// Sarah, Dec 13 rule, applied from day 13 (Dec 17): no single-year questions at all (MLB/NHL seasons, NFL/NBA draft classes). Sarah, Dec 15: no first-round draft questions.
 // Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
 // Sarah, Dec 13: no single-season "played in <year>" prompts; decades only ("2000s (2000-2009)"). Days 11-20 swap theirs by hand below
-const draftCut=(p,d)=>(d>=21&&p.kind==="fam"&&p.fam==="mlbyr_season")||d>=21&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
+const draftCut=(p,d)=>(d>=WEEK_FROM&&p.kind==="fam"&&/^(mlbyr_season|nhl_season|nfl_class|nba_class|nfl_r1pos)$/.test(p.fam))||d>=WEEK_FROM&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 // Sarah, Dec 10: no more "played for both" pairs, and NBA and WNBA are separate (their own NBA-only / WNBA-only prompts) from day 21
 const COMBO=new Set(["h_p40","h_p50","h_p35","h_td","h_r20","h_a15","h_t8","h_b7","h_pr2020","h_s6","h_p30r15","h_a12","h_t7","h_15yr","l_hoops"]);
-const pairCut=(p,d)=>d>=21&&(p.kind==="fam"?/_pair$/.test(p.fam)||p.fam==="hoops_college":COMBO.has(p.id));
+// Sarah, Dec 16: always sourced lists. Prompts whose answers are still hand-written (build/sources.json "hand: ...") stop
+// rotating from day 17 (Dec 21). Take an id out of this set once its list is rebuilt from a real source.
+const HAND=new Set(["teams","mascot","leagues","sports","brands","nhl","fight","coach","suits","animal","cricket","rugby","cycling","trophy","horse","motor","movies","booth","moment","action","cue","worldclubs"]), HAND_FROM=17;
+const pairCut=(p,d)=>(d>=HAND_FROM&&p.kind==="cat"&&HAND.has(p.id))||d>=WEEK_FROM&&(p.kind==="fam"?/_pair$/.test(p.fam)||p.fam==="hoops_college":COMBO.has(p.id));
 const SLATE_EDIT={
   3:{order:["mlb_decade:2020s","venue","h_r20","nfl_college:Penn State","nba_drdec:2010s","nfl_posdec:tight end who debuted in the 2010s","nba_team:New York Knicks"]},   // as played (the wider "played" lists changed the easiest-first weights)
   5:{order:["vgames","nba_alltime:Thunder (or SuperSonics)","mlbyr_season:2010","nba_drdec:1990s","n_late","wc_tour:2023 women's World Cup","nfl_posdec:linebacker who debuted in the 1980s"]},
@@ -1366,14 +1481,10 @@ const SLATE_EDIT={
   10:{swap:{"wnba_alltime:Los Angeles Sparks":"city_la","oly_sport:gymnastics":"r_stad50","mlbyr_season:2002":"hn_blue5"}},   // Sarah, Dec 13: stadiums down to 50,000+, a fun blue-bloods question instead of one exact MLB year   // Sarah, Dec 11: gymnastics moves to Dec 23 (no Olympics two days running)
   11:{swap:{"nfl_college:Florida":"fl_alum4","mlbyr_season:2021":"nfl_alltime:San Francisco 49ers","nfl_posdec:safety who debuted in the 2000s":"n_saf","h_b7":"hn_b7","h_t7":"hn_t7","wc_3":"h_euro"},order:["h_euro","hn_b7","fl_alum4","hn_t7","nfl_alltime:San Francisco 49ers","n_saf","nhl_alltime:Chicago Blackhawks"]},   // Sarah, Dec 14: Florida alum in any of the 4 leagues, 49ers instead of catchers, safeties 6th, Blackhawks last
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","rivalry":"tennis","nfl_r1pos:linebacker":"nfl_ca","wc_tour:2018 men's World Cup":"oly_winter"},order:["nba_alltime:Knicks","nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","nfl_ca","nba_tpos_g:Los Angeles Lakers (1948-49 to now)","tennis","b_hr30","oly_winter"]},   // Sarah, Dec 15: no rivalry/derby, no first round, no No. 1 ranking (Krillion did it); California schools; Winter Olympics instead of a 2nd World Cup day in a row; open with NBA/NFL   // Sarah, Dec 10: no "both" pairs
-  13:{swap:{"h_pr2020":"hn_pr2020","wc_team:France":"n_color"}},   // Dec 11: World Cup questions spread out (no two days running)
-  14:{swap:{"mlbyr_season:2004":"b_c1500k","nfl_class:2010":"nfl_div:NFC East"}},
-  15:{swap:{"mlbyr_season:2003":"mlb_roy","wc_ko":"b_hof","nba_drdec:2000s":"nba_conf:NBA Western Conference","nfl_class:2020":"nfl_side_d:Green Bay Packers (1921 onwards, franchise history counts)"}},
-  16:{swap:{"oly_sport:athletics":"f1_pod","nfl_class:2002":"n_cfp26"}},   // Sarah, Dec 13: a College Football Playoff question on the first-round weekend (Dec 20)   // Dec 11: athletics repeated Dec 10's track and field, and Dec 19 is Olympic too
-  17:{swap:{"h_15yr":"hn_15yr","nfl_college:Alabama":"nfl_college:Tennessee","epl_alltime:Liverpool":"mlb_hr"}},
-  18:{swap:{"epl_team:Arsenal":"s_clubs4"}},   // Dec 11: no soccer-team prompts on back-to-back days (Liverpool Dec 21, Spain Dec 23)
-  19:{swap:{"h_t8":"hn_t8","brands":"oly_sport:gymnastics"}},
-  20:{swap:{"h_p35":"hn_p35","h_p30r15":"hn_p30r15"}},
+  13:{swap:{"h_fr7":"h_fr5","nba_decade:2000s":"h_ppg15r","nhl":"k_hof"},order:["h_fr5","mlb","wc_tour:2010 men's World Cup","nfl_draftteam:Steelers","h_ppg15r","f_rush150","k_hof"]},   // Sarah, Dec 16: 5+ franchises (7 felt hard), a 15-ppg career average, Hockey Hall of Fame instead of the hand-made "NHL star" list
+  14:{swap:{"n_h80":"n_h78","b_sb50":"b_csb50"},order:["n_h78","s_a200","nba","oly_games:Rio de Janeiro 2016 Summer Games","nba_team:Phoenix Suns","nfl_posdec:defensive tackle who debuted in the 1990s","b_csb50"]},   // Sarah, Dec 16: 6-foot-6, 50 career steals
+  15:{swap:{"n_w340":"hn_w250"},order:["hn_w250","nhl_all","b_avg300","nfl_college:LSU","nba_decade:1990s","s_brace","nba_alltime:Mavericks"]},   // Sarah, Dec 16: open with an NBA question (Dec 18 opens with NFL)
+  16:{pin:["n_cfp26"]},   // Sarah, Dec 13: a College Football Playoff question on the first-round weekend (Dec 20). Days 13-20 hand swaps dropped Dec 16: the one-week rule reshuffles them and the day-21 rules now start at 13
   99:{pin:["c_mmwin"]},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
   104:{pin:["c_mm_no16"]},   // March Madness first round (Thu Mar 18, 2027)
   112:{pin:["c_mm_s16"]},    // Sweet 16 weekend (Fri Mar 26)
@@ -1417,6 +1528,14 @@ function sportSlateFor(sp,k,pinned){
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
   const every=allPrompts().filter(S.ok).sort((a,b)=>a.id<b.id?-1:1), byId={}; for(const p of every)byId[p.id]=p;
   const uses={}, lastId={}, lastFam={}; let out=[];
+  const lastSubj={}, other=wkSportDays(sp), mainK=j=>(mainS[j]||[]).flatMap(subjOf);   // one-week rule (Sarah, Dec 16)
+  const allBy={}; for(const p of allPrompts())allBy[p.id]=p;
+  const mainF=j=>(mainS[j]||[]).map(x=>(x.fam?x:allBy[x.id]||{})).filter(x=>x.kind==="cat").map(qKind);   // Sarah, Dec 16: never the same kind of question as the main game that week (15 ppg vs 10 ppg)
+  const wkBad=(p,d,m,s)=>{const blk=WEEK_BLOCK[m]||[];for(const k of subjOf(p)){if(blk.includes(k))return true;if(k==="NY")continue;
+    if(lastSubj[k]!=null&&d-lastSubj[k]<WEEK)return true;if(s.some(x=>subjOf(x).includes(k)))return true;
+    for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainK(j).includes(k))return true;                 // the main game wins, either side
+    for(let j=m-WEEK+1;j<(sp==="nba"?m+1:m);j++)if((other[j]||[]).includes(k))return true}  // the other sport game's published days
+    return false};
   for(let d=0;d<=k;d++){
     const m=SPORT_OFF+d, near=new Set(); for(let j=Math.max(0,m-SPORT_GAP);j<=m+SPORT_GAP;j++)for(const p of (mainS[j]||[]))near.add(p.id);
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
@@ -1428,6 +1547,10 @@ function sportSlateFor(sp,k,pinned){
       s=[]; const fams=new Set(), teams=new Set();
       const fits=(p,lv)=>{
         if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
+        if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
+        if(m>=WEEK_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;   // at most one deep cut a game
+        if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
+        if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
         if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?SPORT_TEAMS:SPORT_TEAMS+1)) return false;
@@ -1441,7 +1564,7 @@ function sportSlateFor(sp,k,pinned){
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
     }
-    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;uses[p.id]=(uses[p.id]||0)+1}
+    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
     out=s;
   }
   return out}
@@ -1503,7 +1626,18 @@ function buildWorld(){
   setAlt(curAlt,true); if(window._tl!=null) tierLines(window._tl); fitStadium();
 }
 // On the home screen, sink the stadium below the menu text so they never overlap; it rises back when play starts.
-function fitStadium(){const st=$("stadium");if(!st)return;let lift=0;
+// Computers: the home menu sits centered between the top bar and the footer at --home-scale; phones at full size.
+// If it doesn't fit, scale the whole menu down evenly instead of letting it run under the footer.
+function fitLobby(){const lb=$("lobby");if(!lb)return;for(const c of lb.children)if(c.id!=="lobbyFoot")c.style.zoom="";
+  if(!document.body.classList.contains("in-lobby"))return;
+  const S=window.innerWidth<=720?1:(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--home-scale"))||1);
+  const set=z=>{for(const c of lb.children)if(c.id!=="lobbyFoot")c.style.zoom=z.toFixed(3)};if(S!==1)set(S);
+  const C=$("howBtn").getBoundingClientRect().bottom-lb.firstElementChild.getBoundingClientRect().top;
+  const avail=$("lobbyFoot").getBoundingClientRect().top-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
+  if(C>avail)set(Math.max(window.innerWidth<=720?.8:.56,S*avail/C))}
+// Ezoic sets --ez-anchor-bottom-h when its bottom anchor ad shows or closes: re-fit the home menu then (same as staging).
+{let lastWB=null;setInterval(()=>{const w=$("world");if(!w)return;const v=getComputedStyle(w).bottom;if(v!==lastWB){lastWB=v;fitStadium()}},500)}
+function fitStadium(){fitLobby();const st=$("stadium");if(!st)return;let lift=0;
   if(document.body.classList.contains("in-lobby")){
     const top=window.innerHeight-parseFloat(st.style.bottom)-st.offsetHeight+Y(curAlt);
     lift=Math.max(0,Math.ceil($("howBtn").getBoundingClientRect().bottom+$("lobby").scrollTop+16-top))}
@@ -1580,6 +1714,7 @@ async function startGame(mode,num,sp){
   G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber():gameNumber(),sp:mode==="archive"&&SPORT[sp]?sp:""};
   curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?archName(G)+"ARCHIVE #"+G.num:isSport(mode)?SPORT[mode].name+" #"+G.num:"UNLIMITED";
   {const sh=isSport(mode)?sponsorHTML(mode):"";$("qSpons").innerHTML=sh;$("qSpons").hidden=!sh}
+  if(isSport(mode)){$("card").hidden=true;$("bar").hidden=true;await countdown(GO_WORD[mode]||"PLAY BALL")}
   startRound();
 }
 const archName=g=>g&&g.sp&&SPORT[g.sp]?SPORT[g.sp].name+" ":"";   // "NFL " in NFL archive labels
@@ -1932,7 +2067,23 @@ $("playDaily").onclick=()=>{const s=store.get(DAILY_KEY);if(s&&s.date===etDate()
 $("lobbyBtn").onclick=initLobby; 
 // PLAY NFL / PLAY NBA: today's sport game, or its results if already played today
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
-    renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else startGame(sp)}
+    renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else kickoff(sp)}
+// The kickoff card: "🏈 NFL #4", the rules, your streak and the sponsor, then KICK OFF (NFL) / TIP OFF (NBA).
+const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF"};
+function kickoff(sp){const d=$("kickPop"),S=SPORT[sp];
+  $("kickEmo").textContent=S.emo;$("kickH").textContent=S.name+" #"+sportNumber();
+  const st=sportStreak(sp);$("kickStreak").textContent=st?"🔥 "+S.name+" STREAK "+st:"";
+  const sh=sponsorHTML(sp);$("kickSpons").innerHTML=sh;$("kickSpons").hidden=!sh;
+  $("kickGo").textContent="▲ "+(GO_WORD[sp]||"PLAY BALL")+" ▲";
+  $("kickGo").onclick=()=>{ARCH.fl(sp+"_kick");d.close();startGame(sp)};
+  try{d.showModal()}catch(e){startGame(sp)}}
+$("kickX").onclick=()=>$("kickPop").close();
+$("kickPop").addEventListener("click",e=>{if(e.target===$("kickPop"))$("kickPop").close()});
+// 3-2-1, then KICK OFF! / TIP OFF!, before the first prompt and its clock
+function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0;const steps=["3","2","1",word+"!"];
+  const tick=()=>{if(i>=steps.length){c.hidden=true;c.className="countdown";res();return}
+    c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
+    try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
 for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
   $("m"+SPORT[sp].name).hidden=!sportLive();
   $("m"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
@@ -2225,7 +2376,13 @@ if(window.visualViewport){const vv=visualViewport;let fullH={};const kb=()=>{
   const on=typing&&vv.scale<1.01&&vv.height<(fullH[w]||screen.height*.8)-120;
   const r=document.documentElement.style;
   r.setProperty("--vvt",Math.round(vv.offsetTop)+"px");r.setProperty("--vvh",Math.round(vv.height)+"px");
-  r.setProperty("--barh",$("bar").offsetHeight+"px");document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340)};
+  r.setProperty("--barh",$("bar").offsetHeight+"px");
+  // Sarah, Dec 16: the question used to jump down to the answer box. Now it glides there (and back up).
+  const card=$("card"),was=document.body.classList.contains("kb"),move=was!==on&&!card.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches,y0=move?card.getBoundingClientRect().top:0;
+  document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340);
+  if(move){const dy=y0-card.getBoundingClientRect().top;if(Math.abs(dy)>4){card.classList.remove("rise");card.style.transition="none";card.style.transform=`translate(-50%,${dy}px)`;
+    void card.offsetWidth;card.style.transition="transform .42s cubic-bezier(.22,.8,.24,1)";card.style.transform="translateX(-50%)";
+    clearTimeout(card._glide);card._glide=setTimeout(()=>{card.style.transition="";card.style.transform=""},460)}}};
   vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);
   $("answer").addEventListener("focus",()=>setTimeout(kb,60));$("answer").addEventListener("blur",()=>setTimeout(kb,60));kb()}
 
@@ -2373,3 +2530,10 @@ loadIndex().then(()=>{$("loadNote").textContent="";
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})
   .catch(()=>{$("loadNote").textContent="Couldn't load the prompt book. Refresh to try again."});
 </script>
+<!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
+<script>
+  ezstandalone.cmd.push(function () {
+    ezstandalone.showAds();
+  });
+</script>
+<!-- /Ezoic showAds -->

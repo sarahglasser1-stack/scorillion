@@ -286,6 +286,60 @@ for c in CATS:
         for t_ in json.load(open(D + 'ls_wiki.json')):
             n = re.sub(r'\s*\(.*\)$', '', t_)
             if byn[key(n)] == 1 or n in ('Mike Morris', 'Ryan Benjamin'): c.add(n, LS_TIER.get(n, 4))
+# Transfers nflverse misses (it often keeps only the last school: Feleipe Franks = Arkansas, never Florida; Sarah, Dec 15).
+# Wikipedia "<Team> football players" categories (build/wiki_college_players.py fb -> data/college_wiki_fb.json) add the
+# player at every school he played for (appended to his college_name). Each category is matched to nflverse's school name by majority vote of its
+# unique-name players. A title is added to another school only when it is one nflverse player (no namesake), has no
+# suffix/disambiguator that contradicts him, and the same Wikipedia article is also in a category of a school nflverse
+# already lists for him (no school in nflverse = skipped). That cross-check keeps namesakes out (John Brantley the Gators QB
+# is not the 1989 Georgia linebacker).
+CFB_TRANSFERS = collections.defaultdict(set)
+if os.path.exists(D + 'college_wiki_fb.json'):
+    _byk = collections.defaultdict(list)
+    for r in nfl: _byk[key(r['display_name'])].append(r)
+    POSW = {'QB': 'quarterback', 'RB': 'running back', 'FB': 'fullback', 'WR': 'wide receiver', 'TE': 'tight end', 'OL': 'lineman', 'T': 'tackle',
+            'DL': 'lineman', 'LB': 'linebacker', 'DB': 'back', 'CB': 'cornerback', 'S': 'safety', 'SAF': 'safety', 'K': 'kicker', 'P': 'punter',
+            'DE': 'defensive end', 'DT': 'defensive tackle', 'OT': 'tackle', 'G': 'guard', 'OG': 'guard', 'C': 'center', 'LS': 'long snapper', 'SPEC': 'kicker'}
+    def _cols(r): return {c.strip() for c in r['college_name'].split(';') if c.strip() and c.strip() != 'NA'}
+    def _match(t):
+        m = re.match(r'^(.*?)(?:\s*\(([^)]*)\))?$', t); base, dis = m.group(1), (m.group(2) or '')
+        rs = _byk.get(key(base), [])
+        if len(rs) != 1: return None
+        r = rs[0]
+        suf = re.search(r'\b(II|III|IV|V)$', base)
+        if suf and not r['display_name'].endswith(suf.group(1)): return None
+        if dis:
+            d_ = dis.lower(); yr = re.search(r'born (\d{4})', d_)
+            if yr and r['birth_date'][:4] != yr.group(1): return None
+            if re.search(r'coach|executive|official|politician|baseball|basketball|actor|wrestler', d_): return None
+            rest = re.sub(r',?\s*born \d{4}', '', d_).strip(' ,')
+            pw = {POSW.get(r['position'], '?'), POSW.get(r['position_group'], '?')}
+            if rest and rest not in ('american football', 'gridiron football', 'football', 'american football player') and not any(w in rest for w in pw):
+                return None
+        return r
+    _cw = json.load(open(D + 'college_wiki_fb.json', encoding='utf-8'))
+    _hits, _school = {}, {}
+    for cat_, titles in _cw.items():
+        hs = [(t_, _match(t_)) for t_ in titles]; hs = [(t_, r) for t_, r in hs if r]
+        votes = collections.Counter(c for _, r in hs for c in _cols(r))
+        if not votes: continue
+        sc, nv = votes.most_common(1)[0]
+        if nv >= 3 and nv >= 0.5 * len(hs): _school[cat_] = sc; _hits[cat_] = hs
+    _title_schools = collections.defaultdict(set)
+    for cat_, hs in _hits.items():
+        for t_, _ in hs: _title_schools[t_].add(_school[cat_])
+    _add = []
+    for cat_, hs in _hits.items():
+        sc = _school[cat_]
+        for t_, r in hs:
+            have = _cols(r)
+            if sc in have: continue
+            if not have or not (have & _title_schools[t_]): continue   # no school to cross-check (Tyler Moore, 2026 TE, is not the
+            # Florida/Nebraska lineman), or the cross-check failed: likely a namesake
+            CFB_TRANSFERS[sc].add(r['display_name']); _add.append((r, sc))
+    for r, sc in _add:   # every later use of college_name (nfl_college, conferences, D3, more.py) sees the transfer school
+        if sc not in _cols(r): r['college_name'] = (r['college_name'] + '; ' + sc) if _cols(r) else sc
+    print('  cfb transfers from Wikipedia:', sum(len(v) for v in CFB_TRANSFERS.values()), 'adds over', len(CFB_TRANSFERS), 'schools')
 # NFL college template
 fam_rows = collections.defaultdict(set)
 for r in nfl:
@@ -513,7 +567,9 @@ OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Steffi Graf': ['Stephanie Graf'], '
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
-    if r['Medal'] != 'NA': med[r['ID']].add((r['Games'], r['Event'], r['Medal']))
+    # Dec 16 (Clara Hughes miss): each medal keeps its own sport and NOC. ath[i] is the athlete's LAST row, so multi-sport
+    # athletes (Hughes: cycling 1996 then speed skating 2002-2010, last row 2012 cycling) were filed under one sport/season only.
+    if r['Medal'] != 'NA': med[r['ID']].add((r['Games'], r['Event'], r['Medal'], r['Sport'], r['NOC']))
 for r in oly: ath[r['ID']] = r
 def otier(i):
     n = oclean(ath[i]['Name']); k = key(n)
@@ -525,6 +581,8 @@ def oalts(n):
     t = n.split()
     a = []
     if len(t) > 2: a += [t[0] + ' ' + t[-1], t[0] + ' ' + t[1]]
+    if len(t) >= 2 and t[-1].count('-') == 1:   # double surnames both ways: Rothenburger-Luding = Luding-Rothenburger
+        x, y = t[-1].split('-'); a.append(' '.join(t[:-1] + [y + '-' + x]))
     return a
 def ocat(cid, label, q, hint, pred):
     c = Cat(cid, label, q, hint)
@@ -540,10 +598,10 @@ def ocat(cid, label, q, hint, pred):
         e[2:] = [x for x in e[2:] if key(x) not in names or key(x) == key(e[0])]
     return c
 CATS.append(ocat('oly_gold', 'Olympic gold', 'Name an Olympic gold medalist.', 'Summer or Winter, any sport, 1896 to Milano Cortina 2026.', lambda r, ms: any(m[2] == 'Gold' for m in ms)))
-CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: r['Sport'] == 'Athletics'))
-CATS.append(ocat('oly_swim', 'Swimming', 'Name an Olympic medalist in swimming or diving.', 'The pool is deep. So is this list.', lambda r, ms: r['Sport'] in ('Swimming', 'Diving')))
-CATS.append(ocat('oly_gym', 'Gymnastics', 'Name an Olympic gymnastics medalist.', 'Artistic, rhythmic or trampoline.', lambda r, ms: r['Sport'] in ('Gymnastics', 'Rhythmic Gymnastics', 'Trampolining')))
-CATS.append(ocat('oly_winter', 'Winter Olympics', 'Name a Winter Olympics medalist.', 'Skiing, skating, sliding, curling, hockey.', lambda r, ms: r['Season'] == 'Winter'))
+CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: any(m[3] == 'Athletics' for m in ms)))
+CATS.append(ocat('oly_swim', 'Swimming', 'Name an Olympic medalist in swimming or diving.', 'The pool is deep. So is this list.', lambda r, ms: any(m[3] in ('Swimming', 'Diving') for m in ms)))
+CATS.append(ocat('oly_gym', 'Gymnastics', 'Name an Olympic gymnastics medalist.', 'Artistic, rhythmic or trampoline.', lambda r, ms: any(m[3] in ('Gymnastics', 'Rhythmic Gymnastics', 'Trampolining') for m in ms)))
+CATS.append(ocat('oly_winter', 'Winter Olympics', 'Name a Winter Olympics medalist.', 'Skiing, skating, sliding, curling, hockey.', lambda r, ms: any(m[0].endswith('Winter') for m in ms)))
 # recent stars (2020/2022/2024/2026) by hand into those cats
 recent = {'oly_gold': "Leon Marchand;Noah Lyles;Julien Alfred;Mondo Duplantis|Armand Duplantis;Sydney McLaughlin-Levrone|Sydney McLaughlin;Faith Kipyegon;Rebeca Andrade;Sunisa Lee|Suni Lee;Caeleb Dressel;Ariarne Titmus;Summer McIntosh;Pan Zhanle;Kaylia Nemour;Shinji? ;Jakob Ingebrigtsen;Karsten Warholm;Femke Bol;Letsile Tebogo;Arshad Nadeem;Neeraj Chopra;Tamirat Tola;Sifan Hassan;Beatrice Chebet;Yulimar Rojas;Elaine Thompson-Herah;Hidilyn Diaz;Novak Djokovic;Zheng Qinwen;Rayssa? ;Arisa Trew;Keegan Palmer;Yuto Horigome;Ayumu Hirano;Eileen Gu;Chloe Kim;Su Yiming;Nathan Chen;Kamila? ;Johannes Thingnes Boe;Therese Johaug;Kaillie Humphries;Erin Jackson;Ireen Wust;Nils van der Poel;Marco Odermatt;Mikaela? ;Lara Gut-Behrami;Federica Brignone;Breezy Johnson;Gabby Thomas;Cole Hocker;Quincy Hall;Masai Russell;Valarie Allman;Ryan Crouser;Tara Davis-Woodhall;Rai Benjamin;Grant Holloway;Tobi Amusan? ;Torri Huske;Kate Douglass;Regan Smith;Bobby Finke;Gretchen Walsh? ;Jordan Chiles? ;Jade Carey;Hezly Rivera? ;Paul Chelimo? ;Kipchoge dupe",
           'oly_track': "Noah Lyles;Julien Alfred;Mondo Duplantis|Armand Duplantis;Sydney McLaughlin-Levrone|Sydney McLaughlin;Faith Kipyegon;Jakob Ingebrigtsen;Karsten Warholm;Femke Bol;Letsile Tebogo;Arshad Nadeem;Neeraj Chopra;Sifan Hassan;Beatrice Chebet;Yulimar Rojas;Elaine Thompson-Herah;Gabby Thomas;Sha'Carri Richardson;Fred Kerley;Kishane Thompson;Cole Hocker;Quincy Hall;Masai Russell;Valarie Allman;Ryan Crouser;Tara Davis-Woodhall;Rai Benjamin;Grant Holloway;Athing Mu;Marileidy Paulino;Andre De Grasse;Lamont Marcell Jacobs;Mutaz Essa Barshim;Gianmarco Tamberi;Nafissatou Thiam;Katarina Johnson-Thompson;Damian Warner;Joshua Cheptegei;Peres Jepchirchir;Tamirat Tola",
@@ -706,8 +764,9 @@ CATS.append(osp)
 opeople = {}; bysport = collections.defaultdict(set); bycountry = collections.defaultdict(set)
 for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); opeople[n] = min(opeople.get(n, 9), otier(i))
-    bysport[r['Sport']].add(n); reg = noc.get(r['NOC'], r['Team'])
-    if reg and reg != 'NA': bycountry[reg].add(n)
+    for m in ms:
+        bysport[m[3]].add(n); reg = noc.get(m[4], r['Team'] if m[4] == r['NOC'] else None)
+        if reg and reg != 'NA': bycountry[reg].add(n)
 for r in RECENT:
     t = rtier(r); opeople[r['n']] = min(opeople.get(r['n'], 9), t)
     for cd in r['codes']:
@@ -841,7 +900,9 @@ for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); reg = noc.get(r['NOC'], r['Team'])
     for g in {m[0] for m in ms}:
         bygames[f"{g} ({r['City'] if g == r['Games'] else ''})".replace(' ()', '')].add(n)
-    if reg and reg != 'NA': sc[(r['Sport'], reg)].add(n)
+    for m in ms:
+        reg = noc.get(m[4], r['Team'] if m[4] == r['NOC'] else None)
+        if reg and reg != 'NA': sc[(m[3], reg)].add(n)
 games_city = {}
 for r in oly: games_city[r['Games']] = r['City']
 bygames2 = collections.defaultdict(set)
@@ -880,20 +941,25 @@ if OLY_ALL:
 
 # ---------- big-sport broad prompts (lots of answers, real warm-ups) ----------
 # Olympians across multiple Games
-pg = {}   # fl_key -> dict(n, games:set, medals:int, golds:set(games), sports:set, tier)
+pg = {}   # athlete -> dict(n, games:set, medals:int, golds:set(games), sports:set, tier)
 for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); k = fl_key(n)
     if k in ostar_name: n = ostar_name[k]
-    d = pg.setdefault(k + '|' + r['Sport'], dict(n=n, games=set(), medals=0, golds=set(), t=otier(i)))
+    # Sarah, Dec 16 (standing rule): an athlete counts ALL their medals, every Games and every sport (Clara Hughes:
+    # 2 cycling + 4 speed skating = 6), so one entry per athlete, not per sport
+    # keyed by the athlete's oly.csv ID, so namesakes (Aleksandr Popov the swimmer vs the biathlete) never merge
+    d = pg.setdefault('id:' + i, dict(n=n, games=set(), medals=0, golds=set(), t=otier(i), fk=k, sports={m[3] for m in ms}))
     d['games'] |= {m[0] for m in ms}; d['medals'] += len(ms); d['golds'] |= {m[0] for m in ms if m[2] == 'Gold'}
     d['t'] = min(d['t'], otier(i))
+pg_fk = collections.defaultdict(list)
+for d in pg.values(): pg_fk[d['fk']].append(d)
 for r in RECENT:
     sp = {OCODE.get(c) for c in r['codes']} - {None}
-    hit = None
-    for spn in sp:
-        kk = fl_key(r['n']) + '|' + spn
-        if kk in pg: hit = pg[kk]; break
-    if not hit: hit = pg.setdefault(fl_key(r['n']) + '|' + (sorted(sp)[0] if sp else '?'), dict(n=r['n'], games=set(), medals=0, golds=set(), t=rtier(r)))
+    # 2018-2026 medals join the same athlete's earlier medals: same name + same sport first, else the only medalist with that name
+    same = pg_fk.get(fl_key(r['n']), [])
+    hits = [d for d in same if d['sports'] & sp] or (same if len(same) == 1 else [])
+    if len(hits) > 1: hits = [max(hits, key=lambda d: max(g[:4] for g in d['games']))]   # namesakes in one sport: the most recent one (Aldo Montano 2004-2020, not his grandfather)
+    hit = hits[0] if len(hits) == 1 else pg.setdefault('r:' + fl_key(r['n']) + '|' + ','.join(sorted(sp)), dict(n=r['n'], games=set(), medals=0, golds=set(), t=rtier(r)))
     hit['games'].add(r['games']); hit['medals'] += len(r['m'])
     if 'G' in r['m']: hit['golds'].add(r['games'])
     hit['t'] = min(hit['t'], rtier(r))
@@ -905,7 +971,7 @@ def multi_cat(cid, label, q, hint, ok, tf):
     for n in OWARM:
         if key(n) in c.e: c.e[key(n)][1] = 0
     return c
-CATS.append(multi_cat('oly_multi', 'Olympic longevity', 'Name an athlete who won medals at two or more different Olympic Games.', 'Summer or Winter. Same sport, different Games.',
+CATS.append(multi_cat('oly_multi', 'Olympic longevity', 'Name an athlete who won medals at two or more different Olympic Games.', 'Summer or Winter. Any sport, different Games.',
     lambda d: len(d['games']) >= 2, lambda d: 1 if len(d['games']) >= 4 else 2 if len(d['games']) == 3 else 3 if d['medals'] >= 3 else 4))
 CATS.append(multi_cat('oly_3med', 'Olympic medal haul', 'Name an athlete with three or more career Olympic medals.', 'Any color, any sport, any Games.',
     lambda d: d['medals'] >= 3, lambda d: 1 if d['medals'] >= 8 else 2 if d['medals'] >= 5 else 3 if d['medals'] >= 4 else 4))
@@ -1582,7 +1648,7 @@ QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84
  'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
  'mlb_ws':'Name a player who has won a World Series (1903 onwards).','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
  'nfl_decade':'Name an NFL player who played in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
- 'nba_all':'Name anyone who has ever played in the NBA.','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
+ 'nba_all':'Name anyone who has ever played in the NBA (no preseason).','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
 for c in outc: c['q'] = QFIX.get(c['id'], c['q'])
 for f in outf: f['q'] = QFIX.get(f['fam'], f['q'])
 import os

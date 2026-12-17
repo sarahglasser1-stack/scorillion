@@ -76,7 +76,7 @@ def add(g):
                 if lg_ == 'nba' and a.isdigit() and b.isdigit():
                     for y in range(int(a), int(b) + 1):
                         if str(y)[:3] + '0s' in dec: dec[str(y)[:3] + '0s'].add(n)
-        FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who played in the {v}.', hint='Any season that started in that decade.',
+        FAMS.append(dict(fam='nba_decade', label='NBA by decade', q='Name an NBA player who played in the {v} (no preseason).', hint='Any season that started in that decade.',
                          people=g['hpeople'] | {n: htier(n) for s in dec.values() for n in s}, variants=dec, known=5))
 
     # ---------- NHL (NHL.com) ----------
@@ -159,6 +159,8 @@ def add(g):
         for k, c in car.items():
             if c[stat] >= n: out.setdefault(nm[k], tier[k])
         return list(out.items())
+    cat('b_csb50', 'Career milestones', 'Name an MLB player with 50 career stolen bases (all time).', 'Regular season, any era.', career('SB', 50),
+        warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Ichiro Suzuki', 'Shohei Ohtani', 'Derek Jeter'])   # Sarah, Dec 16: career, not a single season
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),
         warm=['Pete Rose', 'Ty Cobb', 'Derek Jeter', 'Hank Aaron', 'Ichiro Suzuki', 'Albert Pujols', 'Miguel Cabrera'])
     cat('b_c300hr', 'Career milestones', 'Name an MLB player with 250 career home runs.', 'Regular season, any era.', career('HR', 250), fam='mlb_hr',
@@ -318,6 +320,9 @@ def add(g):
         nfr = collections.Counter()
         for team, names in NB['fp'].items():
             for x in {x for x in names.split(';') if x}: nfr[x] += 1
+        # Sarah, Dec 16: easier step (5+), same franchise counting
+        cat('h_fr5', 'Journeymen', 'Name an NBA player who played for 5 or more franchises (all time).', 'Relocated franchises count once (Sonics and Thunder are one).',
+            [(n, htier(n)) for n, c in nfr.items() if c >= 5], warm=['Vince Carter', 'Dwight Howard', 'Chris Paul', 'Carmelo Anthony', 'Jeremy Lin', 'Kevin Durant'])
         cat('h_fr7', 'Journeymen', 'Name an NBA player who played for 7 or more franchises.', 'Relocated franchises count once (Sonics and Thunder are one).',
             [(n, htier(n)) for n, c in nfr.items() if c >= 7], warm=['Chucky Brown', 'Ish Smith', 'Joe Smith', 'Tony Massenburg', 'Jim Jackson', 'Kevin Ollie'])
         cat('h_p35', 'Big nights', 'Name an NBA or WNBA player who scored 35 in a game.', hh, feat('p35'), fam='h_p40',
@@ -335,6 +340,8 @@ def add(g):
     nh = 'Listed height and weight, anyone since 1974.'
     cat('n_w340', 'Big boys', 'Name an NFL player listed at 340 pounds or more.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if wt(r) >= 340],
         warm=['Vita Vea', 'Dexter Lawrence', 'Jordan Mailata', 'Trent Brown', 'Albert Haynesworth', 'Haloti Ngata', 'Jonathan Ogden', 'Ted Washington', 'Tony Siragusa', 'Mekhi Becton', 'Gilbert Brown', 'Orlando Brown'])
+    cat('n_h78', 'Giants', 'Name an NFL player listed at 6-foot-6 or taller (1974 onwards).', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if ht(r) >= 78],
+        warm=['Calais Campbell', 'Rob Gronkowski', 'Josh Allen', 'Justin Herbert', 'J.J. Watt', 'Trent Brown', 'Jonathan Ogden', 'Joe Flacco'])   # Sarah, Dec 16: 6-6 instead of 6-8
     cat('n_h80', 'Giants', 'Name an NFL player listed at 6-foot-8 or taller.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if ht(r) >= 80],
         warm=['Calais Campbell', 'Jordan Mailata', 'Jonathan Ogden', 'Too Tall Jones', 'Harold Carmichael', 'Nate Solder', 'Alejandro Villanueva', 'Joe Alt', 'Trent Brown', 'Bryant McKinnie', 'Sebastian Vollmer'])
     cat('n_short', 'Small but mighty', 'Name an NFL player listed at 5-foot-8 or shorter.', nh, [(r['display_name'], nfl_tier(r)) for r in nfl if 0 < ht(r) <= 68],
@@ -612,6 +619,14 @@ def add(g):
         warm=['Joe Torre', 'Tony La Russa', 'Bobby Cox', 'Dave Roberts', 'Terry Francona', 'Aaron Boone', 'Casey Stengel', 'Connie Mack'])
     # NBA career scoring ladder (same NBA.com averages as h_ppg15)
     if NB:
+        # Sarah, Dec 16: a real 15 ppg (h_ppg15 was lowered to 12)
+        cat('h_ppg15r', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career (all time).', 'Career regular-season scoring average, per NBA.com (ESPN for current players).',
+            [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 15], fam='h_ppg15', warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Allen Iverson'])
+        # Sarah, Dec 16: current NBA players at 250+ lbs (ESPN rosters, build/espn_nba_weights.py)
+        if os.path.exists(D + 'nba_weights_espn.json'):
+            wts = json.load(open(D + 'nba_weights_espn.json'))
+            cat('hn_w250', 'Big men', 'Name a current NBA player listed at 250 pounds or more (2026-27 rosters).', 'Listed weight on current NBA rosters (ESPN).',
+                [(n, htier(n)) for n, w in wts.items() if w >= 250], warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Bam Adebayo'])
         for cid, x, warm in [('h_ppg10', 10, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan']),
                              ('h_ppg20', 20, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Allen Iverson', 'Luka Doncic'])]:
             cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
@@ -1869,7 +1884,10 @@ def add(g):
                 for t_ in titles:
                     n_ = re.sub(r'\s*\([^)]*\)$', '', t_)
                     posk[key(n_)].add(p_); posk[fl_key(n_)].add(p_)
-            def pos_of(n_): return posk.get(key(n_)) or posk.get(fl_key(n_)) or set()
+            # each player's own article (infobox + its position categories), keyed by the NBA.com name: catches name forms the
+            # category titles miss (Marcelo/Marcelinho Huertas, Anfernee/Penny Hardaway) and players with no category (Sarah, Dec 16)
+            POSI = json.load(open(D + 'hoops_pos_infobox.json', encoding='utf-8')) if os.path.exists(D + 'hoops_pos_infobox.json') else {}
+            def pos_of(n_): return (posk.get(key(n_)) or posk.get(fl_key(n_)) or set()) | set(POSI.get(n_, {}).get('p', ''))
             def season0(names):
                 ys = [int(hrows[n_]['frm']) for n_ in names if n_ in hrows and str(hrows[n_]['frm']).isdigit()]
                 return min(ys) if ys else None
@@ -1903,7 +1921,7 @@ def add(g):
             n_ = re.sub(r'\s*\([^)]*\)$', '', t_); glk.add(key(n_)); glk.add(fl2(n_))
         nba_names = sorted({x for names in NB['fp'].values() for x in names.split(';') if x})
         gl = [(n_, htier(n_)) for n_ in nba_names if key(n_) in glk or fl2(n_) in glk]
-        cat('hn_gl', 'Called up', 'Name a G League player who has also played in an NBA game (2001-02 onwards).',
+        cat('hn_gl', 'Called up', 'Name a G League player who has also played in an NBA game (2001-02 onwards, no preseason).',
             'Played for any G League or D-League team, and in at least one NBA game.', gl,
             warm=['Danny Green', 'Fred VanVleet', 'Alex Caruso', 'Duncan Robinson', 'Jordan Clarkson', 'Pascal Siakam', 'Clint Capela'])
         print('  hn_gl', len(gl))
@@ -1927,6 +1945,9 @@ def add(g):
     # (active or traded mid-season) and snap counts 2013 on (took a snap that season), by franchise (build/nfl_franchises.py)
     SBL = json.load(open(D + 'nfl_sb.json', encoding='utf-8')) if os.path.exists(D + 'nfl_sb.json') else None
     FSZ = json.load(open(D + 'nfl_franchise_seasons.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_seasons.json') else None
+    # + injured reserve / PUP at season's end: they got rings too (Sarah, Dec 16: Sebastian Vollmer 2016 PUP, Ty Law 2004 IR)
+    FRS = json.load(open(D + 'nfl_franchise_reserve.json', encoding='utf-8')) if os.path.exists(D + 'nfl_franchise_reserve.json') else {}
+    FRN, FRS = set(FRS.get('namesakes', ())), FRS.get('reserve', {})   # a namesake's reserve season never adds a 2nd ring (Tony Hill, Willie Jones)
     if SBL and FSZ:
         TC = {'Baltimore Colts': 'IND', 'Indianapolis Colts': 'IND', 'Oakland Raiders': 'LV', 'Los Angeles Raiders': 'LV', 'Las Vegas Raiders': 'LV',
               'St. Louis Rams': 'LA', 'Los Angeles Rams': 'LA', 'Washington Redskins': 'WAS', 'Washington Commanders': 'WAS', 'San Diego Chargers': 'LAC',
@@ -1937,26 +1958,30 @@ def add(g):
                 'New York Jets': 'NYJ', 'Philadelphia Eagles': 'PHI', 'Pittsburgh Steelers': 'PIT', 'San Francisco 49ers': 'SF', 'Seattle Seahawks': 'SEA',
                 'Tampa Bay Buccaneers': 'TB'} | TC
         NOWN = {'IND': 'Colts', 'LV': 'Raiders', 'LA': 'Rams', 'WAS': 'Washington Redskins', 'LAC': 'Chargers', 'TEN': 'Titans'}
-        rings, app, byteam = collections.Counter(), set(), collections.defaultdict(set)
+        rings, app, byteam, ronly = collections.Counter(), set(), collections.defaultdict(set), set()
         y1 = max(y for y, w, l in SBL)
         for y, w, l in SBL:
             for tm, won in ((w, 1), (l, 0)):
                 c_ = NFLC.get(tm)
                 ns = set(FSZ.get(c_, {}).get(str(y), ())) if c_ else set()
+                rs = set(FRS.get(c_, {}).get(str(y), ())) - ns if c_ else set()
+                ns |= rs
                 if c_ and not ns: print('  no roster', y, tm)
                 app |= ns
                 if won:
-                    for n_ in ns: rings[n_] += 1
+                    for n_ in ns:
+                        if n_ in rs and n_ in FRN: ronly.add(n_); continue
+                        rings[n_] += 1
                     byteam[NOWN.get(c_, tm.split()[-1] if tm != 'San Francisco 49ers' else '49ers')] |= ns
         pt = lambda n_: g['people'].get(n_, 4)
         span = f'(1966-{y1} seasons)'
-        cat('n_sbwin', 'Super Bowl', f'Name a player who won a Super Bowl {span}.', 'Played for the winning team that season.', [(n_, pt(n_)) for n_ in rings], fam='n_sbwin',
+        cat('n_sbwin', 'Super Bowl', f'Name a player who won a Super Bowl {span}.', 'On the winning team that season. Injured reserve counts.', [(n_, pt(n_)) for n_ in set(rings) | ronly], fam='n_sbwin',
             warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning', 'Jalen Hurts', 'Eli Manning'])
-        cat('n_sbapp', 'Super Bowl', f'Name a player who won an AFC or NFC title {span}.', 'Played for either Super Bowl team that season; pre-1970 AFL and NFL champions count.',
+        cat('n_sbapp', 'Super Bowl', f'Name a player who won an AFC or NFC title {span}.', 'On either Super Bowl team that season (injured reserve counts); pre-1970 AFL and NFL champions count.',
             [(n_, pt(n_)) for n_ in app], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Jerry Rice', 'Joe Montana', 'Peyton Manning'])
-        cat('n_sbring2', 'Super Bowl', f'Name a player who won two or more Super Bowls {span}.', 'Played for the winning team in two or more seasons.',
+        cat('n_sbring2', 'Super Bowl', f'Name a player who won two or more Super Bowls {span}.', 'On the winning team in two or more seasons. Injured reserve counts.',
             [(n_, pt(n_)) for n_, k_ in rings.items() if k_ >= 2], fam='n_sbwin', warm=['Tom Brady', 'Patrick Mahomes', 'Travis Kelce', 'Joe Montana', 'Jerry Rice'])
-        FAMS.append(dict(fam='nfl_sbteam', label='Super Bowl', q='Name a player who won a Super Bowl with the {v}' + f' {span}.', hint='Played for that team in a season it won the Super Bowl.',
+        FAMS.append(dict(fam='nfl_sbteam', label='Super Bowl', q='Name a player who won a Super Bowl with the {v}' + f' {span}.', hint='On that team in a season it won the Super Bowl. Injured reserve counts.',
                          people={n_: pt(n_) for v_ in byteam.values() for n_ in v_}, variants=dict(byteam), min=50, known=0))
 
     # College to pro, one school per prompt (Sarah, Dec 11): NBA.com / WNBA.com college field + Wikipedia school player
@@ -1985,12 +2010,12 @@ def add(g):
                     if hit: s_.add(hit)
                 if len(s_) >= 50: vv[SHORT.get(col, col)] = s_
             FAMS.append(dict(fam=lg + '_college', label=('NBA' if lg == 'nba' else 'WNBA') + ' by college',
-                             q=f'Name {word} player who played college ball at {{v}} ({span}).', hint='Played college ball there, even for a year or after a transfer.',
+                             q=f'Name {word} player who played college ball at {{v}} ({span}' + (', no preseason' if lg == 'nba' else '') + ').', hint='Played college ball there, even for a year or after a transfer.',
                              people={n_: htier(n_) for v_ in vv.values() for n_ in v_}, variants=vv, min=50, known=0))
             if lg == 'nba':   # Dec 13 (Sarah): one prompt for the five blue bloods together, same lists (was hand-made, PR 220)
                 b5 = set().union(*[vv.get(s5, set()) for s5 in ('Duke', 'North Carolina', 'Kentucky', 'Kansas', 'UCLA')])
-                c5 = cat('hn_blue5', 'Blue bloods', 'Name an NBA player who played college ball at Duke, North Carolina, Kentucky, Kansas or UCLA (1946-47 to now).',
-                         'Any of the five blue bloods. One game in the NBA counts.', [(n_, htier(n_)) for n_ in sorted(b5)], fam='hn_blue5')
+                c5 = cat('hn_blue5', 'Blue bloods', 'Name an NBA player who played college ball at Duke, North Carolina, Kentucky, Kansas or UCLA (1946-47 to now, no preseason).',
+                         'Any of the five blue bloods. One regular-season or playoff NBA game counts.', [(n_, htier(n_)) for n_ in sorted(b5)], fam='hn_blue5')
                 c5.min, c5.known = 100, 3
 
     # MLB by college (Sarah, Dec 11): Lahman CollegePlaying (through 2014) + Wikipedia school baseball player categories
@@ -2293,7 +2318,7 @@ def add(g):
               'Big East': ['Patrick Ewing', 'Allen Iverson', 'Ray Allen', 'Kemba Walker', 'Jalen Brunson', 'Dwyane Wade']}
         if NB:
             for cf, (sid, eg) in CX.items():
-                cat('hn_conf_' + sid, 'Conference call', f'Name an NBA player who played college ball at a current {cf} school (1946-47 to now).',
+                cat('hn_conf_' + sid, 'Conference call', f'Name an NBA player who played college ball at a current {cf} school (1946-47 to now, no preseason).',
                     f'{cf} members for 2026-27 ({eg}...), whatever conference the school was in back then. The college NBA.com lists.',
                     [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and conf_of(r['col']) == cf], fam='hn_conf', warm=HW[cf])
         for cf, (sid, eg) in CX.items():

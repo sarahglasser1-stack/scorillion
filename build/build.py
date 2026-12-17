@@ -1772,6 +1772,42 @@ for g_, d_ in CAREER.items():
         # still playing (last season 2025+): a short career so far says nothing about fame (a rookie star), so no number
         se_ = float('inf') if (y1_ or 0) >= CAREER_ACTIVE else min(ss_, gm_ / SEASON_G[g_](y0_)) if gm_ else ss_
         for k_ in {(g_, key(nm_)), ('any', key(nm_))}: CAREER_KEY[k_] = max(CAREER_KEY.get(k_, 0), se_)
+# 9) data/team_stints.json (build/team_stints.py): how long each player played FOR THE TEAM a question names (Sarah, Dec 15:
+#    Jeremy Lin on a Warriors question, 29 games there, should score rarer than Lin on a Knicks question). From game day
+#    TEAM_FROM (Dec 17) on, team questions rank by time with that team instead of whole-career length, and a short stint
+#    (1 season or less with the team, and under a third of his career) goes 1 tier deeper, a cup of coffee there (under
+#    about a third of a season) 2 tiers deeper. Only for names rated warm-up to glue guy. Never deeper than sleeper, never the 100, and the nightly review still wins.
+TEAM_STINTS = _load('team_stints.json')
+TEAM_W, TEAM_FROM = 1.0, 13
+for old_, new_ in (('Los Angeles Angels of Anaheim', 'Los Angeles Angels'),):   # one franchise saved under two names
+    b_ = TEAM_STINTS.get('baseball', {})
+    if old_ in b_:
+        for nm_, (gm_, ss_) in b_.pop(old_).items():
+            g0_, s0_ = b_.setdefault(new_, {}).get(nm_, [0, 0]); b_[new_][nm_] = [(g0_ or 0) + (gm_ or 0), s0_ + ss_]
+TEAM_FAMS = {'nba_alltime': 'basketball', 'nba_team': 'basketball', 'nba_tpos_c': 'basketball', 'nba_tpos_f': 'basketball', 'nba_tpos_g': 'basketball',
+             'mlb_alltime': 'baseball', 'mlb_team': 'baseball', 'mlb_side_h': 'baseball', 'mlb_side_p': 'baseball',
+             'nhl_alltime': 'hockey', 'nhl_team': 'hockey', 'nfl_alltime': 'football', 'nfl_side_o': 'football', 'nfl_side_d': 'football'}
+CAREER_RAW = {}
+for g_, d_ in CAREER.items():
+    if not isinstance(d_, dict): continue
+    for nm_, (gm_, ss_, y0_, y1_) in d_.items():
+        CAREER_RAW[(g_, key(nm_))] = max(CAREER_RAW.get((g_, key(nm_)), 0), min(ss_, gm_ / SEASON_G[g_](y0_)) if gm_ else ss_)
+def team_stints(pid):
+    """{name key: full seasons with the team} for a team question, or None"""
+    fam, _, v = pid.partition(':')
+    g = TEAM_FAMS.get(fam)
+    if not g or not v: return None
+    lab = norm(re.sub(r'\s*\(.*', '', v)).split()
+    teams = TEAM_STINTS.get(g, {})
+    def words(t): return norm(re.sub(r'\s*\(.*', '', NFLT.get(t, t) if g == 'football' else t)).split()
+    def suffix(a, b): return len(a) <= len(b) and b[len(b) - len(a):] == a      # whole words: "Rays" is not "Grays"
+    hit = [t for t in teams if suffix(lab, words(t)) or suffix(words(t), lab)]
+    if not hit: return None
+    hit = sorted(hit, key=lambda t: -len(teams[t]))      # old namesake franchises (1880s Pittsburgh "Chicago Pirates") are tiny
+    out = {}
+    for nm_, (gm_, ss_) in teams[hit[0]].items():
+        out[key(nm_)] = max(out.get(key(nm_), 0), min(ss_, gm_ / SEASON_G[g](None if g != 'football' else 2000)) if gm_ else ss_)
+    return out
 def career_seasons(g, name):
     """full seasons played (None if we have no source for this player)"""
     k = key(name); v = CAREER_KEY.get((g if g in SEASON_G else 'any', k))
@@ -1800,13 +1836,13 @@ def same_team(a, b):
     va, vb = norm(a.split(':', 1)[1]), norm(b.split(':', 1)[1])
     return min(len(va), len(vb)) >= 4 and (va.endswith(vb) or vb.endswith(va))
 CROWD_GROUPS = {g_ for g_, _ in CROWD_FAM}
-def crowd_cap(pid, g, name, n):
+def crowd_cap(pid, g, name, n, team_only=False):
     # only plays from days before this prompt's day, so a day's tiers never move once it's live
     day = DAY_OF.get(pid, 10 ** 6)
     rows = CROWD_FAM.get((g, key(name)), ())
     if fresh2(pid):   # a sport prompt also learns from multi-sport prompts, and a multi-sport prompt from every sport
         rows = [r for g_ in ({g, 'any'} if g != 'any' else CROWD_GROUPS) for r in CROWD_FAM.get((g_, key(name)), ())]
-    best = max((s for s, k, sz, p, dn in rows if dn < day and k >= 5 and (p == pid or sz >= n or same_team(p, pid))), default=0)
+    best = max((s for s, k, sz, p, dn in rows if dn < day and k >= 5 and (p == pid or same_team(p, pid) or (sz >= n and not team_only))), default=0)
     return 1 if best >= .03 else 2 if best >= .01 else 3 if best >= .003 else 4
 NEW3_FROM = 11   # Dec 15: first game day with the namesake rule (7)
 NS_STAR = 1000   # reads a day: a namesake this famous keeps the usual tiers, since nearly everyone typing the name means him
@@ -1836,7 +1872,11 @@ def rarity(pid, names, old):
             for i in matched: sc[i] += LANG_W * math.log10(LANGS.get(ttl[i], 0) + 1)
         if fresh(pid) and all(ttl[i] in LINKS for i in matched):
             for i in matched: sc[i] += LINK_W * math.log10(LINKS.get(ttl[i], 0) + 1)
-        if DAY_OF.get(pid, 10 ** 6) >= CAREER_FROM:
+        tst = team_stints(pid) if DAY_OF.get(pid, 10 ** 6) >= TEAM_FROM else None
+        if tst is not None and sum(1 for i in matched if key(names[i]) in tst) >= .6 * len(matched):
+            have = sorted(tst[key(names[i])] for i in matched if key(names[i]) in tst); med = have[len(have) // 2]
+            for i in matched: sc[i] += TEAM_W * math.log10(1 + tst.get(key(names[i]), med))
+        elif DAY_OF.get(pid, 10 ** 6) >= CAREER_FROM:
             cs = {i: career_seasons(g, names[i]) for i in matched}
             have = sorted(x for x in cs.values() if x is not None)
             if len(have) + sum(1 for i in matched if CAREER_KEY.get((g if g in SEASON_G else 'any', key(names[i]))) == float('inf')) >= .6 * len(matched) and have:
@@ -1866,8 +1906,20 @@ def rarity(pid, names, old):
             k = key(names[i])
             if k in HON_TOP.get(hg, ()): t[i] = min(t[i], 2)
             elif k in HON_MAJOR.get(hg, ()): t[i] = min(t[i], 3)
+    tst = team_stints(pid) if DAY_OF.get(pid, 10 ** 6) >= TEAM_FROM else None
+    short = set()
+    if tst:
+        tg = TEAM_FAMS[pid.split(':')[0]]
+        for i in range(n):
+            ts = tst.get(key(names[i]))
+            if ts is None or t[i] >= 3: continue      # known names only (warm-up to glue guy); deep lists keep their split
+            whole = CAREER_RAW.get((tg, key(names[i])))
+            if ts <= 1 and (whole is None or whole >= 3 * ts): t[i] = min(4, t[i] + (2 if ts < .34 else 1)); short.add(i)
     if (ready and fresh(pid)) or new2:
-        for i in range(n): t[i] = min(t[i], crowd_cap(pid, g, names[i], n), POP_CAP[(g, key(names[i]))])
+        for i in range(n):
+            # a short stint here: only picks on this team's own questions can lift him back (Lin as a Knick, not as a Warrior)
+            if i in short: t[i] = min(t[i], crowd_cap(pid, g, names[i], n, team_only=True))
+            else: t[i] = min(t[i], crowd_cap(pid, g, names[i], n), POP_CAP[(g, key(names[i]))])
     # 7) Namesakes on multi-sport prompts (Sarah, Dec 14): "Matt Ryan" on the LA prompt can only be the 12-game Laker, yet
     #    the Falcons QB's fame, MVP and crowd picks made him a layup. When a name belongs to different people in different
     #    sports and the famous one never played the sport(s) that put this answer on the prompt, the answer is judged by

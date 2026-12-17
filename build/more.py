@@ -241,7 +241,7 @@ def add(g):
             warm=['Lewis Hamilton', 'Michael Schumacher', 'Max Verstappen', 'Ayrton Senna', 'Fernando Alonso'])
 
     # ================= batch 2 =================
-    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 12 points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
+    if NB: cat('h_ppg15', 'Scorers', 'Name an NBA player who averaged 12 points a game for his career.', 'Career regular-season scoring average, per Basketball Reference.',
         [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 12],
         warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Stephen Curry', 'Allen Iverson'])
     if NR:
@@ -620,7 +620,7 @@ def add(g):
     # NBA career scoring ladder (same NBA.com averages as h_ppg15)
     if NB:
         # Sarah, Dec 16: a real 15 ppg (h_ppg15 was lowered to 12)
-        cat('h_ppg15r', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career (all time).', 'Career regular-season scoring average, per NBA.com (ESPN for current players).',
+        cat('h_ppg15r', 'Scorers', 'Name an NBA player who averaged 15 points a game for his career (all time).', 'Career regular-season scoring average, per Basketball Reference.',
             [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= 15], fam='h_ppg15', warm=['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Allen Iverson'])
         # Sarah, Dec 16: current NBA players at 250+ lbs (ESPN rosters, build/espn_nba_weights.py)
         if os.path.exists(D + 'nba_weights_espn.json'):
@@ -629,7 +629,7 @@ def add(g):
                 [(n, htier(n)) for n, w in wts.items() if w >= 250], warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Bam Adebayo'])
         for cid, x, warm in [('h_ppg10', 10, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan']),
                              ('h_ppg20', 20, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Allen Iverson', 'Luka Doncic'])]:
-            cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per NBA.com.',
+            cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per Basketball Reference.',
                 [(n, htier(n)) for n, r in hrows.items() if r['lg'] == 'nba' and r['ppg'] >= x], fam='h_ppg15', warm=warm)
         # NBA technicals, flagrants, ejections (ESPN play-by-play)
         if os.path.exists(D + 'nba_disc.json'):

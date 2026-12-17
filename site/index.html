@@ -1258,7 +1258,7 @@ function allPrompts(){
   for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 
@@ -1529,11 +1529,12 @@ const sportNumber=sp=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-D
 const sportLive=sp=>etDate()>=sportLaunch(sp);
 // team words a question is about ("Dallas Cowboys (1960 onwards...)" -> "cowboys"), so one game never asks about the same team twice
 const teamOf=p=>p.kind==="fam"&&p.v?String(p.v).replace(/\s*\(.*$/,"").trim().split(/\s+/).pop().toLowerCase():null;
-const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[od]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
+const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
 // Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
 // years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
 const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$/.test(f))return "name";if(/^bb_size$/.test(f))return "size";
-  if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";return null};
+  if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
+  if(/^bb_(ctpos|cpos|stpos)$|^mlb_(p|c|1b|2b|3b|ss|of)_team$|^mlb_pos$/.test(f))return "pos";return null};   // Dec 17: team / birthplace / college x position, one a game
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
@@ -1565,7 +1566,7 @@ function sportSlateFor(sp,k,pinned){
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
         const kd=S.late?KIND_OF(p):null;
-        if(kd&&lv<2&&s.some(x=>KIND_OF(x)===kd)) return false;         // one name / size / hometown / college question a game
+        if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
         if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?SPORT_TEAMS:SPORT_TEAMS+1)) return false;

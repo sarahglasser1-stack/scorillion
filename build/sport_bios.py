@@ -58,7 +58,7 @@ for pid, (name, first, last, ht, wt, st, ctry, deb, lastp, seasons, pos) in bios
     if k0:
         if disp[k0] != name and name not in alias[k0]: alias[k0].append(name)
         name = disp[k0]
-    P.append(dict(o=orig, n=name, f=first or '', l=last or '', ht=ht, wt=wt, st=st, c=ctry, ys=len(seasons)))
+    P.append(dict(id=pid, o=orig, n=name, f=first or '', l=last or '', ht=ht, wt=wt, st=st, c=ctry, ys=len(seasons)))
 
 def entry(name):
     k = key(name); return [name, tier.get(k, 4)] + alias.get(k, [])
@@ -190,6 +190,57 @@ for sh, ns in cschool.items():
     if sh in have or any(key(h) == key(sh) for h in have): continue
     add('bb_col_' + key(sh)[:14], 'bb_col', 'MLB by college', f'Name an MLB player who played college baseball at {sh} (all time).', 'Played college baseball there, even for a year' + SRC + '.', ns)
 
+# ---- position (Sarah, Dec 17: "position for xyz team, position in college, player from the DR who played MLB ... more niche").
+#      Positions from every team's full-season roster, 1876-2026 (build/mlb_rosters.py, MLB Stats API): a player counts at
+#      every position a roster listed him at (LF/CF/RF = outfielder).
+RO = json.load(open(os.path.join(D, 'mlb_rosters.json')))
+byid = {p['id']: p for p in P}
+POS = {'P': ('pitcher', 'pitchers'), 'C': ('catcher', 'catchers'), '1B': ('first baseman', 'first basemen'), '2B': ('second baseman', 'second basemen'),
+       '3B': ('third baseman', 'third basemen'), 'SS': ('shortstop', 'shortstops'), 'OF': ('outfielder', 'outfielders')}
+IF = {'1B', '2B', '3B', 'SS'}
+ppos = {pid: set(v) for pid, v in RO['pos'].items() if pid in byid}
+def an(w): return 'an' if w[0] in 'aeiou' else 'a'
+PH = "At any position a team's season roster listed him (MLB Stats API, 1876-2026)."
+# country x position
+CPOS = {'Dominican Republic': ['SS', 'P', 'C', '2B', '3B', 'OF', 'IF'], 'Venezuela': ['SS', 'P', 'C', 'OF', 'IF'], 'Cuba': ['P', 'OF', 'IF', 'C'],
+        'Puerto Rico': ['C', 'P', 'OF', 'IF'], 'Mexico': ['P', 'IF', 'OF'], 'Canada': ['P', 'IF', 'OF', 'C'], 'Japan': ['P']}
+for nm, ps in CPOS.items():
+    alts = CT[nm]; the = 'the ' if nm == 'Dominican Republic' else ''
+    for ps_ in ps:
+        w = 'infielder' if ps_ == 'IF' else POS[ps_][0]
+        has = (lambda v: bool(v & IF)) if ps_ == 'IF' else (lambda v, ps_=ps_: ps_ in v)
+        add(f'bb_cp_{key(nm)[:8]}_{ps_.lower()}', 'bb_ctpos', 'Passport', f'Name {an(w)} {w} born in {the}{nm} who played in MLB (all time).',
+            ('First, second, third or short. ' if ps_ == 'IF' else '') + 'Birthplace as MLB.com lists it. ' + PH,
+            [byid[i]['n'] for i, v in ppos.items() if byid[i]['c'] in alts and has(v)])
+
+# college conference x position
+npos = collections.defaultdict(set)
+for i, v in ppos.items(): npos[byid[i]['n']] |= v
+for c0, ns in cconf.items():
+    if c0 not in CONF_SHORT: continue
+    c_ = CONF_SHORT[c0]
+    for ps_ in ('P', 'C', 'IF', 'OF'):
+        w = 'infielder' if ps_ == 'IF' else POS[ps_][0]
+        add(f'bb_cfp_{key(c_)[:8]}_{ps_.lower()}', 'bb_cpos', 'Campus', f'Name an MLB {w} who played college baseball at a current {c_} school (all time).',
+            f'Schools in the {c_} today (2026-27), any era at that school' + SRC + '. ' + PH,
+            [n_ for n_ in ns if (npos[n_] & IF if ps_ == 'IF' else ps_ in npos[n_])])
+# state born x position (biggest baseball states)
+for ab in ('CA', 'TX', 'FL', 'NY', 'PA', 'IL', 'OH'):
+    for ps_ in ('P', 'C', 'SS', 'OF'):
+        w = POS[ps_][0]
+        add(f'bb_sp_{ab.lower()}_{ps_.lower()}', 'bb_stpos', 'Hometown', f'Name an MLB {w} born in {STN[ab]} (all time).', 'Birthplace as MLB.com lists it. ' + PH,
+            [byid[i]['n'] for i, v in ppos.items() if byid[i]['c'] == 'USA' and (byid[i]['st'] or '').upper() == ab and ps_ in v])
+# team x position: one family per position, a value per franchise (franchise history counts, like "MLB by team")
+LBL = {'D-backs': 'Diamondbacks', 'Nationals': 'Nationals (or Expos)'}
+newf = {}
+for ps_, (w, ws) in POS.items():
+    vals = {}
+    for tid, t in RO['teams'].items():
+        ns = sorted({byid[i]['n'] for i in map(str, t['pos'].get(ps_, [])) if i in byid})
+        if len(ns) >= MIN: vals[LBL.get(t['name'], t['name'])] = ns
+    newf[f'mlb_{ps_.lower()}_team'] = dict(label=f'MLB {ws} by team', q=f'Name {an(w)} {w} who has played for the {{v}} (all time).',
+        hint='Franchise history counts (Brooklyn Dodgers, Montreal Expos...). ' + PH, vals=vals)
+
 # ---- write
 keep = {c['id'] for c in idx['cats']} - set(new)
 idx['cats'] = [c for c in idx['cats'] if c['id'] not in new]
@@ -200,5 +251,17 @@ for cid, x in sorted(new.items()):
     json.dump(es, open(os.path.join(S, f'c_{cid}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     idx['cats'].append(dict(id=cid, fam=x['fam'], label=x['label'], q=x['q'], hint=x['hint'], n=len(es), e=sum(1 for e in es if e[1] <= 1), s='baseball', d=DAY, so=1, sd=SD))
     print(f'{cid:14} {len(es):6}  {x["q"]}')
+idx['fams'] = [f for f in idx['fams'] if f['fam'] not in newf]
+for fam, x in sorted(newf.items()):
+    pool = sorted({n_ for ns in x['vals'].values() for n_ in ns}); at = {n_: j for j, n_ in enumerate(pool)}
+    vs, vrow = [], []
+    for v, ns in sorted(x['vals'].items()):
+        ts = [tier.get(key(n_), 4) for n_ in ns]
+        deep = [j for j, n_ in enumerate(ns) if ts[j] == 4 and key(n_) in reads]
+        if deep: ts[min(deep, key=lambda j: (reads[key(ns[j])], ns[j]))] = 5
+        vs.append({'v': v, 'i': [at[n_] for n_ in ns], 't': ts}); vrow.append([v, len(ns), sum(1 for t in ts if t <= 1), DAY])
+    json.dump({'p': [[n_, tier.get(key(n_), 4)] for n_ in pool], 'v': vs}, open(os.path.join(S, f'f_{fam}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    idx['fams'].append(dict(fam=fam, label=x['label'], q=x['q'], hint=x['hint'], s='baseball', so=1, sd=SD, v=vrow))
+    print(f'{fam:14} {len(vrow):3} teams  min {min(r[1] for r in vrow)}  {x["q"]}')
 json.dump(idx, open(os.path.join(S, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(new), 'MLB prompts')

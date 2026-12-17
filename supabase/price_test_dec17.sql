@@ -24,7 +24,7 @@ create index if not exists archive_funnel_created_at on public.archive_funnel (c
 
 -- 4. results for the private dashboard: per group since the test started (T0 = go-live time, set when run)
 create or replace function public.dash_price3_k(k text) returns jsonb language plpgsql volatile security definer set search_path = public as $$
-declare t0 timestamptz := '__T0__';
+declare t0 timestamptz := '2026-12-17 22:50:00+00';
 begin
   if not dash_ok(k) then return null; end if;
   return (with f as (select grp, player, step from archive_funnel where created_at >= t0 and grp in ('both', 'life')),

@@ -1589,6 +1589,34 @@ for f in FAMS:
     if f['fam'] in KEEPC: f['variants'] = {k: v for k, v in f['variants'].items() if k in KEEPC[f['fam']]}
     if f['fam'] == 'oly_games': f['variants'] = {k: v for k, v in f['variants'].items() if any(y in k for y in ('2000','2002','2004','2006','2008','2010','2012','2014','2016','2018','2020','2022','2024','2026'))}
 FAMS = [f for f in FAMS if f['fam'] not in ('mlb_born', 'f1_nat')]
+# ---------- traded players, other leagues (Sarah, Dec 17: "do the same for other sports") ----------
+# data/trades_<lg>.json from build/trades_other.py (Wikipedia season transaction pages; MLB Stats API). The question
+# states the years the trade log covers without gaps. Only names on the league's own played-in-a-game list count.
+SRC_T = {'nba': 'Wikipedia NBA season transaction lists', 'wnba': 'Wikipedia WNBA season transaction lists',
+         'nhl': 'Wikipedia NHL transaction lists', 'mlb': 'MLB Stats API transactions'}
+def traded_cat(cid, lg, q_league, people, tier, first, q=None, hint=None, label='Traded'):
+    if not os.path.exists(D + f'trades_{lg}.json'): return
+    T = json.load(open(D + f'trades_{lg}.json'))
+    pk = {}
+    for n in people: pk.setdefault(key(n), n)
+    last = T['seasons'][1]
+    c = Cat(cid, label, (q or 'Name {lg} player who has been traded ({first}-{last} trades).').format(lg=q_league, first=first, last=last),
+            hint or f'Traded by one team to another, {first} to now ({SRC_T.get(lg)}).')
+    for n, ys in T['players'].items():
+        if max(ys) < first: continue
+        m = n if n in people else pk.get(key(n))   # exact name first
+        if m and re.search(r'\b(Jr|Sr|II|III|IV)\.?$', n) and not re.search(r'\b(Jr|Sr|II|III|IV)\.?$', m): continue   # Tony Gwynn Jr. is not Tony Gwynn
+        if m: c.add(m, tier(m))
+    if len(c.e) >= 80: CATS.append(c)
+if 'hrows' in globals():
+    traded_cat('h_trade', 'nba', 'an NBA', [n for n, r in hrows.items() if r['lg'] == 'nba'], htier, 2004)
+    traded_cat('wn_trade', 'wnba', 'a WNBA', [n for n, r in hrows.items() if r['lg'] == 'wnba'], htier, 2018)
+if 'npeople' in globals(): traded_cat('k_trade', 'nhl', 'an NHL', npeople, lambda n: npeople[n], 2004)
+traded_cat('b_trade', 'mlb', 'an MLB', mpeople, lambda n: mpeople[n], 2009)
+if 'ppeople' in globals():   # Sarah, Dec 17: soccer has transfers, not trades
+    traded_cat('s_transfer', 'epl', 'a Premier League', ppeople, lambda n: ppeople[n], 2007, label='Transferred',
+               q='Name {lg} player who moved clubs for a transfer fee ({first}-{last}, to or from an English club, no loans or free transfers).',
+               hint='Wikipedia "List of English football transfers" (summer and winter windows), any move with a fee, reported or undisclosed.')
 # ---------- more prompts (build/more.py), added after launch ----------
 import more
 more.add(globals())
@@ -1680,6 +1708,7 @@ for k, ids in {'athletes': 'athletes a_champcoach a_finalcoach a_fmvp a_mvp a_ro
     for i in ids.split(): SPORT[i] = k
 for k, ids in more.SPORT.items():
     for i in ids.split(): SPORT[i] = k
+SPORT.update(h_trade='basketball', wn_trade='basketball', k_trade='hockey', b_trade='baseball', s_transfer='soccer')
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) | ({'x': 1} if c.get('x') else {}) for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} | ({'no1': f['no1']} if f.get('no1') else {}) for f in outf if f['v']])

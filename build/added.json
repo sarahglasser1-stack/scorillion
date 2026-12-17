@@ -1368,5 +1368,10 @@
 "h_ppg15r": 101,
 "hn_w250": 101,
 "n_h78": 101,
-"b_csb50": 101
+"b_csb50": 101,
+"h_trade": 21,
+"wn_trade": 21,
+"k_trade": 21,
+"b_trade": 21,
+"s_transfer": 21
 }

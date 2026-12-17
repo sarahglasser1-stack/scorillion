@@ -31,6 +31,8 @@ const ACTIVE = new Set(["active", "trialing", "past_due"]);   // past_due: Strip
 const SPORT_LINKS: Record<string, "nfl" | "nba"> = {
   "plink_1Umgg0AAgUgWgmbgl8skIp2H": "nfl",
   "plink_1Umgi1AAgUgWgmbgf1rc7nWJ": "nba",
+  "plink_1UnllBAAgUgWgmbgAEtcRMZd": "nfl", // $2.99 from Dec 17
+  "plink_1UnlkjAAgUgWgmbgLZCUJvd9": "nba", // $2.99 from Dec 17
 };
 const linkId = (l: unknown) => (typeof l === "string" ? l : (l as { id?: string } | null)?.id) ?? "";
 

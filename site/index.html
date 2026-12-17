@@ -2188,9 +2188,9 @@ const ARCH_PAY=[
   // Dec 17 (Sarah): new 50/50 test from Dec 18. Both groups get the same $14.99 one-time unlock;
   // "both" ALSO gets the monthly plan (3 days free, then $4.99 a month), "life" gets $14.99 one time only. That is the one difference.
   // Devices from the old test (once/trial) are re-drawn. Same Stripe link for $14.99 in both groups.
-  {url:"__MONTH_URL__",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"both"},
-  {url:"__LIFE_URL__",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
-  {url:"__LIFE_URL__",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
+  {url:"https://buy.stripe.com/5kQaEWdlaco99GJ0Xa3ks08",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"both"},
+  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
+  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
   {url:"",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Dec 11-17: $4.99 one time (link 9B600i0yo9bX3il6hu3ks00, ended Dec 17)
   {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
   {url:"",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // Dec 12-17: free trial, then $4.99/month (link 5kQ9ASftidsd2eh49m3ks02, ended Dec 17)
@@ -2198,8 +2198,8 @@ const ARCH_PAY=[
 // NFL-only / NBA-only archives (Sarah, Dec 14): one time each, $2.99 from Dec 17 (was $1.99); the full unlock above covers both.
 // After payment: https://scorillion.io/?archive=paid#nfl-archive (or #nba-archive). The webhook knows them by Payment Link id.
 const SPORT_PAY={
-  nfl:{url:"__NFL_URL__",price:"$2.99"},   // $1.99 link was 8x228qa8Y73P6ux35i3ks03
-  nba:{url:"__NBA_URL__",price:"$2.99"}};  // $1.99 link was 00w14m5SI0FraKNcFS3ks04
+  nfl:{url:"https://buy.stripe.com/eVq9AS0yoco90698pC3ks06",price:"$2.99"},   // $1.99 link was 8x228qa8Y73P6ux35i3ks03
+  nba:{url:"https://buy.stripe.com/14A8wO2Gw5ZL1ad21e3ks05",price:"$2.99"}};  // $1.99 link was 00w14m5SI0FraKNcFS3ks04
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
 // and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
 // is left out of the draw (and a device already put in it falls back into the draw), so the test can start with any links ready.

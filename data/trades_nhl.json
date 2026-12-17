@@ -1,0 +1,12260 @@
+{
+"seasons": [
+1918,
+2026
+],
+"players": {
+"Montreal Canadiens": [
+1918,
+1919,
+1963,
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Ottawa Senators": [
+1918,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Tommy Smith": [
+1918
+],
+"Toronto Arenas": [
+1918
+],
+"Rusty Crawford": [
+1918
+],
+"Toronto St. Patricks": [
+1919
+],
+"Vancouver Millionaires": [
+1919
+],
+"Alf Skinner": [
+1919
+],
+"Jack Adams": [
+1919
+],
+"Victoria Aristocrats": [
+1919
+],
+"Harry Meeking": [
+1919
+],
+"Quebec Athletics": [
+1919
+],
+"Eddie Carpenter": [
+1919
+],
+"Goldie Prodgers": [
+1919
+],
+"Harry Cameron": [
+1919
+],
+"Dave Balon": [
+1963,
+1971
+],
+"Leon Rochefort": [
+1963,
+1969,
+1970,
+1971,
+1972
+],
+"Len Ronson": [
+1963
+],
+"Lorne Gump Worsley": [
+1963
+],
+"New York Rangers": [
+1963,
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Phil Goyette": [
+1963,
+1969,
+1971
+],
+"Don Marshall": [
+1963
+],
+"Jacques Plante": [
+1963,
+1970,
+1972
+],
+"Chicago Black Hawks": [
+1963,
+1969,
+1970,
+1971,
+1972,
+1973,
+2025
+],
+"Howie Young": [
+1963
+],
+"Roger Crozier": [
+1963,
+1970
+],
+"Ron Ingram": [
+1963
+],
+"Boston Bruins": [
+1963,
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Wayne Hicks": [
+1963
+],
+"Gerry Odrowski": [
+1963
+],
+"Warren Godfrey": [
+1963
+],
+"Albert Langlois": [
+1963
+],
+"Bob Nevin": [
+1963,
+1971
+],
+"Dick Duff": [
+1963,
+1969,
+1970
+],
+"Bill Collins": [
+1963,
+1970,
+1973
+],
+"Arnie Brown": [
+1963,
+1970,
+1972
+],
+"Rod Seiling": [
+1963
+],
+"Toronto Maple Leafs": [
+1963,
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Don McKenney": [
+1963
+],
+"Andy Bathgate": [
+1963
+],
+"Howie Glover": [
+1963
+],
+"Ray Brunel": [
+1963
+],
+"Don Tannahill": [
+1969
+],
+"Fred O'Donnell": [
+1969,
+1973
+],
+"Minnesota North Stars": [
+1969,
+1970,
+1971,
+1972,
+1973
+],
+"Barry Gibbs": [
+1969
+],
+"Tom Williams": [
+1969,
+1970,
+1971,
+1973
+],
+"Norm Beaudin": [
+1969,
+1970
+],
+"Norm Dennis": [
+1969,
+1973
+],
+"St. Louis Blues": [
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025
+],
+"John Miszuk": [
+1969
+],
+"Philadelphia Flyers": [
+1969,
+1970,
+1971,
+1972,
+1973,
+2004,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Wayne Hillman": [
+1969
+],
+"Ron Jones": [
+1969
+],
+"Andre Savard": [
+1969
+],
+"Los Angeles Kings": [
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Ross Lonsberry": [
+1969,
+1971
+],
+"Eddie Shack": [
+1969,
+1970,
+1971,
+1973
+],
+"Ron Buchanan": [
+1969
+],
+"Pittsburgh Penguins": [
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Forbes Kennedy": [
+1969
+],
+"Dick Redmond": [
+1969,
+1970,
+1972
+],
+"Garry Monahan": [
+1969,
+1970
+],
+"Bart Crashley": [
+1969
+],
+"Peter Mahovlich": [
+1969
+],
+"Don Blackburn": [
+1969,
+1972
+],
+"Reg Fleming": [
+1969
+],
+"Craig Cameron": [
+1969,
+1970,
+1971
+],
+"Ron Schock": [
+1969
+],
+"Bernie Lukowich": [
+1969
+],
+"Lou Angotti": [
+1969
+],
+"Gene Carr": [
+1969,
+1971,
+1973
+],
+"Dennis Hextall": [
+1969,
+1970,
+1971
+],
+"Real Lemieux": [
+1969,
+1973
+],
+"Oakland Seals": [
+1969,
+1970
+],
+"Harry Howell": [
+1969,
+1970
+],
+"Andre Dupont": [
+1969,
+1971,
+1972
+],
+"Bob Barlow": [
+1969
+],
+"Chuck Hamilton": [
+1969
+],
+"Jean-Guy Gendron": [
+1969
+],
+"Guy Delparte": [
+1969
+],
+"Bob Collyard": [
+1969
+],
+"Ian Wilkie": [
+1969
+],
+"Jean Gauthier": [
+1969
+],
+"Larry Jeffrey": [
+1969
+],
+"Terry Sawchuk": [
+1969
+],
+"Sandy Snow": [
+1969
+],
+"Camille Henry": [
+1969
+],
+"Bobby Schmautz": [
+1969,
+1973
+],
+"Ernie Wakely": [
+1969
+],
+"Andre Pronovost": [
+1969
+],
+"Buffalo Sabres": [
+1969,
+1970,
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Roger Lafreniere": [
+1969
+],
+"Billy Dea": [
+1969
+],
+"Mike McMahon Jr.": [
+1969,
+1970,
+1971
+],
+"Sheldon Kannegiesser": [
+1969,
+1970,
+1972,
+1973
+],
+"Larry Hornung": [
+1969
+],
+"Jean Potvin": [
+1969,
+1971,
+1972
+],
+"Al McDonough": [
+1969,
+1971,
+1973
+],
+"Terry Holbrook": [
+1969,
+1970
+],
+"Buster Harvey": [
+1969
+],
+"Steve Carlyle": [
+1969
+],
+"Claude Larose": [
+1969,
+1970
+],
+"Bobby Rousseau": [
+1969,
+1970,
+1971
+],
+"George Morrison": [
+1969,
+1971
+],
+"Wayne Carleton": [
+1969
+],
+"Jim Harrison": [
+1969
+],
+"Gene Ubriaco": [
+1969
+],
+"Howie Menard": [
+1969,
+1970
+],
+"Larry Robinson": [
+1969
+],
+"Gary Marsh": [
+1969
+],
+"Jacques Lemieux": [
+1969
+],
+"Gary Croteau": [
+1969
+],
+"Larry Johnston": [
+1969
+],
+"Dale Rolfe": [
+1969,
+1970
+],
+"Brian Gibbons": [
+1969,
+2018
+],
+"Matt Ravlich": [
+1969
+],
+"Bryan Campbell": [
+1969
+],
+"Gerry Desjardins": [
+1969,
+1971
+],
+"Bill White": [
+1969
+],
+"Denis DeJordy": [
+1969,
+1971,
+1972
+],
+"Gilles Marotte": [
+1969,
+1973
+],
+"Jim Stanfield": [
+1969
+],
+"Gump Worsley": [
+1969
+],
+"Juha Widing": [
+1969
+],
+"Ted Irvine": [
+1969
+],
+"Tim Horton": [
+1969
+],
+"Denis Dupere": [
+1969
+],
+"Ray Fortin": [
+1970
+],
+"Bob Wall": [
+1970
+],
+"Mike Byers": [
+1970,
+1971
+],
+"Brent Hughes": [
+1970,
+1972,
+1973
+],
+"Francois Lacombe": [
+1970
+],
+"Guy Lafleur": [
+1970
+],
+"Ernie Hicke": [
+1970,
+1972
+],
+"Chris Oddleifson": [
+1970,
+1971,
+1973
+],
+"Jude Drouin": [
+1970,
+1971
+],
+"Murray Oliver": [
+1970
+],
+"Brian Conacher": [
+1970,
+1971
+],
+"Terry O'Malley": [
+1970
+],
+"Lucien Grenier": [
+1970
+],
+"Larry Mickey": [
+1970,
+1971
+],
+"Jack Norris": [
+1970
+],
+"Gregg Boddy": [
+1970,
+1971
+],
+"Wayne Thomas": [
+1970
+],
+"Christian Bordeleau": [
+1970,
+1971,
+1972
+],
+"Ron Plumb": [
+1970
+],
+"Jim Lorentz": [
+1970,
+1971
+],
+"Ted Hodgson": [
+1970
+],
+"Tom Webster": [
+1970,
+1971
+],
+"Dave Dryden": [
+1970
+],
+"Vancouver Canucks": [
+1970,
+1971,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Bob Murphy": [
+1970
+],
+"Jack Taggart": [
+1970
+],
+"Bob Winograd": [
+1970
+],
+"Andre Boudrias": [
+1970
+],
+"Murray Flegel": [
+1970
+],
+"Lyle Carter": [
+1970,
+1971
+],
+"George Swarbrick": [
+1970
+],
+"Terry Ball": [
+1970
+],
+"Bob McCord": [
+1970
+],
+"Pat Hannigan": [
+1970
+],
+"Ted McCaskill": [
+1970
+],
+"Andre Hinse": [
+1970,
+1971
+],
+"Floyd Smith": [
+1970
+],
+"Brent Imlach": [
+1970
+],
+"Bob Pulford": [
+1970
+],
+"Brian Murphy": [
+1970
+],
+"Gary Edwards": [
+1970
+],
+"Ron Anderson": [
+1970
+],
+"Robin Burns": [
+1970
+],
+"Bob Berry": [
+1970
+],
+"Bill Sutherland": [
+1970,
+1971
+],
+"Larry Brown": [
+1970
+],
+"Pete Stemkowski": [
+1970
+],
+"Don Luce": [
+1970,
+1971
+],
+"Steve Andrascik": [
+1970,
+1972
+],
+"Germain Gagnon": [
+1970,
+1972,
+1973
+],
+"Larry Keenan": [
+1970,
+1971
+],
+"Jean-Guy Talbot": [
+1970
+],
+"Bobby Baun": [
+1970
+],
+"Brit Selby": [
+1970
+],
+"Lorne Stamler": [
+1970
+],
+"John Arbour": [
+1970
+],
+"Michel Plasse": [
+1970,
+1971
+],
+"Terry Clancy": [
+1970,
+1971,
+1973
+],
+"Guy Charron": [
+1970
+],
+"Mickey Redmond": [
+1970
+],
+"Frank Mahovlich": [
+1970
+],
+"Jean-Guy Lagace": [
+1970
+],
+"Glen Sather": [
+1970,
+1973
+],
+"Syl Apps Jr.": [
+1970
+],
+"Ralph Backstrom": [
+1970,
+1972
+],
+"Gord Labossiere": [
+1970,
+1972
+],
+"Peter Marrin": [
+1970
+],
+"Rey Comeau": [
+1970,
+1971,
+1972
+],
+"Michel DeGuise": [
+1970
+],
+"Fran Huck": [
+1970
+],
+"Bruce Gamble": [
+1970
+],
+"Mike Walton": [
+1970,
+1973
+],
+"Pierre Plante": [
+1970,
+1972
+],
+"Bernie Parent": [
+1970,
+1973
+],
+"Rick Kehoe": [
+1970
+],
+"Rick MacLeish": [
+1970
+],
+"Danny Schock": [
+1970
+],
+"Red Armstrong": [
+1970
+],
+"Tom Miller": [
+1970
+],
+"Mike Robitaille": [
+1970,
+1971
+],
+"Bruce MacGregor": [
+1970
+],
+"California Golden Seals": [
+1970,
+1971,
+1972,
+1973
+],
+"Red Berenson": [
+1970
+],
+"Tim Ecclestone": [
+1970,
+1973
+],
+"Wayne Connelly": [
+1970,
+1971
+],
+"Garry Unger": [
+1970
+],
+"Ab McDonald": [
+1970
+],
+"Carl Brewer": [
+1970
+],
+"Danny O'Shea": [
+1970,
+1971
+],
+"Terry Caffery": [
+1970
+],
+"Doug Mohns": [
+1970
+],
+"Steve Sutherland": [
+1970
+],
+"Jim Krulicki": [
+1970
+],
+"Ted Hampson": [
+1970
+],
+"Wayne Muloin": [
+1970
+],
+"Bob Leiter": [
+1971
+],
+"Bob Paradise": [
+1971,
+1972,
+1973
+],
+"Gary Gambucci": [
+1971
+],
+"Wayne Rivers": [
+1971
+],
+"Rick Sentes": [
+1971
+],
+"Jim Shires": [
+1971
+],
+"Joey Johnston": [
+1971
+],
+"Walt McKechnie": [
+1971
+],
+"Bobby Sheehan": [
+1971,
+1972
+],
+"Joe Daley": [
+1971
+],
+"Kerry Ketter": [
+1971
+],
+"Steve Vickers": [
+1971
+],
+"Peter McDuffe": [
+1971,
+1972
+],
+"Ed Sidebottom": [
+1971
+],
+"Richard Lemieux": [
+1971
+],
+"Bob Dillabough": [
+1971
+],
+"Irv Spencer": [
+1971
+],
+"Gary Bredin": [
+1971
+],
+"John Cunniff": [
+1971
+],
+"Claude Provost": [
+1971
+],
+"Mike Hyndman": [
+1971
+],
+"Ed Dyck": [
+1971
+],
+"Larry Hillman": [
+1971
+],
+"Glenn Patrick": [
+1971
+],
+"Barry Salovaara": [
+1971
+],
+"Marshall Johnston": [
+1971
+],
+"Bill Hicke": [
+1971
+],
+"Doug Roberts": [
+1971,
+1973
+],
+"Kerry Bond": [
+1971
+],
+"Gerry Pinder": [
+1971
+],
+"Gary Smith": [
+1971,
+1973
+],
+"Doug Brindley": [
+1971
+],
+"Mike Laughton": [
+1971
+],
+"Jocelyn Hardy": [
+1971
+],
+"Bob Blackburn": [
+1971
+],
+"Dean Prentice": [
+1971
+],
+"Ray Martynuik": [
+1971
+],
+"Tony Featherstone": [
+1971,
+1973
+],
+"John French": [
+1971
+],
+"Randy Rota": [
+1971,
+1973
+],
+"Andre Lacroix": [
+1971
+],
+"Rick Foley": [
+1971,
+1973
+],
+"Gilles Meloche": [
+1971
+],
+"Paul Shmyr": [
+1971
+],
+"Ron Stackhouse": [
+1971,
+1973
+],
+"Rogie Vachon": [
+1971
+],
+"Dale Hoganson": [
+1971,
+1973
+],
+"Noel Price": [
+1971,
+1972
+],
+"Doug Robinson": [
+1971
+],
+"Bernie Blanchette": [
+1971
+],
+"Jack Egers": [
+1971,
+1973
+],
+"Mike Murphy": [
+1971,
+1972,
+1973
+],
+"Gary Doak": [
+1971,
+1972
+],
+"Jim Wiste": [
+1971
+],
+"Ron Stewart": [
+1971,
+1972
+],
+"Rich LeDuc": [
+1971
+],
+"Ivan Boldirev": [
+1971
+],
+"Bob Cook": [
+1971,
+1972
+],
+"Pierre Mondou": [
+1971
+],
+"Tim Young": [
+1971
+],
+"Jim Roberts": [
+1971
+],
+"Phil Roberto": [
+1971
+],
+"Doug Barrie": [
+1971
+],
+"Mike Keeler": [
+1971
+],
+"New York Islanders": [
+1971,
+1972,
+1973,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025
+],
+"Bob Woytowich": [
+1971
+],
+"Larry Sacharuk": [
+1971
+],
+"Serge Bernier": [
+1971
+],
+"Jim Johnson": [
+1971
+],
+"Bill Lesuk": [
+1971
+],
+"Bill Flett": [
+1971
+],
+"Eddie Joyal": [
+1971
+],
+"John Garrett": [
+1971,
+1972
+],
+"Jim Dorey": [
+1971
+],
+"Pierre Jarry": [
+1971,
+1973
+],
+"Don O'Donoghue": [
+1971
+],
+"Carol Vadnais": [
+1971
+],
+"Reggie Leach": [
+1971
+],
+"Rick Smith": [
+1971
+],
+"Bob Stewart": [
+1971
+],
+"Bruce Bullock": [
+1971
+],
+"Rene Robert": [
+1971
+],
+"Larry Carriere": [
+1971
+],
+"Chris Evans": [
+1971,
+1973
+],
+"Ralph Williams": [
+1971
+],
+"Jim Niekamp": [
+1971
+],
+"Rick Newell": [
+1972
+],
+"Joe Zanussi": [
+1972
+],
+"Al Blanchard": [
+1972
+],
+"Steve Durbano": [
+1972,
+1973
+],
+"Curt Bennett": [
+1972
+],
+"Atlanta Flames": [
+1972,
+1973
+],
+"Glenn Goldup": [
+1972
+],
+"Alex Campbell": [
+1972
+],
+"Glenn Resch": [
+1972
+],
+"Bill Nyrop": [
+1972
+],
+"Ted Tucker": [
+1972,
+1973
+],
+"Ron Busniuk": [
+1972
+],
+"Steve Lyon": [
+1972
+],
+"Marcel Comeau": [
+1972
+],
+"Lynn Powis": [
+1972,
+1973
+],
+"Bill Hogaboam": [
+1972
+],
+"Bill Heindl": [
+1972
+],
+"Dave Pulkkinen": [
+1972
+],
+"John McKenzie": [
+1972
+],
+"Ed Humphreys": [
+1972
+],
+"Gary MacGregor": [
+1972
+],
+"Paul Woods": [
+1972
+],
+"Rod Schutt": [
+1972
+],
+"Terry Harper": [
+1972
+],
+"Brian Lavender": [
+1972,
+1973
+],
+"Gerry Gray": [
+1972
+],
+"Roy Edwards": [
+1972
+],
+"Brian McKenzie": [
+1972
+],
+"Ron Harris": [
+1972
+],
+"Darryl Maggs": [
+1972
+],
+"Bob Stumpf": [
+1972,
+1973
+],
+"Ken Murray": [
+1972
+],
+"Ralph Stewart": [
+1972
+],
+"Frank St. Marseille": [
+1972
+],
+"Paul Curtis": [
+1972,
+1973
+],
+"Bill MacMillan": [
+1972
+],
+"Norm Gratton": [
+1972
+],
+"Butch Deadmarsh": [
+1972
+],
+"Nelson Pyatt": [
+1972
+],
+"Andy Brown": [
+1972
+],
+"Dan Maloney": [
+1972
+],
+"Garnet Bailey": [
+1972,
+1973
+],
+"Murray Wing": [
+1972
+],
+"Ab DeMarco Jr.": [
+1972,
+1973
+],
+"Ian Turnbull": [
+1972
+],
+"Eddie Johnston": [
+1972
+],
+"Doug Gibson": [
+1972
+],
+"Gary Coalter": [
+1972
+],
+"Dave Hrechkosy": [
+1972
+],
+"Bert Marshall": [
+1972
+],
+"Terry Crisp": [
+1972
+],
+"Glen Irwin": [
+1972
+],
+"Dale Tallon": [
+1973
+],
+"Jerry Korab": [
+1973
+],
+"Serge Lajeunesse": [
+1973
+],
+"Tom Lysiak": [
+1973
+],
+"Vic Mercredi": [
+1973
+],
+"Eric Vail": [
+1973
+],
+"John Davidson": [
+1973
+],
+"Mark Napier": [
+1973
+],
+"Dale Yakiwchuk": [
+1973
+],
+"Bob Gainey": [
+1973
+],
+"Alan Hangsleben": [
+1973
+],
+"Robin Sadler": [
+1973
+],
+"Bob Gassoff": [
+1973
+],
+"Cam Connor": [
+1973
+],
+"Bob Dailey": [
+1973
+],
+"Larry Goodenough": [
+1973
+],
+"Bob Neely": [
+1973
+],
+"Doug Favell": [
+1973
+],
+"Blake Dunlop": [
+1973
+],
+"Brian Engblom": [
+1973
+],
+"Dennis Polonich": [
+1973
+],
+"Steve Alley": [
+1973
+],
+"Gilles Gilbert": [
+1973
+],
+"Fred Stanfield": [
+1973
+],
+"Willie Brossart": [
+1973
+],
+"Murray Anderson": [
+1973
+],
+"Dunc Wilson": [
+1973
+],
+"Murray Heatley": [
+1973
+],
+"Larry McIntyre": [
+1973
+],
+"Bob Murdoch": [
+1973
+],
+"Mario Tremblay": [
+1973
+],
+"Chuck Arnason": [
+1973
+],
+"Rick Chartraw": [
+1973
+],
+"Bob Murray": [
+1973
+],
+"Jim Ctraig": [
+1973
+],
+"Pierre Lagace": [
+1973
+],
+"Robert Holland": [
+1973
+],
+"Jake Rathwell": [
+1973
+],
+"Mike Baumgartner": [
+1973
+],
+"Gary Geldart": [
+1973
+],
+"Don Borgeson": [
+1973
+],
+"Bob Kelly": [
+1973
+],
+"Bob Johnson": [
+1973
+],
+"Nick Harbaruk": [
+1973
+],
+"Mark Howe": [
+1973
+],
+"Don Awrey": [
+1973
+],
+"Darryl Edestrand": [
+1973
+],
+"Nick Beverley": [
+1973
+],
+"George Pesut": [
+1973
+],
+"Ted Harris": [
+1973
+],
+"Gary Bergman": [
+1973
+],
+"Ray Schultz": [
+1973,
+2005
+],
+"Frank Spring": [
+1973
+],
+"John Wright": [
+1973
+],
+"Mike Lampman": [
+1973
+],
+"John Gould": [
+1973
+],
+"Tracy Pratt": [
+1973
+],
+"Jack Lynch": [
+1973
+],
+"Jim Rutherford": [
+1973
+],
+"Greg Polis": [
+1973
+],
+"Bryan Watson": [
+1973
+],
+"Bob Hess": [
+1973
+],
+"Jean Hamel": [
+1973
+],
+"Ron Duguay": [
+1973
+],
+"Claude Houde": [
+1973
+],
+"Jim McElmury": [
+1973
+],
+"Walt Ledingham": [
+1973
+],
+"Doug Risebrough": [
+1973
+],
+"Dave Gardner": [
+1973
+],
+"Brian Spencer": [
+1973
+],
+"Doug Rombough": [
+1973
+],
+"Tom Cassidy": [
+1973
+],
+"Phoenix Coyotes": [
+2004,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013
+],
+"Jeremy Duchesne": [
+2004,
+2005
+],
+"Columbus Blue Jackets": [
+2004,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Radoslav Suchy": [
+2004
+],
+"Mighty Ducks of Anaheim": [
+2004,
+2005
+],
+"Brendan Mikkelson": [
+2004,
+2011
+],
+"Tampa Bay Lightning": [
+2004,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Vaclav Prospal": [
+2004,
+2007
+],
+"Denis Gauthier": [
+2004,
+2005,
+2008
+],
+"Oleg Saprykin": [
+2004,
+2006
+],
+"Calgary Flames": [
+2004,
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Daymond Langkow": [
+2004,
+2011
+],
+"Peter White": [
+2004
+],
+"Jon Sim": [
+2004,
+2005
+],
+"Nashville Predators": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Darcy Hordichuk": [
+2005,
+2007,
+2010
+],
+"Florida Panthers": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025
+],
+"Todd Fedoruk": [
+2005,
+2006,
+2009
+],
+"Teemu Laakso": [
+2005
+],
+"Carolina Hurricanes": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Andrew Hutchinson": [
+2005,
+2007,
+2008
+],
+"Gord Baldwin": [
+2005
+],
+"Mike Commodore": [
+2005,
+2007,
+2011
+],
+"San Jose Sharks": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Devin Setoguchi": [
+2005,
+2010,
+2013
+],
+"Atlanta Thrashers": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010
+],
+"Marc Staal": [
+2005,
+2019
+],
+"Alex Bourret": [
+2005,
+2006,
+2007
+],
+"Ondrej Pavelec": [
+2005
+],
+"Kenndal McArdle": [
+2005,
+2011
+],
+"Steve Downie": [
+2005,
+2007,
+2008,
+2011,
+2013
+],
+"Cory Emmerton": [
+2005
+],
+"Colorado Avalanche": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025
+],
+"Washington Capitals": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Joe Finley": [
+2005
+],
+"Guillaume Latendresse": [
+2005,
+2009
+],
+"Marc-Andre Cliche": [
+2005,
+2006,
+2015
+],
+"Brodie Dupont": [
+2005,
+2011
+],
+"Andreas Nodl": [
+2005
+],
+"Radek Smolenak": [
+2005
+],
+"Marc-Andre Gragnani": [
+2005,
+2011
+],
+"Chris Butler": [
+2005,
+2010
+],
+"Blair Jones": [
+2005,
+2011
+],
+"Shawn Matthias": [
+2005,
+2006,
+2013,
+2015
+],
+"Minnesota Wild": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Todd White": [
+2005,
+2010
+],
+"Cody Bass": [
+2005
+],
+"Jared Boll": [
+2005
+],
+"Derrick Walser": [
+2005,
+2006
+],
+"James Reimer": [
+2005,
+2015,
+2019
+],
+"John McCarthy": [
+2005
+],
+"Brian Salcido": [
+2005
+],
+"Dallas Stars": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"David McIntyre": [
+2005,
+2008,
+2010
+],
+"Niko Snellman": [
+2005
+],
+"Shane Hnidy": [
+2005,
+2007
+],
+"Tim Kennedy": [
+2005,
+2010,
+2011
+],
+"Mathieu Perreault": [
+2005,
+2013
+],
+"Travis Moen": [
+2005,
+2008,
+2014
+],
+"Chicago Blackhawks": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Mikael Holmqvist": [
+2005
+],
+"Jeff O'Neill": [
+2005
+],
+"Reto Berra": [
+2005,
+2012,
+2013,
+2015
+],
+"Josh Gratton": [
+2005,
+2007,
+2008
+],
+"Anton Babchuk": [
+2005,
+2010
+],
+"Danny Richmond": [
+2005,
+2008,
+2009,
+2011
+],
+"Doug Weight": [
+2005,
+2007
+],
+"Erkki Rajamaki": [
+2005
+],
+"Jesse Boulerice": [
+2005
+],
+"Mike Zigomanis": [
+2005
+],
+"Magnus Kahnberg": [
+2005
+],
+"Brad Isbister": [
+2005,
+2006
+],
+"Edmonton Oilers": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Danny Markov": [
+2005
+],
+"Bud Holloway": [
+2005
+],
+"Chris Pronger": [
+2005,
+2006,
+2008,
+2015
+],
+"Eric Brewer": [
+2005,
+2010,
+2014
+],
+"Jeff Woywitka": [
+2005
+],
+"Doug Lynch": [
+2005
+],
+"Michael Peca": [
+2005
+],
+"Mike York": [
+2005,
+2006
+],
+"Brent Sopel": [
+2005,
+2006,
+2009,
+2010
+],
+"Jeremy Roenick": [
+2005
+],
+"Chris Clark": [
+2005,
+2009
+],
+"Devin DiDiomete": [
+2005
+],
+"Jens Hellgren": [
+2005,
+2006
+],
+"Philippe Sauve": [
+2005,
+2006
+],
+"Jocelyn Thibault": [
+2005
+],
+"Steve McCarthy": [
+2005,
+2009
+],
+"Josh Unice": [
+2005
+],
+"Mark Popovic": [
+2005
+],
+"Kip Brennan": [
+2005
+],
+"Dany Heatley": [
+2005,
+2009,
+2011,
+2014
+],
+"Marian Hossa": [
+2005,
+2007,
+2018
+],
+"Greg de Vries": [
+2005
+],
+"Steve Rucchin": [
+2005
+],
+"Trevor Gillies": [
+2005
+],
+"Mike Leclerc": [
+2005
+],
+"Steven Kampfer": [
+2005,
+2009,
+2011,
+2014,
+2016,
+2018,
+2022
+],
+"John Pohl": [
+2005
+],
+"Toni Lydman": [
+2005
+],
+"Zbynek Michalek": [
+2005,
+2010,
+2012,
+2014
+],
+"Erik Westrum": [
+2005
+],
+"Dustin Wood": [
+2005
+],
+"Yan Stastny": [
+2005,
+2006,
+2009
+],
+"Juha Alen": [
+2005
+],
+"Keith Carney": [
+2005
+],
+"Brett Skinner": [
+2005,
+2007,
+2008
+],
+"Maxim Kondratiev": [
+2005
+],
+"Petr Sykora": [
+2005
+],
+"Craig Darby": [
+2005
+],
+"Kris Beech": [
+2005
+],
+"Jeff Friesen": [
+2005
+],
+"New Jersey Devils": [
+2005,
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Kirill Tulupov": [
+2005
+],
+"Marcel Hossa": [
+2005,
+2007
+],
+"Garth Murray": [
+2005
+],
+"Craig Adams": [
+2005,
+2007
+],
+"Bruno St-Jacques": [
+2005,
+2006
+],
+"Michael Leighton": [
+2005,
+2006,
+2012,
+2017
+],
+"Milan Bartovic": [
+2005
+],
+"Filip Novak": [
+2005
+],
+"Jozef Balej": [
+2005
+],
+"Fedor Fedorov": [
+2005
+],
+"Jason Chimera": [
+2005,
+2009,
+2017
+],
+"Michael Rupp": [
+2005
+],
+"Cale Hulse": [
+2005
+],
+"Geoff Sanderson": [
+2005,
+2007
+],
+"Tim Jackman": [
+2005,
+2013,
+2015
+],
+"Jeff Taffe": [
+2005,
+2010
+],
+"Jamie Lundmark": [
+2005,
+2006
+],
+"Rick Berry": [
+2005
+],
+"Andy Hilbert": [
+2005
+],
+"Shane Sims": [
+2005
+],
+"Nathan Perrott": [
+2005
+],
+"Leo Komarov": [
+2005
+],
+"Francois Beauchemin": [
+2005,
+2010
+],
+"Tyler Wright": [
+2005
+],
+"Sergei Fedorov": [
+2005,
+2007
+],
+"Dave Scatchard": [
+2005
+],
+"David Tanabe": [
+2005
+],
+"Alexei Semenov": [
+2005
+],
+"Pascal Rheaume": [
+2005
+],
+"Brad Ference": [
+2005
+],
+"Joe Thornton": [
+2005
+],
+"Marco Sturm": [
+2005,
+2010,
+2011
+],
+"Brad Stuart": [
+2005,
+2006,
+2007,
+2011,
+2014
+],
+"Wayne Primeau": [
+2005,
+2006,
+2009
+],
+"Kristian Huselius": [
+2005
+],
+"Steve Montador": [
+2005,
+2008,
+2010
+],
+"Dustin Johner": [
+2005
+],
+"Maxime Ouellet": [
+2005
+],
+"Tomas Zaborsky": [
+2005,
+2010
+],
+"Patrick Sharp": [
+2005,
+2015
+],
+"Eric Meloche": [
+2005,
+2006
+],
+"Matt Ellison": [
+2005,
+2006
+],
+"Ryan White": [
+2005,
+2016
+],
+"Eric Boguniecki": [
+2005,
+2006
+],
+"Steve Poapst": [
+2005
+],
+"Niklas Hagman": [
+2005,
+2009
+],
+"Sergei Gayduchenko": [
+2005
+],
+"Blake Evans": [
+2005
+],
+"Stephen Peat": [
+2005
+],
+"Colin Forbes": [
+2005
+],
+"Kiel McLeod": [
+2005
+],
+"Eric Chouinard": [
+2005
+],
+"Krys Kolanos": [
+2005
+],
+"Pavel Brendl": [
+2005
+],
+"Radim Vrbata": [
+2005,
+2007,
+2009
+],
+"John Erskine": [
+2005
+],
+"Jesse Joensuu": [
+2005
+],
+"Janne Niinimaa": [
+2005,
+2006
+],
+"Ondrej Roman": [
+2005,
+2011
+],
+"Eric Cairns": [
+2005
+],
+"Petr Nedved": [
+2005
+],
+"Joonas Lehtivuori": [
+2005
+],
+"Dennis Seidenberg": [
+2005,
+2006,
+2008,
+2009
+],
+"Tomas Marcinko": [
+2005
+],
+"Cade Fairchild": [
+2005,
+2013
+],
+"Patrick Maroon": [
+2005,
+2010,
+2015,
+2017,
+2023
+],
+"Martin Sonnenberg": [
+2005
+],
+"Dick Tarnstrom": [
+2005,
+2007
+],
+"Jani Rita": [
+2005
+],
+"Cory Cross": [
+2005
+],
+"Jaroslav Spacek": [
+2005,
+2011
+],
+"Tony Salmelainen": [
+2005,
+2006
+],
+"Mike Sillinger": [
+2005
+],
+"Timofei Shishkanov": [
+2005
+],
+"Matthew Corrente": [
+2005
+],
+"Brian Boucher": [
+2005,
+2012
+],
+"Steven Reinprecht": [
+2005,
+2008,
+2010,
+2011
+],
+"Dwayne Zinger": [
+2005
+],
+"Doug Doull": [
+2005
+],
+"Brian Eklund": [
+2005
+],
+"Zdenek Blatny": [
+2005
+],
+"Cam Severson": [
+2005
+],
+"Jani Hurme": [
+2005
+],
+"Dwayne Roloson": [
+2005,
+2010
+],
+"Trevor Lewis": [
+2005
+],
+"Spencer Machacek": [
+2005,
+2012,
+2013
+],
+"Willie Mitchell": [
+2005
+],
+"Shawn Belle": [
+2005,
+2008,
+2010
+],
+"Martin Skoula": [
+2005,
+2009
+],
+"Luke Richardson": [
+2005
+],
+"Ville Nieminen": [
+2005,
+2006
+],
+"Mark Parrish": [
+2005
+],
+"Denis Grebeshkov": [
+2005,
+2006,
+2009
+],
+"Jeff Tambellini": [
+2005
+],
+"Jose Theodore": [
+2005
+],
+"David Aebischer": [
+2005
+],
+"Aleksander Suglobov": [
+2005
+],
+"Ken Klee": [
+2005,
+2008
+],
+"Niclas Lucenius": [
+2005
+],
+"Niko Dimitrakos": [
+2005
+],
+"Tom Sestito": [
+2005,
+2010
+],
+"Tyler Arnason": [
+2005
+],
+"Brandon Bochenski": [
+2005,
+2006,
+2007
+],
+"Mika Noronen": [
+2005
+],
+"Jhonas Enroth": [
+2005,
+2014,
+2016
+],
+"Jamie Rivers": [
+2005
+],
+"Alex Grant": [
+2005,
+2012,
+2013
+],
+"Sandis Ozolinsh": [
+2005
+],
+"Brendan Witt": [
+2005
+],
+"Semyon Varlamov": [
+2005,
+2010,
+2011
+],
+"Mark Recchi": [
+2005,
+2008
+],
+"Niklas Nordgren": [
+2005
+],
+"Kevin Marshall": [
+2005,
+2006,
+2011,
+2012
+],
+"Ric Jackman": [
+2005,
+2006
+],
+"Petr Taticek": [
+2005
+],
+"Sergei Samsonov": [
+2005,
+2006,
+2010
+],
+"Marty Reasoner": [
+2005,
+2009,
+2010
+],
+"Milan Lucic": [
+2005,
+2015,
+2019
+],
+"Keith Seabrook": [
+2005,
+2009,
+2011
+],
+"Joel Perrault": [
+2005,
+2010
+],
+"Sean O'Donnell": [
+2005,
+2008
+],
+"Yanick Lehoux": [
+2005
+],
+"Oleg Kvasha": [
+2005
+],
+"Brad Marchand": [
+2005,
+2024
+],
+"Brad Lukowich": [
+2005,
+2008,
+2009
+],
+"Jonas Ahnelov": [
+2005
+],
+"Jason Wiemer": [
+2005
+],
+"Sean Brown": [
+2005
+],
+"Eric Weinrich": [
+2005
+],
+"Tomas Mojzis": [
+2005
+],
+"Vladimir Zharkov": [
+2005
+],
+"Todd Simpson": [
+2005
+],
+"Jim Dowd": [
+2005
+],
+"Korbinian Holzer": [
+2005,
+2014,
+2019
+],
+"Pavol Demitra": [
+2005
+],
+"Patrick O'Sullivan": [
+2005,
+2007,
+2008,
+2009
+],
+"Petteri Nummelin": [
+2005
+],
+"Tommi Santala": [
+2005
+],
+"Patrick Ehelechner": [
+2005,
+2006
+],
+"Nils Ekman": [
+2005,
+2006
+],
+"Patrik Zackrisson": [
+2005
+],
+"Michael Vernace": [
+2005,
+2011
+],
+"Mike Green": [
+2005,
+2019
+],
+"Petr Tenkrat": [
+2005
+],
+"Lukas Krajicek": [
+2005,
+2008
+],
+"Roberto Luongo": [
+2005,
+2013
+],
+"Sergei Shirokov": [
+2005,
+2011
+],
+"Bryan Allen": [
+2005,
+2010,
+2014
+],
+"Alex Auld": [
+2005,
+2007,
+2008,
+2009
+],
+"Todd Bertuzzi": [
+2005,
+2006
+],
+"David Fischer": [
+2005
+],
+"Mathieu Carle": [
+2005,
+2011
+],
+"Ty Wishart": [
+2005,
+2008,
+2010
+],
+"Patrik Berglund": [
+2005,
+2018
+],
+"Chris Summer": [
+2005
+],
+"Jamie McGinn": [
+2005,
+2011,
+2015,
+2017
+],
+"Tommy Sestito": [
+2005
+],
+"Alex Tanguay": [
+2005,
+2007,
+2012,
+2015
+],
+"Jordan Leopold": [
+2005,
+2007,
+2008,
+2009,
+2012,
+2014
+],
+"Jonathan Matsumoto": [
+2005
+],
+"Jakub Kovar": [
+2005
+],
+"Theo Peckham": [
+2005
+],
+"Michael Forney": [
+2005
+],
+"Arturs Kulda": [
+2005
+],
+"Tony Lagerstrom": [
+2005
+],
+"Stefan Ridderwall": [
+2005
+],
+"Niclas Andersen": [
+2005
+],
+"David Kveton": [
+2005
+],
+"Viktor Stalberg": [
+2005,
+2009,
+2016
+],
+"Benn Ferriero": [
+2005,
+2012,
+2013
+],
+"Matt Marquardt": [
+2005,
+2007,
+2009
+],
+"Patrik Stefan": [
+2005
+],
+"Jaroslav Modry": [
+2005,
+2006,
+2007
+],
+"Niko Kapanen": [
+2005
+],
+"Will O'Neill": [
+2005
+],
+"Craig Anderson": [
+2005,
+2010
+],
+"Luke Witkowski": [
+2005,
+2006,
+2021
+],
+"Tuukka Rask": [
+2005
+],
+"Andrew Raycroft": [
+2005
+],
+"Nick Boynton": [
+2005,
+2007,
+2009
+],
+"Matt Frattin": [
+2005,
+2006,
+2012,
+2013,
+2014,
+2015
+],
+"Paul Mara": [
+2005,
+2006,
+2010
+],
+"Maxime Macenauer": [
+2005,
+2006,
+2011
+],
+"Marc Denis": [
+2005
+],
+"Fredrik Modin": [
+2005,
+2009,
+2010
+],
+"Fredrik Norrena": [
+2005
+],
+"Joel Kwiatkowski": [
+2005,
+2006
+],
+"Nikita Alexeev": [
+2005,
+2006
+],
+"Karl Stewart": [
+2005,
+2006
+],
+"Mikael Tellqvist": [
+2005,
+2006,
+2008
+],
+"Tyson Nash": [
+2005,
+2006
+],
+"Stanislav Chistov": [
+2005,
+2006
+],
+"Darryl Sydor": [
+2006,
+2008
+],
+"Derek Grant": [
+2006,
+2018,
+2019
+],
+"Anaheim Ducks": [
+2006,
+2007,
+2008,
+2009,
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Joffrey Lupul": [
+2006,
+2007,
+2008,
+2010
+],
+"Ladislav Smid": [
+2006,
+2013
+],
+"Nick Ross": [
+2006
+],
+"Jordan Eberle": [
+2006,
+2016
+],
+"Travis Hamonic": [
+2006,
+2007,
+2017,
+2021
+],
+"Dan Cloutier": [
+2006
+],
+"Brayden McNabb": [
+2006,
+2008,
+2013
+],
+"Mark Bell": [
+2006
+],
+"Tom Preissing": [
+2006,
+2009
+],
+"Josh Hennessy": [
+2006
+],
+"Martin Havlat": [
+2006,
+2011
+],
+"Bryan Smolinski": [
+2006
+],
+"Michal Barinka": [
+2006
+],
+"Patrick Wiercioch": [
+2006
+],
+"Jan Hejda": [
+2006
+],
+"Mike Johnson": [
+2006
+],
+"Vladimir Ruzicka": [
+2006
+],
+"Richard Zednik": [
+2006
+],
+"Taylor Pyatt": [
+2006
+],
+"Keith Aulie": [
+2006,
+2009,
+2011
+],
+"Scott Walker": [
+2006,
+2009
+],
+"Josef Vasicek": [
+2006
+],
+"Adam Hall": [
+2006,
+2012
+],
+"Dominic Moore": [
+2006,
+2008,
+2009,
+2010,
+2011
+],
+"Libor Pivko": [
+2006
+],
+"Ryan Thang": [
+2006
+],
+"Allan Rourke": [
+2006,
+2007
+],
+"Steve Bernier": [
+2006,
+2007,
+2008,
+2009
+],
+"Vaclav Pletka": [
+2006
+],
+"Michal Handzus": [
+2006,
+2012
+],
+"Kyle Calder": [
+2006
+],
+"TJ Galiardi": [
+2006,
+2011,
+2013
+],
+"Vitaly Vishnevskiy": [
+2006
+],
+"George Parros": [
+2006,
+2013
+],
+"Drew MacIntyre": [
+2006,
+2010,
+2015
+],
+"Jack Johnson": [
+2006,
+2011,
+2022
+],
+"Oleg Tverdovsky": [
+2006
+],
+"Tim Gleason": [
+2006,
+2013,
+2014
+],
+"Eric Belanger": [
+2006,
+2009
+],
+"Mike Ribeiro": [
+2006,
+2010,
+2011,
+2012
+],
+"Alexander Korolyuk": [
+2006
+],
+"Jim Fahey": [
+2006
+],
+"Vladimir Malakhov": [
+2006
+],
+"David Perron": [
+2006,
+2013,
+2014,
+2015,
+2025
+],
+"Ryan Caldwell": [
+2006
+],
+"Bill Guerin": [
+2006,
+2008
+],
+"Daniel Corso": [
+2006
+],
+"Darren Reid": [
+2006
+],
+"Justin Vaive": [
+2006
+],
+"Luca Cunti": [
+2006
+],
+"Tyson Sexsmith": [
+2006
+],
+"Tyler Redenbach": [
+2006
+],
+"Jakub Petruzalek": [
+2006
+],
+"Mark Flood": [
+2006
+],
+"Gerald Coleman": [
+2006
+],
+"Shane O'Brien": [
+2006,
+2008,
+2010,
+2012
+],
+"Mathieu Biron": [
+2006
+],
+"Patrick Traverse": [
+2006
+],
+"Alexei Zhitnik": [
+2006
+],
+"Freddy Meyer": [
+2006
+],
+"Mark Katic": [
+2006
+],
+"Wade Brookbank": [
+2006,
+2008
+],
+"Randy Robitaille": [
+2006
+],
+"Matt Martin": [
+2006,
+2018
+],
+"Sebastien Caron": [
+2006,
+2010,
+2011
+],
+"Matt Keith": [
+2006,
+2007
+],
+"Chris Durno": [
+2006
+],
+"P.A. Parenteau": [
+2006,
+2007,
+2014,
+2016
+],
+"Alexei Kaigorodov": [
+2006
+],
+"Mike Comrie": [
+2006,
+2008
+],
+"Tomas Malec": [
+2006
+],
+"Matt Koalska": [
+2006
+],
+"Kevyn Adams": [
+2006,
+2007
+],
+"Denis Reul": [
+2006
+],
+"Ryan Munce": [
+2006
+],
+"Joe Rullier": [
+2006
+],
+"Colby Genoway": [
+2006
+],
+"Shane Endicott": [
+2006
+],
+"Joe Motzko": [
+2006,
+2007
+],
+"Mark Hartigan": [
+2006
+],
+"Sebastian Stefaniszin": [
+2006
+],
+"Zenon Konopka": [
+2006
+],
+"Curtis Glencross": [
+2006,
+2007,
+2014
+],
+"Trent Vogelhuber": [
+2006
+],
+"Craig Conroy": [
+2006
+],
+"Dwight King": [
+2006,
+2016
+],
+"Mitch Wahl": [
+2006,
+2007,
+2012
+],
+"Michael Cammalleri": [
+2006,
+2007,
+2011,
+2017
+],
+"Milan Jurcina": [
+2006,
+2009
+],
+"TJ Brodie": [
+2006
+],
+"Andy Delmore": [
+2006,
+2009
+],
+"Andre Deveaux": [
+2006
+],
+"Kyle Wanvig": [
+2006
+],
+"Stephen Baby": [
+2006
+],
+"Kris Versteeg": [
+2006,
+2009,
+2010,
+2011,
+2013,
+2015
+],
+"Sean Avery": [
+2006
+],
+"Jason Ward": [
+2006
+],
+"Jan Marek": [
+2006
+],
+"Pascal Dupuis": [
+2006,
+2007
+],
+"Chuck Kobasew": [
+2006,
+2009
+],
+"Andrew Ference": [
+2006
+],
+"Ladislav Nagy": [
+2006
+],
+"Mathias Tjarnqvist": [
+2006
+],
+"Riley Nash": [
+2006,
+2009,
+2020,
+2021
+],
+"Peter Forsberg": [
+2006
+],
+"Scottie Upshall": [
+2006,
+2008,
+2010
+],
+"Ryan Parent": [
+2006,
+2009,
+2010
+],
+"Jonathon Blum": [
+2006
+],
+"Phil DeSimone": [
+2006
+],
+"Marc-Andre Bergeron": [
+2006,
+2007,
+2012
+],
+"Kirill Petrov": [
+2006,
+2007
+],
+"Anson Carter": [
+2006
+],
+"Tomas Kubalik": [
+2006,
+2012
+],
+"Colton Gillies": [
+2006
+],
+"Braydon Coburn": [
+2006,
+2014,
+2020
+],
+"Keith Tkachuk": [
+2006
+],
+"Glen Metropolit": [
+2006
+],
+"Mikael Backlund": [
+2006
+],
+"Brett Sonne": [
+2006
+],
+"Philip McRae": [
+2006
+],
+"Craig Rivet": [
+2006,
+2008
+],
+"Josh Gorges": [
+2006,
+2014
+],
+"Max Pacioretty": [
+2006,
+2018,
+2022
+],
+"Lasse Kukkonen": [
+2006
+],
+"Jason Williams": [
+2006,
+2007,
+2008
+],
+"Lawrence Nycholat": [
+2006,
+2007,
+2008
+],
+"Andy Hedlund": [
+2006
+],
+"Wayne Simmonds": [
+2006,
+2010,
+2018,
+2019
+],
+"Akim Aliu": [
+2006,
+2009,
+2011
+],
+"Casey Pierro-Zabotel": [
+2006
+],
+"Robert Bortuzzo": [
+2006,
+2014,
+2023
+],
+"Johan Fransson": [
+2006
+],
+"Oscar Moller": [
+2006
+],
+"Bryan Cameron": [
+2006
+],
+"Viktor Tikhonov": [
+2006,
+2007
+],
+"Mattias Norstrom": [
+2006
+],
+"Konstantin Pushkarev": [
+2006
+],
+"Sergei Korostin": [
+2006
+],
+"Maksim Mayorov": [
+2006
+],
+"Scott Parker": [
+2006
+],
+"Jonas Holos": [
+2006
+],
+"Nolan Schaefer": [
+2006
+],
+"Justin Braun": [
+2006,
+2018,
+2021
+],
+"Jared Staal": [
+2006,
+2007,
+2009
+],
+"Ty Conklin": [
+2006
+],
+"Dainius Zubrus": [
+2006
+],
+"Timo Helbling": [
+2006
+],
+"Jiri Novotny": [
+2006
+],
+"Nick Petrecki": [
+2006
+],
+"Martin Biron": [
+2006
+],
+"TJ Brennan": [
+2006
+],
+"Mikko Lehtonen": [
+2006,
+2010,
+2020
+],
+"Mark Santorelli": [
+2006
+],
+"Nick Spaling": [
+2006,
+2014,
+2015
+],
+"Aaron Ward": [
+2006,
+2009
+],
+"Georges Laraque": [
+2006
+],
+"Daniel Carcillo": [
+2006,
+2008,
+2013
+],
+"Tomas Kundratek": [
+2006,
+2007,
+2011
+],
+"Gary Roberts": [
+2006,
+2007
+],
+"Noah Welch": [
+2006,
+2008
+],
+"Ryan Smyth": [
+2006,
+2009,
+2010
+],
+"Robert Nilsson": [
+2006
+],
+"Ryan O'Marra": [
+2006,
+2011
+],
+"Alex Plante": [
+2006
+],
+"Brendan Bell": [
+2006,
+2009
+],
+"Roman Josi": [
+2006,
+2007
+],
+"Yanic Perreault": [
+2006
+],
+"Doug O'Brien": [
+2006
+],
+"Jamie Heward": [
+2006,
+2008
+],
+"David Hale": [
+2006,
+2009
+],
+"Nick Palmieri": [
+2006,
+2010,
+2011,
+2012
+],
+"Brad May": [
+2006,
+2008
+],
+"Michael Wall": [
+2006
+],
+"Brad Boyes": [
+2006,
+2010
+],
+"Dennis Wideman": [
+2006,
+2009,
+2010,
+2012
+],
+"Aaron Voros": [
+2006,
+2010
+],
+"Kimmo Timonen": [
+2006,
+2014
+],
+"Scott Hartnell": [
+2006,
+2013
+],
+"Chris Thorburn": [
+2006
+],
+"Tomas Vokoun": [
+2006,
+2011
+],
+"Adam McQuaid": [
+2006,
+2018
+],
+"Jamie Benn": [
+2006
+],
+"Ryan Russell": [
+2006,
+2011
+],
+"David Skokan": [
+2006
+],
+"Chris Gratton": [
+2006
+],
+"Jacob Markstrom": [
+2006,
+2013,
+2023
+],
+"Jassen Cullimore": [
+2006
+],
+"Vesa Toskala": [
+2006,
+2009
+],
+"Lars Eller": [
+2006,
+2009,
+2016,
+2022,
+2024
+],
+"Aaron Palushaj": [
+2006,
+2009
+],
+"Craig Smith": [
+2006,
+2007,
+2022,
+2024
+],
+"Logan Couture": [
+2006
+],
+"Logan MacMillan": [
+2006,
+2009
+],
+"Eric Tangradi": [
+2006,
+2008,
+2012,
+2014
+],
+"John Negrin": [
+2006,
+2011
+],
+"Ian Cole": [
+2006,
+2014,
+2017,
+2020
+],
+"Joel Gistedt": [
+2006
+],
+"Aaron Ness": [
+2006,
+2007
+],
+"Josh Bailey": [
+2006,
+2007,
+2023
+],
+"Adrian Aucoin": [
+2006
+],
+"Andrei Zyuzin": [
+2006
+],
+"Jesse Schultz": [
+2006
+],
+"Jim Sharrow": [
+2006,
+2008
+],
+"Tommy Cross": [
+2006
+],
+"Bill Sweatt": [
+2006,
+2009
+],
+"Dmitri Kugryshev": [
+2006
+],
+"Kent Patterson": [
+2006
+],
+"Mickey Renaud": [
+2006
+],
+"Austin Smith": [
+2006
+],
+"Alec Martinez": [
+2006,
+2019
+],
+"Braden Holtby": [
+2006
+],
+"Tim Brent": [
+2006,
+2008
+],
+"Stephen Dixon": [
+2006
+],
+"Radim Ostrcil": [
+2006
+],
+"Joel Chouinard": [
+2006
+],
+"Ryan Shannon": [
+2006,
+2008
+],
+"Jason King": [
+2006
+],
+"Brandon Segal": [
+2006,
+2007,
+2011
+],
+"Manny Fernandez": [
+2007
+],
+"Petr Kalus": [
+2007,
+2010
+],
+"Alexander Fallstrom": [
+2007,
+2009
+],
+"Joni Pitkanen": [
+2007,
+2008
+],
+"Jason Smith": [
+2007
+],
+"Bryce Lampman": [
+2007
+],
+"Mitch Fritz": [
+2007
+],
+"Peter Schaefer": [
+2007
+],
+"Shean Donovan": [
+2007
+],
+"Matt Cullen": [
+2007,
+2009
+],
+"Evgeny Grachev": [
+2007,
+2010
+],
+"Hannu Toivonen": [
+2007,
+2009
+],
+"Carl Soderberg": [
+2007,
+2014,
+2019,
+2020
+],
+"Zack Fitzgerald": [
+2007
+],
+"Petteri Nokelainen": [
+2007,
+2008,
+2009,
+2011
+],
+"Ben Walter": [
+2007,
+2008
+],
+"Kevin Lynch": [
+2007,
+2008
+],
+"Mark Mowers": [
+2007
+],
+"Jason Bacashihua": [
+2007
+],
+"Geoff Platt": [
+2007
+],
+"Bruno St. Jacques": [
+2007
+],
+"Aaron Rome": [
+2007
+],
+"Clay Wilson": [
+2007,
+2008
+],
+"Mario Scalzo": [
+2007
+],
+"Brian Sutherby": [
+2007,
+2008
+],
+"Jeremy Morin": [
+2007,
+2008,
+2009,
+2014,
+2015,
+2016
+],
+"Mathieu Schneider": [
+2007,
+2008,
+2009
+],
+"Cristobal Huet": [
+2007
+],
+"Nate DiCasmirro": [
+2007
+],
+"Jussi Timonen": [
+2007
+],
+"Braden Birch": [
+2007
+],
+"Yevgeny Fyodorov": [
+2007
+],
+"Andy McDonald": [
+2007
+],
+"Michal Birner": [
+2007
+],
+"Ben Eager": [
+2007,
+2009,
+2010
+],
+"Jim Vandermeer": [
+2007,
+2008,
+2009
+],
+"Brian McGrattan": [
+2007,
+2010,
+2012
+],
+"Jean-Sebastien Aubin": [
+2007
+],
+"Darryl Bootland": [
+2007
+],
+"Magnus Johansson": [
+2007
+],
+"Junior Lessard": [
+2007,
+2008
+],
+"Dan Jancevski": [
+2007
+],
+"Mark Rycroft": [
+2007
+],
+"Darcy Campbell": [
+2007
+],
+"Philippe Dupuis": [
+2007
+],
+"Jody Shelley": [
+2007,
+2009
+],
+"David Gove": [
+2007
+],
+"Joe Jensen": [
+2007
+],
+"J.D. Forrest": [
+2007
+],
+"Brett Engelhardt": [
+2007
+],
+"Francis Lemieux": [
+2007
+],
+"Cory Stillman": [
+2007,
+2010
+],
+"Patrick Eaves": [
+2007,
+2009,
+2013,
+2016
+],
+"Joe Corvo": [
+2007,
+2009,
+2011
+],
+"Alexandre Picard": [
+2007,
+2008,
+2009
+],
+"Richard Pánik": [
+2007
+],
+"Chris Simon": [
+2007
+],
+"Justin DiBenedetto": [
+2007
+],
+"Alexandre Giroux": [
+2007
+],
+"Colby Armstrong": [
+2007
+],
+"Erik Christensen": [
+2007,
+2008,
+2011
+],
+"Angelo Esposito": [
+2007,
+2011
+],
+"Daultan Leveille": [
+2007
+],
+"Brad Richards": [
+2007
+],
+"Johan Holmqvist": [
+2007
+],
+"Mike Smith": [
+2007,
+2016
+],
+"Jussi Jokinen": [
+2007,
+2008,
+2012,
+2017
+],
+"Jeff Halpern": [
+2007,
+2008,
+2009
+],
+"Rob Davison": [
+2007
+],
+"Jason Demers": [
+2007,
+2014,
+2017
+],
+"Brian Campbell": [
+2007,
+2010
+],
+"Tyler Ennis": [
+2007,
+2017,
+2019
+],
+"Martin Lapointe": [
+2007
+],
+"Ben Smith": [
+2007,
+2014,
+2015
+],
+"Ben Chiarot": [
+2007,
+2008,
+2021
+],
+"Christian Backman": [
+2007,
+2008
+],
+"Dale Weise": [
+2007,
+2013,
+2015,
+2018
+],
+"Al Montoya": [
+2007,
+2010,
+2017
+],
+"Fredrik Sjostrom": [
+2007,
+2009
+],
+"David LeNeveu": [
+2007
+],
+"Roman Horak": [
+2007,
+2009,
+2010,
+2013
+],
+"Jan Hlavac": [
+2007
+],
+"Joacim Eriksson": [
+2007
+],
+"Hal Gill": [
+2007,
+2011
+],
+"Jimmy Hayes": [
+2007,
+2008,
+2009,
+2013,
+2015
+],
+"Ruslan Salei": [
+2007
+],
+"Karlis Skrastins": [
+2007
+],
+"Adam Comrie": [
+2007
+],
+"Wade Belak": [
+2007,
+2008
+],
+"Jerome Flaake": [
+2007
+],
+"Chad Kilger": [
+2007
+],
+"James Livingston": [
+2007,
+2013
+],
+"Jay Leach": [
+2007,
+2010
+],
+"David Carle": [
+2007
+],
+"Andrew Ladd": [
+2007,
+2010,
+2015,
+2020
+],
+"Tuomo Ruutu": [
+2007,
+2013
+],
+"Bryce Salvador": [
+2007
+],
+"Cam Janssen": [
+2007
+],
+"Theo Ruth": [
+2007
+],
+"Matt Cooke": [
+2007
+],
+"Matt Pettinger": [
+2007
+],
+"Adam Foote": [
+2007
+],
+"Luca Sbisa": [
+2007,
+2008,
+2013
+],
+"David Savard": [
+2007,
+2020
+],
+"Steven Goertzen": [
+2007
+],
+"Kyle Brodziak": [
+2007,
+2008,
+2019
+],
+"Brian Rolston": [
+2007,
+2011
+],
+"Ryan Malone": [
+2007
+],
+"Brad Richardson": [
+2007
+],
+"Chris Mason": [
+2007
+],
+"Chad Johnson": [
+2007,
+2008,
+2014,
+2016
+],
+"Ryan Hollweg": [
+2007,
+2008
+],
+"Jamal Mayers": [
+2007,
+2009
+],
+"R.J. Umberger": [
+2007,
+2013
+],
+"Jonathan Sigalet": [
+2007
+],
+"T.J. Fast": [
+2007,
+2010
+],
+"Wade Megan": [
+2007,
+2008
+],
+"Ryan Potulny": [
+2007,
+2010
+],
+"Danny Syvret": [
+2007,
+2010,
+2013
+],
+"Brandon McMillan": [
+2007,
+2012
+],
+"Marty Sertich": [
+2007
+],
+"Alex Hutchings": [
+2007,
+2008
+],
+"Louis Domingue": [
+2007,
+2009,
+2017,
+2019
+],
+"Luke Schenn": [
+2007,
+2012,
+2015,
+2018,
+2022,
+2024,
+2025
+],
+"Colin Wilson": [
+2007,
+2017
+],
+"Shawn Lalonde": [
+2007
+],
+"Mat Clark": [
+2007,
+2008,
+2014
+],
+"Jake Gardiner": [
+2007,
+2010
+],
+"Brian Dumoulin": [
+2007,
+2008,
+2012,
+2024
+],
+"Tyler Myers": [
+2007,
+2014,
+2025
+],
+"Colten Teubert": [
+2007,
+2010
+],
+"Chet Pickard": [
+2007
+],
+"Taylor Beck": [
+2007,
+2015,
+2016
+],
+"Erik Karlsson": [
+2007,
+2018,
+2023
+],
+"Marc-Andre Bourdon": [
+2007
+],
+"Olli Jokinen": [
+2007,
+2008,
+2009,
+2014
+],
+"Keith Ballard": [
+2007,
+2009
+],
+"Tyler Cuma": [
+2007
+],
+"Patrice Cormier": [
+2007,
+2009
+],
+"Anton Gustafsson": [
+2007
+],
+"Mattias Tedenby": [
+2007
+],
+"Alexander Urbom": [
+2007
+],
+"Maxim Trunev": [
+2007
+],
+"Greg Nemisz": [
+2007,
+2013
+],
+"Stefan Elliott": [
+2007,
+2008,
+2015,
+2018
+],
+"John Carlson": [
+2007,
+2025
+],
+"Steve Eminger": [
+2007,
+2008,
+2010
+],
+"Nicolas Deschamps": [
+2007,
+2011,
+2012
+],
+"Eric O'Dell": [
+2007,
+2008,
+2015
+],
+"Colby Robak": [
+2007,
+2014
+],
+"Mathieu Brodeur": [
+2007
+],
+"James Wright": [
+2007,
+2011
+],
+"Simon Bertilsson": [
+2007,
+2008
+],
+"Jyri Niemi": [
+2007,
+2009
+],
+"David Ullstrom": [
+2007
+],
+"Andrew Campbell": [
+2007,
+2018
+],
+"Edward Pasquale": [
+2007,
+2008,
+2017
+],
+"Kevin Gravel": [
+2007
+],
+"Jamie Arniel": [
+2007
+],
+"Steven Delisle": [
+2007,
+2012
+],
+"Brent Regner": [
+2007
+],
+"Harri Sateri": [
+2007
+],
+"Anders Lindback": [
+2007,
+2010,
+2011,
+2014
+],
+"Jani Lajunen": [
+2007,
+2012
+],
+"Brandon Kozun": [
+2007,
+2013
+],
+"Nic Dowd": [
+2007,
+2017,
+2025
+],
+"Oliver Lauridsen": [
+2007
+],
+"Janne Niskala": [
+2007
+],
+"Triston Grant": [
+2007
+],
+"Matt Hendricks": [
+2007,
+2013,
+2018
+],
+"Johnny Boychuk": [
+2007,
+2014,
+2021
+],
+"Ben Hanowski": [
+2007,
+2012
+],
+"Lubomir Visnovsky": [
+2007,
+2009,
+2012
+],
+"Jarret Stoll": [
+2007
+],
+"Matt Greene": [
+2007
+],
+"Tim Ramholt": [
+2007,
+2008
+],
+"Kyle Greentree": [
+2007,
+2009
+],
+"Matt Carle": [
+2007,
+2008
+],
+"Justin Williams": [
+2007,
+2008
+],
+"Ryan Wilson": [
+2007,
+2008
+],
+"Marek Zidlicky": [
+2008,
+2010,
+2011,
+2014
+],
+"Ryan Jones": [
+2008
+],
+"Raffi Torres": [
+2008,
+2009,
+2011,
+2012,
+2015
+],
+"Gilbert Brule": [
+2008
+],
+"Erik Cole": [
+2008,
+2012,
+2014
+],
+"Jason Zucker": [
+2008,
+2009,
+2019,
+2023
+],
+"Patrik Hersley": [
+2008
+],
+"Rene Bourque": [
+2008,
+2011,
+2014
+],
+"Nikolay Zherdev": [
+2008
+],
+"Dan Fritsche": [
+2008
+],
+"Fedor Tyutin": [
+2008
+],
+"Mikhail Grabovski": [
+2008,
+2016
+],
+"Greg Pateryn": [
+2008,
+2016,
+2020
+],
+"Dan Boyle": [
+2008,
+2013
+],
+"Kyle Palmieri": [
+2008,
+2015,
+2020
+],
+"Mark Alt": [
+2008,
+2009,
+2012
+],
+"Petr Straka": [
+2008,
+2009,
+2016
+],
+"Corey Locke": [
+2008
+],
+"Joakim Lindstrom": [
+2008,
+2014
+],
+"Mathieu Corbeil-Theriault": [
+2008
+],
+"Lauri Tukonen": [
+2008
+],
+"Richard Clune": [
+2008
+],
+"Martin St. Pierre": [
+2008
+],
+"Pascal Pelletier": [
+2008,
+2009
+],
+"Phil Kessel": [
+2008,
+2009,
+2015,
+2019
+],
+"Robert Lang": [
+2008
+],
+"Chris Campoli": [
+2008,
+2010
+],
+"Dean McAmmond": [
+2008
+],
+"Andrej Meszaros": [
+2008,
+2010,
+2013
+],
+"Filip Kuba": [
+2008
+],
+"Niclas Wallin": [
+2008,
+2009
+],
+"Nathan Paetsch": [
+2008,
+2009,
+2010
+],
+"Mike Van Ryn": [
+2008
+],
+"Bryan McCabe": [
+2008,
+2010
+],
+"Sam Brittain": [
+2008
+],
+"Sean Zimmerman": [
+2008,
+2009,
+2010
+],
+"Brad Larsen": [
+2008
+],
+"Nick Tarnasky": [
+2008
+],
+"Jaroslav Janus": [
+2008
+],
+"Michal Sersen": [
+2008
+],
+"Juraj Simek": [
+2008,
+2010
+],
+"Michel Ouellet": [
+2008,
+2012
+],
+"Doug Janik": [
+2008
+],
+"Macmillian Carruth": [
+2008
+],
+"Michael Zigomanis": [
+2008
+],
+"Andrew Alberts": [
+2008,
+2009
+],
+"Lane MacDermid": [
+2008,
+2012,
+2013
+],
+"Hugh Jessiman": [
+2008,
+2010
+],
+"Drew Fata": [
+2008
+],
+"Alexander Nikulin": [
+2008
+],
+"Philippe Boucher": [
+2008
+],
+"Carlo Colaiacovo": [
+2008
+],
+"Alexander Steen": [
+2008
+],
+"Lee Stempniak": [
+2008,
+2009,
+2011,
+2013,
+2014,
+2015
+],
+"Wyatt Smith": [
+2008
+],
+"Logan Stephenson": [
+2008
+],
+"Andreas Dahlstrom": [
+2008
+],
+"Jonathan Filewich": [
+2008
+],
+"Jason LaBarbera": [
+2008,
+2013
+],
+"Jordan Samuels-Thomas": [
+2008,
+2014
+],
+"T.J. Kemp": [
+2008
+],
+"Adam Pineault": [
+2008
+],
+"Michael Blunden": [
+2008
+],
+"Mathieu Garon": [
+2008
+],
+"Dany Sabourin": [
+2008
+],
+"Ryan Stone": [
+2008
+],
+"Tobias Rieder": [
+2008,
+2012,
+2017
+],
+"Ryan Hamilton": [
+2008
+],
+"Robbie Earl": [
+2008
+],
+"Erik Reitz": [
+2008
+],
+"Sheldon Brookbank": [
+2008
+],
+"Nathan McIver": [
+2008
+],
+"Mike Brown": [
+2008,
+2009,
+2012,
+2013
+],
+"Josef Melichar": [
+2008
+],
+"Joonas Nattinen": [
+2008
+],
+"Julian Melchiori": [
+2008
+],
+"Steve Begin": [
+2008
+],
+"Ryan Whitney": [
+2008,
+2009
+],
+"Chris Kunitz": [
+2008
+],
+"Jonas Frogren": [
+2008
+],
+"Richard Petiot": [
+2008
+],
+"Olaf Kolzig": [
+2008
+],
+"Andy Rogers": [
+2008
+],
+"Anssi Salmela": [
+2008,
+2009
+],
+"Niclas Havelid": [
+2008
+],
+"Kyle McLaren": [
+2008
+],
+"Kent Huskins": [
+2008,
+2012
+],
+"Nick Bonino": [
+2008,
+2013,
+2015,
+2020,
+2022
+],
+"Timo Pielmeier": [
+2008,
+2011
+],
+"Antoine Vermette": [
+2008,
+2011,
+2012,
+2014
+],
+"Pascal Leclaire": [
+2008
+],
+"Robin Lehner": [
+2008,
+2015,
+2019
+],
+"Jesse Blacker": [
+2008,
+2013,
+2014
+],
+"Ales Kotalik": [
+2008,
+2009,
+2010
+],
+"Derek Morris": [
+2008,
+2009
+],
+"Dmitri Kalinin": [
+2008
+],
+"Nigel Dawes": [
+2008,
+2010
+],
+"Petr Prucha": [
+2008
+],
+"Nik Antropov": [
+2008
+],
+"Kenny Ryan": [
+2008
+],
+"Andy Wozniewski": [
+2008
+],
+"Mike Lee": [
+2008
+],
+"Andrej Nestrasil": [
+2008
+],
+"Alexander Petrovic": [
+2008,
+2009
+],
+"Matt Lashoff": [
+2008,
+2010
+],
+"Martins Karsums": [
+2008
+],
+"Lucas Lessio": [
+2008,
+2015
+],
+"Kevin Lalande": [
+2008
+],
+"Garrett Wilson": [
+2008
+],
+"Matthew Lombardi": [
+2008,
+2011,
+2012
+],
+"Brandon Prust": [
+2008,
+2009,
+2015
+],
+"Brandon Gormley": [
+2008,
+2015,
+2016
+],
+"James Wisniewski": [
+2008,
+2010,
+2014,
+2015
+],
+"Samuel Pahlsson": [
+2008,
+2010,
+2012
+],
+"Petri Kontiola": [
+2008
+],
+"Matt Bartkowski": [
+2008,
+2009
+],
+"Craig Weller": [
+2008,
+2009
+],
+"Byron Bitz": [
+2008,
+2009
+],
+"Jay Bouwmeester": [
+2008,
+2012
+],
+"Nick Leddy": [
+2008,
+2009,
+2014,
+2020,
+2021
+],
+"Matt Hackett": [
+2008,
+2012
+],
+"Anders Nilsson": [
+2008,
+2014,
+2015,
+2016,
+2018,
+2020
+],
+"Casey Cizikas": [
+2008
+],
+"Calvin de Haan": [
+2008,
+2019,
+2024
+],
+"Erik Haula": [
+2008,
+2019,
+2022,
+2024
+],
+"Jacob Josefson": [
+2008
+],
+"Tim Erixon": [
+2008,
+2009,
+2010,
+2012,
+2014,
+2015
+],
+"Nicolas Deslauriers": [
+2008,
+2013,
+2017,
+2019,
+2021,
+2025
+],
+"Ryan Dingle": [
+2008
+],
+"John Moore": [
+2008,
+2012,
+2014,
+2021
+],
+"Emerson Etem": [
+2008,
+2015
+],
+"Carter Ashton": [
+2008,
+2011,
+2014
+],
+"Landon Ferraro": [
+2008
+],
+"Stefan Meyer": [
+2008
+],
+"Brian Boyle": [
+2008,
+2016,
+2018
+],
+"Jordan Weal": [
+2008,
+2015,
+2018
+],
+"Jean-Francois Berube": [
+2008,
+2018,
+2019
+],
+"Darcy Kuemper": [
+2008,
+2017,
+2021,
+2023
+],
+"Olivier Roy": [
+2008,
+2013
+],
+"Brock Beukeboom": [
+2008,
+2009,
+2010
+],
+"Patrick Cehlin": [
+2008
+],
+"Sami Lepisto": [
+2008,
+2010
+],
+"Shaun Heshka": [
+2008
+],
+"Marek Viedensky": [
+2008
+],
+"Mark Stone": [
+2008,
+2009,
+2018
+],
+"David Elsner": [
+2008
+],
+"Petteri Simila": [
+2008
+],
+"Scott Gomez": [
+2008
+],
+"Tom Pyatt": [
+2008,
+2018,
+2019
+],
+"Michael Busto": [
+2008
+],
+"Chris Higgins": [
+2008,
+2009,
+2010
+],
+"Ryan McDonagh": [
+2008,
+2017,
+2021,
+2023
+],
+"Pavel Valentenko": [
+2008
+],
+"Tony Romano": [
+2008
+],
+"Teddy Purcell": [
+2008,
+2009,
+2014,
+2015
+],
+"Mattias Modig": [
+2008,
+2009
+],
+"Pavel Kubina": [
+2009,
+2011
+],
+"Tim Stapleton": [
+2009
+],
+"Garnet Exelby": [
+2009
+],
+"Colin Stuart": [
+2009
+],
+"Kyle Quincey": [
+2009,
+2011,
+2016
+],
+"Luke Walker": [
+2009
+],
+"Tim Sestito": [
+2009
+],
+"Enver Lisin": [
+2009
+],
+"Lauri Korpikoski": [
+2009,
+2015,
+2016
+],
+"Brian Fahey": [
+2009
+],
+"Craig Cunningham": [
+2009
+],
+"Brandon Saad": [
+2009,
+2015,
+2017,
+2020
+],
+"Anton Stralman": [
+2009,
+2021
+],
+"Justin Pogge": [
+2009
+],
+"Dennis Robertson": [
+2009,
+2013,
+2015
+],
+"Evgeny Artyukhin": [
+2009
+],
+"Drew Miller": [
+2009
+],
+"Adam Janosik": [
+2009
+],
+"Christian Ehrhoff": [
+2009,
+2010,
+2011,
+2015
+],
+"Patrick White": [
+2009
+],
+"Daniel Rahimi": [
+2009
+],
+"Rob Hennigar": [
+2009
+],
+"Shawn Weller": [
+2009
+],
+"Michael Paliotta": [
+2009,
+2015
+],
+"Milan Michalek": [
+2009,
+2015
+],
+"Jonathan Cheechoo": [
+2009
+],
+"Kent Simpson": [
+2009,
+2014
+],
+"Tyler Seguin": [
+2009,
+2013
+],
+"Dougie Hamilton": [
+2009,
+2015,
+2018
+],
+"Maxwell Reinhart": [
+2009
+],
+"Andy Sutton": [
+2009,
+2011
+],
+"Aaron Johnson": [
+2009
+],
+"Jordan Smotherman": [
+2009
+],
+"Alexander Khokhlachev": [
+2009
+],
+"Stefan Legein": [
+2009,
+2011
+],
+"Daniel Paille": [
+2009
+],
+"Kevin Sundher": [
+2009
+],
+"Benoit Pouliot": [
+2009,
+2012
+],
+"Kyle Chipchura": [
+2009
+],
+"Magnus Nygren": [
+2009
+],
+"Jiri Tlusty": [
+2009,
+2014
+],
+"Philippe Paradis": [
+2009,
+2012
+],
+"Tomas Kana": [
+2009
+],
+"Dion Phaneuf": [
+2009,
+2015,
+2017
+],
+"Matt Stajan": [
+2009
+],
+"Ian White": [
+2009,
+2010
+],
+"Jean-Sebastien Giguere": [
+2009
+],
+"Jason Blake": [
+2009
+],
+"Ilya Kovalchuk": [
+2009,
+2019
+],
+"Jonathon Merrill": [
+2009
+],
+"Johnny Oduya": [
+2009,
+2011,
+2016
+],
+"Niclas Bergfors": [
+2009,
+2010
+],
+"Kevin Hayes": [
+2009,
+2018,
+2022,
+2024
+],
+"Justin Holl": [
+2009,
+2025
+],
+"Ville Leino": [
+2009
+],
+"Ole-Kristian Tollefsen": [
+2009
+],
+"Mattias Backman": [
+2009,
+2014
+],
+"Kari Lehtonen": [
+2009
+],
+"Ivan Vishnevskiy": [
+2009,
+2010
+],
+"Ivan Telegin": [
+2009
+],
+"Matt Nieto": [
+2009,
+2010,
+2022
+],
+"Steven Wagner": [
+2009
+],
+"Nate Guenin": [
+2009,
+2010
+],
+"Martin Marincin": [
+2009,
+2015
+],
+"Cam Barker": [
+2009
+],
+"Kim Johnsson": [
+2009
+],
+"Daniil Sobchenko": [
+2009
+],
+"Dustin Byfuglien": [
+2009
+],
+"Joey Crabb": [
+2009,
+2014
+],
+"Nathan Oystrick": [
+2009
+],
+"Curtis Hamilton": [
+2009
+],
+"Connor Brickley": [
+2009,
+2016,
+2018
+],
+"Greg Moore": [
+2009,
+2010
+],
+"Dylan Reese": [
+2009
+],
+"Alexei Ponikarovsky": [
+2009,
+2011,
+2012
+],
+"Luca Caputi": [
+2009,
+2011
+],
+"Cody Wild": [
+2009
+],
+"Justin Shugg": [
+2009
+],
+"Matt D'Agostini": [
+2009,
+2012
+],
+"Johan Larsson": [
+2009,
+2012,
+2021
+],
+"Clarke MacArthur": [
+2009
+],
+"Jerome Gauthier-Leduc": [
+2009
+],
+"Riley Armstrong": [
+2009
+],
+"Kris Newbury": [
+2009,
+2013
+],
+"Jordan Owens": [
+2009
+],
+"Anders Eriksson": [
+2009
+],
+"Miika Wiikman": [
+2009
+],
+"Dustin Boyd": [
+2009
+],
+"Bill Arnold": [
+2009
+],
+"Chris Peluso": [
+2009
+],
+"Mathieu Roy": [
+2009
+],
+"Matt Rust": [
+2009
+],
+"Brandon Davidson": [
+2009,
+2016,
+2017,
+2019
+],
+"Steve Staios": [
+2009
+],
+"Travis Ewanyk": [
+2009,
+2015
+],
+"Matt Jones": [
+2009
+],
+"Philipp Grubauer": [
+2009,
+2018
+],
+"Sam Carrick": [
+2009,
+2016,
+2023,
+2025
+],
+"Joey MacDonald": [
+2009
+],
+"Stephane Yelle": [
+2009
+],
+"Harrison Reed": [
+2009
+],
+"Cedric Lalonde-McNicoll": [
+2009
+],
+"Brian Pothier": [
+2009
+],
+"Oskar Osala": [
+2009
+],
+"Tyler Wotherspoon": [
+2009,
+2010
+],
+"Curtis McElhinney": [
+2009,
+2010,
+2011,
+2012
+],
+"Max McCormick": [
+2009,
+2010,
+2018
+],
+"Wojtek Wolski": [
+2009,
+2010,
+2011
+],
+"Peter Mueller": [
+2009
+],
+"Kevin Porter": [
+2009
+],
+"Chad Kolarik": [
+2009,
+2010,
+2012
+],
+"Anthony Camara": [
+2009,
+2015
+],
+"Alex Friesen": [
+2009
+],
+"Pierre-Cedric Labrie": [
+2009,
+2017
+],
+"Jon Matsumoto": [
+2009,
+2011
+],
+"Bobby Sanguinetti": [
+2009
+],
+"Jarkko Ruutu": [
+2009,
+2010
+],
+"Jaroslav Halak": [
+2009,
+2013
+],
+"T.J. Hensick": [
+2009
+],
+"Julian Talbot": [
+2009
+],
+"Dan Hamhuis": [
+2009
+],
+"Jason Arnott": [
+2009,
+2010
+],
+"Matthew Halischuk": [
+2009
+],
+"Magnus Hellberg": [
+2009,
+2015,
+2023
+],
+"Brad Staubitz": [
+2009,
+2013
+],
+"Freddie Hamilton": [
+2009,
+2014,
+2015
+],
+"Nathan Horton": [
+2009,
+2014
+],
+"Gregory Campbell": [
+2009
+],
+"Derek Forbort": [
+2009,
+2019
+],
+"Kyle Rau": [
+2009
+],
+"Mike Vernace": [
+2009
+],
+"Brett Sterling": [
+2009
+],
+"Colin Fraser": [
+2009,
+2010
+],
+"Mirko Hofflin": [
+2009
+],
+"Nick Bjugstad": [
+2009,
+2018,
+2019,
+2022,
+2025,
+2026
+],
+"David Rundblad": [
+2009,
+2011,
+2012,
+2013
+],
+"Vladimir Tarasenko": [
+2009,
+2022,
+2023,
+2025
+],
+"Jarred Tinordi": [
+2009,
+2015
+],
+"Mark Visentin": [
+2009
+],
+"Oscar Lindberg": [
+2009,
+2010,
+2018
+],
+"Victor Oreskovich": [
+2009
+],
+"Michael Grabner": [
+2009,
+2015,
+2017
+],
+"Quinton Howden": [
+2009
+],
+"Brock Nelson": [
+2009,
+2024
+],
+"Ludvig Rensfeldt": [
+2009
+],
+"Tyler Toffoli": [
+2009,
+2019,
+2021,
+2022,
+2023
+],
+"Calvin Pickard": [
+2009,
+2017
+],
+"Joonas Donskoi": [
+2009
+],
+"Vladimir Sobotka": [
+2009,
+2018
+],
+"David Warsofsky": [
+2009,
+2019,
+2020
+],
+"Michael Bournival": [
+2009,
+2010
+],
+"Sondre Olden": [
+2009
+],
+"Jimmy Vesey": [
+2009,
+2010,
+2015,
+2019,
+2024
+],
+"Andrey Pedan": [
+2009,
+2014,
+2017
+],
+"Petter Granberg": [
+2009
+],
+"Daniel Brodin": [
+2009
+],
+"Chris Wagner": [
+2009,
+2017
+],
+"Brenden Kichton": [
+2009
+],
+"Jesper Fasth": [
+2009
+],
+"Maxim Kitsyn": [
+2009
+],
+"Sebastian Owuya": [
+2009
+],
+"Peter Stoykewych": [
+2009
+],
+"Henrik Karlsson": [
+2009,
+2011,
+2012
+],
+"Konrad Abeltshauser": [
+2009,
+2015
+],
+"Scott Wilson": [
+2009,
+2017
+],
+"David Broll": [
+2009,
+2014
+],
+"Zach Trotman": [
+2009
+],
+"Johan Mattsson": [
+2009
+],
+"Daniel Winnik": [
+2009,
+2011,
+2014,
+2015
+],
+"Sergei Kostitsyn": [
+2009
+],
+"Dan Ellis": [
+2009,
+2010,
+2013
+],
+"Chris DiDomenico": [
+2009,
+2017
+],
+"Jason Jaffray": [
+2009
+],
+"Ilya Bryzgalov": [
+2009,
+2010,
+2013
+],
+"Matt Clackson": [
+2009,
+2010,
+2012
+],
+"Colton Sissons": [
+2010,
+2025
+],
+"Adam Clendening": [
+2010,
+2014,
+2015,
+2017
+],
+"Simon Gagne": [
+2010,
+2011,
+2012
+],
+"Matt Walker": [
+2010
+],
+"Marcel Noebels": [
+2010
+],
+"Stefan Della Rovere": [
+2010
+],
+"D.J. King": [
+2010
+],
+"Joseph Cramarossa": [
+2010,
+2019
+],
+"Kyle Wilson": [
+2010,
+2011,
+2012
+],
+"Patrick Rissmiller": [
+2010
+],
+"Donald Brashear": [
+2010
+],
+"Graham Mink": [
+2010
+],
+"Mike Santorelli": [
+2010,
+2014
+],
+"Karri Ramo": [
+2010,
+2011
+],
+"Cedrick Desjardins": [
+2010,
+2012
+],
+"Stefano Giliati": [
+2010
+],
+"Grant Lewis": [
+2010
+],
+"Jonas Andersson": [
+2010
+],
+"Andrew Peters": [
+2010
+],
+"Ryan O'Byrne": [
+2010,
+2012
+],
+"Dane Byers": [
+2010,
+2012
+],
+"Brett Sutter": [
+2010,
+2015
+],
+"Tom Kostopoulos": [
+2010
+],
+"Rob Bordson": [
+2010
+],
+"David Laliberte": [
+2010
+],
+"Ryan Carter": [
+2010
+],
+"Stefan Chaput": [
+2010
+],
+"Stu Bickel": [
+2010
+],
+"Colby Cohen": [
+2010
+],
+"Matt Hunwick": [
+2010,
+2018
+],
+"Scott Hannan": [
+2010,
+2012
+],
+"Tomas Fleischmann": [
+2010,
+2014,
+2015
+],
+"Jeff LoVecchio": [
+2010
+],
+"Jordan Knackstedt": [
+2010
+],
+"Johan Sundstrom": [
+2010
+],
+"Maxim Lapierre": [
+2010,
+2014
+],
+"Brett Festerling": [
+2010
+],
+"Brian Cooper": [
+2010
+],
+"Trevor Smith": [
+2010
+],
+"Jamie Langenbrunner": [
+2010
+],
+"Blake Coleman": [
+2010,
+2019,
+2026
+],
+"Michal Rozsival": [
+2010
+],
+"Fabian Brunnstrom": [
+2010
+],
+"Mikhail Stefanovich": [
+2010
+],
+"Patrick Davis": [
+2010
+],
+"Mike Swift": [
+2010
+],
+"Steven Zalewski": [
+2010
+],
+"Fredrik Bergvik": [
+2010
+],
+"Michael Frolik": [
+2010,
+2013,
+2019
+],
+"Alexander Salak": [
+2010
+],
+"Jack Skille": [
+2010
+],
+"Mike Fisher": [
+2010
+],
+"Stefan Noesen": [
+2010,
+2013,
+2020
+],
+"Stuart Percy": [
+2010
+],
+"Josh Leivo": [
+2010,
+2018
+],
+"Chris Kelly": [
+2010
+],
+"Shane Prince": [
+2010,
+2015
+],
+"Rich Peverley": [
+2010,
+2013
+],
+"Boris Valabik": [
+2010
+],
+"Blake Wheeler": [
+2010
+],
+"Mark Stuart": [
+2010
+],
+"Brock McGinn": [
+2010,
+2022
+],
+"Derek Joslin": [
+2010
+],
+"Brian Elliott": [
+2010,
+2016
+],
+"Tomas Kaberle": [
+2010,
+2011
+],
+"Joe Colborne": [
+2010,
+2013
+],
+"Rickard Rakell": [
+2010,
+2021
+],
+"Jordan Binnington": [
+2010
+],
+"Erik Johnson": [
+2010,
+2023,
+2024
+],
+"Jay McClement": [
+2010
+],
+"Duncan Siemens": [
+2010
+],
+"Chris Stewart": [
+2010,
+2013,
+2014
+],
+"Kevin Shattenkirk": [
+2010,
+2016
+],
+"Ty Rattie": [
+2010
+],
+"Alex Goligoski": [
+2010,
+2015
+],
+"James Neal": [
+2010,
+2014,
+2019
+],
+"Matt Niskanen": [
+2010,
+2018
+],
+"Ben Maxwell": [
+2010
+],
+"Alexei Kovalev": [
+2010
+],
+"Ryan Dzingel": [
+2010,
+2018,
+2020,
+2021
+],
+"Sean Kuraly": [
+2010,
+2015
+],
+"Alexander Sulzer": [
+2010,
+2011
+],
+"Logan Shaw": [
+2010,
+2016
+],
+"Joel Edmundson": [
+2010,
+2019,
+2023
+],
+"Anton Khudobin": [
+2010,
+2015,
+2022
+],
+"Jeff Penner": [
+2010
+],
+"Colin Blackwell": [
+2010,
+2021
+],
+"Radek Dvorak": [
+2010
+],
+"Xavier Ouellet": [
+2010
+],
+"John Mitchell": [
+2010
+],
+"Viktor Loov": [
+2010,
+2016,
+2017
+],
+"Evan Oberg": [
+2010,
+2011
+],
+"Cole Cassels": [
+2010,
+2011
+],
+"Jonathan Racine": [
+2010,
+2016
+],
+"Dustin Penner": [
+2010,
+2013
+],
+"Oscar Klefbom": [
+2010
+],
+"Daniil Zharkov": [
+2010
+],
+"Michael Chaput": [
+2010,
+2018
+],
+"Brad Winchester": [
+2010,
+2013
+],
+"Mackenzie MacEachern": [
+2010
+],
+"MacGregor Sharp": [
+2010
+],
+"Frederik Andersen": [
+2010,
+2015
+],
+"Dave Steckel": [
+2010,
+2011
+],
+"Rostislav Klesla": [
+2010,
+2013
+],
+"Cody Eakin": [
+2010,
+2011,
+2012,
+2019
+],
+"John-Michael Liles": [
+2010,
+2013,
+2015
+],
+"Mikael Samuelsson": [
+2010,
+2011
+],
+"David Booth": [
+2010,
+2011
+],
+"Kurtis Foster": [
+2010,
+2011
+],
+"Stephane Veilleux": [
+2010,
+2011
+],
+"Ethan Werek": [
+2010
+],
+"Markus Granlund": [
+2010,
+2015
+],
+"Oskar Sundqvist": [
+2010,
+2012,
+2017,
+2021,
+2022
+],
+"Maxim Noreau": [
+2010
+],
+"Jeff Carter": [
+2010,
+2011,
+2020
+],
+"Jakub Voracek": [
+2010,
+2021,
+2022
+],
+"Sean Couturier": [
+2010
+],
+"Nick Cousins": [
+2010,
+2016,
+2019
+],
+"Mike Richards": [
+2010
+],
+"Brayden Schenn": [
+2010,
+2017,
+2025
+],
+"Devin Shore": [
+2010,
+2011,
+2018,
+2019
+],
+"Tyler Biggs": [
+2010,
+2015
+],
+"John Gibson": [
+2010,
+2025
+],
+"Rostislav Olesz": [
+2010
+],
+"Matt Puempel": [
+2010,
+2017
+],
+"Tomas Jurco": [
+2010,
+2016
+],
+"Troy Brouwer": [
+2010,
+2015
+],
+"Phillip Danault": [
+2010,
+2015,
+2025
+],
+"Charlie Coyle": [
+2010,
+2018,
+2024,
+2025
+],
+"Zack Phillips": [
+2010,
+2014,
+2015
+],
+"Brent Burns": [
+2010,
+2022
+],
+"Pontus Aberg": [
+2010,
+2011,
+2017,
+2018,
+2019
+],
+"Rasmus Bengtsson": [
+2010
+],
+"Shayne Gostisbehere": [
+2010,
+2011,
+2020,
+2022
+],
+"David Honzik": [
+2010
+],
+"Joseph LaBate": [
+2010
+],
+"Nikita Filatov": [
+2010
+],
+"T.J. Tynan": [
+2010
+],
+"Steven Fogarty": [
+2010
+],
+"Winnipeg Jets": [
+2010,
+2011,
+2012,
+2013,
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Josiah Didier": [
+2010
+],
+"Nick Shore": [
+2010,
+2017
+],
+"Chase Balisy": [
+2010
+],
+"Bruno Gervais": [
+2010
+],
+"Zachary Yuen": [
+2010
+],
+"Josh Manson": [
+2010,
+2021
+],
+"Peter Ceresnak": [
+2010
+],
+"Marek Mazanec": [
+2010,
+2018,
+2019
+],
+"Marc-Antoine Pouliot": [
+2010
+],
+"Matthew Peca": [
+2010,
+2019
+],
+"Robyn Regehr": [
+2010,
+2012
+],
+"Jake McCabe": [
+2010,
+2022
+],
+"Paul Byron": [
+2010
+],
+"Dmitry Sinitsyn": [
+2010,
+2012
+],
+"Darroll Powe": [
+2010,
+2012
+],
+"Jake Guentzel": [
+2010,
+2011,
+2023,
+2024
+],
+"Tomas Kopecky": [
+2010
+],
+"Josh Anderson": [
+2010,
+2011,
+2020
+],
+"Charles Hudon": [
+2010
+],
+"Marc Cheverie": [
+2010,
+2011,
+2012
+],
+"Nicklas Grossmann": [
+2010,
+2011,
+2015
+],
+"Joe Morrow": [
+2010,
+2011,
+2012,
+2013,
+2017
+],
+"Brenden Morrow": [
+2010,
+2011,
+2012
+],
+"Filip Forsberg": [
+2011,
+2012
+],
+"Mike Winther": [
+2011,
+2012
+],
+"Andreas Thuresson": [
+2011
+],
+"Cody Franson": [
+2011,
+2014
+],
+"Brett Lebda": [
+2011
+],
+"Robert Slaney": [
+2011
+],
+"Trevor Carrick": [
+2011,
+2019,
+2020
+],
+"Mike Blunden": [
+2011
+],
+"Eric Fehr": [
+2011,
+2016,
+2017
+],
+"Danick Paquette": [
+2011
+],
+"Thomas Di Pauli": [
+2011
+],
+"Mike Duco": [
+2011
+],
+"Jordan Henry": [
+2011,
+2012
+],
+"Andrew Cogliano": [
+2011,
+2018,
+2021
+],
+"Marc-Olivier Roy": [
+2011
+],
+"Pierre-Luc Letourneau-Leblond": [
+2011
+],
+"Graham Black": [
+2011
+],
+"Mark Mitera": [
+2011
+],
+"Trent Hunter": [
+2011
+],
+"Jon Kalinski": [
+2011
+],
+"James Sheppard": [
+2011,
+2014
+],
+"Kurtis Gabriel": [
+2011,
+2021
+],
+"Justin Bernhardt": [
+2011
+],
+"David Toews": [
+2011
+],
+"Ben Thomson": [
+2011
+],
+"Kyle Cumiskey": [
+2011
+],
+"Jake Newton": [
+2011
+],
+"Emil Galimov": [
+2011
+],
+"Tomas Hyka": [
+2011
+],
+"Eric Nystrom": [
+2011
+],
+"Garrett Stafford": [
+2011,
+2012
+],
+"Brock Trotter": [
+2011
+],
+"Marek Langhamer": [
+2011
+],
+"Cal O'Reilly": [
+2011
+],
+"Mikko Vainonen": [
+2011
+],
+"Mike Connolly": [
+2011
+],
+"Michael Sgarbossa": [
+2011,
+2014,
+2016
+],
+"Francois Bouchard": [
+2011
+],
+"Mark Letestu": [
+2011,
+2017
+],
+"Matia Marcantuoni": [
+2011
+],
+"Kris Russell": [
+2011,
+2013,
+2015
+],
+"Nikita Nikitin": [
+2011,
+2013
+],
+"Rob Klinkhammer": [
+2011,
+2014
+],
+"John Gilmour": [
+2011
+],
+"Michael Kostka": [
+2011,
+2016
+],
+"Krys Barch": [
+2011,
+2013
+],
+"Simon Fernholm": [
+2011
+],
+"Jake Hauswirth": [
+2011
+],
+"Henri Kiviaho": [
+2011
+],
+"Rod Pelley": [
+2011
+],
+"Mark Fraser": [
+2011,
+2013
+],
+"Jaycob Megna": [
+2011,
+2022
+],
+"Kyle Turris": [
+2011,
+2012,
+2017
+],
+"Anthony Stolarz": [
+2011,
+2012,
+2018
+],
+"Jerred Smithson": [
+2011,
+2012
+],
+"Sergei Bobrovsky": [
+2011,
+2012
+],
+"Ryan Culkin": [
+2011
+],
+"Patrick Holland": [
+2011,
+2014
+],
+"Zachary Fucale": [
+2011
+],
+"Evgenii Dadonov": [
+2011,
+2021,
+2022
+],
+"A.J. Jenks": [
+2011
+],
+"Mattias Lindstrom": [
+2011
+],
+"Joe Sova": [
+2011
+],
+"Jaccob Slavin": [
+2011
+],
+"Sean Sullivan": [
+2011
+],
+"Brendan Morrison": [
+2011
+],
+"Brian Connelly": [
+2011,
+2013
+],
+"Matt Ford": [
+2011
+],
+"Mike Carman": [
+2011
+],
+"Casey Wellman": [
+2011,
+2012
+],
+"Alexandre Belanger": [
+2011
+],
+"Riley Holzapfel": [
+2011
+],
+"Bryan Rodney": [
+2011
+],
+"Brandon Whitney": [
+2011,
+2012
+],
+"Patrik Bartosak": [
+2011
+],
+"Blake Geoffrion": [
+2011
+],
+"Dalton Thrower": [
+2011
+],
+"Brian Hart": [
+2011
+],
+"Tobias Lindberg": [
+2011,
+2015,
+2017,
+2018
+],
+"Sebastien Piche": [
+2011
+],
+"Andrei Vasilevskiy": [
+2011
+],
+"Matt Fornataro": [
+2011
+],
+"Justin Auger": [
+2011,
+2012
+],
+"Marko Dano": [
+2011,
+2015
+],
+"Raphael Bussieres": [
+2011
+],
+"Eamon McAdam": [
+2011,
+2018
+],
+"Yan-Pavel Laplante": [
+2011
+],
+"Ben Bishop": [
+2011,
+2012,
+2016,
+2021
+],
+"Tommy Vannelli": [
+2011
+],
+"Nick Schultz": [
+2011,
+2013
+],
+"Tom Gilbert": [
+2011,
+2016
+],
+"Andrei Kostitsyn": [
+2011
+],
+"Jacob de la Rose": [
+2011,
+2019
+],
+"Patrik Bartošák": [
+2011
+],
+"Matt Gilroy": [
+2011
+],
+"Brian Lee": [
+2011
+],
+"Samuel Påhlsson": [
+2011
+],
+"Taylor Ellington": [
+2011
+],
+"Taylor Leier": [
+2011,
+2012,
+2018
+],
+"Zach Sanford": [
+2011,
+2016,
+2021
+],
+"JC Lipon": [
+2011
+],
+"Mike Mottau": [
+2011
+],
+"Yannick Riendeau": [
+2011
+],
+"Marc Cantin": [
+2011
+],
+"Paul Gaustad": [
+2011
+],
+"Greg Zanon": [
+2011
+],
+"John Scott": [
+2011,
+2015
+],
+"Dale Mitchell": [
+2011
+],
+"Cody Hodgson": [
+2011
+],
+"Zack Kassian": [
+2011,
+2015,
+2022
+],
+"Andrew Gordon": [
+2011
+],
+"Sebastian Erixon": [
+2011
+],
+"HC Lev Praha": [
+2011
+],
+"Davis Drewiske": [
+2011,
+2012
+],
+"Cory Conacher": [
+2011,
+2012,
+2014
+],
+"Nino Niederreiter": [
+2011,
+2013,
+2018,
+2022,
+2026
+],
+"Cal Clutterbuck": [
+2011,
+2013
+],
+"Ryane Clowe": [
+2011,
+2012
+],
+"Yuri Alexandrov": [
+2011
+],
+"Chris Bourque": [
+2011
+],
+"Zach Hamill": [
+2011,
+2012
+],
+"Andrew Murray": [
+2011
+],
+"Nick Sorensen": [
+2012
+],
+"Jordan Staal": [
+2012
+],
+"Brandon Sutter": [
+2012,
+2015
+],
+"Derrick Pouliot": [
+2012,
+2017,
+2025
+],
+"Harrison Ruopp": [
+2012
+],
+"Seth Griffith": [
+2012
+],
+"Jonas Gustavsson": [
+2012
+],
+"James van Riemsdyk": [
+2012
+],
+"Tucker Poolman": [
+2012,
+2024
+],
+"Zemgus Girgensons": [
+2012
+],
+"Mark Jankowski": [
+2012,
+2024
+],
+"Patrick Sieloff": [
+2012,
+2016,
+2018,
+2019
+],
+"Brendan Leipsic": [
+2012,
+2014,
+2017
+],
+"Adam Tambellini": [
+2012
+],
+"Christophe Lalancette": [
+2012
+],
+"Robin Norell": [
+2012,
+2018
+],
+"Thomas Spelling": [
+2012
+],
+"Teemu Kivihalme": [
+2012
+],
+"Dominik Kubalik": [
+2012,
+2018,
+2023
+],
+"Jonatan Nielsen": [
+2012
+],
+"Aleksi Makela": [
+2012
+],
+"Nick Foligno": [
+2012,
+2020,
+2022,
+2025
+],
+"Marc Methot": [
+2012,
+2017
+],
+"Derek Roy": [
+2012,
+2014
+],
+"Steve Ott": [
+2012,
+2013,
+2016
+],
+"Adam Pardy": [
+2012
+],
+"B.J. Crombeen": [
+2012,
+2014
+],
+"Rick Nash": [
+2012,
+2017
+],
+"Brandon Dubinsky": [
+2012
+],
+"Artem Anisimov": [
+2012,
+2015,
+2019
+],
+"Luke Pither": [
+2012
+],
+"Kevin Westgarth": [
+2012,
+2013
+],
+"Anthony Stewart": [
+2012
+],
+"Kyle Platzer": [
+2012
+],
+"Brendon Nash": [
+2012
+],
+"Jason DeSantis": [
+2012
+],
+"Mark Fistric": [
+2012
+],
+"Niklas Hansson": [
+2012
+],
+"Brandon Mashinter": [
+2012,
+2013
+],
+"Tommy Grant": [
+2012
+],
+"Jean-Francois Jacques": [
+2012
+],
+"Carl Sneep": [
+2012
+],
+"Peter LeBlanc": [
+2012
+],
+"Mike Rupp": [
+2012
+],
+"Andrei Loktionov": [
+2012,
+2013
+],
+"Ben Lovejoy": [
+2012,
+2014,
+2018
+],
+"Tim Thomas": [
+2012,
+2013
+],
+"Keaton Ellerby": [
+2012
+],
+"Dustin Tokarski": [
+2012,
+2015,
+2017
+],
+"Scott Ford": [
+2012
+],
+"Mike Testwuide": [
+2012
+],
+"Michael Ryder": [
+2012
+],
+"Joe Piskula": [
+2012
+],
+"Dan Sexton": [
+2012
+],
+"Matthew Ford": [
+2012
+],
+"Matt Kassian": [
+2012
+],
+"Chay Genoway": [
+2012
+],
+"David Steckel": [
+2012
+],
+"Ryan Lasch": [
+2012
+],
+"T.J. Brennan": [
+2012,
+2014,
+2019
+],
+"Douglas Murray": [
+2012
+],
+"Jarome Iginla": [
+2012,
+2016
+],
+"Kenny Agostino": [
+2012
+],
+"Kale Kessy": [
+2012
+],
+"Jay Rosehill": [
+2012
+],
+"Harry Zolnierczyk": [
+2012
+],
+"Mark Cundari": [
+2012
+],
+"Kevin Connauton": [
+2012,
+2019,
+2022
+],
+"Joel Rechlicz": [
+2012
+],
+"Jaromir Jagr": [
+2012,
+2014
+],
+"Cody Payne": [
+2012
+],
+"Cameron Gaunce": [
+2012
+],
+"Tomas Vincour": [
+2012
+],
+"Kirill Gotovets": [
+2012
+],
+"Maxime Sauve": [
+2012
+],
+"Rob Flick": [
+2012
+],
+"Steve Mason": [
+2012,
+2018
+],
+"Marian Gaborik": [
+2012,
+2013,
+2017,
+2020
+],
+"Blake Parlett": [
+2012,
+2013
+],
+"Derick Brassard": [
+2012,
+2016,
+2017,
+2018,
+2021
+],
+"Derek Dorsett": [
+2012,
+2013
+],
+"Jason Pominville": [
+2012,
+2017
+],
+"Blake Comeau": [
+2012
+],
+"Wade Redden": [
+2012
+],
+"Steve Sullivan": [
+2012
+],
+"Jeff Deslauriers": [
+2012
+],
+"Martin Erat": [
+2012,
+2013
+],
+"Michael Latta": [
+2012,
+2016,
+2017
+],
+"Sergei Gonchar": [
+2012,
+2014
+],
+"Mark Streit": [
+2012,
+2016
+],
+"Shane Harper": [
+2012,
+2016
+],
+"Bobby Butler": [
+2012
+],
+"Corban Knight": [
+2012,
+2014
+],
+"Jonathan Bernier": [
+2012,
+2016,
+2020
+],
+"Ben Scrivens": [
+2012,
+2013,
+2015
+],
+"Cory Sarich": [
+2012
+],
+"David Jones": [
+2012,
+2015
+],
+"Justin Falk": [
+2013,
+2014
+],
+"Tyler Kennedy": [
+2013,
+2014
+],
+"Cory Schneider": [
+2013
+],
+"Andrej Sekera": [
+2013,
+2014
+],
+"Jamie McBain": [
+2013
+],
+"Dave Bolland": [
+2013,
+2016
+],
+"Drew Olson": [
+2013
+],
+"Christian Thomas": [
+2013,
+2015
+],
+"Danny Kristo": [
+2013,
+2016
+],
+"Loui Eriksson": [
+2013,
+2021
+],
+"Reilly Smith": [
+2013,
+2015,
+2016,
+2023,
+2024
+],
+"Matt Fraser": [
+2013,
+2015
+],
+"Ryan Button": [
+2013
+],
+"Shawn Horcoff": [
+2013
+],
+"Philip Larsen": [
+2013,
+2015
+],
+"Bobby Ryan": [
+2013
+],
+"Jakob Silfverberg": [
+2013
+],
+"Lee Moffie": [
+2013
+],
+"Henrik Tallinder": [
+2013
+],
+"Patrick Cannone": [
+2013
+],
+"Magnus Paajarvi": [
+2013
+],
+"Scott Timmins": [
+2013
+],
+"Zac Dalpe": [
+2013
+],
+"Jeremy Welsh": [
+2013
+],
+"Kellan Tochkin": [
+2013
+],
+"Thomas Vanek": [
+2013,
+2016,
+2017
+],
+"Matt Moulson": [
+2013
+],
+"Maxime Talbot": [
+2013,
+2014
+],
+"Laurent Brossoit": [
+2013,
+2025
+],
+"Dylan Olsen": [
+2013
+],
+"Peter Holland": [
+2013,
+2016,
+2017,
+2018
+],
+"Kyle Beach": [
+2013
+],
+"Linus Omark": [
+2013
+],
+"Devan Dubnyk": [
+2013,
+2014,
+2019,
+2020
+],
+"Steve Pinizzotto": [
+2013
+],
+"Ryan Martindale": [
+2013
+],
+"Michael Del Zotto": [
+2013,
+2018,
+2022
+],
+"Kevin Klein": [
+2013
+],
+"Andrew Crescenzi": [
+2013
+],
+"Teemu Hartikainen": [
+2013
+],
+"Raphael Diaz": [
+2013
+],
+"Chad Rau": [
+2013
+],
+"Curt Gogol": [
+2013
+],
+"Robert Czarnik": [
+2013
+],
+"Paul Thompson": [
+2013,
+2015
+],
+"Pierre-Marc Bouchard": [
+2013
+],
+"Peter Regin": [
+2013
+],
+"Carter Camper": [
+2013
+],
+"Ryan Miller": [
+2013
+],
+"William Carrier": [
+2013
+],
+"Mark Mancari": [
+2013
+],
+"Eric Selleck": [
+2013
+],
+"Brandon Pirri": [
+2013,
+2015,
+2019
+],
+"Mike Weaver": [
+2013
+],
+"Viktor Fasth": [
+2013
+],
+"Stephane Robidas": [
+2013
+],
+"Patrick Mullen": [
+2013,
+2015
+],
+"Andrew MacDonald": [
+2013
+],
+"Matt Mangene": [
+2013
+],
+"Mathieu Brisebois": [
+2013
+],
+"Chris Brown": [
+2013,
+2015
+],
+"Martin St. Louis": [
+2013
+],
+"Ryan Callahan": [
+2013,
+2019
+],
+"Ales Hemsky": [
+2013
+],
+"Jonathan Parker": [
+2013
+],
+"Hudson Fasching": [
+2013,
+2017
+],
+"Marcel Goc": [
+2013,
+2014
+],
+"Cody McCormick": [
+2013
+],
+"Torrey Mitchell": [
+2013,
+2014,
+2017
+],
+"Sebastian Collberg": [
+2013
+],
+"David Legwand": [
+2013,
+2015
+],
+"Calle Jarnkrok": [
+2013,
+2021
+],
+"Michal Neuvirth": [
+2013,
+2014
+],
+"Andre Petersson": [
+2013
+],
+"Dana Tyrell": [
+2013
+],
+"Matt Taormina": [
+2013,
+2018
+],
+"Jonathan Marchessault": [
+2013
+],
+"Dalton Smith": [
+2013
+],
+"Jaynen Rissling": [
+2013
+],
+"Louis Leblanc": [
+2013
+],
+"Ryan Kesler": [
+2013
+],
+"Jason Garrison": [
+2013,
+2018
+],
+"Patric Hornqvist": [
+2014,
+2019
+],
+"Linden Vey": [
+2014
+],
+"Carl Gunnarsson": [
+2014
+],
+"Roman Polak": [
+2014,
+2015
+],
+"Brandon Bollig": [
+2014,
+2017
+],
+"Eddie Pasquale": [
+2014
+],
+"Sam Gagner": [
+2014,
+2015,
+2018,
+2019
+],
+"Arizona Coyotes": [
+2014,
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023
+],
+"Nate Thompson": [
+2014,
+2017,
+2018,
+2019
+],
+"Daniel Briere": [
+2014
+],
+"Jason Spezza": [
+2014
+],
+"Ludwig Karlsson": [
+2014
+],
+"Alex Chiasson": [
+2014,
+2016
+],
+"Alex Guptill": [
+2014,
+2015
+],
+"Nick Paul": [
+2014,
+2021,
+2026
+],
+"Jerry D'Amigo": [
+2014
+],
+"Tye McGinn": [
+2014,
+2017
+],
+"Ville Pokka": [
+2014,
+2017
+],
+"Peter Budaj": [
+2014,
+2016,
+2017
+],
+"Andrew Yogan": [
+2014
+],
+"Kellan Lain": [
+2014
+],
+"Will Acton": [
+2014
+],
+"Brenden Dillon": [
+2014,
+2019,
+2021
+],
+"Alexandre Mallet": [
+2014
+],
+"Philip Samuelsson": [
+2014,
+2016
+],
+"Luke Adam": [
+2014
+],
+"Jay Harrison": [
+2014,
+2015
+],
+"Mark Arcobello": [
+2014
+],
+"Drew Shore": [
+2014
+],
+"Gustav Forsling": [
+2014,
+2019
+],
+"Evgeni Nabokov": [
+2014
+],
+"Evander Kane": [
+2014,
+2017,
+2024
+],
+"Zach Bogosian": [
+2014,
+2023
+],
+"Jason Kasdorf": [
+2014
+],
+"Drew Stafford": [
+2014,
+2016
+],
+"Joel Armia": [
+2014,
+2018
+],
+"Brendan Lemieux": [
+2014,
+2018,
+2020,
+2022
+],
+"Jiri Sekac": [
+2014,
+2015
+],
+"Devante Smith-Pelly": [
+2014,
+2015
+],
+"Sean Bergenheim": [
+2014
+],
+"Zach Sill": [
+2014
+],
+"Roland McKeown": [
+2014
+],
+"Adam Cracknell": [
+2014,
+2017,
+2018
+],
+"Spencer Abbott": [
+2014,
+2016
+],
+"David Clarkson": [
+2014,
+2016,
+2019
+],
+"Jack Hillen": [
+2014
+],
+"Klas Dahlbeck": [
+2014
+],
+"Keith Yandle": [
+2014,
+2015
+],
+"Chris Summers": [
+2014
+],
+"Anthony Duclair": [
+2014,
+2017,
+2018,
+2023
+],
+"Carl Klingberg": [
+2014
+],
+"Mattias Janmark": [
+2014,
+2020
+],
+"Brett Connolly": [
+2014,
+2020
+],
+"Radko Gudas": [
+2014,
+2018,
+2025
+],
+"Jeff Petry": [
+2014,
+2022,
+2023,
+2025
+],
+"Brian Flynn": [
+2014
+],
+"Maxim Letunov": [
+2014,
+2015,
+2021
+],
+"Andrew Desjardins": [
+2014
+],
+"Karl Stollery": [
+2014
+],
+"Dustin Jeffrey": [
+2014,
+2015
+],
+"David Leggio": [
+2014
+],
+"Simon Despres": [
+2014
+],
+"Sven Baertschi": [
+2014
+],
+"William Karlsson": [
+2014
+],
+"Paul Carey": [
+2014,
+2018
+],
+"Jordan Caron": [
+2014
+],
+"Jack Nevins": [
+2014
+],
+"Jared Knight": [
+2014
+],
+"Daniel Walcott": [
+2014
+],
+"Greg McKegg": [
+2014,
+2017
+],
+"Zach Hyman": [
+2014
+],
+"Martin Jones": [
+2015
+],
+"Colin Miller": [
+2015,
+2019,
+2023
+],
+"Ryan O'Reilly": [
+2015,
+2018,
+2022
+],
+"Nikita Zadorov": [
+2015,
+2020,
+2021,
+2023
+],
+"Mikhail Grigorenko": [
+2015
+],
+"J.T. Compher": [
+2015
+],
+"Griffin Reinhart": [
+2015
+],
+"Eddie Lack": [
+2015,
+2017
+],
+"Antti Niemi": [
+2015
+],
+"Carl Hagelin": [
+2015,
+2018
+],
+"Cam Talbot": [
+2015,
+2018,
+2022
+],
+"Patrick McNally": [
+2015
+],
+"Eric Gryba": [
+2015
+],
+"Antti Raanta": [
+2015,
+2017
+],
+"Ryan Haggerty": [
+2015,
+2019
+],
+"Zac Rinaldo": [
+2015
+],
+"Alex Broadhurst": [
+2015,
+2018
+],
+"Corey Tropp": [
+2015
+],
+"Kevin Bieksa": [
+2015
+],
+"Boyd Gordon": [
+2015
+],
+"Kasperi Kapanen": [
+2015,
+2019
+],
+"Scott Harrington": [
+2015,
+2016,
+2022
+],
+"Max Reinhart": [
+2015
+],
+"Marc Savard": [
+2015
+],
+"T.J. Oshie": [
+2015
+],
+"Pheonix Copley": [
+2015,
+2016,
+2025
+],
+"Liam Coughlin": [
+2015
+],
+"Stephen Johns": [
+2015
+],
+"Trevor Daley": [
+2015
+],
+"Ryan Garbutt": [
+2015
+],
+"Jamie Devane": [
+2015
+],
+"Joakim Nordstrom": [
+2015
+],
+"Jake Massie": [
+2015
+],
+"Carter Verhaeghe": [
+2015,
+2017
+],
+"Tom Nilsson": [
+2015
+],
+"Christopher Gibson": [
+2015
+],
+"Brian O'Neill": [
+2015
+],
+"Kevin Poulin": [
+2015
+],
+"Rob Scuderi": [
+2015
+],
+"Richard Panik": [
+2015,
+2017,
+2020
+],
+"Vincent Lecavalier": [
+2015
+],
+"Ryan Johansen": [
+2015,
+2022,
+2023
+],
+"Seth Jones": [
+2015,
+2021,
+2024
+],
+"Max Friberg": [
+2015
+],
+"Nicklas Jensen": [
+2015
+],
+"Conor Allen": [
+2015
+],
+"Richard Nedomlel": [
+2015
+],
+"Victor Bartley": [
+2015
+],
+"Casey Bailey": [
+2015
+],
+"Cody Donaghey": [
+2015,
+2017
+],
+"Jared Cowen": [
+2015
+],
+"Colin Greening": [
+2015
+],
+"Colin Smith": [
+2015
+],
+"Hunter Shinkaruk": [
+2015,
+2018
+],
+"Mike Weber": [
+2015
+],
+"Niklas Lundstrom": [
+2015
+],
+"Alex Stalock": [
+2015,
+2021
+],
+"Jiri Hudler": [
+2015
+],
+"Jakub Kindl": [
+2015
+],
+"Justin Schultz": [
+2015
+],
+"Cole Schneider": [
+2015,
+2018
+],
+"Jason Akeson": [
+2015
+],
+"Phil Varone": [
+2015,
+2019
+],
+"Jerome Leduc": [
+2015
+],
+"Eric Staal": [
+2015,
+2019,
+2020
+],
+"Aleksi Saarela": [
+2015,
+2019
+],
+"Valentin Zykov": [
+2015
+],
+"Ryan Bourque": [
+2015
+],
+"Brooks Laich": [
+2015
+],
+"Connor Carrick": [
+2015,
+2018
+],
+"Sergei Plotnikov": [
+2015
+],
+"Matthias Plachta": [
+2015
+],
+"Conner Bleackley": [
+2015
+],
+"Kyle Wood": [
+2015,
+2017,
+2019
+],
+"Mikkel Boedker": [
+2015,
+2017
+],
+"Eric Gelinas": [
+2015
+],
+"Jyrki Jokipakka": [
+2015,
+2016
+],
+"Brett Pollock": [
+2015
+],
+"Michael Keranen": [
+2015
+],
+"Stefan Matteau": [
+2015
+],
+"Scott Sabourin": [
+2015
+],
+"Martin Gernat": [
+2015
+],
+"Corey Potter": [
+2015
+],
+"Niklas Backstrom": [
+2015
+],
+"Dane Fox": [
+2015
+],
+"Erik Gudbranson": [
+2015,
+2018,
+2019,
+2020
+],
+"Jared McCann": [
+2015,
+2018,
+2020
+],
+"Dylan Sadowy": [
+2015
+],
+"Teuvo Teravainen": [
+2015
+],
+"Bryan Bickell": [
+2015
+],
+"Rocco Grimaldi": [
+2015
+],
+"Andrew Shaw": [
+2016,
+2019
+],
+"Pavel Datsyuk": [
+2016
+],
+"Joe Vitale": [
+2016
+],
+"Dmitry Kulikov": [
+2016,
+2022
+],
+"Mark Pysyk": [
+2016
+],
+"Tony DeAngelo": [
+2016,
+2017,
+2022
+],
+"Beau Bennett": [
+2016
+],
+"Jack Campbell": [
+2016,
+2019
+],
+"Nick Ebert": [
+2016,
+2019
+],
+"Kerby Rychel": [
+2016,
+2017,
+2018
+],
+"Nick Holden": [
+2016,
+2017,
+2021
+],
+"Taylor Hall": [
+2016,
+2019,
+2020,
+2022,
+2024
+],
+"Adam Larsson": [
+2016
+],
+"Shea Weber": [
+2016,
+2021,
+2022,
+2024
+],
+"P.K. Subban": [
+2016,
+2019
+],
+"Mika Zibanejad": [
+2016
+],
+"Lawson Crouse": [
+2016
+],
+"Nail Yakupov": [
+2016
+],
+"Zach Pochiro": [
+2016
+],
+"Tim Bozon": [
+2016
+],
+"Brody Sutter": [
+2016
+],
+"Mike Condon": [
+2016,
+2019
+],
+"Dylan McIlrath": [
+2016
+],
+"Reid McNeill": [
+2016
+],
+"Ryan Stanton": [
+2016
+],
+"Cody Goloubef": [
+2016,
+2018
+],
+"Cody McLeod": [
+2016,
+2018
+],
+"Felix Girard": [
+2016
+],
+"Andrew O'Brien": [
+2016,
+2017
+],
+"Max Gortz": [
+2016
+],
+"Cameron Schilling": [
+2016
+],
+"Tommy Wingels": [
+2016,
+2017
+],
+"Zack Stortini": [
+2016
+],
+"Buddy Robinson": [
+2016
+],
+"Nikita Nesterov": [
+2016
+],
+"Marc Hagel": [
+2016
+],
+"Justin Peters": [
+2016
+],
+"Justin Hache": [
+2016
+],
+"Brendan Ranford": [
+2016
+],
+"Branden Troock": [
+2016
+],
+"Henrik Samuelsson": [
+2016
+],
+"Vernon Fiddler": [
+2016
+],
+"Sergey Kalinin": [
+2016
+],
+"Michael Stone": [
+2016
+],
+"Keegan Lowe": [
+2016
+],
+"Ron Hainsey": [
+2016
+],
+"Stefan Fournier": [
+2016
+],
+"Erik Cernak": [
+2016
+],
+"Martin Hanzal": [
+2016
+],
+"Grayson Downing": [
+2016
+],
+"Teemu Pulkkinen": [
+2016
+],
+"Byron Froese": [
+2016,
+2018
+],
+"Jordie Benn": [
+2016,
+2020
+],
+"Alex Burrows": [
+2016
+],
+"Jonathan Dahlen": [
+2016,
+2018
+],
+"Brad Malone": [
+2016
+],
+"Brendan Smith": [
+2016
+],
+"Daniel Catenacci": [
+2016
+],
+"Mat Bodie": [
+2016
+],
+"Mark McNeill": [
+2016,
+2017
+],
+"David Desharnais": [
+2016
+],
+"Jannik Hansen": [
+2016
+],
+"Nikolay Goldobin": [
+2016
+],
+"Joe Whitney": [
+2016
+],
+"Joe Cannata": [
+2016
+],
+"Cody Corbett": [
+2016
+],
+"Mike McKenna": [
+2016,
+2018
+],
+"Adam Wilcox": [
+2016
+],
+"Justin Fontaine": [
+2016
+],
+"Dalton Prout": [
+2016,
+2017
+],
+"Sven Andrighetto": [
+2016
+],
+"Andreas Martinsen": [
+2016,
+2017,
+2019
+],
+"Valtteri Filppula": [
+2016
+],
+"Curtis Lazar": [
+2016,
+2020,
+2022
+],
+"Steven Oleksy": [
+2016,
+2018
+],
+"Frank Corrado": [
+2016
+],
+"Dillon Heatherington": [
+2016
+],
+"Reece Scarlett": [
+2016,
+2017
+],
+"Kenton Helgesen": [
+2016
+],
+"Scott Darling": [
+2016,
+2019
+],
+"Bokondji Imama": [
+2016,
+2021
+],
+"Tyler Graovac": [
+2016
+],
+"Jonathan Drouin": [
+2016,
+2025
+],
+"Mikhail Sergachev": [
+2016,
+2024
+],
+"Merrick Madsen": [
+2016
+],
+"Brendan Warren": [
+2016
+],
+"Nathan Beaulieu": [
+2016,
+2018,
+2021
+],
+"Brandon Hickey": [
+2016,
+2017
+],
+"Mirco Mueller": [
+2016
+],
+"Vegas Golden Knights": [
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Shea Theodore": [
+2016
+],
+"Jake Bischoff": [
+2016
+],
+"Alex Tuch": [
+2016,
+2021,
+2025
+],
+"Nikita Gusev": [
+2016,
+2019
+],
+"Trevor van Riemsdyk": [
+2016
+],
+"Ryan Strome": [
+2016,
+2018,
+2025
+],
+"David Schlemko": [
+2016,
+2018
+],
+"Niklas Hjalmarsson": [
+2017
+],
+"Connor Murphy": [
+2017,
+2025
+],
+"Laurent Dauphin": [
+2017,
+2018,
+2019
+],
+"Artemi Panarin": [
+2017,
+2025
+],
+"Tyler Motte": [
+2017,
+2021,
+2022
+],
+"Anton Forsberg": [
+2017,
+2019
+],
+"Jordan Schroeder": [
+2017,
+2018
+],
+"Dante Salituro": [
+2017
+],
+"Derek Stepan": [
+2017,
+2020
+],
+"Jori Lehtera": [
+2017
+],
+"Ryan Reaves": [
+2017,
+2021,
+2022,
+2025
+],
+"Keegan Kolesar": [
+2017,
+2026
+],
+"Dylan Ferguson": [
+2017
+],
+"Ryan Murphy": [
+2017,
+2018
+],
+"Keegan Kanzig": [
+2017
+],
+"Marco Scandella": [
+2017,
+2019
+],
+"Marcus Foligno": [
+2017
+],
+"Kristers Gudlevskis": [
+2017
+],
+"Tom McCollum": [
+2017
+],
+"Alexei Emelin": [
+2017
+],
+"Marcus Kruger": [
+2017,
+2018
+],
+"Marcus Johansson": [
+2017,
+2018,
+2019,
+2021,
+2022
+],
+"Marcos Kruger": [
+2017
+],
+"Zach Redmond": [
+2017
+],
+"Kyle Baun": [
+2017
+],
+"Ryan Sproul": [
+2017
+],
+"Riley Sheahan": [
+2017,
+2018
+],
+"Scott Wedgewood": [
+2017,
+2021,
+2024
+],
+"Matt Duchene": [
+2017,
+2018
+],
+"Shane Bowers": [
+2017,
+2022,
+2025
+],
+"Andrew Hammond": [
+2017,
+2021
+],
+"Samuel Girard": [
+2017
+],
+"Vladislav Kamenev": [
+2017
+],
+"Ludwig Bystrom": [
+2017
+],
+"Sami Vatanen": [
+2017,
+2019
+],
+"Adam Henrique": [
+2017,
+2023
+],
+"Joseph Blandisi": [
+2017,
+2018,
+2019
+],
+"Jordan Subban": [
+2017
+],
+"Ryan Kujawinski": [
+2017
+],
+"Josh Archibald": [
+2017
+],
+"Greg Chase": [
+2017
+],
+"Jamie Oleksiak": [
+2017,
+2018
+],
+"John Ramage": [
+2017
+],
+"Jeff Zatkoff": [
+2017
+],
+"Zachary Leslie": [
+2017
+],
+"Christoph Bertschy": [
+2017
+],
+"Mario Lucia": [
+2017
+],
+"John Albert": [
+2017
+],
+"Adam Chapie": [
+2017
+],
+"Nikita Soshnikov": [
+2017
+],
+"Michal Kempny": [
+2017
+],
+"Petr Mrazek": [
+2017,
+2022,
+2024
+],
+"Rob O'Gara": [
+2017
+],
+"Jukub Jerabek": [
+2017
+],
+"Frank Vatrano": [
+2017,
+2021
+],
+"Yegor Rykov": [
+2017
+],
+"Filip Gustavsson": [
+2017,
+2022
+],
+"Vincent Dunn": [
+2017
+],
+"Ryan Spooner": [
+2017,
+2018
+],
+"Ryan Lindgren": [
+2017,
+2024
+],
+"Matt Beleskey": [
+2017
+],
+"Tomas Plekanec": [
+2017
+],
+"Rinat Valiev": [
+2017,
+2018
+],
+"Troy Grosenick": [
+2017
+],
+"Nick Moutrey": [
+2017
+],
+"Ryan Hartman": [
+2017,
+2018,
+2019
+],
+"Victor Ejdsell": [
+2017
+],
+"Paul Stastny": [
+2017,
+2020
+],
+"Erik Foley": [
+2017
+],
+"Philip Holm": [
+2017
+],
+"Jordan Maletta": [
+2017,
+2018
+],
+"Danny O'Regan": [
+2017,
+2022
+],
+"Tomas Tatar": [
+2017,
+2018,
+2023
+],
+"Mike Reilly": [
+2017,
+2019,
+2020
+],
+"J. T. Miller": [
+2017
+],
+"Vladislav Namestnikov": [
+2017,
+2019,
+2021,
+2022
+],
+"Brett Howden": [
+2017,
+2020
+],
+"Libor Hajek": [
+2017
+],
+"Josh Jooris": [
+2017
+],
+"J. D. Dudek": [
+2017
+],
+"Chris Bigras": [
+2017
+],
+"Ryan Graves": [
+2017,
+2020
+],
+"Trevor Murphy": [
+2017,
+2018
+],
+"Tyler Gaudet": [
+2017
+],
+"Cooper Marody": [
+2017
+],
+"Jordan Martinook": [
+2017
+],
+"Nolan Vesey": [
+2017
+],
+"Andy Andreoff": [
+2017
+],
+"Mike Sislo": [
+2017
+],
+"Adam Helewka": [
+2017,
+2018,
+2019
+],
+"Alex Galchenyuk": [
+2017,
+2019,
+2020,
+2022
+],
+"Max Domi": [
+2017,
+2020,
+2021,
+2022
+],
+"Mike Hoffman": [
+2017,
+2023
+],
+"Julius Bergman": [
+2017,
+2018
+],
+"Brooks Orpik": [
+2018
+],
+"Noah Hanifin": [
+2018,
+2023
+],
+"Elias Lindholm": [
+2018,
+2023
+],
+"Micheal Ferland": [
+2018
+],
+"Adam Fox": [
+2018
+],
+"Hayden Hawkey": [
+2018
+],
+"Tanner Kero": [
+2018
+],
+"Robbie Russo": [
+2018
+],
+"Conor Sheary": [
+2018,
+2019
+],
+"Simon Bourque": [
+2018
+],
+"Nic Kerdiles": [
+2018
+],
+"Chase De Leo": [
+2018
+],
+"Tage Thompson": [
+2018
+],
+"Vinnie Hinostroza": [
+2018,
+2020,
+2025
+],
+"Jordan Oesterle": [
+2018
+],
+"MacKenzie Entwistle": [
+2018
+],
+"Ryan MacInnis": [
+2018
+],
+"Jacob Graves": [
+2018
+],
+"Jeff Skinner": [
+2018
+],
+"Cliff Pu": [
+2018,
+2020
+],
+"Nick Suzuki": [
+2018
+],
+"Francis Perron": [
+2018,
+2019
+],
+"Chris Tierney": [
+2018
+],
+"Dylan DeMelo": [
+2018,
+2019
+],
+"Josh Norris": [
+2018,
+2024
+],
+"Rudolfs Balcers": [
+2018
+],
+"Jakub Jerabek": [
+2018
+],
+"Brett Kulak": [
+2018,
+2021,
+2025
+],
+"Nicholas Baptiste": [
+2018
+],
+"Jack Dougherty": [
+2018
+],
+"Gustav Olofsson": [
+2018
+],
+"William Bitten": [
+2018
+],
+"Mitch Hults": [
+2018
+],
+"Taylor Fedun": [
+2018
+],
+"Tanner Pearson": [
+2018,
+2023,
+2025
+],
+"Pavel Jenys": [
+2018
+],
+"Stepan Falkovsky": [
+2018
+],
+"Chris Wideman": [
+2018
+],
+"Dylan Strome": [
+2018
+],
+"Brendan Perlini": [
+2018,
+2019
+],
+"Nick Schmaltz": [
+2018
+],
+"Morgan Klimchuk": [
+2018
+],
+"Andrew Nielsen": [
+2018
+],
+"Michael Carcone": [
+2018,
+2019,
+2020
+],
+"Daniel Sprong": [
+2018,
+2019,
+2021,
+2024
+],
+"Marcus Pettersson": [
+2018,
+2024,
+2026
+],
+"Ben Sexton": [
+2018
+],
+"Macoy Erkamps": [
+2018
+],
+"Giovanni Fiore": [
+2018
+],
+"Michael Hutchinson": [
+2018,
+2019,
+2022
+],
+"Alex Petrovic": [
+2018
+],
+"Drake Caggiula": [
+2018
+],
+"Brandon Manning": [
+2018
+],
+"Darren Archibald": [
+2018
+],
+"Jared Coreau": [
+2018
+],
+"Jimmy Oligny": [
+2018
+],
+"Gabriel Gagne": [
+2018
+],
+"Slater Koekkoek": [
+2018
+],
+"Jan Rutta": [
+2018,
+2023
+],
+"Justin Kloos": [
+2018
+],
+"Victor Rask": [
+2018,
+2021
+],
+"Justin Bailey": [
+2018,
+2024
+],
+"Brad Hunt": [
+2018
+],
+"Jake Muzzin": [
+2018
+],
+"Carl Grundstrom": [
+2018,
+2023
+],
+"Sean Durzi": [
+2018,
+2022,
+2026
+],
+"Michael Kapla": [
+2018
+],
+"J.C. Beaudin": [
+2018
+],
+"Emil Pettersson": [
+2018
+],
+"Christian Folin": [
+2018
+],
+"Blake Siebenaler": [
+2018
+],
+"Darren Raddysh": [
+2018,
+2025
+],
+"Ryan Donato": [
+2018,
+2019
+],
+"Vitaly Abramov": [
+2018
+],
+"Jonathan Davidsson": [
+2018
+],
+"Vincent Praplan": [
+2018
+],
+"Nick Jensen": [
+2018,
+2024
+],
+"Madison Bowey": [
+2018,
+2020
+],
+"Mats Zuccarello": [
+2018
+],
+"Spencer Watson": [
+2018
+],
+"Matt Iacopelli": [
+2018
+],
+"Brandon Montour": [
+2018,
+2020
+],
+"Brendan Guhle": [
+2018
+],
+"Gustav Nyquist": [
+2018,
+2022,
+2024
+],
+"Keith Kinkaid": [
+2018,
+2022
+],
+"Oscar Fantenberg": [
+2018
+],
+"Mikael Granlund": [
+2018,
+2022,
+2023,
+2024
+],
+"Kevin Fiala": [
+2018,
+2021
+],
+"Erik Brannstrom": [
+2018,
+2024
+],
+"Bogdan Kiselevich": [
+2018
+],
+"Linus Karlsson": [
+2018
+],
+"Nic Petan": [
+2018,
+2023
+],
+"Par Lindholm": [
+2018
+],
+"Jean-Sebastien Dea": [
+2018
+],
+"Fedor Gordeev": [
+2018
+],
+"Connor Ingram": [
+2018,
+2025
+],
+"Olli Maatta": [
+2018,
+2019,
+2024
+],
+"Dominik Kahun": [
+2018,
+2019
+],
+"Jacob Trouba": [
+2018,
+2024
+],
+"Neal Pionk": [
+2018
+],
+"COVID-19 pandemic": [
+2019,
+2020
+],
+"Patrick Marleau": [
+2019
+],
+"Steven Santini": [
+2019
+],
+"Jeremy Davies": [
+2019
+],
+"J.T. Miller": [
+2019
+],
+"John Hayden": [
+2019
+],
+"John Quenneville": [
+2019
+],
+"Tyler Pitlick": [
+2019,
+2020,
+2021
+],
+"Nicolas Roy": [
+2019,
+2025
+],
+"Andre Burakovsky": [
+2019,
+2024
+],
+"Scott Kosmachuk": [
+2019
+],
+"Dominic Toninato": [
+2019
+],
+"Jacob MacDonald": [
+2019,
+2022
+],
+"Dane Birks": [
+2019
+],
+"Pierre-Olivier Joseph": [
+2019
+],
+"Cody Ceci": [
+2019,
+2024
+],
+"Ben Harpur": [
+2019
+],
+"Aaron Luchuk": [
+2019
+],
+"Nikita Zaitsev": [
+2019,
+2022
+],
+"Connor Brown": [
+2019,
+2022
+],
+"Nazem Kadri": [
+2019,
+2025
+],
+"Calle Rosen": [
+2019
+],
+"Tyson Barrie": [
+2019,
+2022
+],
+"Alexander Kerfoot": [
+2019
+],
+"Alexander Nylander": [
+2019
+],
+"Henri Jokiharju": [
+2019,
+2024
+],
+"Dakota Joshua": [
+2019,
+2025
+],
+"Zack Smith": [
+2019
+],
+"Jordan Schmaltz": [
+2019
+],
+"Andreas Borgman": [
+2019
+],
+"John Marino": [
+2019,
+2022,
+2024
+],
+"Adam Erne": [
+2019
+],
+"Gustav Bouramman": [
+2019
+],
+"Justin Faulk": [
+2019,
+2025
+],
+"Dominik Bokk": [
+2019
+],
+"Antoine Bibeau": [
+2019
+],
+"Nicolas Meloche": [
+2019
+],
+"Alex Biega": [
+2019,
+2021
+],
+"David Pope": [
+2019
+],
+"Ian McCoshen": [
+2019
+],
+"Jack Rodewald": [
+2019
+],
+"Chris Wilkie": [
+2019
+],
+"Alec Regula": [
+2019,
+2022
+],
+"Robby Fabbri": [
+2019,
+2024
+],
+"Graham Knott": [
+2019
+],
+"Matthew Spencer": [
+2019
+],
+"Devante Stephens": [
+2019
+],
+"Eric Comrie": [
+2019
+],
+"Vili Saarijarvi": [
+2019,
+2022
+],
+"Chandler Stephenson": [
+2019
+],
+"Oliwer Kaski": [
+2019
+],
+"Blake Speers": [
+2019
+],
+"Nick Merkley": [
+2019,
+2021
+],
+"Nate Schnarr": [
+2019,
+2021,
+2022
+],
+"Kevin Bahl": [
+2019,
+2023
+],
+"Kevin Roy": [
+2019
+],
+"Chris Mueller": [
+2019
+],
+"Andrew Sturtz": [
+2019
+],
+"Michael McCarron": [
+2019,
+2025
+],
+"Oula Palve": [
+2019
+],
+"John Nyberg": [
+2019
+],
+"Kyle Clifford": [
+2019,
+2021
+],
+"Trevor Moore": [
+2019
+],
+"Calen Addison": [
+2019,
+2023
+],
+"Andy Greene": [
+2019
+],
+"David Quenneville": [
+2019
+],
+"Nolan Foote": [
+2019
+],
+"Tim Schaller": [
+2019
+],
+"Tyler Madden": [
+2019,
+2024
+],
+"Julien Gauthier": [
+2019,
+2022,
+2025
+],
+"Joey Keane": [
+2019
+],
+"Denis Malgin": [
+2019,
+2022
+],
+"Mason Marchment": [
+2019,
+2024,
+2025
+],
+"Max Veronneau": [
+2019
+],
+"Jake Lucchini": [
+2019
+],
+"Riley Barber": [
+2019
+],
+"Danick Martel": [
+2019
+],
+"Anthony Greco": [
+2019
+],
+"Ondrej Kase": [
+2019
+],
+"David Backes": [
+2019
+],
+"Axel Andersson": [
+2019
+],
+"Miikka Salomaki": [
+2019
+],
+"Jean-Gabriel Pageau": [
+2019
+],
+"Vincent Trocheck": [
+2019,
+2026
+],
+"Lucas Wallmark": [
+2019,
+2020
+],
+"Chase Priskie": [
+2019,
+2022,
+2025
+],
+"Eetu Luostarinen": [
+2019
+],
+"Kyle Criscuolo": [
+2019,
+2022
+],
+"Danton Heinen": [
+2019,
+2024,
+2025
+],
+"Nick Ritchie": [
+2019,
+2021,
+2022
+],
+"Andreas Athanasiou": [
+2019
+],
+"Ryan Kuffner": [
+2019
+],
+"Evan Rodrigues": [
+2019,
+2025
+],
+"Emil Djuse": [
+2019
+],
+"Sonny Milano": [
+2019
+],
+"Brady Skjei": [
+2019
+],
+"Barclay Goodrow": [
+2019,
+2020
+],
+"Zane McIntyre": [
+2019
+],
+"Matt Irwin": [
+2019
+],
+"Erik Gustafsson": [
+2019,
+2020,
+2022
+],
+"Fredrik Claesson": [
+2019,
+2020
+],
+"Janne Kuokkanen": [
+2019
+],
+"Christian Djoos": [
+2019
+],
+"Markus Hannikainen": [
+2019
+],
+"Nathan Noel": [
+2019
+],
+"Matt Lorito": [
+2019
+],
+"Joel Persson": [
+2019
+],
+"Angus Redmond": [
+2019
+],
+"Martins Dzierkals": [
+2019
+],
+"Malcolm Subban": [
+2019,
+2021,
+2023
+],
+"Slava Demin": [
+2019
+],
+"Jesper Lindgren": [
+2019
+],
+"Filip Hallander": [
+2019,
+2020
+],
+"Jake Allen": [
+2019,
+2023
+],
+"Mike Matheson": [
+2019,
+2022
+],
+"Colton Sceviour": [
+2019
+],
+"Dylan Sikura": [
+2019,
+2022
+],
+"Josh Brown": [
+2019,
+2021
+],
+"Brad Morrison": [
+2019,
+2020
+],
+"Matt Murray": [
+2020,
+2022
+],
+"Jonathan Gruden": [
+2020,
+2024
+],
+"Luke Kunin": [
+2020,
+2022,
+2024
+],
+"Lias Andersson": [
+2020
+],
+"Markus Nutivaara": [
+2020
+],
+"Ryan Murray": [
+2020
+],
+"Carl Dahlstrom": [
+2020
+],
+"Austin Watson": [
+2020
+],
+"Dennis Gilbert": [
+2020,
+2024,
+2025
+],
+"Anton Lindholm": [
+2020
+],
+"Andreas Johnsson": [
+2020,
+2022
+],
+"Joey Anderson": [
+2020,
+2022
+],
+"A. J. Greer": [
+2020
+],
+"Kyle Burroughs": [
+2020,
+2023
+],
+"Devon Toews": [
+2020
+],
+"Nate Schmidt": [
+2020,
+2021
+],
+"Dmytro Timashov": [
+2020
+],
+"Zach Magwood": [
+2020
+],
+"Cedric Paquette": [
+2020
+],
+"Maxime Lajoie": [
+2020
+],
+"Clark Bishop": [
+2020
+],
+"Patrik Laine": [
+2020,
+2024
+],
+"Jack Roslovic": [
+2020,
+2023
+],
+"Pierre-Luc Dubois": [
+2020,
+2022,
+2023
+],
+"Jack Kopacka": [
+2020
+],
+"Christian Jaros": [
+2020,
+2021
+],
+"Gregory Hofmann": [
+2020
+],
+"Yegor Korshkov": [
+2020
+],
+"Veini Vehvilainen": [
+2020
+],
+"Jonas Johansson": [
+2020,
+2026
+],
+"Alexander Volkov": [
+2020
+],
+"Antoine Morand": [
+2020,
+2021
+],
+"Michael Amadio": [
+2020
+],
+"Christian Wolanin": [
+2020
+],
+"Travis Zajac": [
+2020
+],
+"Mason Jobst": [
+2020
+],
+"Henrik Borgstrom": [
+2020
+],
+"Riley Stillman": [
+2020,
+2022
+],
+"Lucas Carlsson": [
+2020
+],
+"Patrik Nemeth": [
+2020,
+2022
+],
+"Brian Lashoff": [
+2020
+],
+"Jonas Siegenthaler": [
+2020
+],
+"Jon Merrill": [
+2020
+],
+"Hayden Verbeek": [
+2020
+],
+"David Rittich": [
+2020
+],
+"Anders Bjork": [
+2020,
+2022
+],
+"Adam Gaudette": [
+2020,
+2022
+],
+"Matthew Highmore": [
+2020
+],
+"Magnus Chrona": [
+2020,
+2024,
+2025
+],
+"Dmitri Kulikov": [
+2020
+],
+"Josh Dickinson": [
+2020
+],
+"Ryder Rolston": [
+2020,
+2024
+],
+"Sam Bennett": [
+2020
+],
+"Emil Heineman": [
+2020,
+2021,
+2025
+],
+"Nick DeSimone": [
+2020
+],
+"Ben Hutton": [
+2020
+],
+"Brandon Fortunato": [
+2020
+],
+"Antti Suomela": [
+2020
+],
+"Alexander Barabanov": [
+2020
+],
+"Haydn Fleury": [
+2020
+],
+"Jani Hakanpaa": [
+2020
+],
+"Michael Raffl": [
+2020
+],
+"Anthony Mantha": [
+2020,
+2023
+],
+"Jakub Vrana": [
+2020,
+2022
+],
+"Viktor Arvidsson": [
+2020,
+2025
+],
+"Duncan Keith": [
+2020
+],
+"Tim Soderlund": [
+2020
+],
+"Caleb Jones": [
+2020,
+2023,
+2026
+],
+"Dylan Wells": [
+2020,
+2022
+],
+"Mikhail Maltsev": [
+2020
+],
+"Adin Hill": [
+2020,
+2022
+],
+"Josef Korenar": [
+2020
+],
+"Jason Dickinson": [
+2020,
+2022,
+2025
+],
+"Ryan Ellis": [
+2020,
+2025
+],
+"Philippe Myers": [
+2020,
+2021
+],
+"Nolan Patrick": [
+2020
+],
+"Cody Glass": [
+2020,
+2024
+],
+"Alex Nedeljkovic": [
+2020,
+2025
+],
+"Seattle Kraken": [
+2020,
+2021,
+2022,
+2023,
+2024,
+2025,
+2026
+],
+"Robert Hagg": [
+2021
+],
+"Rasmus Ristolainen": [
+2021
+],
+"Sammy Blais": [
+2021,
+2022
+],
+"Pavel Buchnevich": [
+2021
+],
+"Jay Beagle": [
+2021
+],
+"Antoine Roussel": [
+2021
+],
+"Oliver Ekman-Larsson": [
+2021
+],
+"Conor Garland": [
+2021,
+2025
+],
+"Adam Boqvist": [
+2021
+],
+"Jake Bean": [
+2021
+],
+"Cole Hults": [
+2021
+],
+"Brayden Burke": [
+2021
+],
+"Tyler Steenbergen": [
+2021
+],
+"Cam Atkinson": [
+2021
+],
+"Devon Levi": [
+2021,
+2026
+],
+"Sam Reinhart": [
+2021
+],
+"J.D. Greenway": [
+2021
+],
+"Vladislav Kolyachonok": [
+2021,
+2025
+],
+"Marc-Andre Fleury": [
+2021
+],
+"Mikael Hakkarainen": [
+2021
+],
+"Kurtis MacDermid": [
+2021,
+2023,
+2025
+],
+"Tyler Johnson": [
+2021
+],
+"Brent Seabrook": [
+2021
+],
+"Ethan Bear": [
+2021,
+2022
+],
+"Warren Foegele": [
+2021,
+2025
+],
+"Brennan Menell": [
+2021
+],
+"Lane Pederson": [
+2021,
+2022
+],
+"Will Butcher": [
+2021,
+2023
+],
+"Daniel Vladar": [
+2021
+],
+"Vitek Vanecek": [
+2021,
+2022,
+2023,
+2024
+],
+"Conor Timmins": [
+2021,
+2022,
+2024,
+2025
+],
+"Mitchell Stephens": [
+2021
+],
+"Spencer Martin": [
+2021,
+2026
+],
+"Christian Dvorak": [
+2021
+],
+"Logan Brown": [
+2021
+],
+"Olli Juolevi": [
+2021
+],
+"Noah Juulsen": [
+2021
+],
+"Juho Lammikko": [
+2021
+],
+"Dylan Gambrell": [
+2021
+],
+"Peyton Krebs": [
+2021
+],
+"Jack Eichel": [
+2021
+],
+"Kole Sherwood": [
+2021
+],
+"Chad Krys": [
+2021
+],
+"Jon Gillies": [
+2021,
+2022
+],
+"Nolan Stevens": [
+2021
+],
+"Will Bitten": [
+2021
+],
+"Sam Lafferty": [
+2021,
+2022,
+2023,
+2025
+],
+"Alex Nylander": [
+2021,
+2023
+],
+"Alexei Lipanov": [
+2021
+],
+"Tye Felhaber": [
+2021
+],
+"Jimmy Huntington": [
+2021
+],
+"Anthony Richard": [
+2021
+],
+"Brandon Baddock": [
+2021
+],
+"Ilya Lyubushkin": [
+2021,
+2023,
+2026
+],
+"Carter Hutton": [
+2021
+],
+"Michael Callahan": [
+2021
+],
+"Michael McNiven": [
+2021
+],
+"Drew Helleson": [
+2021
+],
+"Nico Sturm": [
+2021,
+2024
+],
+"Tyson Jost": [
+2021
+],
+"Ty Smilanic": [
+2021
+],
+"Boris Katchouk": [
+2021,
+2025
+],
+"Taylor Raddysh": [
+2021
+],
+"Brandon Hagel": [
+2021
+],
+"Urho Vaakanainen": [
+2021,
+2024
+],
+"Kodie Curran": [
+2021
+],
+"Hampus Lindholm": [
+2021
+],
+"Connor Bunnaman": [
+2021
+],
+"Claude Giroux": [
+2021
+],
+"German Rubtsov": [
+2021
+],
+"Owen Tippett": [
+2021
+],
+"Troy Stecher": [
+2021,
+2022,
+2023
+],
+"Travis Dermott": [
+2021
+],
+"Mark Giordano": [
+2021
+],
+"Mathieu Joseph": [
+2021,
+2024
+],
+"Jeremy Lauzon": [
+2021
+],
+"Mason Appleton": [
+2021
+],
+"Jack McBain": [
+2021
+],
+"Bryan Little": [
+2021
+],
+"Nathan Smith": [
+2021
+],
+"Jacob Middleton": [
+2021
+],
+"Kaapo Kahkonen": [
+2021,
+2023,
+2024
+],
+"Frederic Allard": [
+2021,
+2022
+],
+"William Lagesson": [
+2021
+],
+"Zach Senyshyn": [
+2021
+],
+"Artturi Lehkonen": [
+2021
+],
+"Justin Barron": [
+2021,
+2024
+],
+"Jake Walman": [
+2021,
+2023,
+2024
+],
+"Anthony Bitetto": [
+2021
+],
+"Ryan Carpenter": [
+2021
+],
+"Andrew Copp": [
+2021
+],
+"Morgan Barron": [
+2021
+],
+"Nelson Nogier": [
+2021
+],
+"Markus Phillips": [
+2021
+],
+"Zach Aston-Reese": [
+2021
+],
+"Calle Clang": [
+2021
+],
+"Dominik Simon": [
+2021
+],
+"Alexei Melnichuk": [
+2021
+],
+"Tyler Inamoto": [
+2021
+],
+"Egor Korshkov": [
+2021
+],
+"Aiden Hreschuk": [
+2021
+],
+"Brady Lyle": [
+2021
+],
+"Tarmo Reunanen": [
+2021
+],
+"Brock Faber": [
+2021
+],
+"Mathieu Olivier": [
+2021
+],
+"Grant Mismash": [
+2021
+],
+"Alexandar Georgiev": [
+2022,
+2024
+],
+"Alex DeBrincat": [
+2022,
+2023
+],
+"Alexander Romanov": [
+2022
+],
+"Kirby Dach": [
+2022,
+2026
+],
+"Ville Husso": [
+2022,
+2024
+],
+"John Leonard": [
+2022
+],
+"Liam Gorman": [
+2022
+],
+"Pavel Zacha": [
+2022
+],
+"Steven Lorentz": [
+2022,
+2023,
+2026
+],
+"Eetu Makiniemi": [
+2022
+],
+"Ty Emberson": [
+2022,
+2024
+],
+"Dylan Coghlan": [
+2022,
+2024
+],
+"Ty Smith": [
+2022,
+2023
+],
+"Ryan Poehling": [
+2022,
+2024
+],
+"Oliver Bjorkstrand": [
+2022,
+2024
+],
+"Jonathan Huberdeau": [
+2022
+],
+"Cole Schwindt": [
+2022
+],
+"MacKenzie Weegar": [
+2022,
+2025
+],
+"Matthew Tkachuk": [
+2022
+],
+"Sean Monahan": [
+2022,
+2023
+],
+"Nils Lundkvist": [
+2022
+],
+"Klim Kostin": [
+2022,
+2023
+],
+"Dmitri Samorukov": [
+2022
+],
+"Cam Hillis": [
+2022
+],
+"Nicolas Beaudin": [
+2022
+],
+"Cooper Zech": [
+2022
+],
+"Evan Barratt": [
+2022
+],
+"Michael DiPietro": [
+2022
+],
+"Jonathan Myrenberg": [
+2022
+],
+"Jack Studnicka": [
+2022,
+2023
+],
+"Curtis Douglas": [
+2022
+],
+"Zack Hayes": [
+2022
+],
+"Joseph Cecconi": [
+2022,
+2024
+],
+"Oskari Laaksonen": [
+2022
+],
+"Dryden Hunt": [
+2022
+],
+"Givani Smith": [
+2022,
+2024
+],
+"Jasper Weatherby": [
+2022
+],
+"Ryan Merkley": [
+2022
+],
+"Martin Kaut": [
+2022
+],
+"Bo Horvat": [
+2022
+],
+"Anthony Beauvillier": [
+2022,
+2023,
+2024
+],
+"Aatu Raty": [
+2022
+],
+"Niko Mikkola": [
+2022
+],
+"Hunter Skinner": [
+2022
+],
+"Josh Pillar": [
+2022
+],
+"Mikhail Abramov": [
+2022
+],
+"Noel Acciari": [
+2022
+],
+"Dysin Mayo": [
+2022
+],
+"Josiah Slavin": [
+2022
+],
+"Hunter Drew": [
+2022
+],
+"Dmitry Orlov": [
+2022
+],
+"Andrei Svetlakov": [
+2022
+],
+"Garnet Hathaway": [
+2022,
+2025
+],
+"Will Lockwood": [
+2022
+],
+"Vitali Kravtsov": [
+2022
+],
+"Denis Gurianov": [
+2022,
+2023
+],
+"Zach Dean": [
+2022
+],
+"Ivan Barbashev": [
+2022
+],
+"Andreas Englund": [
+2022
+],
+"Zachary Emond": [
+2022
+],
+"Santeri Hatakka": [
+2022
+],
+"Timur Ibragimov": [
+2022
+],
+"Timo Meier": [
+2022
+],
+"Shakir Mukhamadullin": [
+2022,
+2026
+],
+"Nikita Okhotiuk": [
+2022,
+2023
+],
+"Fabian Zetterlund": [
+2022,
+2024
+],
+"Cal Foote": [
+2022
+],
+"Tanner Jeannot": [
+2022,
+2024
+],
+"Isaac Ratcliffe": [
+2022
+],
+"Pavel Gogolev": [
+2022
+],
+"Josh Bloom": [
+2022,
+2025
+],
+"Jesse Puljujarvi": [
+2022
+],
+"Patrik Puistola": [
+2022
+],
+"Henry Thrun": [
+2022,
+2025
+],
+"Rasmus Sandin": [
+2022
+],
+"Pierre Engvall": [
+2022
+],
+"Austin Rueschhoff": [
+2022
+],
+"Mattias Ekholm": [
+2022
+],
+"Reid Schaefer": [
+2022
+],
+"Patrick Kane": [
+2022
+],
+"Andy Welinski": [
+2022
+],
+"Jonathan Quick": [
+2022
+],
+"Vladislav Gavrikov": [
+2022
+],
+"Joonas Korpisalo": [
+2022,
+2023,
+2026
+],
+"Filip Hronek": [
+2022
+],
+"Jakob Chychrun": [
+2022,
+2024
+],
+"Erik Portillo": [
+2022,
+2026
+],
+"Peter DiLiberatore": [
+2022
+],
+"Teddy Blueger": [
+2022
+],
+"Mikey Eyssimont": [
+2022,
+2024
+],
+"Tyler Bertuzzi": [
+2022
+],
+"Michael Kesselring": [
+2022,
+2024,
+2025
+],
+"Cam Dineen": [
+2022
+],
+"Maxim Golod": [
+2022
+],
+"Dylan McLaughlin": [
+2022
+],
+"Zack MacEwen": [
+2022,
+2025
+],
+"Arvid Henrikson": [
+2022
+],
+"Tony Sund": [
+2022
+],
+"Jordan Greenway": [
+2022,
+2025
+],
+"Austin Strand": [
+2022
+],
+"Radim Zohorna": [
+2022
+],
+"Scott Reedy": [
+2022
+],
+"Jacob Peterson": [
+2022
+],
+"Patrick Brown": [
+2022
+],
+"Austin Wagner": [
+2022
+],
+"Rasmus Asplund": [
+2022
+],
+"Connor Mackey": [
+2022
+],
+"Brett Ritchie": [
+2022
+],
+"Nikita Nesterenko": [
+2022
+],
+"Andrej Sustr": [
+2022
+],
+"John Klingberg": [
+2022
+],
+"Gustav Rydahl": [
+2022
+],
+"Anton Blidh": [
+2022
+],
+"Wyatt Kalynuk": [
+2022
+],
+"Anthony Angello": [
+2022,
+2024
+],
+"Jack Dugan": [
+2022
+],
+"Jayce Hawryluk": [
+2022
+],
+"Kristians Rubins": [
+2022
+],
+"Cole Krygier": [
+2022
+],
+"Judd Caulfield": [
+2022
+],
+"Thimo Nickl": [
+2022
+],
+"Jayden Grubbe": [
+2022,
+2025
+],
+"Hayden Hodgson": [
+2022
+],
+"Ivan Provorov": [
+2022
+],
+"Helge Grans": [
+2022
+],
+"Cal Petersen": [
+2022
+],
+"Sean Walker": [
+2022,
+2023
+],
+"Damon Severson": [
+2022
+],
+"Fredrik Olofsson": [
+2022
+],
+"Ian Mitchell": [
+2022,
+2025
+],
+"Reilly Walsh": [
+2022
+],
+"Gianni Fairbrother": [
+2022
+],
+"Alex Newhook": [
+2022
+],
+"Alex Iafallo": [
+2022
+],
+"Rasmus Kupari": [
+2022
+],
+"Gabriel Vilardi": [
+2022
+],
+"Andrew Agozzino": [
+2022
+],
+"Mackenzie Blackwood": [
+2022,
+2024
+],
+"Yegor Sharangovich": [
+2022
+],
+"Ross Colton": [
+2023,
+2025
+],
+"Kailer Yamamoto": [
+2023
+],
+"Corey Perry": [
+2023,
+2025
+],
+"Leon Gawanke": [
+2023
+],
+"Artemi Kniazev": [
+2023
+],
+"Maxim Cajkovic": [
+2023
+],
+"Pat Maroon": [
+2023
+],
+"Donovan Sebrango": [
+2023
+],
+"Casey DeSmith": [
+2023
+],
+"Nathan Legare": [
+2023
+],
+"Rem Pitlick": [
+2023
+],
+"Dillon Hamaliuk": [
+2023
+],
+"David Kase": [
+2023
+],
+"Massimo Rizzo": [
+2023,
+2025
+],
+"Gustav Lindstrom": [
+2023
+],
+"Jakov Novak": [
+2023
+],
+"Callahan Burke": [
+2023
+],
+"Karel Plasek": [
+2023
+],
+"Jack Rathbone": [
+2023
+],
+"Mark Friedman": [
+2023,
+2024
+],
+"Ty Glover": [
+2023
+],
+"Adam Raska": [
+2023
+],
+"Arnaud Durandeau": [
+2023
+],
+"Tyce Thompson": [
+2023
+],
+"Eric Robinson": [
+2023
+],
+"Nick Cicek": [
+2023
+],
+"Cutter Gauthier": [
+2023
+],
+"Jamie Drysdale": [
+2023
+],
+"Filip Cederqvist": [
+2023
+],
+"Hunter Brzustewicz": [
+2023
+],
+"Joni Jurmo": [
+2023
+],
+"Andrei Kuzmenko": [
+2023,
+2024
+],
+"Emil Bemstrom": [
+2023
+],
+"Cole Brady": [
+2023
+],
+"Chris Tanev": [
+2023,
+2024
+],
+"Artem Grushnikov": [
+2023
+],
+"Kirill Slepets": [
+2023
+],
+"Zakhar Bardakov": [
+2023
+],
+"Bowen Byram": [
+2023,
+2025
+],
+"Casey Mittelstadt": [
+2023,
+2024
+],
+"Ty Taylor": [
+2023
+],
+"Alex Wennberg": [
+2023
+],
+"Mikhail Vorobyev": [
+2023
+],
+"Daniil Miromanov": [
+2023
+],
+"Jan Mysak": [
+2023
+],
+"Jacob Perreault": [
+2023,
+2024
+],
+"Brandon Duhaime": [
+2023
+],
+"Graham Sward": [
+2023
+],
+"Yakov Trenin": [
+2023
+],
+"Jeremy Hanzel": [
+2023,
+2024
+],
+"Cade Webber": [
+2023
+],
+"Riley Damiani": [
+2023
+],
+"Mathias Emilio Pettersen": [
+2023
+],
+"Jack Thompson": [
+2023,
+2025
+],
+"Michael Bunting": [
+2023,
+2024,
+2025
+],
+"Ville Koivunen": [
+2023
+],
+"Cruz Lucius": [
+2023,
+2026
+],
+"Vasili Ponomarev": [
+2023
+],
+"Evgeny Kuznetsov": [
+2023
+],
+"Calle Sjalin": [
+2023
+],
+"Kyle Okposo": [
+2023
+],
+"Ben Meyers": [
+2023
+],
+"Chad Ruhwedel": [
+2023
+],
+"Luke Toporowski": [
+2023
+],
+"Turner Elson": [
+2023
+],
+"Radim Simek": [
+2023
+],
+"Wade Allison": [
+2023
+],
+"Andrew Peeke": [
+2023
+],
+"Jakub Zboril": [
+2023
+],
+"Matt Dumba": [
+2023,
+2025
+],
+"Ludovic Waeber": [
+2023
+],
+"David Edstrom": [
+2023,
+2024
+],
+"Tomas Hertl": [
+2023
+],
+"Dmitry Ovchinnikov": [
+2023
+],
+"Connor Dewar": [
+2023,
+2024
+],
+"Devin Cooley": [
+2023
+],
+"Wyatt Bongiovanni": [
+2023,
+2025
+],
+"Jamieson Rees": [
+2023
+],
+"Ty Dellandrea": [
+2023
+],
+"Graeme Clarke": [
+2023,
+2025
+],
+"Adam Beckman": [
+2023,
+2024
+],
+"Ozzy Wiesblatt": [
+2023
+],
+"Egor Afanasyev": [
+2023
+],
+"Mark Kastelic": [
+2023
+],
+"Linus Ullmark": [
+2023
+],
+"Jesse Kiiskinen": [
+2023
+],
+"Andrew Gibson": [
+2023
+],
+"Ilya Mikheyev": [
+2023
+],
+"Andrew Mangiapane": [
+2023,
+2025
+],
+"Alexandre Texier": [
+2024
+],
+"Beck Malenstyn": [
+2024
+],
+"Conor Geekie": [
+2024
+],
+"J.J. Moser": [
+2024
+],
+"Utah Hockey Club": [
+2024
+],
+"Logan Thompson": [
+2024
+],
+"Vinni Lettieri": [
+2024
+],
+"Jakub Lauko": [
+2024
+],
+"Paul Cotter": [
+2024
+],
+"Alexander Holtz": [
+2024
+],
+"Akira Schmid": [
+2024,
+2025
+],
+"Max Ellis": [
+2024
+],
+"Bennett MacArthur": [
+2024
+],
+"Lukas Svejkovsky": [
+2024
+],
+"Johnathan Kovacevic": [
+2024
+],
+"Radek Faksa": [
+2024
+],
+"Jan Jenik": [
+2024
+],
+"Egor Sokolov": [
+2024
+],
+"Gage Alexander": [
+2024
+],
+"Ryan McLeod": [
+2024,
+2026
+],
+"Tyler Tullio": [
+2024
+],
+"Matthew Savoie": [
+2024
+],
+"Roby Jarventie": [
+2024
+],
+"Xavier Bourgault": [
+2024
+],
+"Jake Chiasson": [
+2024,
+2025
+],
+"Kevin Mandolese": [
+2024
+],
+"Jordan Frasca": [
+2024
+],
+"Vasily Podkolzin": [
+2024
+],
+"Jordan Harris": [
+2024
+],
+"Paul Fischer": [
+2024
+],
+"Rutger McGroarty": [
+2024
+],
+"Brayden Yager": [
+2024
+],
+"Yaroslav Askarov": [
+2024
+],
+"Nolan Burke": [
+2024
+],
+"Timothy Liljegren": [
+2024,
+2025
+],
+"Matt Benning": [
+2024
+],
+"Ronnie Attard": [
+2024
+],
+"Ben Gleason": [
+2024
+],
+"Philip Tomasino": [
+2024,
+2025
+],
+"Justus Annunen": [
+2024
+],
+"Daemon Hunt": [
+2024
+],
+"David Jiricek": [
+2024
+],
+"Noel Hoefenmayer": [
+2024
+],
+"Nikolai Kovalenko": [
+2024
+],
+"Jeremie Biakabutuka": [
+2024
+],
+"Cam Fowler": [
+2024
+],
+"Will Borgen": [
+2024,
+2026
+],
+"Kaapo Kakko": [
+2024
+],
+"P.O Joseph": [
+2024
+],
+"Alexandre Carrier": [
+2024
+],
+"Juuso Parssinen": [
+2024
+],
+"Ondrej Pavel": [
+2024
+],
+"Colton Poolman": [
+2024
+],
+"Dmitry Kuzmin": [
+2024
+],
+"Isaak Phillips": [
+2024
+],
+"Pavol Regenda": [
+2024
+],
+"Mikko Rantanen": [
+2024
+],
+"Nils Juntorp": [
+2024
+],
+"Jack Drury": [
+2024,
+2025
+],
+"Martin Necas": [
+2024
+],
+"Lucas Edmonds": [
+2024
+],
+"Ryder Korczak": [
+2024
+],
+"Scott Perunovich": [
+2024
+],
+"Joel Farabee": [
+2024
+],
+"Morgan Frost": [
+2024
+],
+"Jakob Pelletier": [
+2024
+],
+"Jackson Dorrington": [
+2024
+],
+"JT Miller": [
+2024
+],
+"Filip Chytil": [
+2024
+],
+"Victor Mancini": [
+2024,
+2026
+],
+"Vincent Desharnais": [
+2024
+],
+"Melvin Fernstrom": [
+2024
+],
+"Drew O'Connor": [
+2024
+],
+"Sammy Walker": [
+2024
+],
+"Mathias Laferriere": [
+2024
+],
+"Corey Andonovski": [
+2024
+],
+"Grigori Denisenko": [
+2024
+],
+"Jesse Ylonen": [
+2024
+],
+"Hank Kempf": [
+2024
+],
+"Spencer Knight": [
+2024
+],
+"Petr Hauser": [
+2024
+],
+"Trent Frederic": [
+2024
+],
+"Shane Lachance": [
+2024
+],
+"Max Wanner": [
+2024
+],
+"Max Jones": [
+2024
+],
+"Patrick Giles": [
+2024
+],
+"Yanni Gourde": [
+2024
+],
+"Kyle Aucoin": [
+2024
+],
+"Tommy Novak": [
+2024
+],
+"Herman Traff": [
+2024
+],
+"Chris Driedger": [
+2024
+],
+"Brendan Brisson": [
+2024
+],
+"Carson Soucy": [
+2024,
+2025
+],
+"Marat Khusnutdinov": [
+2024
+],
+"Justin Brazeau": [
+2024,
+2026
+],
+"William Dufour": [
+2024
+],
+"Oliver Kylington": [
+2024
+],
+"Calum Ritchie": [
+2024
+],
+"Carl Berglund": [
+2024
+],
+"Jacob Bernard-Docker": [
+2024
+],
+"Dylan Cozens": [
+2024
+],
+"Brandon Tanev": [
+2024
+],
+"Nikita Grebenkin": [
+2024
+],
+"Scott Laughton": [
+2024,
+2025
+],
+"Logan Stankoven": [
+2024
+],
+"Will Zellers": [
+2024
+],
+"Joe Veleno": [
+2024
+],
+"Aku Raty": [
+2024
+],
+"Victor Soderstrom": [
+2024
+],
+"Tristen Robins": [
+2024
+],
+"Noah Gregor": [
+2024
+],
+"Zack Ostapchuk": [
+2024
+],
+"Nicolas Aube-Kubel": [
+2024
+],
+"Dennis Cholowski": [
+2024
+],
+"Max Graham": [
+2024
+],
+"Chase Stillman": [
+2024,
+2025
+],
+"Daniil Misyul": [
+2024
+],
+"Marc McLaughlin": [
+2024
+],
+"Fraser Minten": [
+2024
+],
+"Brandon Carlo": [
+2024,
+2025
+],
+"Reese Johnson": [
+2024
+],
+"Tory Dello": [
+2024
+],
+"Lucas Mercuri": [
+2024
+],
+"Chris Kreider": [
+2024
+],
+"Carey Terrance": [
+2024
+],
+"Ryan Mast": [
+2024
+],
+"Trevor Zegras": [
+2024
+],
+"Josh Doan": [
+2024
+],
+"Utah Mammoth": [
+2024,
+2025,
+2026
+],
+"JJ Peterka": [
+2024,
+2025
+],
+"Frederick Gaudreau": [
+2024
+],
+"Daniil Tarasov": [
+2024
+],
+"Brendan Gaunce": [
+2024
+],
+"Cameron Butler": [
+2024
+],
+"Justin Sourdif": [
+2024
+],
+"Gavin Brindley": [
+2025
+],
+"Miles Wood": [
+2025,
+2026
+],
+"Noah Dobson": [
+2025
+],
+"Jordan Spence": [
+2025
+],
+"Isaac Belliveau": [
+2025
+],
+"Connor Clifton": [
+2025
+],
+"Petr Mrázek": [
+2025
+],
+"Declan Chisholm": [
+2025
+],
+"Ilya Safonov": [
+2025
+],
+"Nicolas Hague": [
+2025
+],
+"Jérémy Lauzon": [
+2025
+],
+"Matias Maccelli": [
+2025
+],
+"Cayden Primeau": [
+2025
+],
+"Mitch Marner": [
+2025
+],
+"Zack Bolduc": [
+2025
+],
+"Logan Mailloux": [
+2025
+],
+"K'Andre Miller": [
+2025
+],
+"Scott Morrow": [
+2025
+],
+"Thomas Bordeleau": [
+2025
+],
+"Isaac Howard": [
+2025
+],
+"Sam O'Reilly": [
+2025
+],
+"Artūrs Šilovs": [
+2025
+],
+"Danil Gushchin": [
+2025
+],
+"Oskar Olausson": [
+2025
+],
+"Tucker Robertson": [
+2025
+],
+"J.R. Avon": [
+2025
+],
+"Gannon Laroque": [
+2025
+],
+"Carey Price": [
+2025
+],
+"Ivan Fedotov": [
+2025
+],
+"Carl Grundström": [
+2025
+],
+"Artem Guryev": [
+2025
+],
+"Kyle Masters": [
+2025
+],
+"Lukas Reichel": [
+2025
+],
+"Samu Tuomaala": [
+2025
+],
+"Christian Kyrou": [
+2025
+],
+"Calle Rosén": [
+2025
+],
+"Corey Schueneman": [
+2025
+],
+"Maxence Guénette": [
+2025
+],
+"Nikita Alexandrov": [
+2025
+],
+"Akil Thomas": [
+2025
+],
+"Roman Schmidt": [
+2025
+],
+"Ethan Samson": [
+2025
+],
+"Spencer Stastney": [
+2025,
+2026
+],
+"Tristan Jarry": [
+2025
+],
+"Samuel Poulin": [
+2025
+],
+"Stuart Skinner": [
+2025
+],
+"Quinn Hughes": [
+2025
+],
+"Zeev Buium": [
+2025
+],
+"Liam Öhgren": [
+2025
+],
+"Marco Rossi": [
+2025
+],
+"Michael Milne": [
+2025
+],
+"Egor Chinakhov": [
+2025
+],
+"Egor Zamula": [
+2025
+],
+"Juuso Välimäki": [
+2025
+],
+"Jake Furlong": [
+2025
+],
+"Nolan Allan": [
+2025
+],
+"Jeffrey Viel": [
+2025
+],
+"Zach Whitecloud": [
+2025
+],
+"Abram Wiebe": [
+2025
+],
+"Rasmus Andersson": [
+2025
+],
+"Kiefer Sherwood": [
+2025
+],
+"Cole Clayton": [
+2025
+],
+"Valtteri Puustinen": [
+2025
+],
+"Ilya Solovyov": [
+2025
+],
+"Gavin Bayreuther": [
+2025
+],
+"Viktor Neuchev": [
+2025
+],
+"Maxim Tsyplakov": [
+2025
+],
+"Ondřej Palát": [
+2025
+],
+"Gavin White": [
+2025
+],
+"Jérémie Poirier": [
+2025
+],
+"Liam Greentree": [
+2025
+],
+"Matt Luff": [
+2025
+],
+"Sam Girard": [
+2025
+],
+"Christoffer Sedoff": [
+2025
+],
+"Cole Smith": [
+2025
+],
+"Nick Blankenburg": [
+2025
+],
+"Jonathan Castagna": [
+2025
+],
+"Olli Määttä": [
+2025,
+2026
+],
+"Colton Dach": [
+2025
+],
+"Jesper Vikman": [
+2025
+],
+"Jett Woo": [
+2025
+],
+"Logan Stanley": [
+2025
+],
+"Jacob Bryson": [
+2025
+],
+"Isak Rosén": [
+2025
+],
+"Bobby Brink": [
+2025
+],
+"David Jiříček": [
+2025
+],
+"Alexis Gendron": [
+2025
+],
+"Jackson Edward": [
+2025
+],
+"Brett Harrison": [
+2025
+],
+"Elmer Söderblom": [
+2025
+],
+"Aidan Thompson": [
+2025
+],
+"Bobby McMann": [
+2025
+],
+"Marcus Gidlöf": [
+2025
+],
+"David Kämpf": [
+2025
+],
+"Dmitri Buchelnikov": [
+2025
+],
+"Brennan Othmann": [
+2025
+],
+"Jacob Battaglia": [
+2025
+],
+"Max Curran": [
+2025
+],
+"Victor Olofsson": [
+2025
+],
+"Navrin Mutter": [
+2025
+],
+"Dalton Bancroft": [
+2025
+],
+"Wojciech Stachowiak": [
+2025
+],
+"Jan Jeník": [
+2025
+],
+"Samuel Bolduc": [
+2025
+],
+"Hunter Shepard": [
+2025
+],
+"Riley Kidney": [
+2025
+],
+"Jack Pridham": [
+2025
+],
+"Emil Pieniniemi": [
+2025
+],
+"Oliver Okuliar": [
+2025
+],
+"Simon Benoit": [
+2025
+],
+"Joseph Woll": [
+2025
+],
+"Emil Andrae": [
+2025,
+2026
+],
+"Samuel Ersson": [
+2025
+],
+"Isak Posch": [
+2025
+],
+"Andre Gasseau": [
+2025
+],
+"Mackie Samoskevich": [
+2025
+],
+"Brady Tkachuk": [
+2025
+],
+"Šimon Nemec": [
+2025
+],
+"Étienne Morin": [
+2025
+],
+"William Eklund": [
+2025
+],
+"Kasper Halttunen": [
+2025
+],
+"Brandon Svoboda": [
+2025
+],
+"Milton Gästrin": [
+2025
+],
+"Connor McMichael": [
+2025
+],
+"Jordan Kyrou": [
+2025
+],
+"Louis Crevier": [
+2025
+],
+"Zachary L'Heureux": [
+2025
+],
+"Fedor Svechkov": [
+2025
+],
+"Chase Bradley": [
+2025
+],
+"Hendrix Lapierre": [
+2025
+],
+"Valeri Nichushkin": [
+2025
+],
+"Luke Tuch": [
+2025
+],
+"Hunter McKown": [
+2025
+],
+"Amadeus Lombardi": [
+2025
+],
+"Brett Berard": [
+2025
+],
+"William Trudeau": [
+2025
+],
+"Anton Wahlberg": [
+2025
+],
+"Olen Zellweger": [
+2025
+],
+"André Burakovsky": [
+2025
+],
+"Pavel Dorofeyev": [
+2025
+],
+"Mason McTavish": [
+2025
+],
+"Sebastian Cossa": [
+2025
+],
+"Adam Edström": [
+2025
+],
+"Ivan Ivan": [
+2025
+],
+"Fabian Lysell": [
+2025
+],
+"Ryan Healey": [
+2025
+],
+"Nils Höglander": [
+2025
+],
+"Maksymilian Szuber": [
+2025
+],
+"Joshua Roy": [
+2025
+],
+"Brendan Gallagher": [
+2025
+],
+"AJ Greer": [
+2025
+],
+"David Gustafsson": [
+2025
+],
+"Jack St. Ivany": [
+2025
+],
+"Angus Crookshank": [
+2025
+],
+"Jacob Markström": [
+2025
+],
+"Jesper Boqvist": [
+2025
+],
+"Ben Steeves": [
+2025
+],
+"Noah Philp": [
+2025
+],
+"Kaedan Korczak": [
+2025
+],
+"Parker Wotherspoon": [
+2025
+],
+"Mavrik Bourque": [
+2026
+],
+"Nick Robertson": [
+2026
+],
+"Kalle Väisänen": [
+2026
+],
+"Dennis Hildeby": [
+2026
+],
+"Zack Sharp": [
+2026
+],
+"Darnell Nurse": [
+2026
+],
+"Cole Beaudoin": [
+2026
+],
+"Jake Middleton": [
+2026
+],
+"Zac Funk": [
+2026
+],
+"Tyler Kopff": [
+2026
+],
+"Sean Farrell": [
+2026
+],
+"Sasha Pastujov": [
+2026
+],
+"Stiven Sardarian": [
+2026
+],
+"Sutter Muzzatti": [
+2026
+],
+"Luke Evangelista": [
+2026
+],
+"Matthew Knies": [
+2026
+],
+"Kirill Marchenko": [
+2026
+],
+"Elvis Merzļikins": [
+2026
+],
+"David Goyette": [
+2026
+],
+"Devin Kaplan": [
+2026
+],
+"Filip Hållander": [
+2026
+],
+"Jayden Struble": [
+2026
+],
+"Daniel Laatsch": [
+2026
+],
+"Ryan Johnson": [
+2026
+],
+"Aatu Räty": [
+2026
+],
+"Brandon Buhr": [
+2026
+],
+"Jacob Quillan": [
+2026
+],
+"Connor Hellebuyck": [
+2026
+],
+"Alexander Command": [
+2026
+],
+"Nico Daws": [
+2026
+],
+"Dawson Mercer": [
+2026
+],
+"Rémi Poirier": [
+2026
+],
+"Shane Wright": [
+2026
+],
+"Matthew Wood": [
+2026
+],
+"Arvid Söderblom": [
+2026
+],
+"Jérémy Davies": [
+2026
+],
+"Gerry Mayhew": [
+2026
+],
+"Iowa Wild": [
+2026
+],
+"Henderson Silver Knights": [
+2026
+],
+"Max Sasson": [
+2026
+],
+"Michael Hage": [
+2026
+],
+"Sam Montembeault": [
+2026
+],
+"Dylan Larkin": [
+2026
+],
+"Austin Roest": [
+2026
+],
+"James Stefan": [
+2026
+],
+"Braden Schneider": [
+2026
+],
+"Riley Thompson": [
+2026
+],
+"Dylan Roobroeck": [
+2026
+],
+"Yegor Sidorov": [
+2026
+],
+"Vincent Iorio": [
+2026
+],
+"Brady Stonehouse": [
+2026
+]
+}
+}

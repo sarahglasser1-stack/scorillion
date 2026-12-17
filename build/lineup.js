@@ -34,7 +34,8 @@ srv.listen(0, async () => {
   const liveSports = (() => { try { return JSON.parse(fs.readFileSync(process.argv[2] || '', 'utf8')).sports || {} } catch (e) { return {} } })();
   // one-week rule (Sarah, Dec 16): the main game checks the NFL/NBA days already published
   const computed = await p.evaluate(async ([n, ls]) => { await loadIndex(); LINEUP = { days: {}, sports: ls }; const o = []; for (let d = 0; d <= n; d++) o.push(slateFor(d).map(x => x.id)); return o }, [last, liveSports]);
-  const sportInfo = await p.evaluate(() => ({ off: SPORT_OFF, launch: SPORT_LAUNCH, list: Object.keys(SPORT) }));
+  // each sport game has its own day 0 (PLAY MLB launched Dec 17, after NFL/NBA)
+  const sportInfo = await p.evaluate(() => ({ list: Object.keys(SPORT), off: Object.fromEntries(Object.keys(SPORT).map(sp => [sp, sportOff(sp)])), launch: Object.fromEntries(Object.keys(SPORT).map(sp => [sp, sportLaunch(sp)])) }));
   await b.close();
 
   const frozenUpTo = now.hour >= CUTOFF_HOUR ? today + 1 : today;
@@ -53,7 +54,7 @@ srv.listen(0, async () => {
   if (problems.length) { console.error('::error::' + problems.join('; ')); process.exit(1) }
   const sports = {}, spIn = {};
   for (const sp of sportInfo.list) {
-    const sLast = last - sportInfo.off, sFrozen = frozenUpTo - sportInfo.off, liveDays = (liveSports[sp] && liveSports[sp].days) || {};
+    const sLast = last - sportInfo.off[sp], sFrozen = frozenUpTo - sportInfo.off[sp], liveDays = (liveSports[sp] && liveSports[sp].days) || {};
     if (sLast < 0) continue;
     const pinned = {};
     for (const [k, ids] of Object.entries(liveDays)) if (+k <= sFrozen && !override && ids.length === 7) pinned[k] = ids;
@@ -73,7 +74,7 @@ srv.listen(0, async () => {
   for (const [sp, x] of Object.entries(spIn)) {
     const sd = sdAll[sp];
     for (const [k, ids] of Object.entries(sd)) if (ids.length !== 7) problems.push(`${sp} day ${k} has ${ids.length} prompts`);
-    sports[sp] = { launch: sportInfo.launch, locked_through: x.sFrozen, days: sd };
+    sports[sp] = { launch: sportInfo.launch[sp], locked_through: x.sFrozen, days: sd };
   }
   if (problems.length) { console.error('::error::' + problems.join('; ')); process.exit(1) }
   const out = { v: 1, launch, made: new Date().toISOString(), locked_through: frozenUpTo, days, sports };

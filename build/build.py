@@ -1090,6 +1090,20 @@ if NB:
     # NBA.com's index shows active players' CURRENT-season ppg; ESPN career averages replace it (build/espn_nba_career.py, Dec 14)
     CPPG = json.load(open(D + 'nba_career_ppg.json', encoding='utf-8')) if os.path.exists(D + 'nba_career_ppg.json') else {}
     CPPG = {key(k_): v_ for k_, v_ in CPPG.items()}
+    # Basketball Reference career totals for EVERY NBA/BAA player (Sarah, Dec 17: Kevin Love's 15.8 was missed because NBA.com
+    # shows a recently retired or unsigned player's LAST season, not his career). data/bbref_nba_career.json {bbref id: [name,
+    # games, points, first season end year, last]}, pulled by build/bbref_nba_career.js. Matched by name + overlapping years
+    # (namesakes: Patrick Ewing / Jr., Gary Payton / II). ESPN (above) still wins for current-roster players: it refreshes weekly.
+    BBR = collections.defaultdict(list)
+    if os.path.exists(D + 'bbref_nba_career.json'):
+        for v_ in json.load(open(D + 'bbref_nba_career.json', encoding='utf-8')).values():
+            if v_[1]: BBR[key(v_[0])].append(v_)
+    def bbref_ppg(n, frm, to):
+        c_ = BBR.get(key(n), [])
+        try: a_, z_ = int(frm), int(to)
+        except (TypeError, ValueError): a_ = z_ = None
+        if a_ is not None: c_ = [v_ for v_ in c_ if v_[3] - 1 <= z_ + 1 and v_[4] - 1 >= a_ - 1]
+        return round(c_[0][2] / c_[0][1], 1) if len(c_) == 1 else None
     hspans = collections.defaultdict(list)  # name -> every (lg, frm, to) row: namesakes (Patrick Ewing / Jr.) must not overwrite each other's years
     for lg, blob in (('nba', NB['pi']), ('wnba', NB['w'])):
         for line in blob.split('\n'):
@@ -1100,7 +1114,10 @@ if NB:
             except: ppg = 0
             try: yrs = int(f[10] or 0) - int(f[9] or 0) + 1
             except: yrs = 1
-            if lg == 'nba' and key(n) in CPPG and str(f[10]).isdigit() and int(f[10]) >= 2024: ppg = CPPG[key(n)]
+            if lg == 'nba':
+                b_ = bbref_ppg(n, f[9], f[10])
+                if b_ is not None: ppg = b_
+                if key(n) in CPPG and str(f[10]).isdigit() and int(f[10]) >= 2024: ppg = CPPG[key(n)]
             hrows[n] = dict(lg=lg, col=col, ppg=ppg, yrs=yrs, frm=f[9], to=f[10])
             hspans[n].append((lg, f[9], f[10]))
     def htier(n):

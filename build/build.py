@@ -567,7 +567,9 @@ OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Steffi Graf': ['Stephanie Graf'], '
 oly = list(csv.DictReader(open(D + 'oly.csv')))
 med = collections.defaultdict(set); ath = {}
 for r in oly:
-    if r['Medal'] != 'NA': med[r['ID']].add((r['Games'], r['Event'], r['Medal']))
+    # Dec 16 (Clara Hughes miss): each medal keeps its own sport and NOC. ath[i] is the athlete's LAST row, so multi-sport
+    # athletes (Hughes: cycling 1996 then speed skating 2002-2010, last row 2012 cycling) were filed under one sport/season only.
+    if r['Medal'] != 'NA': med[r['ID']].add((r['Games'], r['Event'], r['Medal'], r['Sport'], r['NOC']))
 for r in oly: ath[r['ID']] = r
 def otier(i):
     n = oclean(ath[i]['Name']); k = key(n)
@@ -594,10 +596,10 @@ def ocat(cid, label, q, hint, pred):
         e[2:] = [x for x in e[2:] if key(x) not in names or key(x) == key(e[0])]
     return c
 CATS.append(ocat('oly_gold', 'Olympic gold', 'Name an Olympic gold medalist.', 'Summer or Winter, any sport, 1896 to Milano Cortina 2026.', lambda r, ms: any(m[2] == 'Gold' for m in ms)))
-CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: r['Sport'] == 'Athletics'))
-CATS.append(ocat('oly_swim', 'Swimming', 'Name an Olympic medalist in swimming or diving.', 'The pool is deep. So is this list.', lambda r, ms: r['Sport'] in ('Swimming', 'Diving')))
-CATS.append(ocat('oly_gym', 'Gymnastics', 'Name an Olympic gymnastics medalist.', 'Artistic, rhythmic or trampoline.', lambda r, ms: r['Sport'] in ('Gymnastics', 'Rhythmic Gymnastics', 'Trampolining')))
-CATS.append(ocat('oly_winter', 'Winter Olympics', 'Name a Winter Olympics medalist.', 'Skiing, skating, sliding, curling, hockey.', lambda r, ms: r['Season'] == 'Winter'))
+CATS.append(ocat('oly_track', 'Track & field', 'Name an Olympic medalist in athletics (track and field).', 'Sprinters, throwers, jumpers, marathoners. 1896 to Paris 2024.', lambda r, ms: any(m[3] == 'Athletics' for m in ms)))
+CATS.append(ocat('oly_swim', 'Swimming', 'Name an Olympic medalist in swimming or diving.', 'The pool is deep. So is this list.', lambda r, ms: any(m[3] in ('Swimming', 'Diving') for m in ms)))
+CATS.append(ocat('oly_gym', 'Gymnastics', 'Name an Olympic gymnastics medalist.', 'Artistic, rhythmic or trampoline.', lambda r, ms: any(m[3] in ('Gymnastics', 'Rhythmic Gymnastics', 'Trampolining') for m in ms)))
+CATS.append(ocat('oly_winter', 'Winter Olympics', 'Name a Winter Olympics medalist.', 'Skiing, skating, sliding, curling, hockey.', lambda r, ms: any(m[0].endswith('Winter') for m in ms)))
 # recent stars (2020/2022/2024/2026) by hand into those cats
 recent = {'oly_gold': "Leon Marchand;Noah Lyles;Julien Alfred;Mondo Duplantis|Armand Duplantis;Sydney McLaughlin-Levrone|Sydney McLaughlin;Faith Kipyegon;Rebeca Andrade;Sunisa Lee|Suni Lee;Caeleb Dressel;Ariarne Titmus;Summer McIntosh;Pan Zhanle;Kaylia Nemour;Shinji? ;Jakob Ingebrigtsen;Karsten Warholm;Femke Bol;Letsile Tebogo;Arshad Nadeem;Neeraj Chopra;Tamirat Tola;Sifan Hassan;Beatrice Chebet;Yulimar Rojas;Elaine Thompson-Herah;Hidilyn Diaz;Novak Djokovic;Zheng Qinwen;Rayssa? ;Arisa Trew;Keegan Palmer;Yuto Horigome;Ayumu Hirano;Eileen Gu;Chloe Kim;Su Yiming;Nathan Chen;Kamila? ;Johannes Thingnes Boe;Therese Johaug;Kaillie Humphries;Erin Jackson;Ireen Wust;Nils van der Poel;Marco Odermatt;Mikaela? ;Lara Gut-Behrami;Federica Brignone;Breezy Johnson;Gabby Thomas;Cole Hocker;Quincy Hall;Masai Russell;Valarie Allman;Ryan Crouser;Tara Davis-Woodhall;Rai Benjamin;Grant Holloway;Tobi Amusan? ;Torri Huske;Kate Douglass;Regan Smith;Bobby Finke;Gretchen Walsh? ;Jordan Chiles? ;Jade Carey;Hezly Rivera? ;Paul Chelimo? ;Kipchoge dupe",
           'oly_track': "Noah Lyles;Julien Alfred;Mondo Duplantis|Armand Duplantis;Sydney McLaughlin-Levrone|Sydney McLaughlin;Faith Kipyegon;Jakob Ingebrigtsen;Karsten Warholm;Femke Bol;Letsile Tebogo;Arshad Nadeem;Neeraj Chopra;Sifan Hassan;Beatrice Chebet;Yulimar Rojas;Elaine Thompson-Herah;Gabby Thomas;Sha'Carri Richardson;Fred Kerley;Kishane Thompson;Cole Hocker;Quincy Hall;Masai Russell;Valarie Allman;Ryan Crouser;Tara Davis-Woodhall;Rai Benjamin;Grant Holloway;Athing Mu;Marileidy Paulino;Andre De Grasse;Lamont Marcell Jacobs;Mutaz Essa Barshim;Gianmarco Tamberi;Nafissatou Thiam;Katarina Johnson-Thompson;Damian Warner;Joshua Cheptegei;Peres Jepchirchir;Tamirat Tola",
@@ -760,8 +762,9 @@ CATS.append(osp)
 opeople = {}; bysport = collections.defaultdict(set); bycountry = collections.defaultdict(set)
 for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); opeople[n] = min(opeople.get(n, 9), otier(i))
-    bysport[r['Sport']].add(n); reg = noc.get(r['NOC'], r['Team'])
-    if reg and reg != 'NA': bycountry[reg].add(n)
+    for m in ms:
+        bysport[m[3]].add(n); reg = noc.get(m[4], r['Team'] if m[4] == r['NOC'] else None)
+        if reg and reg != 'NA': bycountry[reg].add(n)
 for r in RECENT:
     t = rtier(r); opeople[r['n']] = min(opeople.get(r['n'], 9), t)
     for cd in r['codes']:
@@ -895,7 +898,9 @@ for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); reg = noc.get(r['NOC'], r['Team'])
     for g in {m[0] for m in ms}:
         bygames[f"{g} ({r['City'] if g == r['Games'] else ''})".replace(' ()', '')].add(n)
-    if reg and reg != 'NA': sc[(r['Sport'], reg)].add(n)
+    for m in ms:
+        reg = noc.get(m[4], r['Team'] if m[4] == r['NOC'] else None)
+        if reg and reg != 'NA': sc[(m[3], reg)].add(n)
 games_city = {}
 for r in oly: games_city[r['Games']] = r['City']
 bygames2 = collections.defaultdict(set)
@@ -938,9 +943,11 @@ pg = {}   # fl_key -> dict(n, games:set, medals:int, golds:set(games), sports:se
 for i, ms in med.items():
     r = ath[i]; n = oclean(r['Name']); k = fl_key(n)
     if k in ostar_name: n = ostar_name[k]
-    d = pg.setdefault(k + '|' + r['Sport'], dict(n=n, games=set(), medals=0, golds=set(), t=otier(i)))
-    d['games'] |= {m[0] for m in ms}; d['medals'] += len(ms); d['golds'] |= {m[0] for m in ms if m[2] == 'Gold'}
-    d['t'] = min(d['t'], otier(i))
+    for sp_ in {m[3] for m in ms}:
+        ms_ = [m for m in ms if m[3] == sp_]
+        d = pg.setdefault(k + '|' + sp_, dict(n=n, games=set(), medals=0, golds=set(), t=otier(i)))
+        d['games'] |= {m[0] for m in ms_}; d['medals'] += len(ms_); d['golds'] |= {m[0] for m in ms_ if m[2] == 'Gold'}
+        d['t'] = min(d['t'], otier(i))
 for r in RECENT:
     sp = {OCODE.get(c) for c in r['codes']} - {None}
     hit = None

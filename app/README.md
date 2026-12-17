@@ -7,7 +7,7 @@ The game in `../site` wrapped with [Capacitor](https://capacitorjs.com) so it ca
 - **daily reminder** (menu > REMINDER): a 10 AM nudge, skipped on days you already played, with your streak in it.
 - **share sheet**: "SHARE RESULT" opens the phone's share menu (iMessage, IG, etc.) instead of copy-paste.
 - **haptics**: a buzz on every answer, a big one for a 🐐.
-- **home screen widget** ("play scorillion"): a small square with the goat, PLAY SCORILLION and "game #N is live". Once you've played, it shows your score and a countdown to the next game (midnight ET). iOS: `ios/App/ScorillionWidget` (WidgetKit) + `App/WidgetPlugin.swift`; Android: `ScorillionWidget.java` + `WidgetPlugin.java`. The game sends today's date + score through `APP.widget()` in `index.html`.
+- **home screen widget** ("play scorillion", **not in 1.0**: it showed up all black in TestFlight on Dec 16, so the app no longer embeds it until it's fixed for 1.1; to turn it back on, re-add `ScorillionWidget.appex` to the App target's Embed Foundation Extensions phase and its target dependency): a small square with the goat, PLAY SCORILLION and "game #N is live". Once you've played, it shows your score and a countdown to the next game (midnight ET). iOS: `ios/App/ScorillionWidget` (WidgetKit) + `App/WidgetPlugin.swift`; Android: `ScorillionWidget.java` + `WidgetPlugin.java`. The game sends today's date + score through `APP.widget()` in `index.html`.
 - portrait-locked, full-screen, pixel goat icon and dark splash.
 
 ## what the app leaves out

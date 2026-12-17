@@ -384,7 +384,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 /* Sarah, Dec 11: under COPY / SHARE, skinny, no emoji, in its own color (turf green, not the amber of everything else) */
 /* PLAY NFL / PLAY NBA (Sarah, Dec 13): two buttons side by side under PLAY THE ARCHIVE (the paid one stays closer to PLAY BALL), same pixel style, smaller */
 .sport-row{display:flex;gap:16px;margin:4px 0 0}.sport-row[hidden]{display:none}
-.btn.sport{flex:1;font-size:19px;padding:10px 8px;letter-spacing:.14em}   /* Sarah, Dec 13: yellow outline like PLAY BALL so people see them */
+.btn.sport{flex:1;font-size:19px;padding:10px 8px;letter-spacing:.14em}.btn.sport[hidden]{display:none}   /* Sarah, Dec 13: yellow outline like PLAY BALL so people see them */
 .spons{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px}.spons[hidden]{display:none}
 .spons b,.spons a{color:var(--chalk);text-decoration:none}
 #mRemind{display:none!important} /* Sarah, Dec 11: no REMINDER in the menu; the end-screen card still offers it */
@@ -573,6 +573,7 @@ body.in-lobby #world {
   <button id="mHome">HOME</button>
   <button id="mNFL" hidden>PLAY NFL</button>
   <button id="mNBA" hidden>PLAY NBA</button>
+  <button id="mMLB" hidden>PLAY MLB</button>
   <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mBox" hidden>BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
@@ -678,7 +679,7 @@ body.in-lobby #world {
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
-    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button></div>
+    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button><button class="btn sport" type="button" id="playMLB" hidden>PLAY MLB</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>
@@ -1228,7 +1229,7 @@ const QNOTE=(()=>{const m={},put=(ids,t)=>ids.split(" ").forEach(i=>m[i]=t);
   put("h_intl","(1946-47 to now)"); put("oly_track oly_swim oly_gym","(1896-2024 Games)"); put("oly_winter","(1924-2026 Games)"); put("oly_gold oly_2gold oly_3gold oly_multi","(1896-2026 Games)");
   put("l_nfl","(seasons since 1974)"); put("wc","(men's or women's)"); put("l_epl","(1992-93 to now)"); put("oly_3med oly_5med","(1896-2026 Games)");
   put("k_p500 k_g300 k_a400 k_gw100 k_g200 k_d300 k_pim1000 k_big l_nhl","(1917-18 to now)");
-  put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("wc_team","(men's or women's)");
+  put("b_avg300 b_avg320","(400+ at-bats)"); put("minors","(current teams)"); put("mlb_pos","(100+ games there)"); put("mlb_alltime","(all time)");   // Lahman, every season (Dec 17) put("wc_team","(men's or women's)");
   return m})();
 function noteQ(q,key){
   // Sarah, Dec 13: every NBA team, title and Finals question states its years (from the Dec 14 games on; today's wording stays)
@@ -1351,7 +1352,8 @@ const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
 const WEEK_FROM=13, WEEK=7;
 // Sarah, Dec 16: at most one deep cut a game (main game from day 16, days 13-15 set by hand; PLAY NFL/NBA from Dec 17).
 // kind of question, for "PLAY NFL/NBA never ask what the main game asks that week": height/weight lists are one kind, All-Star lists one kind, else the family
-const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":p.fam;
+const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":
+  p.s==="baseball"&&/^(mlb|mlb_asg|b_hof|r_wshof)$/.test(p.id)?"mlbstar":p.s==="baseball"&&/^b_c?[a-z]*\d+[a-z]*$/.test(p.id)?p.id.replace(/\d+/g,""):p.fam;   // PLAY MLB: 30 vs 40 homers = same kind
 const DEEP_FROM=16, DEEP_N=250, deep=p=>((p.n||0)<DEEP_N&&!/(_team|_alltime)$/.test(p.fam||""))||/^(nfl_posdec|nba_tpos_[gfc]|wnba_tpos_[gfc])$/.test(p.fam||"");   // deep cut = under 250 answers (team rosters aside), or a position-by-decade / position-by-team question
 const WEEK_BLOCK={13:["NY"],14:["NY"],15:["NY"],16:["NY"],17:["NY"],18:["NY"],19:["NY"]};   // Sarah, Dec 16: no Knicks / no New York for a week
 const WK_TEAMF=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|sbteam|ringteam)$/, WK_MULTI=new Set(["Red","White","Blue","Maple","Trail","Golden"]);
@@ -1386,8 +1388,8 @@ function subjOf(p){
   return WK_MEMO[p.id]=[...K]}
 // published NFL/NBA days as main-game day numbers: {mainDay: [keys]}
 function wkSportDays(skip){const o={};if(typeof LINEUP==="undefined"||!LINEUP||!LINEUP.sports)return o;
-  for(const [sp,x] of Object.entries(LINEUP.sports)){if(sp===skip||!x||!x.days)continue;
-    for(const [k,ids] of Object.entries(x.days)){const md=SPORT_OFF+(+k);(o[md]=o[md]||[]).push(...ids.flatMap(id=>subjOf({id})))}}
+  for(const [sp,x] of Object.entries(LINEUP.sports)){if(sp===skip||!x||!x.days||(SPORT[sp]&&SPORT[sp].late))continue;   // MLB yields: nobody checks its days
+    for(const [k,ids] of Object.entries(x.days)){const md=sportOff(sp)+(+k);(o[md]=o[md]||[]).push(...ids.flatMap(id=>subjOf({id})))}}
   return o}
 function slateFor(day,coll){   // coll: optional array that gets every day's slate 0..day (sport games use it)
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
@@ -1510,21 +1512,27 @@ const OPEN_FROM=12;
 const SPORT_LAUNCH="2026-12-13", SPORT_GAP=14, SPORT_TEAMS=3;   // Sarah, Dec 13 (cards): 2+ weeks from the main game, up to 3 team questions a game
 // Sponsor (Sarah sells these): {name, url}. Shows "presented by" on the sport game's question card and end screen.
 // Never gambling, DFS or prediction markets. Empty = hidden.
-const SPONSOR={nfl:null,nba:null};
+const SPONSOR={nfl:null,nba:null,mlb:null};
 const SPORT={
   nfl:{name:"NFL",emo:"🏈",ok:p=>p.s==="football"&&!/^(c_|cfb_)/.test(p.id)&&!/_pair$/.test(p.fam||"")},
-  nba:{name:"NBA",emo:"🏀",ok:p=>p.s==="basketball"&&(p.kind==="fam"?/^nba_/.test(p.fam)&&p.fam!=="nba_pair":p.id==="h_hof"||(/\bNBA\b/.test(p.q)&&!/WNBA/.test(p.q)))}};
+  nba:{name:"NBA",emo:"🏀",ok:p=>p.s==="basketball"&&(p.kind==="fam"?/^nba_/.test(p.fam)&&p.fam!=="nba_pair":p.id==="h_hof"||(/\bNBA\b/.test(p.q)&&!/WNBA/.test(p.q)))},
+  // PLAY MLB (Sarah, Dec 17): launched in the offseason with its own game #1. late: it is built after NFL/NBA and yields to
+  // them and to the main game (their lineups never change because of it); it checks their days, they don't check its.
+  mlb:{name:"MLB",emo:"⚾",launch:"2026-12-17",late:true,
+    ok:p=>p.s==="baseball"&&!/_pair$/.test(p.fam||"")&&(p.kind==="fam"?/^mlb/.test(p.fam):/\bMLB\b|Baseball Hall of Fame|World Series/.test(p.q||""))}};
 const isSport=m=>!!SPORT[m];
 const sportKey=sp=>"scorillion-"+sp+"-v1", sportHistKey=sp=>"scorillion-"+sp+"-history";
-const SPORT_OFF=Math.round((Date.parse(SPORT_LAUNCH+"T00:00:00Z")-Date.parse(LAUNCH+"T00:00:00Z"))/864e5);   // main-game day of sport game #1
-const sportNumber=()=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-Date.parse(SPORT_LAUNCH+"T00:00:00Z"))/864e5)+1);
-const sportLive=()=>etDate()>=SPORT_LAUNCH;
+const sportLaunch=sp=>(SPORT[sp]&&SPORT[sp].launch)||SPORT_LAUNCH;   // NFL/NBA: Dec 13, MLB: its own day
+const sportOff=sp=>Math.round((Date.parse(sportLaunch(sp)+"T00:00:00Z")-Date.parse(LAUNCH+"T00:00:00Z"))/864e5);   // main-game day of sport game #1
+const SPORT_OFF=sportOff("nfl");
+const sportNumber=sp=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-Date.parse(sportLaunch(sp)+"T00:00:00Z"))/864e5)+1);
+const sportLive=sp=>etDate()>=sportLaunch(sp);
 // team words a question is about ("Dallas Cowboys (1960 onwards...)" -> "cowboys"), so one game never asks about the same team twice
 const teamOf=p=>p.kind==="fam"&&p.v?String(p.v).replace(/\s*\(.*$/,"").trim().split(/\s+/).pop().toLowerCase():null;
 const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[od]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
 function sportSlateFor(sp,k,pinned){
-  const S=SPORT[sp], mainS=[]; slateFor(SPORT_OFF+k+SPORT_GAP,mainS);
+  const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
   const every=allPrompts().filter(S.ok).sort((a,b)=>a.id<b.id?-1:1), byId={}; for(const p of every)byId[p.id]=p;
   const uses={}, lastId={}, lastFam={}; let out=[];
@@ -1534,10 +1542,10 @@ function sportSlateFor(sp,k,pinned){
   const wkBad=(p,d,m,s)=>{const blk=WEEK_BLOCK[m]||[];for(const k of subjOf(p)){if(blk.includes(k))return true;if(k==="NY")continue;
     if(lastSubj[k]!=null&&d-lastSubj[k]<WEEK)return true;if(s.some(x=>subjOf(x).includes(k)))return true;
     for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainK(j).includes(k))return true;                 // the main game wins, either side
-    for(let j=m-WEEK+1;j<(sp==="nba"?m+1:m);j++)if((other[j]||[]).includes(k))return true}  // the other sport game's published days
+    for(let j=m-WEEK+1;j<(sp==="nba"||S.late?m+1:m);j++)if((other[j]||[]).includes(k))return true}  // the other sport game's published days
     return false};
   for(let d=0;d<=k;d++){
-    const m=SPORT_OFF+d, near=new Set(); for(let j=Math.max(0,m-SPORT_GAP);j<=m+SPORT_GAP;j++)for(const p of (mainS[j]||[]))near.add(p.id);
+    const m=OFF+d, near=new Set(); for(let j=Math.max(0,m-SPORT_GAP);j<=m+SPORT_GAP;j++)for(const p of (mainS[j]||[]))near.add(p.id);
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
@@ -1702,7 +1710,7 @@ async function startGame(mode,num,sp){
   else if(mode==="daily"){const day=gameNumber()-1+SLATE_SHIFT;await fetchLineup();
     if(lineupIds(day)&&!lineupSlate(day)){try{await loadIndex()}catch(e){}}   // the lineup names a prompt this page's index doesn't have yet
     slate=lineupSlate(day)||slateFor(day)}
-  else if(isSport(mode)){const k=sportNumber()-1;await fetchLineup();
+  else if(isSport(mode)){const k=sportNumber(mode)-1;await fetchLineup();
     if(LINEUP&&LINEUP.sports&&!sportLineupSlate(mode,k)){try{await loadIndex()}catch(e){}}
     slate=sportLineupSlate(mode,k)||sportSlateFor(mode,k,(LINEUP&&LINEUP.sports&&LINEUP.sports[mode]&&LINEUP.sports[mode].days)||null)}
   else slate = pickSlate(Math.random);
@@ -1711,7 +1719,7 @@ async function startGame(mode,num,sp){
   $("loadNote").textContent="";
   slate.slice(2).forEach(p=>loadPrompt(p).catch(()=>{}));
   // archive: G.date stays today (the day it's played), num is the old game. Never the daily board, plays or counts.
-  G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber():gameNumber(),sp:mode==="archive"&&SPORT[sp]?sp:""};
+  G={mode,slate,round:0,results:[],date:etDate(),num:mode==="archive"?num:isSport(mode)?sportNumber(mode):gameNumber(),sp:mode==="archive"&&SPORT[sp]?sp:""};
   curAlt=0; roundBase=0; skyOverride=null; setAlt(0); show("game"); $("pipLabel").textContent=mode==="daily"?"GAME #"+G.num:mode==="archive"?archName(G)+"ARCHIVE #"+G.num:isSport(mode)?SPORT[mode].name+" #"+G.num:"UNLIMITED";
   {const sh=isSport(mode)?sponsorHTML(mode):"";$("qSpons").innerHTML=sh;$("qSpons").hidden=!sh}
   if(isSport(mode)){$("card").hidden=true;$("bar").hidden=true;await countdown(GO_WORD[mode]||"PLAY BALL")}
@@ -2039,7 +2047,7 @@ function renderEnd(g){ window._tl=null; window._pct=null; tierLines(null);
   {const S2=SP||SPORT[g.mode==="archive"&&g.sp],tag=SP?g.mode:S2?g.sp:"";
   $("shareText").textContent=`SCORILLION ${S2?S2.name+" ":""}#${g.num}${g.mode==="archive"?" (archive)":""} ${S2?S2.emo:"🏟️"}\n${g.results.map(emojiOf).join("")}\n${t.toLocaleString()} pts\nhttps://scorillion.io${tag?"/#"+tag:""}`;
   // results button under the graph: sport games and sport archive games go to that sport's archive (Sarah, Dec 14)
-  const asc=sportLive()&&sportNumber()>1?tag:"",ab=$("archBtn");ab.dataset.sc=asc;ab.textContent=asc?"PLAY PAST "+SPORT[asc].name+" GAMES":ARCH.cpy()==="past"?"PLAY PAST GAMES":"PLAY THE ARCHIVE"}
+  const asc=tag&&SPORT_PAY[tag]&&sportLive(tag)&&sportNumber(tag)>1?tag:"",ab=$("archBtn");ab.dataset.sc=asc;ab.textContent=asc?"PLAY PAST "+SPORT[asc].name+" GAMES":ARCH.cpy()==="past"?"PLAY PAST GAMES":"PLAY THE ARCHIVE"}
   window._endG=g; $("picBtn").hidden=false;
   $("copied").textContent=""; $("logbook").innerHTML=(SP?`${SP.name} STREAK <b>${sportStreak(g.mode)}</b>`:logStats()||"First game in the books.")+(()=>{const b=g.mode==="daily"?newBadge():null;return b?`<span class="newb">NEW BADGE: ${b[1]} ${b[2]}</span>`:""})();
   const tick=()=>{$("nextDay").innerHTML="NEXT GAME IN <b>"+untilMidnight()+"</b>"};tick();clearInterval(window._nd);window._nd=setInterval(tick,30000);
@@ -2058,7 +2066,7 @@ function initLobby(){ window._tl=null; tierLines(null);
   const saved=store.get(DAILY_KEY), played=saved&&saved.date===etDate();
   $("playDaily").textContent=played?"▲ TODAY'S RESULTS ▲":"▲ PLAY BALL ▲";
   $("gameNum").textContent="GAME #"+gameNumber()+" · STREAK "+streak();
-  $("sportRow").hidden=!sportLive();
+  $("sportRow").hidden=!sportLive();for(const sp in SPORT)$("play"+SPORT[sp].name).hidden=!sportLive(sp);
   for(const sp in SPORT){const v=store.get(sportKey(sp));$("play"+SPORT[sp].name).textContent=v&&v.date===etDate()?SPORT[sp].name+" RESULTS":"PLAY "+SPORT[sp].name} $("pipLabel").textContent="GAME #"+gameNumber();
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
@@ -2069,9 +2077,9 @@ $("lobbyBtn").onclick=initLobby;
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
     renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else kickoff(sp)}
 // The kickoff card: "🏈 NFL #4", the rules, your streak and the sponsor, then KICK OFF (NFL) / TIP OFF (NBA).
-const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF"};
+const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF",mlb:"PLAY BALL"};
 function kickoff(sp){const d=$("kickPop"),S=SPORT[sp];
-  $("kickEmo").textContent=S.emo;$("kickH").textContent=S.name+" #"+sportNumber();
+  $("kickEmo").textContent=S.emo;$("kickH").textContent=S.name+" #"+sportNumber(sp);
   const st=sportStreak(sp);$("kickStreak").textContent=st?"🔥 "+S.name+" STREAK "+st:"";
   const sh=sponsorHTML(sp);$("kickSpons").innerHTML=sh;$("kickSpons").hidden=!sh;
   $("kickGo").textContent="▲ "+(GO_WORD[sp]||"PLAY BALL")+" ▲";
@@ -2085,7 +2093,7 @@ function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0
     c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
     try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
 for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
-  $("m"+SPORT[sp].name).hidden=!sportLive();
+  $("m"+SPORT[sp].name).hidden=!sportLive(sp);
   $("m"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
@@ -2221,12 +2229,12 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
     if(!this.st){const t=window.__archTok;window.__archTok=null;try{await this.ask(t)}catch(e){return null}}return this.st},
   // NFL / NBA archive games: the slate each sport game had (its pinned lineup, else the same pick as that day), only once unlocked
   _sid:{},
-  sids(sc,n){if(!this.st||!(this.st.sports||[]).includes(sc)||!(n>=1&&n<sportNumber()))return null;const k=sc+n;if(this._sid[k])return this._sid[k];
+  sids(sc,n){if(!this.st||!(this.st.sports||[]).includes(sc)||!(n>=1&&n<sportNumber(sc)))return null;const k=sc+n;if(this._sid[k])return this._sid[k];
     const pins=(LINEUP&&LINEUP.sports&&LINEUP.sports[sc]&&LINEUP.sports[sc].days)||null;
     const s=sportLineupSlate(sc,n-1)||sportSlateFor(sc,n-1,pins);return s&&s.length===ROUNDS?(this._sid[k]=s.map(p=>p.id)):null},
   ids(n,sc){if(sc)return this.sids(sc,n);const d=this.st&&(this.st.days||[]).find(x=>x.num===n);if(d&&d.ids&&d.ids.length===ROUNDS)return d.ids;
     return this.st&&this.st.free&&n>=1&&n<gameNumber()?(lineupIds(n-1+SLATE_SHIFT)||slateFor(n-1+SLATE_SHIFT).map(p=>p.id)):null},
-  async slate(n,sc){await this.load();if(sc)await fetchLineup();const ids=this.ids(n,sc);if(!ids||!(n>=1&&n<(sc?sportNumber():gameNumber())))return null;
+  async slate(n,sc){await this.load();if(sc)await fetchLineup();const ids=this.ids(n,sc);if(!ids||!(n>=1&&n<(sc?sportNumber(sc):gameNumber())))return null;
     const by=new Map(allPrompts().map(p=>[p.id,p]));const s=ids.map(id=>by.get(id));return s.every(Boolean)?s:null},
   rkey(sc){return "scorillion-archive-res"+(sc?"-"+sc:"")},
   results(sc){return store.get(this.rkey(sc))||{}},
@@ -2279,8 +2287,8 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}
     const fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).toUpperCase().replace(",",""),mine=this.results(sc);
     let today,now,day,playedThatDay;
-    if(sc){today=sportNumber();const k=today-1,pins=(LINEUP&&LINEUP.sports&&LINEUP.sports[sc]&&LINEUP.sports[sc].days)||null;
-      now=new Set((sportLineupSlate(sc,k)||sportSlateFor(sc,k,pins)).map(p=>p.id));day=n=>new Date(Date.parse(SPORT_LAUNCH+"T12:00:00Z")+(n-1)*864e5);
+    if(sc){today=sportNumber(sc);const k=today-1,pins=(LINEUP&&LINEUP.sports&&LINEUP.sports[sc]&&LINEUP.sports[sc].days)||null;
+      now=new Set((sportLineupSlate(sc,k)||sportSlateFor(sc,k,pins)).map(p=>p.id));day=n=>new Date(Date.parse(sportLaunch(sc)+"T12:00:00Z")+(n-1)*864e5);
       const v=store.get(sportKey(sc));playedThatDay=n=>v&&v.num===n&&v.results?total(v.results):null}
     else{today=gameNumber();now=new Set(dailySlate(today).map(p=>p.id));day=n=>new Date(Date.parse(LAUNCH+"T12:00:00Z")+(n-1)*864e5);
       const daily=store.get("scorillion-scores")||{};playedThatDay=n=>daily[day(n).toISOString().slice(0,10)]??null}
@@ -2530,7 +2538,7 @@ if(APP.native){
 drawBall(); $("ball").classList.add("bob"); layout(); initLobby(); AMB.start();
 $("loadNote").textContent="LOADING THE BOOK…";
 loadIndex().then(()=>{$("loadNote").textContent="";
-  {const h=location.hash.slice(1);if(SPORT[h]&&sportLive()){ARCH.fl(h+"_link");history.replaceState(null,"",location.pathname+location.search);playSport(h)}}   // scorillion.io/#nfl, /#nba (links for sponsors)
+  {const h=location.hash.slice(1);if(SPORT[h]&&sportLive(h)){ARCH.fl(h+"_link");history.replaceState(null,"",location.pathname+location.search);playSport(h)}}   // scorillion.io/#nfl, /#nba (links for sponsors)
   // Sarah, Dec 12: a return visit lands on the normal home page with "TODAY'S RESULTS" (opening straight to the score was confusing)
   if(ARCH_SHOWN&&!$("lobby").hidden&&!pageNow())ARCH.fl("btn_seen_home");if(ARCH_SHOWN)ARCH.watchBtns();   // home view for the button copy test
   applyFix().then(ok=>{if(ok&&!$("end").hidden){const v=store.get(DAILY_KEY);renderEnd({mode:"daily",num:v.num,date:v.date,results:v.results})}})})

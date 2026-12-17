@@ -1,0 +1,1382 @@
+{
+"source": "Over The Cap active contracts (overthecap.com/contracts), APY = average per year, read Dec 17 2026",
+"min_apy": 10000000,
+"players": [
+[
+"Patrick Mahomes",
+"QB"
+],
+[
+"Dak Prescott",
+"QB"
+],
+[
+"Joe Burrow",
+"QB"
+],
+[
+"Trevor Lawrence",
+"QB"
+],
+[
+"Jordan Love",
+"QB"
+],
+[
+"Baker Mayfield",
+"QB"
+],
+[
+"Matt Stafford",
+"QB"
+],
+[
+"Josh Allen",
+"QB"
+],
+[
+"Jared Goff",
+"QB"
+],
+[
+"Brock Purdy",
+"QB"
+],
+[
+"Justin Herbert",
+"QB"
+],
+[
+"Lamar Jackson",
+"QB"
+],
+[
+"Jalen Hurts",
+"QB"
+],
+[
+"Will Anderson Jr.",
+"EDGE"
+],
+[
+"Micah Parsons",
+"EDGE"
+],
+[
+"Deshaun Watson",
+"QB"
+],
+[
+"Aidan Hutchinson",
+"EDGE"
+],
+[
+"Jaxon Smith-Njigba",
+"WR"
+],
+[
+"T.J. Watt",
+"EDGE"
+],
+[
+"Ja'Marr Chase",
+"WR"
+],
+[
+"Danielle Hunter",
+"EDGE"
+],
+[
+"Myles Garrett",
+"EDGE"
+],
+[
+"Jalen Carter",
+"IDL"
+],
+[
+"Maxx Crosby",
+"EDGE"
+],
+[
+"Quinnen Williams",
+"IDL"
+],
+[
+"Jeffery Simmons",
+"IDL"
+],
+[
+"Drake London",
+"WR"
+],
+[
+"Justin Jefferson",
+"WR"
+],
+[
+"Zay Flowers",
+"WR"
+],
+[
+"Nick Bosa",
+"EDGE"
+],
+[
+"CeeDee Lamb",
+"WR"
+],
+[
+"Christian Gonzalez",
+"CB"
+],
+[
+"Sam Darnold",
+"QB"
+],
+[
+"Devon Witherspoon",
+"CB"
+],
+[
+"D.K. Metcalf",
+"WR"
+],
+[
+"Garrett Wilson",
+"WR"
+],
+[
+"A.J. Brown",
+"WR"
+],
+[
+"Chris Jones",
+"IDL"
+],
+[
+"Denzel Ward",
+"CB"
+],
+[
+"Trent McDuffie",
+"CB"
+],
+[
+"Chris Olave",
+"WR"
+],
+[
+"Laremy Tunsil",
+"LT"
+],
+[
+"Ahmad Gardner",
+"CB"
+],
+[
+"Amon-Ra St. Brown",
+"WR"
+],
+[
+"Nico Collins",
+"WR"
+],
+[
+"Jonathan Greenard",
+"EDGE"
+],
+[
+"Vita Vea",
+"IDL"
+],
+[
+"Derek Stingley Jr.",
+"CB"
+],
+[
+"Jaelan Phillips",
+"EDGE"
+],
+[
+"Leonard Williams",
+"IDL"
+],
+[
+"Terry McLaurin",
+"WR"
+],
+[
+"Darnell Wright",
+"RT"
+],
+[
+"Tee Higgins",
+"WR"
+],
+[
+"Rashawn Slater",
+"LT"
+],
+[
+"Alec Pierce",
+"WR"
+],
+[
+"Jaylen Waddle",
+"WR"
+],
+[
+"Josh Hines-Allen",
+"EDGE"
+],
+[
+"Brian Burns",
+"EDGE"
+],
+[
+"Tristan Wirfs",
+"LT"
+],
+[
+"Trey Hendrickson",
+"EDGE"
+],
+[
+"Penei Sewell",
+"LT"
+],
+[
+"Dexter Lawrence",
+"IDL"
+],
+[
+"D.J. Moore",
+"WR"
+],
+[
+"Travon Walker",
+"EDGE"
+],
+[
+"George Pickens",
+"WR"
+],
+[
+"Tyler Linderbaum",
+"C"
+],
+[
+"Jameson Williams",
+"WR"
+],
+[
+"Nik Bonitto",
+"EDGE"
+],
+[
+"Charles Cross",
+"LT"
+],
+[
+"Christian Darrisaw",
+"LT"
+],
+[
+"Jordan Davis",
+"IDL"
+],
+[
+"Milton Williams",
+"IDL"
+],
+[
+"Zach Allen",
+"IDL"
+],
+[
+"Derwin James",
+"S"
+],
+[
+"Kyle Hamilton",
+"S"
+],
+[
+"Lane Johnson",
+"RT"
+],
+[
+"Peter Skoronski",
+"LG"
+],
+[
+"Jaycee Horn",
+"CB"
+],
+[
+"Bernhard Raimann",
+"LT"
+],
+[
+"DeVonta Smith",
+"WR"
+],
+[
+"Nick Herbig",
+"EDGE"
+],
+[
+"Trent Williams",
+"LT"
+],
+[
+"Michael Wilson",
+"WR"
+],
+[
+"Nnamdi Madubuike",
+"IDL"
+],
+[
+"Montez Sweat",
+"EDGE"
+],
+[
+"Alim McNeill",
+"IDL"
+],
+[
+"Jalen Ramsey",
+"CB"
+],
+[
+"Derrick Brown",
+"IDL"
+],
+[
+"Brian O'Neill",
+"RT"
+],
+[
+"Patrick Surtain II",
+"CB"
+],
+[
+"Odafe Oweh",
+"EDGE"
+],
+[
+"Tyler Smith",
+"LG"
+],
+[
+"Andrew Thomas",
+"LT"
+],
+[
+"Trey Smith",
+"RG"
+],
+[
+"Matthew Bergeron",
+"LG"
+],
+[
+"Christian Watson",
+"WR"
+],
+[
+"Andrew Van Ginkel",
+"EDGE"
+],
+[
+"DeForest Buckner",
+"IDL"
+],
+[
+"Courtland Sutton",
+"WR"
+],
+[
+"Jahmyr Gibbs",
+"RB"
+],
+[
+"Daron Payne",
+"IDL"
+],
+[
+"Malik Willis",
+"QB"
+],
+[
+"DaRon Bland",
+"CB"
+],
+[
+"Luke Goedeke",
+"RT"
+],
+[
+"Tytus Howard",
+"RT"
+],
+[
+"Jake Matthews",
+"LT"
+],
+[
+"Bijan Robinson",
+"RB"
+],
+[
+"George Karlaftis",
+"EDGE"
+],
+[
+"Kolton Miller",
+"LT"
+],
+[
+"Jordan Mailata",
+"LT"
+],
+[
+"Zach Bako-Bewele",
+"RT"
+],
+[
+"Davante Adams",
+"WR"
+],
+[
+"Taylor Moton",
+"RT"
+],
+[
+"Chris Godwin",
+"WR"
+],
+[
+"Jonathan Taylor",
+"RB"
+],
+[
+"Jessie Bates III",
+"S"
+],
+[
+"Zach Sieler",
+"IDL"
+],
+[
+"Kenny Clark",
+"IDL"
+],
+[
+"Kerby Joseph",
+"S"
+],
+[
+"Antoine Winfield, Jr.",
+"S"
+],
+[
+"John Franklin-Myers",
+"EDGE"
+],
+[
+"Fred Warner",
+"LB"
+],
+[
+"Christian Barmore",
+"IDL"
+],
+[
+"Saquon Barkley",
+"RB"
+],
+[
+"Garett Bolles",
+"LT"
+],
+[
+"Chris Lindstrom",
+"RG"
+],
+[
+"Dan Moore Jr.",
+"LT"
+],
+[
+"Jack Campbell",
+"LB"
+],
+[
+"A.J. Terrell",
+"CB"
+],
+[
+"Dion Dawkins",
+"LT"
+],
+[
+"Roquan Smith",
+"LB"
+],
+[
+"Jakobi Meyers",
+"WR"
+],
+[
+"Gregory Rousseau",
+"EDGE"
+],
+[
+"Ronnie Stanley",
+"LT"
+],
+[
+"Osa Odighizuwa",
+"IDL"
+],
+[
+"Robert Hunt",
+"RG"
+],
+[
+"Aaron Donald",
+"IDL"
+],
+[
+"Boye Mafe",
+"EDGE"
+],
+[
+"Quenton Nelson",
+"LG"
+],
+[
+"Gervon Dexter",
+"IDL"
+],
+[
+"Marlon Humphrey",
+"CB"
+],
+[
+"Alontae Taylor",
+"CB"
+],
+[
+"Alaric Jackson",
+"LT"
+],
+[
+"Aaron Banks",
+"LG"
+],
+[
+"Tyson Campbell",
+"CB"
+],
+[
+"George Kittle",
+"TE"
+],
+[
+"O'Cyrus Torrence",
+"RG"
+],
+[
+"Josh Sweat",
+"EDGE"
+],
+[
+"Trey McBride",
+"TE"
+],
+[
+"Jaylon Johnson",
+"CB"
+],
+[
+"Christian McCaffrey",
+"RB"
+],
+[
+"Sam LaPorta",
+"TE"
+],
+[
+"Tucker Kraft",
+"TE"
+],
+[
+"Samuel Cosmi",
+"RG"
+],
+[
+"Devonte Wyatt",
+"IDL"
+],
+[
+"Charvarius Ward",
+"CB"
+],
+[
+"Khalil Mack",
+"EDGE"
+],
+[
+"Paulson Adebo",
+"CB"
+],
+[
+"Budda Baker",
+"S"
+],
+[
+"Keeanu Benton",
+"IDL"
+],
+[
+"Azeez Al-Shaair",
+"LB"
+],
+[
+"Carlton Davis",
+"CB"
+],
+[
+"Quinn Meinerz",
+"RG"
+],
+[
+"Byron Murphy",
+"CB"
+],
+[
+"Creed Humphrey",
+"C"
+],
+[
+"Cameron Heyward",
+"IDL"
+],
+[
+"Spencer Brown",
+"RT"
+],
+[
+"Deommodore Lenoir",
+"CB"
+],
+[
+"Landon Dickerson",
+"LG"
+],
+[
+"Kyle Pitts",
+"TE"
+],
+[
+"Calvin Ridley",
+"WR"
+],
+[
+"Will Fries",
+"RG"
+],
+[
+"Aaron Brewer",
+"C"
+],
+[
+"Wan'Dale Robinson",
+"WR"
+],
+[
+"Mike McGlinchey",
+"RT"
+],
+[
+"Jerry Jeudy",
+"WR"
+],
+[
+"Michael Pittman, Jr.",
+"WR"
+],
+[
+"Adetomiwa Adebawore",
+"EDGE"
+],
+[
+"Joe Thuney",
+"LG"
+],
+[
+"Christian Benford",
+"CB"
+],
+[
+"Cam Jurgens",
+"C"
+],
+[
+"Trevon Moehrig",
+"S"
+],
+[
+"Alex Highsmith",
+"EDGE"
+],
+[
+"Jaylen Watson",
+"CB"
+],
+[
+"Cole Van Lanen",
+"RT"
+],
+[
+"Rashid Shaheed",
+"WR"
+],
+[
+"Ed Oliver",
+"IDL"
+],
+[
+"Chase Young",
+"EDGE"
+],
+[
+"Romeo Doubs",
+"WR"
+],
+[
+"Zack Baun",
+"LB"
+],
+[
+"Jayden Reed",
+"WR"
+],
+[
+"Riley Moss",
+"CB"
+],
+[
+"Xavier McKinney",
+"S"
+],
+[
+"Zion Johnson",
+"LG"
+],
+[
+"Jordyn Brooks",
+"LB"
+],
+[
+"Rashan Gary",
+"EDGE"
+],
+[
+"Devon Achane",
+"RB"
+],
+[
+"Orlando Brown Jr.",
+"LT"
+],
+[
+"D.J. Reed",
+"CB"
+],
+[
+"Zyon McCollum",
+"CB"
+],
+[
+"Kevin Dotson",
+"RG"
+],
+[
+"Kwity Paye",
+"EDGE"
+],
+[
+"Dayo Odeyingbo",
+"EDGE"
+],
+[
+"Jacoby Brissett",
+"QB"
+],
+[
+"Joe Tippmann",
+"RG"
+],
+[
+"Abraham Lucas",
+"RT"
+],
+[
+"David Edwards",
+"LG"
+],
+[
+"Greg Newsome II",
+"CB"
+],
+[
+"Jevon Holland",
+"S"
+],
+[
+"Tershawn Wharton",
+"IDL"
+],
+[
+"Michael Mayer",
+"TE"
+],
+[
+"Grant Delpit",
+"S"
+],
+[
+"Cooper Kupp",
+"WR"
+],
+[
+"Colton McKivitz",
+"RT"
+],
+[
+"Nick Bolton",
+"LB"
+],
+[
+"Cordale Flott",
+"CB"
+],
+[
+"Jamien Sherwood",
+"LB"
+],
+[
+"Derrick Henry",
+"RB"
+],
+[
+"Maliek Collins",
+"IDL"
+],
+[
+"Javon Kinlaw",
+"IDL"
+],
+[
+"Jaylon Moore",
+"RT"
+],
+[
+"Cam Bynum",
+"S"
+],
+[
+"Devin Lloyd",
+"LB"
+],
+[
+"Jonah Jackson",
+"RG"
+],
+[
+"Breece Hall",
+"RB"
+],
+[
+"Bradley Chubb",
+"EDGE"
+],
+[
+"Grady Jarrett",
+"IDL"
+],
+[
+"Arik Armstead",
+"EDGE"
+],
+[
+"Harold Landry",
+"EDGE"
+],
+[
+"Kenneth Walker III",
+"RB"
+],
+[
+"Fernando Mendoza",
+"QB"
+],
+[
+"Mike Evans",
+"WR"
+],
+[
+"Alijah Vera-Tucker",
+"RG"
+],
+[
+"Derick Hall",
+"EDGE"
+],
+[
+"David Bailey",
+"EDGE"
+],
+[
+"Patrick Queen",
+"LB"
+],
+[
+"Travis Jones",
+"IDL"
+],
+[
+"Quay Walker",
+"LB"
+],
+[
+"Amani Hooker",
+"S"
+],
+[
+"Jonathon Cooper",
+"EDGE"
+],
+[
+"Walker Little",
+"LT"
+],
+[
+"Bryan Cook",
+"S"
+],
+[
+"Coby Bryant",
+"S"
+],
+[
+"Minkah Fitzpatrick",
+"S"
+],
+[
+"Isaiah Likely",
+"TE"
+],
+[
+"Kyler Gordon",
+"CB"
+],
+[
+"Jeremiyah Love",
+"RB"
+],
+[
+"Damien Lewis",
+"LG"
+],
+[
+"Khalil Shakir",
+"WR"
+],
+[
+"Connor McGovern",
+"C"
+],
+[
+"Mark Andrews",
+"TE"
+],
+[
+"Talanoa Hufanga",
+"S"
+],
+[
+"Ja'Quan McMillian",
+"CB"
+],
+[
+"D.J. Jones",
+"IDL"
+],
+[
+"Jermaine Eluemunor",
+"RT"
+],
+[
+"Grover Stewart",
+"IDL"
+],
+[
+"Carl Granderson",
+"EDGE"
+],
+[
+"Jalen Pitre",
+"CB"
+],
+[
+"Carnell Tate",
+"WR"
+],
+[
+"Quentin Lake",
+"S"
+],
+[
+"Dalton Schultz",
+"TE"
+],
+[
+"Jake Ferguson",
+"TE"
+],
+[
+"Jeremiah Owusu-Koramoah",
+"LB"
+],
+[
+"Ed Ingram",
+"RG"
+],
+[
+"Jonathan Allen",
+"IDL"
+],
+[
+"Patrick Mekari",
+"RG"
+],
+[
+"Cole Kmet",
+"TE"
+],
+[
+"Jamel Dean",
+"CB"
+],
+[
+"Harrison Smith",
+"S"
+],
+[
+"Rashod Bateman",
+"WR"
+],
+[
+"Cam Ward",
+"QB"
+],
+[
+"Dre'Mont Jones",
+"EDGE"
+],
+[
+"Pat Freiermuth",
+"TE"
+],
+[
+"Nakobe Dean",
+"LB"
+],
+[
+"Elgton Jenkins",
+"C"
+],
+[
+"Tremaine Edmunds",
+"LB"
+],
+[
+"Brenton Strange",
+"TE"
+],
+[
+"Kamren Curl",
+"S"
+],
+[
+"Josh Metellus",
+"S"
+],
+[
+"Erik McCoy",
+"C"
+],
+[
+"Marcus Jones",
+"CB"
+],
+[
+"Travis Etienne",
+"RB"
+],
+[
+"Luke Wattenberg",
+"C"
+],
+[
+"Travis Kelce",
+"TE"
+],
+[
+"Tariq Woolen",
+"CB"
+],
+[
+"Josh Jacobs",
+"RB"
+],
+[
+"Brandon Stephens",
+"CB"
+],
+[
+"Arvell Reese",
+"LB"
+],
+[
+"Jalen Nailor",
+"WR"
+],
+[
+"Travis Hunter",
+"WR"
+],
+[
+"Evan Engram",
+"TE"
+],
+[
+"Javon Hargrave",
+"IDL"
+],
+[
+"Joseph Ossai",
+"EDGE"
+],
+[
+"Davon Hamilton",
+"IDL"
+],
+[
+"James Cook",
+"RB"
+],
+[
+"Jalen Coker",
+"WR"
+],
+[
+"Abdul Carter",
+"EDGE"
+],
+[
+"Kirk Cousins",
+"QB"
+],
+[
+"D'Andre Swift",
+"RB"
+],
+[
+"Malcolm Koonce",
+"EDGE"
+],
+[
+"Terence Steele",
+"RT"
+],
+[
+"Kyren Williams",
+"RB"
+],
+[
+"Kaden Elliss",
+"LB"
+],
+[
+"K'Lavon Chaisson",
+"EDGE"
+],
+[
+"Jon Runyan, Jr.",
+"LG"
+],
+[
+"Sean Rhyan",
+"C"
+],
+[
+"Julian Love",
+"S"
+],
+[
+"Justin Fields",
+"QB"
+],
+[
+"Cesar Ruiz",
+"RG"
+],
+[
+"Dorance Armstrong Jr.",
+"EDGE"
+],
+[
+"Robert Spillane",
+"LB"
+],
+[
+"Jalen Thompson",
+"S"
+],
+[
+"B.J. Hill",
+"IDL"
+],
+[
+"Alex Wright",
+"EDGE"
+],
+[
+"Demario Davis",
+"LB"
+],
+[
+"Will Campbell",
+"LT"
+],
+[
+"Demarcus Lawrence",
+"EDGE"
+],
+[
+"Montaric Brown",
+"CB"
+],
+[
+"Terrel Bernard",
+"LB"
+],
+[
+"Isaac Seumalo",
+"LG"
+],
+[
+"David Onyemata",
+"IDL"
+],
+[
+"Darnell Washington",
+"TE"
+],
+[
+"Mansoor Delane",
+"CB"
+],
+[
+"Frankie Luvu",
+"EDGE"
+],
+[
+"Dontayvion Wicks",
+"WR"
+],
+[
+"Taron Johnson",
+"CB"
+],
+[
+"T.J. Hockenson",
+"TE"
+],
+[
+"Juwan Johnson",
+"TE"
+],
+[
+"Mason Graham",
+"IDL"
+],
+[
+"Foyesade Oluokun",
+"LB"
+],
+[
+"Kristian Fulton",
+"CB"
+],
+[
+"Devin Bush",
+"LB"
+],
+[
+"Jourdan Lewis",
+"CB"
+],
+[
+"Braden Smith",
+"RT"
+],
+[
+"A'Shawn Robinson",
+"IDL"
+],
+[
+"T.J. Edwards",
+"LB"
+],
+[
+"Cade Otton",
+"TE"
+],
+[
+"Josh Palmer",
+"WR"
+],
+[
+"John Simpson",
+"LG"
+],
+[
+"Tyler Biadasz",
+"C"
+],
+[
+"Teair Tart",
+"IDL"
+],
+[
+"Hjalte Froholdt",
+"C"
+],
+[
+"Michael Onwenu",
+"RG"
+],
+[
+"Eric Stokes",
+"CB"
+]
+]
+}

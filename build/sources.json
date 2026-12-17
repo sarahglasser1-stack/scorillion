@@ -789,5 +789,12 @@
  "tm_a": "Current NFL/NBA/MLB/NHL teams from the \"Pro teams\" list (c_teams.json, ESPN team lists); nickname letters counted by build/team_letters.py",
  "tm_v2": "Current NFL/NBA/MLB/NHL teams from the \"Pro teams\" list (c_teams.json, ESPN team lists); nickname letters counted by build/team_letters.py",
  "cfb_fbs": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py) (FBS/FCS split from data/cfb_divisions.json; build/team_letters.py)",
- "cfb_fcs": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py) (FBS/FCS split from data/cfb_divisions.json; build/team_letters.py)"
+ "cfb_fcs": "Wikipedia 'List of NCAA Division I FBS / I FCS / II / III football programs' (build/wiki_cfb_divisions.py) (FBS/FCS split from data/cfb_divisions.json; build/team_letters.py)",
+ "sal_mlb": "Spotrac 2026 MLB total cash rankings, $5M+ (data/sal_mlb_2026.json, read in Sarah's Chrome Dec 17 2026); pitchers from data/mlb_rosters.json; build/sport_sal.py",
+ "sal_mlb_p": "Spotrac 2026 MLB total cash rankings, $5M+ (data/sal_mlb_2026.json, read in Sarah's Chrome Dec 17 2026); pitchers from data/mlb_rosters.json; build/sport_sal.py",
+ "sal_nhl": "Spotrac 2026-27 NHL total cash rankings, $5M+ (data/sal_nhl_2026.json, read Dec 17 2026); build/sport_sal.py",
+ "sal_nfl": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
+ "sal_nfl_ol": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
+ "sal_nfl_dl": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
+ "sal_nfl_db": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py"
 }

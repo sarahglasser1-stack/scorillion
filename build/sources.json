@@ -222,7 +222,7 @@
  "n_wr76": "nflverse rosters height field",
  "n_wr69": "nflverse rosters height field",
  "n_te78": "nflverse rosters height field",
- "n_trade": "nflverse nfldata trades.csv (2002-2026)",
+ "n_trade": "nflverse nfldata trades.csv (2002-April 2026) + Wikipedia NFL season Trades sections and ESPN transactions feed (build/nfl_trades_recent.py)",
  "hn_h82": "ESPN NBA team rosters (current listed heights)",
  "hn_h76": "ESPN NBA team rosters (current listed heights)",
  "c_mmwin": "Wikipedia: NCAA Division I men's basketball tournament all-time team records",

@@ -5,7 +5,7 @@ surnames that 30 or fewer athletes in all our people data share and whose best-k
 question with that surname, so "trout" on pitchers (Dizzy Trout) stays "needs the full name": Mike Trout is the Trout."""
 import json, glob, os, re, unicodedata, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NON = set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split())
+NON = set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors songs_drop songs_nba".split())
 SUF = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
 def norm(s): return re.sub(r'[^a-z0-9 ]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower().replace('-', ' ').replace('.', ' '))
 def key(s): return norm(s).replace(' ', '')

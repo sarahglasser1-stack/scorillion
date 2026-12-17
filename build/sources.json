@@ -287,5 +287,7 @@
  "hn_w250": "ESPN current NBA team rosters listed weight (build/espn_nba_weights.py -> data/nba_weights_espn.json)",
  "n_h78": "nflverse players listed height (data/nfl_players.csv), same rows as n_h80",
  "b_csb50": "Lahman Batting through 2020 by playerID + MLB.com 2021-2025 season lines (data/mlb_recent.json), more.py career()",
- "_team_stints": "Games/seasons per player per team for team questions (build/team_stints.py -> data/team_stints.json): NBA = Wikipedia '<team> all-time roster' pages; MLB = Lahman Appearances by franchise (through 2020) + MLB Stats API season stats by team 2021-now; NHL = NHL Stats API per-franchise career totals; NFL = nflverse season rosters by franchise + nflverse weekly player_stats games (1999+)"
+ "_team_stints": "Games/seasons per player per team for team questions (build/team_stints.py -> data/team_stints.json): NBA = Wikipedia '<team> all-time roster' pages; MLB = Lahman Appearances by franchise (through 2020) + MLB Stats API season stats by team 2021-now; NHL = NHL Stats API per-franchise career totals; NFL = nflverse season rosters by franchise + nflverse weekly player_stats games (1999+)",
+ "songs_drop": "Billboard Hot 100 chart history since 1958 (utdata/rwd-billboard-data) x LRCLIB lyrics (lrclib.net) x our NBA/NFL/MLB/NHL/athlete/team/venue lists x Wikipedia infobox, categories and read counts for each named person (build/hot100_songs.py -> data/songs_hot100.json)",
+ "songs_nba": "Billboard Hot 100 chart history since 1958 (utdata/rwd-billboard-data) x LRCLIB lyrics (lrclib.net) x our NBA/NFL/MLB/NHL/athlete/team/venue lists x Wikipedia infobox, categories and read counts for each named person (build/hot100_songs.py -> data/songs_hot100.json)"
 }

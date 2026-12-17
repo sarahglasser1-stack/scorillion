@@ -39,7 +39,7 @@ def key(s):
     s = unicodedata.normalize('NFKD', s.lower()); s = ''.join(c for c in s if not unicodedata.combining(c))
     return re.sub(r'[^a-z0-9]', '', s)
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-NP = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors balls'.split())
+NP = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors songs_drop songs_nba balls'.split())
 names = {}
 for f in glob.glob(R + '/site/data/c_*.json') + glob.glob(R + '/site/data/f_*.json'):
     if os.path.basename(f)[2:-5] in NP: continue

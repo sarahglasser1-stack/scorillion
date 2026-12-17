@@ -158,22 +158,29 @@ def wiki(names, team_names):
         time.sleep(0.2)
     json.dump(C, open(cf_, 'w'), indent=0); return C
 
-SPORTW = set('game games team jersey jerseys fitted cap hat season court field playoffs playoff ring rings mvp draft drafted stadium arena dunk ball hoop hoops score win won championship finals fan fans play played starter bench coach trade traded uniform pinstripes'.split())
+SPORTW = set('game games team jersey jerseys fitted season court playoffs playoff mvp draft drafted stadium arena dunk dunked hoop hoops championship finals coach traded uniform pinstripes touchdown quarterback homerun slam courtside tickets seats ball hat cap play played playin'.split())
 def main():
+    global zf
+    from wordfreq import zipf_frequency as zf
     S = songs(); db = lyrics(S); idx, best, team_lg, phrase = index()
     maxn = min(6, max(len(k.split()) for k in idx))
     hits = {}; ctx = defaultdict(bool)
     for t, p, lyr in db.execute("select title,performer,lyrics from l where status='ok'"):
         w = norm(lyr).split(); pn = norm(p); h = set(); wl = ' '.join(w)
+        cw = re.sub(r'[^A-Za-z0-9]+', ' ', unicodedata.normalize('NFKD', lyr).encode('ascii', 'ignore').decode().replace("'", '').replace('.', '')).split()
+        cap = [x[:1].isupper() and zf(x.lower(), 'en') < 4.5 for x in cw] if len(cw) == len(w) else [False] * len(w)   # a capitalized rare word = part of a name
+        starts = set(); pos = 0
+        for line in lyr.split('\n'):
+            starts.add(pos); pos += len(norm(line).split())
         for i in range(len(w)):
             for k in range(1, maxn + 1):
                 ph = ' '.join(w[i:i + k])
                 for kind, name in idx.get(ph, ()):
                     if ph in pn: continue
+                    # a one-word nickname inside a longer name (Shafek Kareem, Kobe Smith) is someone else
+                    if kind == 'athlete1' and ((i > 0 and i not in starts and cap[i - 1]) or (i + 1 < len(w) and (i + 1) not in starts and cap[i + 1])): continue
                     if kind == 'nick':
-                        city = norm(name).replace(ph, '').strip()
-                        near = set(w[max(0, i - 8):i + k + 8])
-                        if not (near & SPORTW or (city and city in wl)): continue
+                        if not set(w[max(0, i - 8):i + k + 8]) & SPORTW: continue   # Rockies of Colorado is a mountain range
                     if set(w[max(0, i - 8):i + k + 8]) & SPORTW: ctx[(t, p, name)] = True
                     h.add((kind, name, ph))
         if h: hits[(t, p)] = h

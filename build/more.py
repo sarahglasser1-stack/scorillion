@@ -2334,6 +2334,19 @@ def add(g):
         for cid, v in json.load(open(D + 'fun_batch.json')).items():
             c = Cat(cid, v['cat']['label'], v['cat']['q'], v['cat']['hint'], fam=v['cat'].get('fam'))
             for e in v['entries']: c.add(e[0], e[1], e[2:])
+            if cid == 'n_trade' and os.path.exists(D + 'nfl_trades_recent.json'):
+                # trades after nflverse's trades.csv stopped (April 2026): Wikipedia season pages + ESPN transactions
+                # (build/nfl_trades_recent.py; Josh Downs, Dec 17). Namesakes: the most recent nflverse player of that name.
+                have = {key(e[0]) for e in v['entries']}
+                byk = {}
+                for r in nfl:
+                    if not r['rookie_season']: continue
+                    k = key(r['display_name'])
+                    if k not in byk or int(r['last_season'] or 0) > int(byk[k]['last_season'] or 0): byk[k] = r
+                for t in json.load(open(D + 'nfl_trades_recent.json')):
+                    k = key(t['name'])
+                    if k in have or k not in byk: continue
+                    have.add(k); c.add(byk[k]['display_name'], nfl_tier(byk[k]), [])
             new.append(c)
     # 4) "Name a <league> player whose last name starts with <letter>" (Sarah, Dec 11): every league, every letter with 100+ players.
     #    Last name = last word (Jr./Sr./II dropped); a surname with a particle counts under both letters (De Bruyne: D or B,

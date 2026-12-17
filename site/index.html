@@ -1255,10 +1255,10 @@ function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
     .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
   const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
   return out;
 }
 
@@ -1395,7 +1395,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
   // Least-recently-used rotation: every prompt is played once before any prompt repeats,
   // and a template family (e.g. "played for the {team}") rests a few days between uses.
   // a prompt added after launch carries d = the first game day it can appear, so earlier days replay exactly as they were played
-  const every=allPrompts().slice().sort((a,b)=>a.id<b.id?-1:1);
+  const every=allPrompts().filter(p=>!p.so).sort((a,b)=>a.id<b.id?-1:1);   // so: sport-game-only prompts (Dec 17 MLB bios) never play in the main game
   const grp0=p=>p.kind==="fam"?"T:"+p.fam.split("_")[0]:p.fam.replace(/_hand$/,"");
   const BIG=new Set(["basketball","football","baseball","soccer","olympics","athletes"]);
   const lastId={}, lastGrp={}, uses={}; let out=null;
@@ -1529,13 +1529,21 @@ const sportNumber=sp=>Math.max(1,Math.round((Date.parse(etDate()+"T00:00:00Z")-D
 const sportLive=sp=>etDate()>=sportLaunch(sp);
 // team words a question is about ("Dallas Cowboys (1960 onwards...)" -> "cowboys"), so one game never asks about the same team twice
 const teamOf=p=>p.kind==="fam"&&p.v?String(p.v).replace(/\s*\(.*$/,"").trim().split(/\s+/).pop().toLowerCase():null;
-const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[od]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
+const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
+// Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
+// years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
+const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
+const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+  if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
+  if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
+  if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
+  if(/^bb_(ctpos|cpos|stpos)$|^mlb_(p|c|1b|2b|3b|ss|of)_team$|^mlb_pos$/.test(f))return "pos";return null};   // Dec 17: team / birthplace / college x position, one a game
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
   const every=allPrompts().filter(S.ok).sort((a,b)=>a.id<b.id?-1:1), byId={}; for(const p of every)byId[p.id]=p;
-  const uses={}, lastId={}, lastFam={}; let out=[];
+  const uses={}, lastId={}, lastFam={}, lastKind={}; let out=[];
   const lastSubj={}, other=wkSportDays(sp), mainK=j=>(mainS[j]||[]).flatMap(subjOf);   // one-week rule (Sarah, Dec 16)
   const allBy={}; for(const p of allPrompts())allBy[p.id]=p;
   const mainF=j=>(mainS[j]||[]).map(x=>(x.fam?x:allBy[x.id]||{})).filter(x=>x.kind==="cat").map(qKind);   // Sarah, Dec 16: never the same kind of question as the main game that week (15 ppg vs 10 ppg)
@@ -1549,7 +1557,7 @@ function sportSlateFor(sp,k,pinned){
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
-      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
+      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
       const r=rng(hashStr(sp+"-day-"+d)), tie={}; for(const p of all)tie[p.id]=r();
       const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
       s=[]; const fams=new Set(), teams=new Set();
@@ -1560,6 +1568,9 @@ function sportSlateFor(sp,k,pinned){
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
+        const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;
+        if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
+        if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
         if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?SPORT_TEAMS:SPORT_TEAMS+1)) return false;
         const t=teamOf(p); if(tq&&t&&teams.has(t)) return false;
@@ -1572,7 +1583,7 @@ function sportSlateFor(sp,k,pinned){
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
     }
-    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
+    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;{const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;if(kd)lastKind[kd]=d}uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
     out=s;
   }
   return out}

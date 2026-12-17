@@ -481,7 +481,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   #menu{top:calc(env(safe-area-inset-top,0px) + 120px)}
 }
 /* phones and folded foldables: keep the prompt card clear of the menu button */
-@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 110px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
+@media (max-width:720px){#card{top:calc(env(safe-area-inset-top,0px) + 124px)}#lobby{padding-top:calc(env(safe-area-inset-top,0px) + max(124px,18vh))}}
 @media (max-width:360px){body{font-size:18px}.plate{min-width:74px}.plate .k{font-size:11px;letter-spacing:.16em}#answer{font-size:20px;padding:0 10px}#snap{padding:0 10px;font-size:18px;letter-spacing:.1em}#clock{width:54px;font-size:24px}.timebar{margin-left:54px}.answer{gap:10px}}
 /* phone keyboard open: pin the game to the part of the screen you can still see,
    with the question hovering right above the answer box */
@@ -2332,7 +2332,13 @@ if(window.visualViewport){const vv=visualViewport;let fullH={};const kb=()=>{
   const on=typing&&vv.scale<1.01&&vv.height<(fullH[w]||screen.height*.8)-120;
   const r=document.documentElement.style;
   r.setProperty("--vvt",Math.round(vv.offsetTop)+"px");r.setProperty("--vvh",Math.round(vv.height)+"px");
-  r.setProperty("--barh",$("bar").offsetHeight+"px");document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340)};
+  r.setProperty("--barh",$("bar").offsetHeight+"px");
+  // Sarah, Dec 16: the question used to jump down to the answer box. Now it glides there (and back up).
+  const card=$("card"),was=document.body.classList.contains("kb"),move=was!==on&&!card.hidden&&!matchMedia("(prefers-reduced-motion:reduce)").matches,y0=move?card.getBoundingClientRect().top:0;
+  document.body.classList.toggle("kb",on);document.body.classList.toggle("tight",on&&vv.height<340);
+  if(move){const dy=y0-card.getBoundingClientRect().top;if(Math.abs(dy)>4){card.classList.remove("rise");card.style.transition="none";card.style.transform=`translate(-50%,${dy}px)`;
+    void card.offsetWidth;card.style.transition="transform .42s cubic-bezier(.22,.8,.24,1)";card.style.transform="translateX(-50%)";
+    clearTimeout(card._glide);card._glide=setTimeout(()=>{card.style.transition="";card.style.transform=""},460)}}};
   vv.addEventListener("resize",kb);vv.addEventListener("scroll",kb);
   $("answer").addEventListener("focus",()=>setTimeout(kb,60));$("answer").addEventListener("blur",()=>setTimeout(kb,60));kb()}
 

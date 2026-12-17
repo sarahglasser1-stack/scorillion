@@ -2185,12 +2185,12 @@ if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["n
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
-  // Dec 17 (Sarah): new 50/50 test. Both groups get the same monthly plan (3 days free, then $4.99 a month);
-  // "both" ALSO gets $14.99 one time as a second button, "month" gets the monthly plan only. That is the one difference.
-  // Devices from the old test (once/trial) are re-drawn. Same Stripe link for the monthly plan in both groups.
+  // Dec 17 (Sarah): new 50/50 test from Dec 18. Both groups get the same $14.99 one-time unlock;
+  // "both" ALSO gets the monthly plan (3 days free, then $4.99 a month), "life" gets $14.99 one time only. That is the one difference.
+  // Devices from the old test (once/trial) are re-drawn. Same Stripe link for $14.99 in both groups.
   {url:"__MONTH_URL__",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"both"},
   {url:"__LIFE_URL__",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
-  {url:"__MONTH_URL__",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"month"},
+  {url:"__LIFE_URL__",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
   {url:"",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Dec 11-17: $4.99 one time (link 9B600i0yo9bX3il6hu3ks00, ended Dec 17)
   {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
   {url:"",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // Dec 12-17: free trial, then $4.99/month (link 5kQ9ASftidsd2eh49m3ks02, ended Dec 17)
@@ -2270,7 +2270,7 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
     $("archOk").hidden=!ok||!!st.free;if(ok){$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
       if(ARCH_PORTAL&&st.sub)$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
     $("archUnlock").hidden=ok;if(!ok)this.fl(sc?sc+"_arch_seen":"unlock_seen");
-    if(!ok){$("archFine").textContent=sc?"secure checkout by stripe. no account needed.":{sub:"secure checkout by stripe. renews monthly, cancel anytime.",month:"secure checkout by stripe. free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",both:"secure checkout by stripe. the monthly plan is free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
+    if(!ok){$("archFine").textContent=sc?"secure checkout by stripe. no account needed.":{sub:"secure checkout by stripe. renews monthly, cancel anytime.",both:"secure checkout by stripe. the monthly plan is free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
       // sport page: $2.99 for this sport, then the everything unlock (main archive + NFL + NBA) as the second choice
       $("archBuy").innerHTML=(sc&&SPORT_PAY[sc].url?`<button type="button" class="btn go" data-s="${sc}"><span>UNLOCK ${SP.name}<small>one time · yours forever · every past ${SP.name} game, plus every new one</small></span><b>${SPORT_PAY[sc].price}</b></button>`:"")
         +this.offers().map((o,i)=>`<button type="button" class="btn ${i||sc?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: daily, nfl and nba · "+(o.price.startsWith("$")&&o.note.startsWith("one time")?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");

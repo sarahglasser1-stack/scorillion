@@ -1,12 +1,12 @@
 -- Price test #3 (Sarah, Dec 17). Run BEFORE the site change goes live (the site sends the new groups/steps; a row that
 -- breaks a check constraint is dropped, so the funnel would lose those taps).
 --   group "both":  3 days free then $4.99/month  +  $14.99 one time (two buttons)
---   group "month": 3 days free then $4.99/month only
+--   group "life":  $14.99 one time only
 -- NFL/NBA archives move to $2.99 (new Payment Links; the webhook maps them by link id).
 
 -- 1. new groups
 alter table public.archive_funnel drop constraint if exists archive_funnel_grp_check;
-alter table public.archive_funnel add constraint archive_funnel_grp_check check (grp in ('once', 'sub', 'trial', 'both', 'month'));
+alter table public.archive_funnel add constraint archive_funnel_grp_check check (grp in ('once', 'sub', 'trial', 'both', 'life'));
 
 -- 2. new steps: life_tap (main archive $14.99 button) and <sport>_arch_life ($14.99 button on a sport archive page).
 --    Added to whatever list is live now, so steps other threads added (e.g. MLB) are kept.
@@ -27,7 +27,7 @@ create or replace function public.dash_price3_k(k text) returns jsonb language p
 declare t0 timestamptz := '__T0__';
 begin
   if not dash_ok(k) then return null; end if;
-  return (with f as (select grp, player, step from archive_funnel where created_at >= t0 and grp in ('both', 'month')),
+  return (with f as (select grp, player, step from archive_funnel where created_at >= t0 and grp in ('both', 'life')),
     p as (select distinct grp, player from f),
     buys as (select p.grp, a.kind, a.email, a.active_until, a.created_at from archive_access a
              join archive_devices dv on dv.email = a.email join p on p.player = dv.player where a.created_at >= t0)
@@ -39,7 +39,7 @@ begin
       'trials_live', (select count(distinct email) from buys where buys.grp = g and kind = 'sub' and active_until > now()),
       'paid_monthly',(select count(distinct email) from buys where buys.grp = g and kind = 'sub' and active_until > created_at + interval '4 days'),
       'once_1499',   (select count(distinct email) from buys where buys.grp = g and kind = 'once'))), '{}'::jsonb))
-    from unnest(array['both', 'month']) g);
+    from unnest(array['both', 'life']) g);
 end $$;
 revoke all on function public.dash_price3_k(text) from public;
 grant execute on function public.dash_price3_k(text) to anon;

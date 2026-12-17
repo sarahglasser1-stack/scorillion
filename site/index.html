@@ -1532,7 +1532,10 @@ const teamOf=p=>p.kind==="fam"&&p.v?String(p.v).replace(/\s*\(.*$/,"").trim().sp
 const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf|sbteam|ringteam|_college)$/;
 // Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
 // years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
-const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$/.test(f))return "name";if(/^bb_size$/.test(f))return "size";
+const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
+const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+  if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
+  if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
   if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
   if(/^bb_(ctpos|cpos|stpos)$|^mlb_(p|c|1b|2b|3b|ss|of)_team$|^mlb_pos$/.test(f))return "pos";return null};   // Dec 17: team / birthplace / college x position, one a game
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
@@ -1565,7 +1568,7 @@ function sportSlateFor(sp,k,pinned){
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
-        const kd=S.late?KIND_OF(p):null;
+        const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;
         if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
@@ -1580,7 +1583,7 @@ function sportSlateFor(sp,k,pinned){
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
     }
-    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;{const kd=S.late?KIND_OF(p):null;if(kd)lastKind[kd]=d}uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
+    for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;{const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;if(kd)lastKind[kd]=d}uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
     out=s;
   }
   return out}

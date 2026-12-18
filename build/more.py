@@ -610,9 +610,13 @@ def add(g):
             cat(cid, lab, q, hp_, [(n, nt7(n)) for t in types for n in tot.get(t, ())], fam='f_pen', warm=warm)
     # leadership: NFL head coaches (Wikipedia list), MLB managers (Lahman through 2020 + current list)
     if os.path.exists(D + 'nfl_coaches.json'):
-        cat('n_coach', 'Head coaches', 'Name an NFL head coach.', 'Any era, interim coaches count.',
+        cat('n_coach', 'Head coaches', 'Name an NFL head coach (all time, interim coaches count).', 'Any era, interim coaches count.',
             [(n, min(people.get(n, 2), 2)) for n in json.load(open(D + 'nfl_coaches.json'))['coaches']],
             warm=['Bill Belichick', 'Andy Reid', 'Vince Lombardi', 'Don Shula', 'Sean McVay', 'Mike Tomlin', 'John Madden', 'Bill Parcells', 'Pete Carroll'])
+    if os.path.exists(D + 'nfl_game_coaches.json'):   # Sarah, Dec 17: NFL head coach this decade (coached a game 2020-2026)
+        gc = json.load(open(D + 'nfl_game_coaches.json'))['coaches']
+        cat('n_coach20', 'Head coaches', 'Name an NFL head coach who coached a game in the 2020s (2020-2026, interim coaches count).', 'Regular season or playoffs, nflverse game data.',
+            [(n, min(people.get(n, 2), 2)) for n, ys in gc.items() if max(ys) >= 2020], warm=['Andy Reid', 'Bill Belichick', 'Sean McVay', 'Mike Tomlin', 'Kyle Shanahan', 'John Harbaugh', 'Dan Campbell'])
     mg = {mname(r['playerID']) for r in csv.DictReader(open(g['L'] + 'Managers.csv')) if r['playerID'] in P}
     if os.path.exists(D + 'mlb_managers_recent.json'): mg |= set(json.load(open(D + 'mlb_managers_recent.json'))['managers'])
     cat('b_mgr', 'Managers', 'Name an MLB manager.', 'Any era, interim managers count.', [(n, min(mpeople.get(n, 2), 2)) for n in mg],

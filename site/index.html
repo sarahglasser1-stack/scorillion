@@ -546,6 +546,12 @@ body.in-lobby #world {
 @media (min-width:721px) and (min-height:501px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 98px);padding-bottom:86px}}
 /* Sarah, Dec 16: on phones the menu sat cramped near the top; center it between the menu button and the footer instead */
 @media (max-width:720px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 132px);padding-bottom:84px}}
+/* Sarah, Dec 18: PICKUP GAME and PLAY NFL / NBA / MLB as small chips under PLAY BALL, like Krillion's ARCHIVE / THEMED PACKS / UNLIMITED (14px, thin outline). The row wraps, so a 4th (PLAY WOMEN'S) still fits */
+#lobby .sport-row{flex-wrap:wrap;justify-content:center;gap:10px;margin:2px 0 0}
+#lobby .btn.sport{flex:1 1 auto;font-size:14px;padding:6px 10px 4px;letter-spacing:.12em;text-indent:.12em;white-space:nowrap;
+  box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 3px 0 3px var(--amber-deep)}
+#lobby .btn.sport:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 1px 0 3px var(--amber-deep)}
+#lobby .btn.pk-cta{flex:none;width:100%;margin:2px 0 0}#lobby .btn.pk-cta span{font-size:12px}
 </style>
 </head>
 <body>

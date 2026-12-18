@@ -16,8 +16,8 @@ export const BIG_DAYS: Record<string, string> = {
   "2027-01-25": "national title night. how well do you know college ball?",   // CFP final, Las Vegas
   "2027-02-14": "super bowl sunday. warm up with today's 7.",                  // Super Bowl LXI, SoFi
   "2027-03-14": "selection sunday. today's 7 before the bracket drops.",
-  "2027-03-18": "march madness is here. 7 prompts before tip-off.",           // first round, day 1
-  "2027-03-19": "march madness day 2. 7 prompts before tip-off.",
+  "2027-03-18": "march madness is here. 7 questions before tip-off.",           // first round, day 1
+  "2027-03-19": "march madness day 2. 7 questions before tip-off.",
   "2027-04-05": "title game tonight. how well do you know ball?",              // men's final, Detroit
 };
 
@@ -41,21 +41,21 @@ export function line(sub: Sub, today: string, now = new Date()): string {
   if (BIG_DAYS[today]) return BIG_DAYS[today];
   if ([10, 25, 50, 75, 150, 200, 250, 365].includes(num)) return `game #${num} is here. how well do you know ball?`;
   if ([7, 14, 30, 50, 100, 365].includes(streak)) return `${streak} days straight. don't break it now.`;
-  if (streak >= 2) return `keep the ${streak}-day streak alive. today's 7 prompts are up.`;
+  if (streak >= 2) return `keep the ${streak}-day streak alive. today's 7 questions are up.`;
   if (top != null && top <= 10) return `you finished top ${top}% yesterday. run it back?`;
   if (pct != null && pct >= 75) return `you beat ${pct}% of players yesterday. run it back?`;
-  if (away === 1) return "make it two in a row. today's 7 prompts are up.";
+  if (away === 1) return "make it two in a row. today's 7 questions are up.";
   if (away === 2) return "you missed yesterday. new streak starts today.";
   if (away != null && away >= 3) return `it's been a minute. game #${num} is up.`;
   const dow = localDow(sub.tz || "America/New_York", now);
   if (dow === "Sun") return "football sunday. warm up with today's 7.";
   if (dow === "Mon") return "new week, new prompts.";
-  return "today's 7 prompts are up. how well do you know ball?";
+  return "today's 7 questions are up. how well do you know ball?";
 }
 
 // the one extra ping: 3 PM gem alert or 8 PM streak saver (only if you haven't played today)
 export function extraLine(x: { kind: string; streak?: number; gems?: number; players?: number }): string {
-  if (x.kind === "saver") return `your ${x.streak}-day streak is on the line tonight. 7 prompts, 3 minutes.`;
+  if (x.kind === "saver") return `your ${x.streak}-day streak is on the line tonight. 7 questions, 3 minutes.`;
   const g = x.gems || 0, n = x.players || 0;
   if (g === 0) return "nobody has found today's one in a scorillion yet. can you?";
   if (g === 1) return "only 1 person has found today's one in a scorillion. can you?";

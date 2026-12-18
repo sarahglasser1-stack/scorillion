@@ -101,10 +101,8 @@ struct WidgetView: View {
             if let s = e.score {
                 VStack(spacing: 1) {
                     Text("#\(e.game) · \(s) pts").foregroundColor(turf)
-                    HStack(spacing: 4) {
-                        Text("next in").foregroundColor(dim)
-                        Text(e.next, style: .timer).foregroundColor(dim).monospacedDigit().fixedSize()
-                    }
+                    // no live countdown: the .timer text rendered the whole widget black on device (Dec 18)
+                    Text("new game at midnight ET").foregroundColor(dim).lineLimit(1)
                 }
             } else {
                 VStack(spacing: 1) {

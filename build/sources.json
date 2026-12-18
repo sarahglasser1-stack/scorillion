@@ -9,7 +9,7 @@
  "nba": "Wikipedia: List of NBA All-Stars (build/wiki_lists.py nba_as)",
  "d1hoops": "Wikipedia: List of NCAA Division I men's basketball programs (build/wiki_lists.py d1hoops); only current programs count",
  "nick": "Wikipedia nickname lists: sportspeople, baseball, basketball, North American football, ice hockey (build/wiki_lists.py nick) + hand list",
- "rivalry": "Wikipedia: Category:Sports rivalries tree (build/wiki_cats.py rivalry); hand-only entries dropped Dec 18 (Sarah: sourced lists only)",
+ "rivalry": "Wikipedia: Category:Sports rivalries tree (build/wiki_cats.py rivalry) + List of sports rivalries and its 11 sub-lists, plus hand rivalries verified to have their own article (build/wiki_rivalry_lists.py -> data/rivalry_lists.json, merged by build/rivalry_merge.py)",
  "teams": "hand: rebuild from a real source before its next day",
  "mascot": "hand: rebuild from a real source before its next day",
  "leagues": "hand: rebuild from a real source before its next day",

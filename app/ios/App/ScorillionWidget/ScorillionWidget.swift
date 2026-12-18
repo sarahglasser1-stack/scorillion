@@ -62,16 +62,16 @@ struct Provider: TimelineProvider {
 // Sarah, Dec 18: widget = streak + game #, with a line that changes through the day.
 // Not played yet: rotates through PLAY_LINES every hour. Played: your score, then a countdown to the next game.
 private let PLAY_LINES = [
-    "keep the streak alive",
-    "today's scorillion is live",
-    "how well do you know ball?",
-    "find the sleeper 👀",
+    "keep it alive",
+    "it's game time",
+    "know ball?",
+    "find the sleeper",
 ]
 private let FIRST_LINES = [ // no streak yet
-    "today's game is live",
-    "how well do you know ball?",
-    "7 questions. 25 seconds.",
-    "find the sleeper 👀",
+    "it's game time",
+    "know ball?",
+    "7 questions. go.",
+    "find the sleeper",
 ]
 
 private let navyTop = Color(red: 20/255, green: 30/255, blue: 64/255)

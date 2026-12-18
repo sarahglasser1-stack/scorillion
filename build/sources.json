@@ -19,7 +19,7 @@
  "fight": "hand: rebuild from a real source before its next day",
  "coach": "hand: rebuild from a real source before its next day",
  "suits": "hand: rebuild from a real source before its next day",
- "mlb": "Lahman AllstarFull + HallOfFame (players) + 2021+ All-Star Game rosters from Wikipedia (build/wiki_lists.py mlb_as)",
+ "mlb": "Lahman AllstarFull + HallOfFame (players) + 2021+ All-Star Game rosters from Wikipedia (build/wiki_lists.py mlb_as) + MLB Stats API All-Star awards ALAS/NLAS 1933-now (build/mlb_as_api.py)",
  "animal": "hand: rebuild from a real source before its next day",
  "cricket": "hand: rebuild from a real source before its next day",
  "rugby": "hand: rebuild from a real source before its next day",
@@ -818,5 +818,9 @@
  "sp_animal": "Wikipedia 'List of sports' (sections) + sport categories (Team sports, Individual sports, Ball games, Racket sports, Water sports, Winter sports, ...) + List of ball games / List of racket sports / List of water sports / Individual sport / Team sport + each sport's Infobox sport (players per side, singles/doubles, equipment) (build/wiki_sport_types.py -> data/sport_types.json): Animal sports section + Animals in sport and Equestrian sports categories (no blood sports)",
  "sp_stick": "Wikipedia 'List of sports' (sections) + sport categories (Team sports, Individual sports, Ball games, Racket sports, Water sports, Winter sports, ...) + List of ball games / List of racket sports / List of water sports / Individual sport / Team sport + each sport's Infobox sport (players per side, singles/doubles, equipment) (build/wiki_sport_types.py -> data/sport_types.json): Stick and ball section + Stick sports category",
  "sp_net": "Wikipedia 'List of sports' (sections) + sport categories (Team sports, Individual sports, Ball games, Racket sports, Water sports, Winter sports, ...) + List of ball games / List of racket sports / List of water sports / Individual sport / Team sport + each sport's Infobox sport (players per side, singles/doubles, equipment) (build/wiki_sport_types.py -> data/sport_types.json): Net and wall games section + infobox equipment net",
- "sp_board": "Wikipedia 'List of sports' (sections) + sport categories (Team sports, Individual sports, Ball games, Racket sports, Water sports, Winter sports, ...) + List of ball games / List of racket sports / List of water sports / Individual sport / Team sport + each sport's Infobox sport (players per side, singles/doubles, equipment) (build/wiki_sport_types.py -> data/sport_types.json): Board sports section + Boardsports category"
+ "sp_board": "Wikipedia 'List of sports' (sections) + sport categories (Team sports, Individual sports, Ball games, Racket sports, Water sports, Winter sports, ...) + List of ball games / List of racket sports / List of water sports / Individual sport / Team sport + each sport's Infobox sport (players per side, singles/doubles, equipment) (build/wiki_sport_types.py -> data/sport_types.json): Board sports section + Boardsports category",
+ "mlb_all": "Lahman People/Appearances 1871-2020 + Chadwick register (MLB ids, every debut through 2026) + Retrosheet rosters 1871-2026 incl. the 1920-48 Negro Leagues MLB recognizes (build/retrosheet_players.py -> data/retro_players.json)",
+ "mlb_hr": "Lahman Batting 1871-2020 + MLB Stats API season lines 2021-2026 (data/mlb_recent.json), career totals as in more.py career()",
+ "mlb_wins": "Lahman Pitching 1871-2020 + MLB Stats API season lines 2021-2026 (data/mlb_recent.json), career totals as in more.py career()",
+ "mlb_ws": "Lahman SeriesPost + Appearances 1903-2020 + MLB Stats API champions' season rosters 1903-2026 (build/mlb_ws_api.py -> data/mlb_ws_api.json)"
 }

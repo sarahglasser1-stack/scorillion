@@ -295,7 +295,7 @@ for g, rows in W.get('oly', {}).items():
 for n in json.load(open(D + 'tennis_wiki.json'))['women']: TITLE.setdefault(n, n)
 def pv(n):
     t = TITLE.get(n, n)
-    if t in views: return views[t]
+    if views.get(t) is not None or (t in views and os.environ.get('CACHED_VIEWS')): return views[t]   # CACHED_VIEWS=1: no refetch of failed lookups
     url = ('https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/'
            + urllib.parse.quote(t.replace(' ', '_'), safe='') + '/monthly/2025120100/2026113000')
     v = None
@@ -324,8 +324,12 @@ def gem(ns, ts, s, cid):
         if best is None or v < best[1]: best = (n, v)
     return best and best[0]
 
+exec(open(os.path.join(ROOT, 'build', 'womens_more.py')).read())   # Dec 18 4:36 PM batch (leagues, names, positions, families...)
 OK_NAME = set(TITLE)   # gems only from names whose real Wikipedia title we know (a bare name can hit a tiny redirect)
-def entry(n): k = key(n); return [n, tier.get(k, 4)] + alias.get(k, [])
+def entry(n):
+    k = key(n); t = XT[n] if n in XOVR else tier.get(k, XT.get(n, 4))
+    if n in XONLY: return [n, t] + XA.get(n, [])   # leagues: only their own aliases (not a namesake's from another list)
+    return [n, t] + alias.get(k, []) + [a for a in XA.get(n, []) if a not in alias.get(k, [])]
 GEMS = {k: v for k, v in json.load(open(os.path.join(ROOT, 'build', 'gems.json'))).items() if not k.startswith('wo_')}
 idx['cats'] = [c for c in idx['cats'] if not c['id'].startswith('wo_')]
 idx['fams'] = [f for f in idx['fams'] if not f['fam'].startswith('wo_')]
@@ -346,7 +350,7 @@ for fam, x in sorted(newf.items()):
     pool = sorted({n for ns in x['vals'].values() for n in ns}); at = {n: j for j, n in enumerate(pool)}
     vs, vrow = [], []
     for v, ns in sorted(x['vals'].items()):
-        ts = [tier.get(key(n), 4) for n in ns]
+        ts = [tier.get(key(n), XT.get(n, 4)) for n in ns]
         g = gem(ns, ts, x['s'], fam + ':' + v)
         if g: ts[ns.index(g)] = 5; GEMS[fam + ':' + v] = g
         vs.append({'v': v, 'i': [at[n] for n in ns], 't': ts}); vrow.append([v, len(ns), sum(1 for t in ts if t <= 1), DAY])

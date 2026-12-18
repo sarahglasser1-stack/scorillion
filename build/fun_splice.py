@@ -25,7 +25,7 @@ def see(e, s):
     k = key(e[0]); tier[k] = min(tier.get(k, 9), min(e[1], 4)); sports[k].add(s)
     for a in e[2:]:
         if isinstance(a, str) and a not in alias[k]: alias[k].append(a)
-OWN = re.compile(r'^(fun_|fam_|two_|ret_|dance$|wheaties$|mascots$|leagues_x$|w_leagues$|n_family$|hn_family$|b_family$|k_family$|n_retired$|hn_retired$|b_retired$|k_retired$|n_two$|hn_two$|b_two$)')
+OWN = re.compile(r'^(fun_|fam_|two_|ret_|dance$|wheaties$|mascots$|leagues_x$|w_leagues$|n_family$|hn_family$|b_family$|k_family$|n_retired$|hn_retired$|b_retired$|k_retired$|n_two$|hn_two$|b_two$|hn_mascot$|hn_coach$|k_coach$|hn_teams$|hn_city$)')
 for c in idx['cats']:
     if OWN.match(c['id']): continue
     p = S + f'c_{c["id"]}.json'
@@ -154,6 +154,28 @@ mrows = [(n, {'NFL': 30, 'NBA': 30, 'MLB': 30, 'NHL': 30}.get(s, 5) + (60 - 12 *
 add('mascots', 'Mascots', 'Name a pro or college sports mascot (NFL, NBA, MLB, NHL or college, all time).',
     'Gritty counts. So does the Phillie Phanatic.', mrows, 'mixed',
     'Wikipedia: List of NFL / NBA / Major League Baseball / NHL mascots + List of college mascots in the United States (build/fun_wiki.py)', person=False)
+
+# ---- PLAY NBA / MLB / NHL extras (Sarah, Dec 18: "head coaches, assistant coaches, mascots, city where a team or its g league plays,
+# name of a g league"); sport-only, so the 75-answer floor applies
+add('hn_mascot', 'Mascots', 'Name an NBA team mascot (current or former, all time).', 'Benny the Bull, Rocky, the Gorilla...',
+    [r for r in mrows if dict(F['mascots']).get(r[0]) == 'NBA'], 'basketball', 'Wikipedia: List of NBA mascots (build/fun_wiki.py)', person=False)
+CW = json.load(open(D + 'coaches_wiki.json')) if os.path.exists(D + 'coaches_wiki.json') else {}
+for lg, cid, q, hint in (('nba', 'hn_coach', 'Name an NBA head coach (all time, interim coaches count).', 'Any franchise, any year. Player-coaches count.'),
+                         ('nhl', 'k_coach', 'Name an NHL head coach (all time, interim coaches count).', 'Any franchise, any year.')):
+    if lg in CW:
+        add(cid, 'Coaches', q, hint, [(clean(n), sl, n) for n, sl, _ in CW[lg]], SP[lg],
+            f'Wikipedia: List of <team> {"managers" if lg == "mlb" else "head coaches"} for every current {LGN[lg]} franchise, humans checked on Wikidata (build/coaches_wiki.py)', fam='coach_lg')
+HP = json.load(open(D + 'hoops_places.json')) if os.path.exists(D + 'hoops_places.json') else {}
+if HP:
+    HW = {'NBA now': 80, 'NBA': 30, 'G League now': 12, 'G League': 3}   # rarity: today's NBA names are the easy ones
+    add('hn_teams', 'Team names', 'Name an NBA or G League team, current or former (all time, old names count).',
+        'Seattle SuperSonics, Washington Bullets, Sioux Falls Skyforce, Rochester Royals...',
+        [(n, HW.get(lg, 5), n) for n, lg in HP['teams']], 'basketball',
+        'Wikipedia: NBA G League (current + defunct teams), List of defunct NBA teams, NBA current teams + each franchise infobox history (build/hoops_places.py)', person=False)
+    add('hn_city', 'Team cities', 'Name a city or area that has had an NBA or G League team (all time).',
+        'Where the team played, e.g. Sheboygan, Sioux Falls, Seattle. Old cities count.',
+        [(n, HW.get(lg, 5), n) for n, lg in HP['cities']], 'basketball',
+        'Wikipedia: NBA G League (team cities), List of defunct NBA teams (cities), franchise histories (build/hoops_places.py)', person=False)
 
 # ---- write
 GEMS = json.load(open(os.path.join(ROOT, 'build', 'gems.json')))

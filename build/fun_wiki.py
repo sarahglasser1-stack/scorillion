@@ -118,6 +118,7 @@ def groups(title, first_only=False, skip=None, spans=None, keep=None):
             m = re.match(r'^\s*[a-z]+\s*=\s*"?[^|\[{]*\|(?!\|)', c)
             return c[m.end():] if m else c
         ps = [p for c in cells if namecell(body(c)) for p in people(body(c))]
+        if first_only: ps = ps[:1]
         if ps: gs.append(ps)
     return gs
 
@@ -228,6 +229,7 @@ def mascots():
     out = []
     def put(n, src):
         n = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r'\1', n)
+        n = re.sub(r'<br\s*/?>', ',', n); n = re.sub(r'<[^>]*>|\s+[–—-]\s+.*$', '', n)
         for x in re.split(r',\s*|\s+and\s+|\s*&\s*|\s*/\s*', n):
             x = re.sub(r"''+|\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|\{\{[^}]*\}\}|\([^)]*\)|\"", lambda m: m.group(1) or '', x).strip(' .:-–')
             x = re.sub(r'^and\s+', '', x)

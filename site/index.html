@@ -1605,6 +1605,9 @@ const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini)$|^nm_/.test(f))return "na
 // Sarah, Dec 18: the sport games drop the one-deep-cut / one-medium-hard limit ("if you're playing sports specific you should prob know"),
 // from main day 16 (Dec 20; Dec 19 is locked). Hard kinds still never play, and a medium-hard one still never opens a game.
 const SPORT_DEEP_OFF=16;
+// Sarah, Dec 18: every sport game plays an unplayed question before it brings one back (PLAY NBA repeated the triple-double
+// at game 18 with ~280 unplayed questions left), from main day 16 (Dec 20; Dec 19 is locked).
+const SPORT_FRESH_FROM=16;
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
@@ -1648,7 +1651,7 @@ function sportSlateFor(sp,k,pinned){
         if(lv<1&&lastId[p.id]!=null&&d-lastId[p.id]<30) return false;
         if(lv<1&&lastFam[p.fam]!=null&&d-lastFam[p.fam]<2) return false;   // same kind of question not two days running
         return true};
-      while(s.length<ROUNDS){let i=-1;if(S.fresh)for(let lv=0;lv<3&&i<0;lv++)i=q.findIndex(p=>!uses[p.id]&&fits(p,lv));   // PLAY WOMEN'S: an unplayed question beats a repeat
+      while(s.length<ROUNDS){let i=-1;if(S.fresh||m>=SPORT_FRESH_FROM)for(let lv=0;lv<3&&i<0;lv++)i=q.findIndex(p=>!uses[p.id]&&fits(p,lv));   // PLAY WOMEN'S: an unplayed question beats a repeat
         for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));if(i<0)break;
         const p=q.splice(i,1)[0];fams.add(p.fam);const t=teamOf(p);if(t)teams.add(t);s.push(p)}
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));

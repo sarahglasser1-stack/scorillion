@@ -1468,5 +1468,15 @@
 "mascots": 21,
 "w_leagues": 21,
 "nm_nba_b4": 21,
-"nm_nba_f2o": 21
+"nm_nba_f2o": 21,
+"hn_mascot": 21,
+"hn_teams": 21,
+"hn_city": 21,
+"hn_coach": 21,
+"k_coach": 21,
+"b_rt_hpg": 21,
+"b_rt_sbpg": 21,
+"b_rt_avg": 21,
+"b_rt_hrpg": 21,
+"b_rt_xbh": 21
 }

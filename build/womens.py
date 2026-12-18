@@ -305,9 +305,19 @@ def pv(n):
             v = sum(x['views'] for x in d['items']); break
         except urllib.error.HTTPError as e:
             if e.code == 404: v = -1; break
+            if e.code == 429: break   # rate-limited: use the page's own info page below
             time.sleep(2 * (i + 1))
         except Exception: time.sleep(2 * (i + 1))
+    if v is None: v = pv_info(t)
     views[t] = v; return v
+def pv_info(t):   # fallback: "Page views in the past 30 days" on Wikipedia's action=info page, x12 for a year
+    try:
+        h = urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/index.php?action=info&title=' + urllib.parse.quote(t.replace(' ', '_')),
+                                                          headers={'User-Agent': 'scorillion-build/1.0 (data build)'}), timeout=20).read().decode()
+    except urllib.error.HTTPError as e: return -1 if e.code == 404 else None
+    except Exception: return None
+    m = re.search(r'mw-pvi-month">.*?>([\d,]+)</a>', h)
+    return int(m.group(1).replace(',', '')) * 12 if m else (0 if 'mw-pvi-month' in h else None)
 def gem(ns, ts, s, cid):
     own = {'basketball': {'basketball'}, 'soccer': {'soccer'}, 'olympics': {'olympics'}}.get(s, {s})
     deepest = max((t for t in ts if t <= 4), default=4)

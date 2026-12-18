@@ -194,3 +194,24 @@ addf('wo_school', 'Women by college', 'Name a female athlete who went to {v} (an
 # tiers for the new names no other list on the site knows (leagues, coaches)
 coaches = new.get('wo_coach', {}).get('names', [])
 tiers_by_views(list(lg) + coaches, force=set(lg) | {x for x in coaches if 'basketball' not in sports.get(key(x), set())})   # namesakes from other sports don't lend their fame
+
+# ---------- 6. "has made a postseason" (Sarah, Dec 18 6:05 PM): WNBA playoff box scores 2002-2026 (build/wnba_playoffs.py, ESPN)
+WP = json.load(open(D + 'wnba_playoffs.json'))
+wk = {key(r['n']): r['n'] for r in WR} | {key(r['raw']): r['n'] for r in WR}
+for k, al in alias.items():
+    if k in wk:
+        for a in al: wk.setdefault(key(a), wk[k])
+po, miss = set(), set()
+for y, ns in WP.items():
+    for n in ns:
+        m = wk.get(key(n)) or wk.get(key(re.sub(r'\s+(Jr\.?|Sr\.?|II|III)$', '', n)))
+        if not m:   # one WNBA.com player with the same first name and one of the same last-name words (married / hyphenated names)
+            t = norm(n).replace('-', ' ').split()
+            c = [r['n'] for r in WR if norm(r['first']).split()[:1] == t[:1] and set(norm(r['last']).replace('-', ' ').split()) & set(t[1:])]
+            m = c[0] if len(set(c)) == 1 else None
+            if m: XA.setdefault(m, []).append(n)
+        if m: po.add(m)
+        else: miss.add(n); po.add(n)
+print(f'  wo_playoff: {len(po)} players, {len(miss)} not matched to WNBA.com spelling (kept as ESPN writes them): {sorted(miss)[:15]}')
+add('wo_playoff', 'wo_playoff', 'WNBA playoffs', 'Name a WNBA player who played in a playoff game (2002-2026).',
+    'Anyone in a WNBA playoff box score, any round, per ESPN (ESPN box scores start in 2002).', sorted(po), 'basketball', 'ESPN WNBA playoff box scores')

@@ -583,6 +583,7 @@ html.app #playPickup{display:none!important}
 #sportsPage .sp-h{white-space:nowrap;font-size:clamp(16px,5vw,32px);letter-spacing:.02em}
 .sp-pick{display:flex;flex-direction:column;gap:18px;margin:18px 6px 10px}
 .sp-pick .btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:22px;padding:14px 18px;text-align:left}
+.sp-pick .btn.sp-pk span{color:var(--ball);white-space:nowrap}
 .sp-pick .btn small{font-size:13px;color:var(--dim);letter-spacing:.14em;white-space:nowrap}
 </style>
 </head>
@@ -609,7 +610,7 @@ html.app #playPickup{display:none!important}
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <!-- Sarah, Dec 13: lighter menu. BOX SCORE is in the footer; HOME came back at her request (3 PM) -->
-  <!-- Sarah, Dec 18: HOME, PLAY PAST GAMES, OTHER SPORTS, PICKUP GAME, LEADERBOARD, MY SCORILLION. One OTHER SPORTS item opens #sports; the per-sport items stay hidden -->
+  <!-- Sarah, Dec 18 (web + app): HOME, PLAY PAST GAMES, OTHER SPORTS, LEADERBOARD, MY SCORILLION, ABOUT. OTHER SPORTS opens #sports (sports + PICKUP GAME); BOX SCORE lives on the about page. Per-sport items and PICKUP GAME stay hidden here -->
   <button id="mHome">HOME</button>
   <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mSports" hidden>OTHER SPORTS</button>
@@ -619,9 +620,9 @@ html.app #playPickup{display:none!important}
   <button id="mMLB" hidden>PLAY MLB</button>
   <button id="mWOM" hidden>PLAY WOMEN'S</button>
   <button id="mBox" hidden>BOX SCORE</button>
-  <button id="mAbout" hidden>ABOUT</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mMe">MY SCORILLION</button>
+  <button id="mAbout" hidden>ABOUT</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
 </nav>
 <!-- lives outside #end so ENTER USERNAME works from menu > LEADERBOARD on any screen (Sarah, Dec 10) -->
@@ -794,17 +795,18 @@ html.app #playPickup{display:none!important}
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
+    <!-- Sarah, Dec 18: share buttons right under the curve + "you did better than", above the climb log (web + app) -->
+    <div class="end-btns">
+      <button class="btn go" id="copyBtn">COPY RESULT</button>
+      <button class="btn ghost" id="picBtn">SHARE PIC</button>
+    </div>
+    <p id="copied" aria-live="polite"></p>
     <button class="btn arch-cta" id="archBtn" hidden>PLAY THE ARCHIVE</button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
     <div class="sec"><h2>THE SCOUTING REPORT</h2><table class="bands" id="bands"></table></div>
 
-    <div class="end-btns">
-      <button class="btn go" id="copyBtn">COPY RESULT</button>
-      <button class="btn ghost" id="picBtn">SHARE PIC</button>
-    </div>
-    <p id="copied" aria-live="polite"></p>
 
     <div class="sec lb" id="lb" hidden>
       <h2>LEADERBOARD <span>RESETS 12 AM ET</span></h2>
@@ -2235,7 +2237,10 @@ function drawSports(){const el=$("spPick");el.innerHTML="";
     const t=document.createElement("span");t.textContent=(done?"":"PLAY ")+SPORT[sp].name+(done?" RESULTS":"");
     const n=document.createElement("small");n.textContent="GAME #"+sportNumber(sp);b.append(t,n);
     b.onclick=()=>{ARCH.fl(sp+"_menu");history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)};
-    el.appendChild(b)}}
+    el.appendChild(b)}
+  if(PICKUP_ON){const b=document.createElement("button");b.type="button";b.className="btn sp-pk";
+    const t=document.createElement("span");t.textContent="PICKUP GAME";const n=document.createElement("small");n.textContent="LIVE WITH FRIENDS";
+    b.append(t,n);b.onclick=()=>go("pickup");el.appendChild(b)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
@@ -2281,7 +2286,7 @@ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{menuOpen(fals
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
 
 $("mMe").onclick=()=>go("my-scorillion");
-if(PICKUP_ON){$("mPick").hidden=false;$("mPick").onclick=()=>go("pickup") /* Sarah, Dec 18: menu only, off the home screen */}
+if(PICKUP_ON){$("mPick").onclick=()=>go("pickup")} /* Sarah, Dec 18: PICKUP GAME lives on the OTHER SPORTS page, not the menu or home */
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
 // Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.
@@ -2503,7 +2508,8 @@ if(pageNow())setTimeout(()=>route(true),300);
 $("lbPageJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;LB.open()};
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
 $("mAbout").onclick=()=>{menuOpen(false);location.href="about.html"};
-if(APP.native){document.documentElement.classList.add("app");$("mBox").hidden=false;$("mAbout").hidden=false}
+$("mAbout").hidden=false;   // Sarah, Dec 18: ABOUT in the menu on web and app; BOX SCORE opens from the about page
+if(APP.native){document.documentElement.classList.add("app")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
@@ -2533,7 +2539,6 @@ async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;i
 // (Sarah, Dec 9) sharing stays exactly as it was: tapping SHARE PIC or COPY RESULT cancels the leaderboard pop-up
 $("picBtn").onclick=()=>{LB.noPop();return sharePic()};$("copyBtn").addEventListener("click",()=>LB.noPop(),true);
 $("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
-  if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return done("Copied! Go flex in the group chat.")}}catch(e){}
   try{const t=document.createElement("textarea");t.value=txt;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
@@ -2689,7 +2694,6 @@ if(APP.native){
   document.body.classList.add("app");
   $("mRemind").hidden=false; $("mRemind").textContent="REMINDER: "+(store.get("scorillion-remind")?"10 AM":"OFF");
   $("mRemind").onclick=()=>APP.setRemind(!store.get("scorillion-remind"));
-  $("copyBtn").textContent="SHARE RESULT";
   APP.remind(); APP.widget();
   // tapping a home screen widget opens scorillion://play → straight into today's game (or today's results)
   if(APP.native){const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;

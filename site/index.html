@@ -234,6 +234,9 @@ body.in-end #altPlate{visibility:hidden}
 #lobbyFoot{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:7px 12px calc(env(safe-area-inset-bottom,0px) + 7px);background:rgba(3,5,12,.94);border-top:1px solid #121a2e}
 #lobbyFoot a{white-space:nowrap}#lobbyFoot small{display:block;margin-top:2px;white-space:nowrap}   /* Dec 13: BOX SCORE joined the footer, so © gets its own line */
 #end .sitefoot{margin-top:26px}
+/* Sarah, Dec 18: the app has no website footer or dark top band; ABOUT and BOX SCORE live in the menu */
+html.app #lobbyFoot,html.app #end .sitefoot{display:none}
+html.app body.in-lobby .hud{background:none}
 /* home screen: hide the in-game ALTITUDE / SCORE plates and pips (0 ft / 0 before you play, and GAME # already shows under PLAY BALL) */
 body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .toggle{background:none;border:0;color:var(--dim);letter-spacing:.2em;font-size:16px;cursor:pointer;padding:4px 0;text-align:left}
@@ -588,6 +591,7 @@ body.in-lobby #world {
   <button id="mWOM" hidden>PLAY WOMEN'S</button>
   <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mBox" hidden>BOX SCORE</button>
+  <button id="mAbout" hidden>ABOUT</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mMe">MY SCORILLION</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
@@ -1718,7 +1722,7 @@ function fitLobby(){const lb=$("lobby");if(!lb)return;for(const c of lb.children
   const S=window.innerWidth<=720?1:(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--home-scale"))||1);
   const set=z=>{for(const c of lb.children)if(c.id!=="lobbyFoot")c.style.zoom=z.toFixed(3)};if(S!==1)set(S);
   const C=$("howBtn").getBoundingClientRect().bottom-lb.firstElementChild.getBoundingClientRect().top;
-  const avail=$("lobbyFoot").getBoundingClientRect().top-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
+  const ft=$("lobbyFoot").offsetParent?$("lobbyFoot").getBoundingClientRect().top:lb.getBoundingClientRect().bottom;const avail=ft-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
   if(C>avail)set(Math.max(window.innerWidth<=720?.8:.56,S*avail/C))}
 // Ezoic sets --ez-anchor-bottom-h when its bottom anchor ad shows or closes: re-fit the home menu then (same as staging).
 {let lastWB=null;setInterval(()=>{const w=$("world");if(!w)return;const v=getComputedStyle(w).bottom;if(v!==lastWB){lastWB=v;fitStadium()}},500)}
@@ -2432,6 +2436,8 @@ $("mArch").onclick=()=>go("archive");$("archLobby").onclick=()=>{ARCH.fl("btn_ta
 if(pageNow())setTimeout(()=>route(true),300);
 $("lbPageJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;LB.open()};
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
+$("mAbout").onclick=()=>{menuOpen(false);location.href="about.html"};
+if(APP.native){document.documentElement.classList.add("app");$("mBox").hidden=false;$("mAbout").hidden=false}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});

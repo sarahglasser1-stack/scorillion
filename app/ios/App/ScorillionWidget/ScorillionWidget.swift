@@ -65,13 +65,13 @@ private let PLAY_LINES = [
     "keep the streak alive",
     "today's 7 are live",
     "how well do you know ball?",
-    "find the deep cut",
+    "find the sleeper 👀",
 ]
 private let FIRST_LINES = [ // no streak yet
     "today's game is live",
     "how well do you know ball?",
     "7 prompts. 25 seconds.",
-    "find the deep cut",
+    "find the sleeper 👀",
 ]
 
 private let navyTop = Color(red: 20/255, green: 30/255, blue: 64/255)

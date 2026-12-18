@@ -27,7 +27,7 @@
  "trophy": "hand: rebuild from a real source before its next day",
  "horse": "hand: rebuild from a real source before its next day",
  "motor": "hand: rebuild from a real source before its next day",
- "movies": "hand: rebuild from a real source before its next day",
+ "movies": "Wikipedia: Category:Sports films tree, every country/language/sport + List of <sport> films pages (build/wiki_films.py -> data/movies_wiki.json; build/movies_merge.py); hand-only titles dropped Dec 18",
  "booth": "hand: rebuild from a real source before its next day",
  "moment": "hand: rebuild from a real source before its next day",
  "action": "hand: rebuild from a real source before its next day",

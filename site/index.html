@@ -970,6 +970,8 @@ const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
   if(idx.pid==="balls"&&/^(a|the)?(sports?)?balls?$/.test(k)) return {type:"miss"};   // "ball" alone names no ball
+  // a sport's name alone isn't a sports movie, and shouldn't fuzzy-match one ("basketball" -> BASEketball, "cricket" -> Kirket)
+  if(idx.pid==="movies"&&/^(the)?(sports?|golf|baseball|basketball|football|soccer|hockey|icehockey|tennis|cricket|rugby|boxing|wrestling|racing|autoracing|surfing|skiing|snowboarding|skateboarding|swimming|running|cycling|bowling|golfing|volleyball|lacrosse|softball|gymnastics|fencing|rowing|sailing|climbing|karate|judo|sumo|mma|ufc|nfl|nba|mlb|nhl|nascar|f1|formula1|olympics|marathon|track|trackandfield|horseracing|darts|snooker|pool|billiards|badminton|tabletennis|kabaddi|cheerleading|curling|figureskating|skating|wrestlemania)$/.test(k)) return {type:"miss"};
   const toks=norm(input).split(" ").filter(Boolean);
   const pick=list=>{if(!list.length)return null;const l=list.slice().sort((a,b)=>a.t-b.t);
     if(l.length===1||(l[0].t<=1&&l[1].t>=l[0].t+2))return {type:"suggest",e:l[0]};return {type:"ambiguous"}};
@@ -1063,7 +1065,8 @@ function judge(idx,input,noNick){
     for(const es of idx.byLast.values())for(const e of es)if(e._f&&cl(t0,e._f)&&(cl(tr,e._l)||cl(tl,e._l1)))c.add(e);
     if(c.size===1)return {type:"suggest",e:[...c][0]}}
   // one generic club word ("united", "city", "real") names no club in particular
-  if(toks.length===1&&idx.things&&k.length>=4&&(idx.teamNames||!/^(united|city|town|rovers|athletic|wanderers|county|albion|real|sporting|olympique|dynamo|dinamo|club|stars|star|sports|sport)$/.test(k))){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
+  // film titles (Sarah, Dec 18): one word from a title isn't the movie ("golf" is not Dorf on Golf), so movies skip this
+  if(toks.length===1&&idx.things&&idx.pid!=="movies"&&k.length>=4&&(idx.teamNames||!/^(united|city|town|rovers|athletic|wanderers|county|albion|real|sporting|olympique|dynamo|dinamo|club|stars|star|sports|sport)$/.test(k))){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length)return {type:"hit",e:firstOf(l)}}
   // a rare last name alone (Sarah, Dec 10): "siakam" asks "did you mean Pascal Siakam?", "smith" never does. Only when 30 or
   // fewer athletes share it, the best-known one (data/lastnames.json, Wikipedia reads) is the one answer here with that

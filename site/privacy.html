@@ -3,14 +3,20 @@
 <head>
 <meta charset="utf-8">
 <!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
-<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
-<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
-<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<!-- Ad-free unlock (Sarah, Dec 18): a device that paid (archive unlock, monthly plan, a $2.99 sport archive or a friends
+     pass) never loads Ezoic. The archive check (Edge Function "archive") sets localStorage scorillion-adfree = {until}
+     each time it confirms a purchase and clears it when it doesn't; nothing else turns ads off. Everyone else gets the
+     same Ezoic tags as before, in the same order (consent first, then the header script). -->
 <script>
-    window.ezstandalone = window.ezstandalone || {};
-    ezstandalone.cmd = ezstandalone.cmd || [];
+window.__adfree=(function(){try{var v=JSON.parse(localStorage.getItem("scorillion-adfree")||"null");return !!(v&&v.until>Date.now())}catch(e){return false}})();
+if(window.__adfree)document.documentElement.classList.add("adfree");   // side rails (PR 321) only reserve ad space on html:not(.adfree)
+if(!window.__adfree)document.write('<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"><\/script>'
+  +'<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"><\/script>'
+  +'<script async src="//www.ezojs.com/ezoic/sa.min.js"><\/script>'
+  +'<script src="//ezoicanalytics.com/analytics.js"><\/script>');
+window.ezstandalone = window.ezstandalone || {};
+ezstandalone.cmd = ezstandalone.cmd || [];
 </script>
-<script src="//ezoicanalytics.com/analytics.js"></script>
 <!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
@@ -90,7 +96,7 @@
 <footer class="foot"><a href="games/">past answers</a> <a href="about.html">about</a> <a href="faq.html">faq</a> <a href="privacy.html" aria-current="page">privacy</a> <a href="contact.html">contact</a><small>© 2026 scorillion · not affiliated with any league, team or player</small></footer>
 <!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
 <script>
-  ezstandalone.cmd.push(function () {
+  if (!window.__adfree) ezstandalone.cmd.push(function () {
     ezstandalone.showAds();
   });
 </script>

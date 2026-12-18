@@ -390,6 +390,31 @@ for pid in set(AS) | HOF:
     if pid in P and P[pid]['nameFirst'].strip(): _mas.add(mname(pid), mtier(pid))
 if os.path.exists(D + 'mlb_as_wiki.json'):
     add_source('mlb', [(n, ()) for v in json.load(open(D + 'mlb_as_wiki.json')).values() for n in v], 3)
+# Sarah, Dec 18: Lahman's AllstarFull skips some named All-Stars (Edward Mujica 2013, Chone Figgins 2009) and stops
+# in 2019, so MLB's own Stats API award lists (ALAS/NLAS, every year since 1933) count too (build/mlb_as_api.py)
+# A player Lahman knows (MLB id -> Chadwick register -> Lahman) goes in under his Lahman name with MLB's as an alias
+# (Al Dark / Alvin Dark), so nobody is listed twice.
+def _mlb_as_api():
+    if not os.path.exists(D + 'mlb_as_api.json'): return {}
+    import glob as _g
+    bb2pid = {r['bbrefID']: pid for pid, r in P.items()}
+    m2pid = {}
+    for f in sorted(_g.glob(D + 'reg/p*.csv')):
+        for r in csv.DictReader(open(f, encoding='utf-8')):
+            if r['key_mlbam'] and r['key_bbref'] in bb2pid: m2pid[r['key_mlbam']] = bb2pid[r['key_bbref']]
+    out = {}   # shown name -> [aliases, selections]
+    for v in json.load(open(D + 'mlb_as_api.json')).values():
+        for n, i in v:
+            pid = m2pid.get(str(i)); shown = mname(pid) if pid in P and P[pid]['nameFirst'].strip() else n
+            o = out.setdefault(shown, [set(), 0]); o[1] += 1
+            if n != shown: o[0].add(n)
+    return out
+MLB_AS_API = _mlb_as_api()
+def as_api_tier(n, a): return min(mfame.get(key(n), 4), 1 if a >= 10 else 2 if a >= 5 else 3 if a >= 2 else 4)
+def add_mlb_as_api(cid):
+    for _t in (1, 2, 3, 4):
+        add_source(cid, [(n, sorted(al)) for n, (al, a) in MLB_AS_API.items() if as_api_tier(n, a) == _t], _t)
+add_mlb_as_api('mlb')
 mall = Cat('mlb_all', 'MLB', 'Name anyone who has played in Major League Baseball.', 'Every big leaguer since 1871 counts. Yes, even the cup-of-coffee guys.')
 for e in hand_entries('mlb'): mall.add(e[0], e[1], e[2:])
 for pid in P:
@@ -986,6 +1011,10 @@ for n, t in [('Aaron Judge',0),('Shohei Ohtani',0),('Mike Trout',0),('Juan Soto'
 for n in ['Babe Ruth','Derek Jeter','Ken Griffey Jr','Mike Trout','Aaron Judge','Shohei Ohtani','Willie Mays','Hank Aaron','Mickey Mantle','David Ortiz','Albert Pujols','Barry Bonds']:
     if key(n) in asg.e: asg.e[key(n)][1] = 0
 CATS.append(asg)
+# Lahman stops in 2019 and skips some named All-Stars: MLB's own award lists (1933 to now) + 2021+ Wikipedia rosters
+add_mlb_as_api('mlb_asg')
+if os.path.exists(D + 'mlb_as_wiki.json'):
+    add_source('mlb_asg', [(n, ()) for v in json.load(open(D + 'mlb_as_wiki.json')).values() for n in v], 3)
 wsw = {(r['yearID'], r['teamIDwinner']) for r in csv.DictReader(open(L + 'SeriesPost.csv')) if r['round'] == 'WS'}
 ws = Cat('mlb_ws', 'World Series', 'Name a player who won a World Series.', 'Anyone on a title team. 1903 to now.')
 for r in csv.DictReader(open(L + 'Appearances.csv')):

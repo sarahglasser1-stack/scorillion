@@ -360,7 +360,8 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .btn.lb-cta{width:100%;font-size:22px;color:var(--amber);white-space:normal;line-height:1.2}
 /* full leaderboard page (Sarah, Dec 10) */
 #lbPage,.page{position:fixed;inset:0;z-index:6;overflow-y:auto;background:radial-gradient(1200px 600px at 50% -200px,#0c1433,var(--bg));-webkit-overflow-scrolling:touch}
-.lbp-bar{position:sticky;top:0;z-index:1;height:calc(env(safe-area-inset-top,0px) + 128px);background:linear-gradient(#060a16 78%,rgba(6,10,22,0))}
+/* Sarah, Dec 18: no dark band at the top of pages. The bar is only a see-through spacer that holds the close ✕; text scrolls under it and stays tappable */
+.lbp-bar{position:sticky;top:0;z-index:1;height:calc(env(safe-area-inset-top,0px) + 128px);background:none;pointer-events:none}.lbp-bar .lb-x{pointer-events:auto}
 .lbp-bar .lb-x{top:calc(env(safe-area-inset-top,0px) + 80px);right:max(14px,calc(50% - 300px))}
 .lbp{position:relative;max-width:620px;margin:0 auto;padding:4px 18px 60px}
 #lbPageNear li .r{color:var(--faint)}

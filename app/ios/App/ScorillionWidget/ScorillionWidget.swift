@@ -70,7 +70,7 @@ private let PLAY_LINES = [
 private let FIRST_LINES = [ // no streak yet
     "today's game is live",
     "how well do you know ball?",
-    "7 prompts. 25 seconds.",
+    "7 questions. 25 seconds.",
     "find the sleeper 👀",
 ]
 

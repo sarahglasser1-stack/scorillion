@@ -865,5 +865,9 @@
  "wo_tenlini": "Wikipedia: <nationality> female tennis players + Slam champions (build/wiki_womens.py, build/womens.py)",
  "wo_tenname": "Wikipedia: <nationality> female tennis players + Slam champions (build/wiki_womens.py, build/womens.py)",
  "wo_wpos": "WNBA.com + Wikipedia position categories + Wikidata (build/wiki_womens.py, build/womens.py)",
- "wo_playoff": "ESPN WNBA playoff box scores (build/wiki_womens.py, build/womens.py)"
+ "wo_playoff": "ESPN WNBA playoff box scores (build/wiki_womens.py, build/womens.py)",
+ "wo_finals": "ESPN WNBA Finals box scores (build/wiki_womens.py, build/womens.py)",
+ "wo_nfin": "ESPN NWSL Championship line-ups (build/wiki_womens.py, build/womens.py)",
+ "wo_npo": "ESPN NWSL playoff line-ups (build/wiki_womens.py, build/womens.py)",
+ "wo_po_era": "ESPN WNBA playoff box scores (build/wiki_womens.py, build/womens.py)"
 }

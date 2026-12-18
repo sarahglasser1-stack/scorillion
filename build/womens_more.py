@@ -195,23 +195,52 @@ addf('wo_school', 'Women by college', 'Name a female athlete who went to {v} (an
 coaches = new.get('wo_coach', {}).get('names', [])
 tiers_by_views(list(lg) + coaches, force=set(lg) | {x for x in coaches if 'basketball' not in sports.get(key(x), set())})   # namesakes from other sports don't lend their fame
 
-# ---------- 6. "has made a postseason" (Sarah, Dec 18 6:05 PM): WNBA playoff box scores 2002-2026 (build/wnba_playoffs.py, ESPN)
-WP = json.load(open(D + 'wnba_playoffs.json'))
+# ---------- 6. postseason (Sarah, Dec 18 6:05 PM "has made a postseason", 6:14 PM "name a WNBA team in playoff. do this for NWSL too",
+#               multiplied: playoffs, Finals, by decade, per team) from ESPN box scores (build/wnba_playoffs.py)
 wk = {key(r['n']): r['n'] for r in WR} | {key(r['raw']): r['n'] for r in WR}
 for k, al in alias.items():
     if k in wk:
         for a in al: wk.setdefault(key(a), wk[k])
-po, miss = set(), set()
-for y, ns in WP.items():
-    for n in ns:
-        m = wk.get(key(n)) or wk.get(key(re.sub(r'\s+(Jr\.?|Sr\.?|II|III)$', '', n)))
-        if not m:   # one WNBA.com player with the same first name and one of the same last-name words (married / hyphenated names)
-            t = norm(n).replace('-', ' ').split()
-            c = [r['n'] for r in WR if norm(r['first']).split()[:1] == t[:1] and set(norm(r['last']).replace('-', ' ').split()) & set(t[1:])]
-            m = c[0] if len(set(c)) == 1 else None
-            if m: XA.setdefault(m, []).append(n)
-        if m: po.add(m)
-        else: miss.add(n); po.add(n)
-print(f'  wo_playoff: {len(po)} players, {len(miss)} not matched to WNBA.com spelling (kept as ESPN writes them): {sorted(miss)[:15]}')
-add('wo_playoff', 'wo_playoff', 'WNBA playoffs', 'Name a WNBA player who played in a playoff game (2002-2026).',
-    'Anyone in a WNBA playoff box score, any round, per ESPN (ESPN box scores start in 2002).', sorted(po), 'basketball', 'ESPN WNBA playoff box scores')
+miss = set()
+def wn(n):   # ESPN spelling -> WNBA.com spelling (married / hyphenated names: same first name + one shared last-name word)
+    m = wk.get(key(n)) or wk.get(key(re.sub(r'\s+(Jr\.?|Sr\.?|II|III)$', '', n)))
+    if not m:
+        t = norm(n).replace('-', ' ').split()
+        c = {r['n'] for r in WR if norm(r['first']).split()[:1] == t[:1] and set(norm(r['last']).replace('-', ' ').split()) & set(t[1:])}
+        m = next(iter(c)) if len(c) == 1 else None
+        if m: XA.setdefault(m, []).append(n)
+    if not m: miss.add(n)
+    return m or n
+def sname(n): return disp.get(key(n), n)
+FR = {'Utah Starzz': 'Las Vegas Aces', 'San Antonio Silver Stars': 'Las Vegas Aces', 'San Antonio Stars': 'Las Vegas Aces',
+      'Detroit Shock': 'Dallas Wings', 'Tulsa Shock': 'Dallas Wings', 'Orlando Miracle': 'Connecticut Sun',
+      'Chicago Red Stars': 'Chicago Stars FC', 'Seattle Reign FC': 'Seattle Reign', 'Reign FC': 'Seattle Reign', 'OL Reign': 'Seattle Reign',
+      'NJ/NY Gotham FC': 'Gotham FC', 'Sky Blue FC': 'Gotham FC', 'Portland Thorns FC': 'Portland Thorns'}
+def load(f, fix):
+    out = collections.defaultdict(lambda: collections.defaultdict(set))   # year -> franchise -> names
+    for y, ts in json.load(open(D + f)).items():
+        for t, ns in ts.items():
+            for n in ns: out[int(y)][FR.get(t, t)].add(fix(n))
+    return out
+WPO, WFI = load('wnba_playoffs.json', wn), load('wnba_finals.json', wn)
+NPO, NFI = load('nwsl_playoffs.json', sname), load('nwsl_finals.json', sname)
+def flat(d, a=0, b=9999, team=None): return sorted({n for y, ts in d.items() if a <= y <= b for t, ns in ts.items() if team in (None, t) for n in ns})
+WPH = 'Anyone in a WNBA playoff box score, any round, per ESPN (ESPN box scores start in 2002).'
+add('wo_playoff', 'wo_playoff', 'WNBA playoffs', 'Name a WNBA player who played in a playoff game (2002-2026).', WPH, flat(WPO), 'basketball', 'ESPN WNBA playoff box scores')
+add('wo_finals', 'wo_playoff', 'WNBA Finals', 'Name a WNBA player who played in the WNBA Finals (2002-2026).', 'Played in a Finals game, won or lost, per ESPN box scores.',
+    flat(WFI), 'basketball', 'ESPN WNBA Finals box scores')
+addf('wo_po_era', 'WNBA playoffs by decade', 'Name a WNBA player who played in a playoff game in the {v}.', WPH,
+     {'2000s (2002-2009)': flat(WPO, 2002, 2009), '2010s (2010-2019)': flat(WPO, 2010, 2019), '2020s (2020-2026)': flat(WPO, 2020, 2026)},
+     'basketball', 'ESPN WNBA playoff box scores')
+NPH = 'Started or came on in an NWSL playoff game, per ESPN (ESPN line-ups start in 2019).'
+add('wo_npo', 'wo_npo', 'NWSL playoffs', 'Name an NWSL player who played in a playoff game (2019-2026).', NPH, flat(NPO), 'soccer', 'ESPN NWSL playoff line-ups')
+add('wo_nfin', 'wo_npo', 'NWSL final', 'Name an NWSL player who played in an NWSL Championship game (2019-2026).', NPH, flat(NFI), 'soccer', 'ESPN NWSL Championship line-ups')
+# per team (franchise history counts). Under 100 each, so only with Sarah's OK on a lower floor (PO_TEAM_MIN)
+PO_TEAM_MIN = int(os.environ.get('PO_TEAM_MIN', '100'))
+_min = MIN; MIN = PO_TEAM_MIN
+addf('wo_po_team', 'WNBA playoffs by team', 'Name a WNBA player who played in a playoff game for the {v} (2002-2026).', WPH + ' Franchise history counts (Shock = Wings, Stars = Aces).',
+     {t: flat(WPO, team=t) for t in {t for ts in WPO.values() for t in ts}}, 'basketball', 'ESPN WNBA playoff box scores')
+addf('wo_npo_team', 'NWSL playoffs by team', 'Name an NWSL player who played in a playoff game for {v} (2019-2026).', NPH,
+     {t: flat(NPO, team=t) for t in {t for ts in NPO.values() for t in ts}}, 'soccer', 'ESPN NWSL playoff line-ups')
+MIN = _min
+print(f'  playoffs: {len(miss)} ESPN names kept as ESPN writes them: {sorted(miss)[:12]}')

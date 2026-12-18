@@ -19,7 +19,7 @@
  "fight": "hand: rebuild from a real source before its next day",
  "coach": "hand: rebuild from a real source before its next day",
  "suits": "hand: rebuild from a real source before its next day",
- "mlb": "Lahman AllstarFull + HallOfFame (players) + 2021+ All-Star Game rosters from Wikipedia (build/wiki_lists.py mlb_as)",
+ "mlb": "Lahman AllstarFull + HallOfFame (players) + 2021+ All-Star Game rosters from Wikipedia (build/wiki_lists.py mlb_as) + MLB Stats API All-Star awards ALAS/NLAS 1933-now (build/mlb_as_api.py)",
  "animal": "hand: rebuild from a real source before its next day",
  "cricket": "hand: rebuild from a real source before its next day",
  "rugby": "hand: rebuild from a real source before its next day",

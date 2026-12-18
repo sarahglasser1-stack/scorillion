@@ -63,7 +63,7 @@ struct Provider: TimelineProvider {
 // Not played yet: rotates through PLAY_LINES every hour. Played: your score, then a countdown to the next game.
 private let PLAY_LINES = [
     "keep the streak alive",
-    "today's 7 are live",
+    "today's scorillion is live",
     "how well do you know ball?",
     "find the sleeper 👀",
 ]
@@ -84,42 +84,64 @@ private let bg = LinearGradient(colors: [navyTop, navyBot], startPoint: .top, en
 
 struct WidgetView: View {
     let e: Entry
+    @Environment(\.widgetFamily) private var family
     private var line: String {
         let h = etCal.component(.hour, from: e.date)
         let lines = e.streak > 0 ? PLAY_LINES : FIRST_LINES
         return lines[h % lines.count]
     }
-    var body: some View {
-        VStack(spacing: 0) {
-            Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber).kerning(0.5)
-            Spacer(minLength: 2)
-            // flame and number share one line, nudged so the flame sits level with the digits
-            (Text("🔥").font(.system(size: 22)).baselineOffset(3)
-             + Text(" \(e.streak)").font(.custom("PressStart2P-Regular", size: 26)).foregroundColor(chalk))
-                .lineLimit(1).minimumScaleFactor(0.5)
-            Text("DAY STREAK").font(.custom("PressStart2P-Regular", size: 7)).foregroundColor(dim).kerning(1).padding(.top, 6)
-            Spacer(minLength: 2)
-            Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1).padding(.horizontal, 6)
-            Group {
-                if let s = e.score {
-                    VStack(spacing: 1) {
-                        Text("#\(e.game) · \(s) pts").foregroundColor(turf)
-                        HStack(spacing: 4) {
-                            Text("next in").foregroundColor(dim)
-                            Text(e.next, style: .timer).foregroundColor(dim).monospacedDigit().fixedSize()
-                        }
-                    }
-                } else {
-                    VStack(spacing: 1) {
-                        Text(line).foregroundColor(chalk)
-                        Text("▲ play #\(e.game) 🐐").foregroundColor(amber)
+    // flame and number share one line, nudged so the flame sits level with the digits
+    private func streakNumber(_ size: CGFloat) -> some View {
+        (Text("🔥").font(.system(size: size * 0.85)).baselineOffset(size * 0.12)
+         + Text(" \(e.streak)").font(.custom("PressStart2P-Regular", size: size)).foregroundColor(chalk))
+            .lineLimit(1).minimumScaleFactor(0.5)
+    }
+    private var message: some View {
+        Group {
+            if let s = e.score {
+                VStack(spacing: 1) {
+                    Text("#\(e.game) · \(s) pts").foregroundColor(turf)
+                    HStack(spacing: 4) {
+                        Text("next in").foregroundColor(dim)
+                        Text(e.next, style: .timer).foregroundColor(dim).monospacedDigit().fixedSize()
                     }
                 }
+            } else {
+                VStack(spacing: 1) {
+                    Text(line).foregroundColor(chalk).lineLimit(2)
+                    Text("▲ play #\(e.game) 🐐").foregroundColor(amber).lineLimit(1)
+                }
             }
-            .font(.custom("VT323-Regular", size: 16)).lineLimit(1).minimumScaleFactor(0.7)
-            .multilineTextAlignment(.center).padding(.top, 6)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .minimumScaleFactor(0.75).multilineTextAlignment(.center)
+    }
+    var body: some View {
+        if family == .systemMedium {
+            // rectangle: streak on the left, today's line on the right
+            HStack(spacing: 12) {
+                VStack(spacing: 6) {
+                    Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber).kerning(0.5)
+                    streakNumber(30)
+                    Text("DAY STREAK").font(.custom("PressStart2P-Regular", size: 7)).foregroundColor(dim).kerning(1)
+                }
+                .frame(maxWidth: .infinity)
+                Rectangle().fill(Color.white.opacity(0.10)).frame(width: 1).padding(.vertical, 10)
+                message.font(.custom("VT323-Regular", size: 21))
+                    .frame(maxWidth: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            VStack(spacing: 0) {
+                Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber).kerning(0.5)
+                Spacer(minLength: 2)
+                streakNumber(26)
+                Text("DAY STREAK").font(.custom("PressStart2P-Regular", size: 7)).foregroundColor(dim).kerning(1).padding(.top, 6)
+                Spacer(minLength: 2)
+                Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1).padding(.horizontal, 6)
+                message.font(.custom("VT323-Regular", size: 16)).padding(.top, 5)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }
 
@@ -135,6 +157,6 @@ struct ScorillionWidget: Widget {
         }
         .configurationDisplayName("play scorillion")
         .description("your streak and today's game #.")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

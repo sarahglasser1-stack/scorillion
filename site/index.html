@@ -314,6 +314,8 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .curve-wrap{margin-top:-4px}
 #curve{width:100%;height:auto;display:block}
 .vs{margin:-8px 0 0;font-size:18px;letter-spacing:.2em;color:var(--amber)}
+/* Sarah, Dec 18: always one line, shrinks on narrow phones */
+#endVs{white-space:nowrap;font-size:min(18px,3.6vw);letter-spacing:min(.2em,.75vw)}
 .vs:empty{display:none}
 .sec h2{font-size:16px;font-weight:400;letter-spacing:.26em;color:var(--dim);margin:0 0 10px;display:flex;gap:14px;align-items:center}
 .sec h2::after{content:"";flex:1;border-top:2px dotted #26335a}

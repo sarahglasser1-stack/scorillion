@@ -180,6 +180,9 @@ struct WidgetView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        // the emoji carries extra invisible space below it, which made the pair sit high.
+        // Measured on device (Dec 18): 28px above vs 51px below at 3x → move down 3.8pt (0.167 × the 23pt number).
+        .offset(y: 23 * 0.167)
     }
     private var divider: some View {
         Rectangle().fill(style == .downs ? rgb(43, 45, 51) : steel).frame(width: 2, height: 28).opacity(wide ? 1 : 0)

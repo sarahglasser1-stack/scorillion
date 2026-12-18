@@ -159,6 +159,11 @@ def add(g):
         for k, c in car.items():
             if c[stat] >= n: out.setdefault(nm[k], tier[k])
         return list(out.items())
+    # Sarah, Dec 18: build.py's 200-homer and 100-win lists only had Lahman (through 2020) plus a few hand-picked current
+    # names, so George Springer, Francisco Lindor, Kevin Gausman... were missing. Same Lahman + MLB Stats API careers here.
+    for _c in CATS:
+        if _c.id in ('mlb_hr', 'mlb_wins'):
+            for n, t in career('HR' if _c.id == 'mlb_hr' else 'W', 200 if _c.id == 'mlb_hr' else 100): _c.add(n, t)
     cat('b_csb50', 'Career milestones', 'Name an MLB player with 50 career stolen bases (all time).', 'Regular season, any era.', career('SB', 50),
         warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Ichiro Suzuki', 'Shohei Ohtani', 'Derek Jeter'])   # Sarah, Dec 16: career, not a single season
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),

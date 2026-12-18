@@ -436,6 +436,29 @@ for r in CHAD:
     span = int(r['mlb_played_last']) - int(r['mlb_played_first']) + 1
     t = mfame.get(key(n), 3 if span >= 8 else 4)
     mall.add(n, t)
+# Sarah, Dec 18: cross-check with a second database. Retrosheet rosters 1871-now (build/retrosheet_players.py) add the
+# Negro Leagues MLB recognizes (1920-48: Biz Mackey, Leon Day, Jud Wilson...) and Retrosheet's name forms as aliases
+# (Giovanny Urshela, Jake Latz, Louie Varland). Joined on Lahman retroID / Chadwick key_retro so nobody is listed twice.
+RETRO = json.load(open(D + 'retro_players.json')) if os.path.exists(D + 'retro_players.json') else {}
+def _retro_join():
+    r2n = {}
+    for r in CHAD:
+        first = (r['name_first'] or '').strip()
+        if r.get('key_retro') and first: r2n[r['key_retro']] = f"{first} {r['name_last']}".replace('  ', ' ').strip()
+    for pid, r in P.items():
+        if r.get('retroID') and r['nameFirst'].strip() and G[pid] > 0: r2n[r['retroID']] = mname(pid)
+    return r2n
+RETRO_NAME = _retro_join()
+RETRO_TAKEN = set(RETRO_NAME.values())   # names an id-joined Retrosheet player already owns
+_primary = set(mall.e)
+for rid, (n1, n2, y0, y1, hof, tms) in RETRO.items():
+    shown = RETRO_NAME.get(rid)
+    if not (shown and key(shown) in mall.e):   # no id join: the same man under his other Retrosheet form (Pop Lloyd)
+        shown = next((n for n in (n2, n1) if n and key(n) in mall.e and RETRO_NAME.get(rid) is None and n not in RETRO_TAKEN), None)
+    # an alias that is another player's own name would score him with this one's rarity: leave it out
+    als = [a for a in (n1, n2) if a and (key(a) not in _primary or (shown and key(a) == key(shown)))]
+    if shown: mall.add(shown, 4, als)
+    else: mall.add(n1, mfame.get(key(n1), 2 if hof else 3 if y1 - y0 >= 7 else 4), [a for a in als if a != n1])
 CATS.append(mall)
 w = Cat('mlb_wins', 'Pitching', 'Name an MLB pitcher with 100 or more career wins.', 'Starters from every era. 300-game winners are chalk.')
 for pid, v in W.items():
@@ -1044,6 +1067,18 @@ for r in csv.DictReader(open(L + 'Appearances.csv')):
         ws.add(mname(r['playerID']), mtier(r['playerID']))
 for n, t in [('Freddie Freeman',1),('Mookie Betts',0),('Shohei Ohtani',0),('Yoshinobu Yamamoto',2),('Will Smith',3),('Max Muncy',3),('Teoscar Hernandez',2),('Walker Buehler',2),('Clayton Kershaw',0),('Blake Snell',2),('Tommy Edman',3),('Kike Hernandez',2),('Andy Pages',3),('Corey Seager',1),('Marcus Semien',2),('Adolis Garcia',2),('Nathan Eovaldi',2),('Josh Jung',3),('Evan Carter',3),('Jose Altuve',0),('Alex Bregman',1),('Justin Verlander',0),('Yordan Alvarez',1),('Jeremy Pena',2),('Kyle Tucker',2),('Framber Valdez',2),('Freddie Freeman',1)]:
     ws.add(n, t)
+# Sarah, Dec 18: Lahman stops at 2020, so every champion since came only from the hand list above (no 2021 Braves,
+# 2026 Brewers). MLB Stats API champions' rosters, every year 1903 to now (build/mlb_ws_api.py), Lahman name first.
+if os.path.exists(D + 'mlb_ws_api.json'):
+    _bb = {r['bbrefID']: pid for pid, r in P.items()}; _m2 = {}
+    for f in sorted(glob.glob(D + 'reg/p*.csv')):
+        for r in csv.DictReader(open(f, encoding='utf-8')):
+            if r['key_mlbam'] and r['key_bbref'] in _bb: _m2[r['key_mlbam']] = _bb[r['key_bbref']]
+    for _y, (_team, _rows) in json.load(open(D + 'mlb_ws_api.json')).items():
+        for n, i in _rows:
+            pid = _m2.get(str(i))
+            if pid in P and P[pid]['nameFirst'].strip(): ws.add(mname(pid), mtier(pid), [n])
+            else: ws.add(n, mfame.get(key(n), 4))
 for n in ['Derek Jeter','Babe Ruth','David Ortiz','Mariano Rivera','Buster Posey','Jose Altuve','Mookie Betts','Yogi Berra','Mickey Mantle','Joe DiMaggio']:
     if key(n) in ws.e: ws.e[key(n)][1] = 0
 CATS.append(ws)

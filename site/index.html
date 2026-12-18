@@ -525,6 +525,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 .meta{text-wrap:balance}
 .meta .nw{white-space:nowrap}#card .h{text-wrap:balance}
 @media (max-width:720px){body:has(#result:not([hidden])) #you{opacity:0}}
+/* Ezoic side rails (Kyle, Dec 18): side rail ads are 160px wide, so on computers the depth meter (rail, ticks, YOU marker, right-side labels) sits 170px in from the right edge. Ad-free devices (html.adfree) keep it at the edge */
+@media (min-width:1024px){html:not(.adfree) #rail{right:calc(26px + 170px)}html:not(.adfree) .tick{right:calc(10px + 170px)}html:not(.adfree) #you{right:calc(8px + 170px)}html:not(.adfree) .mark.r{right:calc(16px + 54px + 170px)}html:not(.adfree) .tline{right:calc(64px + 170px)}}
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
 /* Ezoic anchor ad (CSS from Ezoic, Dec 15; same as staging PRs 3, 4, 8): lift the fixed panels, footer and glow above the bottom anchor ad. Falls back to 0 when there's no anchor. */
 body:not(.kb) #game,

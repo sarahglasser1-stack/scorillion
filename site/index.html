@@ -461,6 +461,7 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .lb-list li{display:grid;grid-template-columns:44px 1fr auto 64px;gap:10px;align-items:baseline;padding:8px 6px;border-top:1px solid #1d2747;font-size:22px;color:var(--chalk)}
 .lb-list li:first-child{border-top:0}
 .lb-list .r{color:var(--faint)}
+.lb-list .rp{background:none;border:0;padding:0 4px;margin:0;min-height:0;font-size:14px;color:var(--faint);cursor:pointer;box-shadow:none;vertical-align:middle}
 .lb-list li:nth-child(1) .r{color:var(--amber)}.lb-list li:nth-child(2) .r{color:#cfd6e6}.lb-list li:nth-child(3) .r{color:#e09a5a}
 .lb-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-list .st{font-size:18px;color:var(--ball);white-space:nowrap}
@@ -1168,6 +1169,9 @@ const APP=(()=>{
     // home screen widget (app only): today's ET date + your score (-1 = not played yet). the widget works out the game # itself.
     widget(){if(!native)return; const d=etDate(), sc=(store.get("scorillion-scores")||{})[d];
       call("ScorillionWidget","update",{day:d,score:sc==null?-1:sc,streak:(()=>{try{return streak()}catch(e){return 0}})()}).catch(()=>{})},
+    // Apple's star-rating popup after your 2nd daily game, once (Sarah, Dec 18). Apple also caps it at 3 a year.
+    review(){if(!native)return;const n=(store.get("scorillion-history")||[]).length;
+      if(n>=2&&!store.get("scorillion-review-asked")){store.set("scorillion-review-asked",1);setTimeout(()=>call("ScorillionWidget","review").catch(()=>{}),4000)}},
     async setRemind(on){
       if(on){const p=await call("LocalNotifications","requestPermissions").catch(()=>({display:"denied"}));
         if(p.display!=="granted"){$("mRemind").textContent="REMINDER: BLOCKED";return}}
@@ -2110,6 +2114,16 @@ async function applyFix(){try{
   const gs=store.get("scorillion-games")||{}; if(gs[s.date]){gs[s.date].t=s.results.map(r=>r.tier);gs[s.date].a=nicheOf(s.results);store.set("scorillion-games",gs)}
   const c=await crowdDb(); if(c) await c.put({day:s.date,num:s.num,score:total(s.results),picks:s.results.map(r=>r.key||""),ids:s.results.map(r=>r.id||"")});
   return true}catch(e){return false}}
+// Report / hide a username (app only, Sarah Dec 18, for Apple's user-generated-content rules).
+// Tap ⚑ next to a name: it's reported (supabase/board_report.sql auto-hides a name after 3 reports) and hidden on this phone right away.
+const LBR={key:"scorillion-hidden-names",
+  hid(){return store.get(this.key)||[]},
+  flag(n,me){if(!APP.native||me)return"";return ` <button type="button" class="rp" data-n="${esc(n)}" aria-label="report ${esc(n)}">⚑</button>`},
+  async report(n){if(!confirm(`Report "${n}" as offensive and hide it?`))return;
+    const h=this.hid();if(!h.includes(n)){h.push(n);store.set(this.key,h)}
+    document.querySelectorAll(".lb-list .rp").forEach(b=>{if(b.dataset.n===n)b.closest("li").remove()});
+    try{await LB.rpc("board_report",{d:etDate(),me:LB.pid()||"",nm:n})}catch(e){}}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".lb-list .rp");if(b){e.preventDefault();e.stopPropagation();LBR.report(b.dataset.n)}},true);
 // Daily leaderboard (Dec 9, supabase/leaderboard.sql). Only scorillion.io's daily game. The page sends a username
 // and its streak; the database checks the saved score against the 7 rounds in the guess log (supabase/security.sql).
 const LB={
@@ -2118,8 +2132,8 @@ const LB={
   why:{name:"try a different username",clean:"try a different username",taken:"that one's taken today, try another",
     score:"your game is still saving, try again in a sec",busy:"lots of traffic right now, try again in a minute",day:"today's board is closed. new game, new board",hidden:"this one's off the board today"},
   draw(b,day){const L=$("lbList");if(!b){L.innerHTML="";return}
-    const row=([r,n,sc,me,st])=>`<li class="${me?"me":""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`;
-    const top=b.top||[];let h=top.map(row).join("");
+    const row=([r,n,sc,me,st])=>`<li class="${me?"me":""}"><span class="r">${r}</span><span class="nm">${esc(n)}${LBR.flag(n,me)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`;
+    const top=(b.top||[]).filter(x=>x[3]||!LBR.hid().includes(x[1]));let h=top.map(row).join("");
     if(!top.length)h=`<li class="empty">nobody's on the board yet. first one up gets the #1 spot</li>`;
     if(b.me&&!top.some(x=>x[3]))h+=`<li class="gap">⋯</li>`+row([b.me.rank,b.me.name,b.me.score,true,b.me.streak]);
     L.innerHTML=h;
@@ -2272,7 +2286,7 @@ if(PICKUP_ON){$("mPick").hidden=false;$("mPick").onclick=()=>go("pickup") /* Sar
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
 // Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.
 // Needs board_page (supabase/leaderboard-page.sql). Until that's run, the page falls back to the top 10 + your own row.
-const LBP={rows:(xs,cls)=>xs.map(([r,n,sc,me,st])=>`<li class="${me?"me":""} ${cls||""}"><span class="r">${r}</span><span class="nm">${esc(n)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`).join(""),
+const LBP={rows:(xs,cls)=>xs.filter(x=>x[3]||!LBR.hid().includes(x[1])).map(([r,n,sc,me,st])=>`<li class="${me?"me":""} ${cls||""}"><span class="r">${r}</span><span class="nm">${esc(n)}${LBR.flag(n,me)}</span><span class="st">🔥${st||1}</span><span class="sc">${(+sc).toLocaleString()}</span></li>`).join(""),
   next:null,me:false};
 async function openBoard(scrollMe){const P=$("lbPage");P.scrollTop=0;
   const T=$("lbPageTop"),N=$("lbPageNear"),m=$("lbPageMsg");T.innerHTML=`<li class="empty">loading…</li>`;N.innerHTML="";m.textContent="";
@@ -2493,7 +2507,7 @@ if(APP.native){document.documentElement.classList.add("app");$("mBox").hidden=fa
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
-$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){G.fresh=true;store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
+$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){G.fresh=true;store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind();APP.review()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
 // count share taps for the dashboard (anonymous id, day, nothing else). Fire and forget.
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},
@@ -2677,6 +2691,10 @@ if(APP.native){
   $("mRemind").onclick=()=>APP.setRemind(!store.get("scorillion-remind"));
   $("copyBtn").textContent="SHARE RESULT";
   APP.remind(); APP.widget();
+  // tapping a home screen widget opens scorillion://play → straight into today's game (or today's results)
+  if(APP.native){const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+    const open=u=>{if(!u||!/^scorillion:\/\/play/.test(u))return;setTimeout(()=>{if(!$("lobby").hidden&&$("playDaily"))$("playDaily").click()},300)};
+    if(P){P.addListener("appUrlOpen",e=>open(e&&e.url));P.getLaunchUrl&&P.getLaunchUrl().then(r=>open(r&&r.url)).catch(()=>{})}}
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)APP.widget()});
 }else if(/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname)){
   // web: work offline (and from the home screen), and browser pings

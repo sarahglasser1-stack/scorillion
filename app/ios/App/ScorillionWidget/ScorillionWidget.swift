@@ -258,6 +258,7 @@ struct WidgetView: View {
         // measured on device: the stack sat 5px (1.7pt at 3x) closer to the top than the bottom; split it evenly
         .offset(y: 0.8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .widgetURL(URL(string: "scorillion://play")) // tap → straight into today's game
     }
 }
 

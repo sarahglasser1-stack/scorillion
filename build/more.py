@@ -2467,21 +2467,14 @@ def add(g):
         hb = 'Any sport on Wikipedia\'s list of sports counts, from the big ones to backyard games.'
         stcat('sp_team', 'Team sports', 'Name a team sport.', hb, lambda v: v['team'])
         stcat('sp_indiv', 'Solo sports', 'Name an individual sport.', 'You compete on your own (golf, boxing, skiing). ' + hb, lambda v: v['indiv'])
-        stcat('sp_partner', 'Partner up', 'Name a sport you can play with a partner (doubles or pairs).', 'Doubles, pairs or two-person teams: tennis doubles, beach volleyball, pairs skating.', lambda v: v['partner'])
-        stcat('sp_big', 'Big squads', 'Name a team sport with 6 or more players per side.', 'Counts the players on the field/court per team at once (soccer 11, hockey 6).', lambda v: v['side'] > 5)
-        if key('Field lacrosse') in cat_by('sp_big').e: cat_by('sp_big').e[key('Field lacrosse')].append('Lacrosse')   # field lacrosse (10 a side) is the standard game (Sarah, Dec 18)
-        stcat('sp_small', 'Small squads', 'Name a team sport with 5 or fewer players per side.', 'Counts the players on the field/court per team at once (basketball 5 counts, beach volleyball 2).', lambda v: 2 <= v['side'] <= 5)
         stcat('sp_ball', 'Ball sports', 'Name a ball sport.', hb, lambda v: v['ball'])
         stcat('sp_noball', 'No ball', 'Name a sport played without a ball.', 'Pucks, shuttlecocks and stones count as no ball (hockey, badminton, curling).', lambda v: not v['ball'])
-        stcat('sp_racket', 'Racquet sports', 'Name a sport played with a racquet or paddle.', 'Tennis, pickleball, ping pong... ' + hb, lambda v: v['rack'])
         stcat('sp_water', 'Water sports', 'Name a water sport.', 'In, on or under the water. ' + hb, lambda v: v['water'])
-        stcat('sp_winter', 'Winter sports', 'Name a winter sport (snow or ice).', hb, lambda v: v['winter'])
         stcat('sp_combat', 'Fight night', 'Name a combat sport or martial art.', hb, lambda v: v['combat'])
         stcat('sp_motor', 'Motorsports', 'Name a motorsport.', 'Cars, bikes, boats, planes... ' + hb, lambda v: v['motor'])
         stcat('sp_animal', 'Animal sports', 'Name a sport with animals (horses, dogs, bulls...).', hb, lambda v: v['animal'])
         stcat('sp_stick', 'Stick sports', 'Name a sport played with a stick.', 'Hockey sticks, lacrosse sticks, polo mallets... ' + hb, lambda v: v['stick'])
-        stcat('sp_net', 'Over the net', 'Name a sport played over a net.', 'Tennis, volleyball, badminton... (a goal net doesn\'t count). ' + hb, lambda v: v['net'])
-        stcat('sp_board', 'Board sports', 'Name a board sport.', 'Skate, surf, snow, wake... ' + hb, lambda v: v['board'])
+        stcat('sp_net', 'Racquet or net', 'Name a racquet or net sport.', 'Played with a racquet/paddle or over a net: tennis, pickleball, volleyball... (a goal net doesn\'t count). ' + hb, lambda v: v['rack'] or v['net'])   # racquet-only (62) was under Sarah's 100-answer minimum (Dec 18)
         g['ST_GEMS'] = STG
     CATS.extend(new)
     return new

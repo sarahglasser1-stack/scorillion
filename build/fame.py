@@ -35,7 +35,7 @@ STOP = None   # time budget end; checked between batches so a huge prompt can st
 class OutOfTime(Exception): pass
 
 # prompts whose answers are teams, places or things (same list as NONPERSON in site/index.html)
-NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors songs_drop songs_nba sp_team sp_indiv sp_partner sp_big sp_small sp_ball sp_noball sp_racket sp_water sp_winter sp_combat sp_motor sp_animal sp_stick sp_net sp_board'.split())
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors songs_drop songs_nba sp_team sp_indiv sp_ball sp_noball sp_water sp_combat sp_motor sp_animal sp_stick sp_net'.split())
 GROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer',
          'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
 ANYSPORT = (r'athlete|player|swimmer|gymnast|sprinter|runner|skier|skater|cyclist|boxer|wrestler|fencer|rower|jumper|thrower|hurdler|'

@@ -792,7 +792,7 @@ const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coac
   "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed","oly_ball"]);
 // From day 21 the "other" slot also takes these, so 100 days pass without an exact repeat (Sarah's goal; hockey kept to a few)
 const OTHER_OK21=new Set(["booth","moment","suits","a_finalcoach","oly_winter","oly_5med","oly_3gold","wteams","f1_pod","k_ht","k_g","k_hof",
-  "sp_team","sp_indiv","sp_partner","sp_big","sp_small","sp_ball","sp_noball","sp_racket","sp_water","sp_winter","sp_combat","sp_motor","sp_animal","sp_stick","sp_net","sp_board"]);   // "Name a sport that..." (Dec 18, from day 22)
+  "sp_team","sp_indiv","sp_ball","sp_noball","sp_water","sp_combat","sp_motor","sp_animal","sp_stick","sp_net"]);   // "Name a sport that..." (Dec 18, from day 22)
 const OTHER_FAM21={oly_sport:v=>["alpine skiing","speed skating","diving","wrestling","cycling","fencing"].includes(v), oly_games:()=>true,
   oly_country:v=>["Great Britain","Australia","Germany","Japan","Norway"].includes(v)};
 const OTHER_FAM={city:()=>true, oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
@@ -950,7 +950,7 @@ function buildIndex(entries){
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 // prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
 const TEAMNAMES=new Set("teams wteams nbateams nhlteams minors".split(" "));
-const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors sp_team sp_indiv sp_partner sp_big sp_small sp_ball sp_noball sp_racket sp_water sp_winter sp_combat sp_motor sp_animal sp_stick sp_net sp_board".split(" "));
+const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors sp_team sp_indiv sp_ball sp_noball sp_water sp_combat sp_motor sp_animal sp_stick sp_net".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};

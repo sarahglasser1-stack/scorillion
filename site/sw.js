@@ -42,7 +42,7 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || "scorillion", {
-    body: d.body || "today's 7 prompts are up. how well do you know ball?",
+    body: d.body || "today's 7 questions are up. how well do you know ball?",
     icon: "icon-192.png", badge: "icon-192.png", tag: "scorillion-daily", data: { url: d.url || "./" }
   }));
 });

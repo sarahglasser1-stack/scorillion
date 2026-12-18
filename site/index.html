@@ -126,9 +126,9 @@ canvas.px{image-rendering:pixelated;position:absolute}
 #hudAlt{color:var(--amber);text-shadow:0 0 8px rgba(255,200,58,.4)}
 #hudScore{color:var(--turf);text-shadow:0 0 8px rgba(95,212,111,.4)}
 .pips{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
-.pips .row{display:flex;gap:4px}
-.pipLogo{font-family:var(--f-logo);font-size:12.2px;line-height:1;color:var(--amber);text-shadow:1px 1px 0 var(--red),2px 2px 0 #3a0d12;margin-bottom:2px;white-space:nowrap}
-.pips i{width:14px;height:14px;background:#1a2440;box-shadow:inset 0 0 0 2px #26335a}
+.pips .row{display:flex;gap:6px}
+.pipLogo{font-family:var(--f-logo);font-size:10.6px;line-height:1;color:var(--amber);text-shadow:1px 1px 0 var(--red),2px 2px 0 #3a0d12;margin-bottom:2px;white-space:nowrap}
+.pips i{width:10px;height:10px;background:#1a2440;box-shadow:inset 0 0 0 2px #26335a}
 .pips i.now{background:var(--amber);box-shadow:none}
 .pips small{font-size:12px;letter-spacing:.22em;color:var(--dim)}
 .hudbtn{pointer-events:auto;position:fixed;top:calc(env(safe-area-inset-top,0px) + 78px);left:max(16px,env(safe-area-inset-left,0px));z-index:7;width:42px;height:38px;border:0;padding:0;cursor:pointer;
@@ -484,8 +484,8 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   .plate{min-width:84px;padding:3px 8px 5px}.plate .v{font-size:21px}
   .mini-ladder{display:none}
   #rPts{font-size:21px}
-  .pips i{width:10px;height:10px}
-  .pipLogo{font-size:9.4px}
+  .pips .row{gap:5px}.pips i{width:8px;height:8px}
+  .pipLogo{font-size:8.6px}
   #card{top:calc(env(safe-area-inset-top,0px) + 84px);width:calc(100% - 64px)}
   .mark{font-size:14px}.mark.zone{font-size:15px}
   #clock{width:62px;height:50px;font-size:28px}

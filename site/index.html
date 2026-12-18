@@ -3,14 +3,20 @@
 <head>
 <meta charset="utf-8">
 <!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
-<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
-<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
-<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<!-- Ad-free unlock (Sarah, Dec 18): a device that paid (archive unlock, monthly plan, a $2.99 sport archive or a friends
+     pass) never loads Ezoic. The archive check (Edge Function "archive") sets localStorage scorillion-adfree = {until}
+     each time it confirms a purchase and clears it when it doesn't; nothing else turns ads off. Everyone else gets the
+     same Ezoic tags as before, in the same order (consent first, then the header script). -->
 <script>
-    window.ezstandalone = window.ezstandalone || {};
-    ezstandalone.cmd = ezstandalone.cmd || [];
+window.__adfree=(function(){try{var v=JSON.parse(localStorage.getItem("scorillion-adfree")||"null");return !!(v&&v.until>Date.now())}catch(e){return false}})();
+if(window.__adfree)document.documentElement.classList.add("adfree");   // side rails (PR 321) only reserve ad space on html:not(.adfree)
+if(!window.__adfree)document.write('<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"><\/script>'
+  +'<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"><\/script>'
+  +'<script async src="//www.ezojs.com/ezoic/sa.min.js"><\/script>'
+  +'<script src="//ezoicanalytics.com/analytics.js"><\/script>');
+window.ezstandalone = window.ezstandalone || {};
+ezstandalone.cmd = ezstandalone.cmd || [];
 </script>
-<script src="//ezoicanalytics.com/analytics.js"></script>
 <!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060a16">
@@ -234,6 +240,9 @@ body.in-end #altPlate{visibility:hidden}
 #lobbyFoot{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:7px 12px calc(env(safe-area-inset-bottom,0px) + 7px);background:rgba(3,5,12,.94);border-top:1px solid #121a2e}
 #lobbyFoot a{white-space:nowrap}#lobbyFoot small{display:block;margin-top:2px;white-space:nowrap}   /* Dec 13: BOX SCORE joined the footer, so © gets its own line */
 #end .sitefoot{margin-top:26px}
+/* Sarah, Dec 18: the app has no website footer or dark top band; ABOUT and BOX SCORE live in the menu */
+html.app #lobbyFoot,html.app #end .sitefoot{display:none}
+html.app body.in-lobby .hud{background:none}
 /* home screen: hide the in-game ALTITUDE / SCORE plates and pips (0 ft / 0 before you play, and GAME # already shows under PLAY BALL) */
 body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .toggle{background:none;border:0;color:var(--dim);letter-spacing:.2em;font-size:16px;cursor:pointer;padding:4px 0;text-align:left}
@@ -415,6 +424,10 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .pg .arch-pay .btn{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;margin:0 0 12px;font-size:20px;text-align:left;white-space:normal}
 .arch-pay .btn b{font-weight:400;color:var(--amber);white-space:nowrap}.arch-pay .btn small{display:block;font-size:15px;letter-spacing:.04em;margin-top:4px;line-height:1.3;color:var(--dim);text-transform:none}
 .pg .arch-pay #archBuy .btn.go{background:var(--turf);color:var(--ink);text-shadow:none;box-shadow:0 0 0 3px var(--ink),0 0 0 6px #b6ffc4,0 6px 0 6px var(--turf-deep)}.arch-pay #archBuy .btn.go b{color:var(--ink)}.arch-pay #archBuy .btn.go small{color:#123f20}
+/* Sarah, Dec 18: every unlock option looks the same (same color, size, left edge) and turns green when tapped */
+.pg .arch-pay #archBuy .btn.ap-opt{font-size:20px;padding:14px 16px;letter-spacing:.14em;text-indent:0;white-space:normal;background:var(--panel)}
+.pg .arch-pay #archBuy .btn.ap-opt:hover,.pg .arch-pay #archBuy .btn.ap-opt:active,.pg .arch-pay #archBuy .btn.ap-opt:focus-visible{background:var(--turf);color:var(--ink);text-shadow:none}
+.arch-pay #archBuy .btn.ap-opt:is(:hover,:active,:focus-visible) b{color:var(--ink)}.arch-pay #archBuy .btn.ap-opt:is(:hover,:active,:focus-visible) small{color:#123f20}
 .arch-pay .ap-fine{font-size:15px;color:var(--faint);letter-spacing:.06em;margin:2px 0 12px}
 .arch-pay details summary{cursor:pointer;list-style:none;font-size:17px;letter-spacing:.14em;color:var(--dim);padding:6px 0}.arch-pay details summary::-webkit-details-marker{display:none}
 .arch-pay details summary::before{content:"► ";color:var(--amber)}
@@ -525,6 +538,8 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 .meta{text-wrap:balance}
 .meta .nw{white-space:nowrap}#card .h{text-wrap:balance}
 @media (max-width:720px){body:has(#result:not([hidden])) #you{opacity:0}}
+/* Ezoic side rails (Kyle, Dec 18): side rail ads are 160px wide, so on computers the depth meter (rail, ticks, YOU marker, right-side labels) sits 170px in from the right edge. Ad-free devices (html.adfree) keep it at the edge */
+@media (min-width:1024px){html:not(.adfree) #rail{right:calc(26px + 170px)}html:not(.adfree) .tick{right:calc(10px + 170px)}html:not(.adfree) #you{right:calc(8px + 170px)}html:not(.adfree) .mark.r{right:calc(16px + 54px + 170px)}html:not(.adfree) .tline{right:calc(64px + 170px)}}
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
 /* Ezoic anchor ad (CSS from Ezoic, Dec 15; same as staging PRs 3, 4, 8): lift the fixed panels, footer and glow above the bottom anchor ad. Falls back to 0 when there's no anchor. */
 body:not(.kb) #game,
@@ -587,8 +602,10 @@ body.in-lobby #world {
   <button id="mNFL" hidden>PLAY NFL</button>
   <button id="mNBA" hidden>PLAY NBA</button>
   <button id="mMLB" hidden>PLAY MLB</button>
+  <button id="mWOM" hidden>PLAY WOMEN'S</button>
   <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mBox" hidden>BOX SCORE</button>
+  <button id="mAbout" hidden>ABOUT</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mMe">MY SCORILLION</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
@@ -636,15 +653,15 @@ body.in-lobby #world {
   <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
   <div class="lbp pg">
     <h2 id="archH">THE ARCHIVE</h2>
-    <p class="lbp-sub" id="archSub">EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY</p>
-    <div class="arch-tabs" id="archTabs" hidden><button type="button" data-go="archive">ALL</button><button type="button" data-go="nfl-archive">NFL</button><button type="button" data-go="nba-archive">NBA</button><button type="button" data-go="mlb-archive">MLB</button></div>
+    <p class="lbp-sub" id="archSub" hidden></p>
+    <div class="arch-tabs" id="archTabs" hidden><button type="button" data-go="archive">ALL</button><button type="button" data-go="nfl-archive">NFL</button><button type="button" data-go="nba-archive">NBA</button><button type="button" data-go="mlb-archive">MLB</button><button type="button" data-go="wom-archive" style="letter-spacing:.06em">WOMEN'S</button></div>
     <p class="ap-ok" id="archOk" hidden></p>
     <ol class="arch-list" id="archTop" hidden></ol>
     <div class="arch-pay" id="archUnlock" hidden>
       <div class="ap-h" id="archUH">UNLOCK THE ARCHIVE</div>
       <p class="ap-p" id="archUP">every past game + every new one.</p>
       <div id="archBuy"></div>
-      <p class="ap-fine" id="archFine">secure checkout by stripe. no account needed.</p>
+      <p class="ap-fine" id="archFine" hidden></p>
       <details id="archRestore"><summary>UNLOCKED ON ANOTHER DEVICE?</summary>
         <p class="ap-fine">use the same email you paid with.</p>
         <button type="button" class="btn ghost ap-g" id="archGoogle"><span>SIGN IN WITH GOOGLE</span><b>G</b></button>
@@ -699,7 +716,7 @@ body.in-lobby #world {
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
     <button class="btn sport pk-cta" type="button" id="playPickup" hidden>PICKUP GAME <span>· play live with friends</span></button>
-    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL" aria-label="Play NFL"><small>PLAY</small>NFL</button><button class="btn sport" type="button" id="playNBA" aria-label="Play NBA"><small>PLAY</small>NBA</button><button class="btn sport" type="button" id="playMLB" aria-label="Play MLB" hidden><small>PLAY</small>MLB</button></div>
+    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL" aria-label="Play NFL"><small>PLAY</small>NFL</button><button class="btn sport" type="button" id="playNBA" aria-label="Play NBA"><small>PLAY</small>NBA</button><button class="btn sport" type="button" id="playMLB" aria-label="Play MLB" hidden><small>PLAY</small>MLB</button><button class="btn sport" type="button" id="playWOM" aria-label="Play women's" hidden><small>PLAY</small>WOMEN'S</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>
@@ -973,6 +990,8 @@ const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
   if(idx.pid==="balls"&&/^(a|the)?(sports?)?balls?$/.test(k)) return {type:"miss"};   // "ball" alone names no ball
+  // a sport's name alone isn't a sports movie, and shouldn't fuzzy-match one ("basketball" -> BASEketball, "cricket" -> Kirket)
+  if(idx.pid==="movies"&&/^(the)?(sports?|golf|baseball|basketball|football|soccer|hockey|icehockey|tennis|cricket|rugby|boxing|wrestling|racing|autoracing|surfing|skiing|snowboarding|skateboarding|swimming|running|cycling|bowling|golfing|volleyball|lacrosse|softball|gymnastics|fencing|rowing|sailing|climbing|karate|judo|sumo|mma|ufc|nfl|nba|mlb|nhl|nascar|f1|formula1|olympics|marathon|track|trackandfield|horseracing|darts|snooker|pool|billiards|badminton|tabletennis|kabaddi|cheerleading|curling|figureskating|skating|wrestlemania)$/.test(k)) return {type:"miss"};
   const toks=norm(input).split(" ").filter(Boolean);
   const pick=list=>{if(!list.length)return null;const l=list.slice().sort((a,b)=>a.t-b.t);
     if(l.length===1||(l[0].t<=1&&l[1].t>=l[0].t+2))return {type:"suggest",e:l[0]};return {type:"ambiguous"}};
@@ -1066,7 +1085,8 @@ function judge(idx,input,noNick){
     for(const es of idx.byLast.values())for(const e of es)if(e._f&&cl(t0,e._f)&&(cl(tr,e._l)||cl(tl,e._l1)))c.add(e);
     if(c.size===1)return {type:"suggest",e:[...c][0]}}
   // one generic club word ("united", "city", "real") names no club in particular
-  if(toks.length===1&&idx.things&&k.length>=4&&(idx.teamNames||!/^(united|city|town|rovers|athletic|wanderers|county|albion|real|sporting|olympique|dynamo|dinamo|club|stars|star|sports|sport)$/.test(k))){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
+  // film titles (Sarah, Dec 18): one word from a title isn't the movie ("golf" is not Dorf on Golf), so movies skip this
+  if(toks.length===1&&idx.things&&idx.pid!=="movies"&&k.length>=4&&(idx.teamNames||!/^(united|city|town|rovers|athletic|wanderers|county|albion|real|sporting|olympique|dynamo|dinamo|club|stars|star|sports|sport)$/.test(k))){const l=[...new Set([...(idx.byLast.get(k)||[]),...(idx.byFirst.get(k)||[])])];
     if(l.length)return {type:"hit",e:firstOf(l)}}
   // a rare last name alone (Sarah, Dec 10): "siakam" asks "did you mean Pascal Siakam?", "smith" never does. Only when 30 or
   // fewer athletes share it, the best-known one (data/lastnames.json, Wikipedia reads) is the one answer here with that
@@ -1377,7 +1397,7 @@ const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
 const WEEK_FROM=13, WEEK=7;
 // Sarah, Dec 16: at most one deep cut a game (main game from day 16, days 13-15 set by hand; PLAY NFL/NBA from Dec 17).
 // kind of question, for "PLAY NFL/NBA never ask what the main game asks that week": height/weight lists are one kind, All-Star lists one kind, else the family
-const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":
+const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+|wo_h\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":
   p.s==="baseball"&&/^(mlb|mlb_asg|b_hof|r_wshof)$/.test(p.id)?"mlbstar":p.s==="baseball"&&/^b_c?[a-z]*\d+[a-z]*$/.test(p.id)?p.id.replace(/\d+/g,""):p.fam;   // PLAY MLB: 30 vs 40 homers = same kind
 const DEEP_FROM=16, DEEP_N=250, deep=p=>((p.n||0)<DEEP_N&&!/(_team|_alltime)$/.test(p.fam||""))||/^(nfl_posdec|nba_tpos_[gfc]|wnba_tpos_[gfc])$/.test(p.fam||"");   // deep cut = under 250 answers (team rosters aside), or a position-by-decade / position-by-team question
 const WEEK_BLOCK={13:["NY"],14:["NY"],15:["NY"],16:["NY"],17:["NY"],18:["NY"],19:["NY"]};   // Sarah, Dec 16: no Knicks / no New York for a week
@@ -1559,14 +1579,22 @@ const OPEN_FROM=12;
 const SPORT_LAUNCH="2026-12-13", SPORT_GAP=14, SPORT_TEAMS=3;   // Sarah, Dec 13 (cards): 2+ weeks from the main game, up to 3 team questions a game
 // Sponsor (Sarah sells these): {name, url}. Shows "presented by" on the sport game's question card and end screen.
 // Never gambling, DFS or prediction markets. Empty = hidden.
-const SPONSOR={nfl:null,nba:null,mlb:null};
+const SPONSOR={nfl:null,nba:null,mlb:null,wom:null};
 const SPORT={
   nfl:{name:"NFL",emo:"🏈",ok:p=>p.s==="football"&&!/^(c_|cfb_)/.test(p.id)&&!/_pair$/.test(p.fam||"")},
   nba:{name:"NBA",emo:"🏀",ok:p=>p.s==="basketball"&&(p.kind==="fam"?/^nba_/.test(p.fam)&&p.fam!=="nba_pair":p.id==="h_hof"||(/\bNBA\b/.test(p.q)&&!/WNBA/.test(p.q)))},
   // PLAY MLB (Sarah, Dec 17): launched in the offseason with its own game #1. late: it is built after NFL/NBA and yields to
   // them and to the main game (their lineups never change because of it); it checks their days, they don't check its.
   mlb:{name:"MLB",emo:"⚾",launch:"2026-12-17",late:true,
-    ok:p=>p.s==="baseball"&&!/_pair$/.test(p.fam||"")&&(p.kind==="fam"?/^mlb/.test(p.fam):/\bMLB\b|Baseball Hall of Fame|World Series/.test(p.q||""))}};
+    ok:p=>p.s==="baseball"&&!/_pair$/.test(p.fam||"")&&(p.kind==="fam"?/^mlb/.test(p.fam):/\bMLB\b|Baseball Hall of Fame|World Series/.test(p.q||""))},
+  // PLAY WOMEN'S (Sarah, Dec 18 card: "PLAY WOMEN'S, WNBA-led"): WNBA, NWSL, tennis, golf, Olympics, PWHL and more (build/womens.py).
+  // bid = the button/menu id (playWOM, mWOM), since the name has an apostrophe. cap: at most 4 WNBA and 1 of each other sport a game;
+  // soccer and Olympic questions already follow rowBad (never 2 in a game or on back-to-back days).
+  wom:{name:"WOMEN'S",bid:"WOM",emo:"🏀",launch:"2026-12-19",late:true,
+    ok:p=>/^(wo_|w_|wn_)/.test(p.kind==="fam"?p.fam:p.id)||/^(wnba|wsoccer|wteams)$/.test(p.id)||/^wnba_(alltime|team)$/.test(p.fam||""),
+    own:p=>/^wo_/.test(p.fam||p.id),fresh:true,   // its own questions skip the main game's soccer/other-sport allow lists (built for this game)
+    cap:(p,s)=>{const L={basketball:4,tennis:1,golf:1,hockey:1,niche:1,mixed:1};return s.filter(x=>x.s===p.s).length>=(L[p.s]??7)}}};
+const sbid=sp=>SPORT[sp].bid||SPORT[sp].name;   // home button / menu id: playNFL, mNFL ... playWOM, mWOM
 const isSport=m=>!!SPORT[m];
 const sportKey=sp=>"scorillion-"+sp+"-v1", sportHistKey=sp=>"scorillion-"+sp+"-history";
 const sportLaunch=sp=>(SPORT[sp]&&SPORT[sp].launch)||SPORT_LAUNCH;   // NFL/NBA: Dec 13, MLB: its own day
@@ -1580,12 +1608,15 @@ const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf
 // Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
 // years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
 const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
-const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini)$/.test(f))return "name";if(f==="wo_size")return "size";if(/^wo_(region|intl)$/.test(f))return "born";if(f==="wo_conf")return "campus";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
   if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
   if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
   if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
   if(/^bb_(ctpos|cpos|stpos)$|^mlb_(p|c|1b|2b|3b|ss|of)_team$|^mlb_pos$/.test(f))return "pos";return null};   // Dec 17: team / birthplace / college x position, one a game
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
+// Sarah, Dec 18: the sport games drop the one-deep-cut / one-medium-hard limit ("if you're playing sports specific you should prob know"),
+// from main day 16 (Dec 20; Dec 19 is locked). Hard kinds still never play, and a medium-hard one still never opens a game.
+const SPORT_DEEP_OFF=16;
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
@@ -1604,20 +1635,21 @@ function sportSlateFor(sp,k,pinned){
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
-      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
+      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&((S.own&&S.own(p))||easyOK(p,m21))&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
       const r=rng(hashStr(sp+"-day-"+d)), tie={}; for(const p of all)tie[p.id]=r();
       const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
       s=[]; const fams=new Set(), teams=new Set();
       const fits=(p,lv)=>{
         if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
         if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
-        if(m>=WEEK_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
+        if(m>=WEEK_FROM&&lv<3&&m<SPORT_DEEP_OFF&&deep(p)&&s.some(deep)) return false;
         if(m>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
         if(m>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,out||[]))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
-        if(m>=HARD_FROM&&lv<3&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
+        if(m>=HARD_FROM&&lv<3&&m<SPORT_DEEP_OFF&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
+        if(S.cap&&lv<3&&S.cap(p,s)) return false;                      // PLAY WOMEN'S: sport mix per game
         const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;
         if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
@@ -1628,7 +1660,8 @@ function sportSlateFor(sp,k,pinned){
         if(lv<1&&lastId[p.id]!=null&&d-lastId[p.id]<30) return false;
         if(lv<1&&lastFam[p.fam]!=null&&d-lastFam[p.fam]<2) return false;   // same kind of question not two days running
         return true};
-      while(s.length<ROUNDS){let i=-1;for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));if(i<0)break;
+      while(s.length<ROUNDS){let i=-1;if(S.fresh)for(let lv=0;lv<3&&i<0;lv++)i=q.findIndex(p=>!uses[p.id]&&fits(p,lv));   // PLAY WOMEN'S: an unplayed question beats a repeat
+        for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));if(i<0)break;
         const p=q.splice(i,1)[0];fams.add(p.fam);const t=teamOf(p);if(t)teams.add(t);s.push(p)}
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
@@ -1703,7 +1736,7 @@ function fitLobby(){const lb=$("lobby");if(!lb)return;for(const c of lb.children
   const S=window.innerWidth<=720?1:(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--home-scale"))||1);
   const set=z=>{for(const c of lb.children)if(c.id!=="lobbyFoot")c.style.zoom=z.toFixed(3)};if(S!==1)set(S);
   const C=$("howBtn").getBoundingClientRect().bottom-lb.firstElementChild.getBoundingClientRect().top;
-  const avail=$("lobbyFoot").getBoundingClientRect().top-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
+  const ft=$("lobbyFoot").offsetParent?$("lobbyFoot").getBoundingClientRect().top:lb.getBoundingClientRect().bottom;const avail=ft-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
   if(C>avail)set(Math.max(window.innerWidth<=720?.8:.56,S*avail/C))}
 // Ezoic sets --ez-anchor-bottom-h when its bottom anchor ad shows or closes: re-fit the home menu then (same as staging).
 {let lastWB=null;setInterval(()=>{const w=$("world");if(!w)return;const v=getComputedStyle(w).bottom;if(v!==lastWB){lastWB=v;fitStadium()}},500)}
@@ -2128,8 +2161,8 @@ function initLobby(){ window._tl=null; tierLines(null);
   const saved=store.get(DAILY_KEY), played=saved&&saved.date===etDate();
   $("playDaily").textContent=played?"▲ TODAY'S RESULTS ▲":"▲ PLAY BALL ▲";
   $("gameNum").textContent="GAME #"+gameNumber()+" · STREAK "+streak();
-  $("sportRow").hidden=!sportLive();for(const sp in SPORT)$("play"+SPORT[sp].name).hidden=!sportLive(sp);
-  for(const sp in SPORT){const v=store.get(sportKey(sp));const done=v&&v.date===etDate();$("play"+SPORT[sp].name).innerHTML="<small>"+(done?"RESULTS":"PLAY")+"</small>"+SPORT[sp].name} $("pipLabel").textContent="GAME #"+gameNumber();
+  $("sportRow").hidden=!sportLive();for(const sp in SPORT)$("play"+sbid(sp)).hidden=!sportLive(sp);
+  for(const sp in SPORT){const v=store.get(sportKey(sp));const done=v&&v.date===etDate();$("play"+sbid(sp)).innerHTML="<small>"+(done?"RESULTS":"PLAY")+"</small>"+SPORT[sp].name} $("pipLabel").textContent="GAME #"+gameNumber();
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
 $("howBtn").onclick=()=>{location.href="about.html#how-to-play"};
@@ -2139,7 +2172,7 @@ $("lobbyBtn").onclick=initLobby;
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
     renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else kickoff(sp)}
 // The kickoff card: "🏈 NFL #4", the rules, your streak and the sponsor, then KICK OFF (NFL) / TIP OFF (NBA).
-const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF",mlb:"PLAY BALL"};
+const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF",mlb:"PLAY BALL",wom:"TIP OFF"};
 function kickoff(sp){const d=$("kickPop"),S=SPORT[sp];
   $("kickEmo").textContent=S.emo;$("kickH").textContent=S.name+" #"+sportNumber(sp);
   const st=sportStreak(sp);$("kickStreak").textContent=st?"🔥 "+S.name+" STREAK "+st:"";
@@ -2154,9 +2187,9 @@ function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0
   const tick=()=>{if(i>=steps.length){c.hidden=true;c.className="countdown";res();return}
     c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
     try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
-for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
-  $("m"+SPORT[sp].name).hidden=!sportLive(sp);
-  $("m"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
+for(const sp in SPORT){$("play"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
+  $("m"+sbid(sp)).hidden=!sportLive(sp);
+  $("m"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
@@ -2166,7 +2199,7 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 // About + How to play moved to their own files (about.html, faq.html, privacy.html, contact.html; Sarah, Dec 11, for AdSense).
 // Old links like scorillion.io/#about still land there.
 if(location.hash==="#about"||location.hash==="#how-to-play")location.replace("about.html"+(location.hash==="#how-to-play"?"#how-to-play":""));
-const PAGES={"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"]};
+const PAGES={"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"],"wom-archive":["archPage","Women's Archive"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:/^run-[A-Za-z]{4}$/.test(h)?"pickup":""};
 // PICKUP GAME (Sarah, Dec 18): live multiplayer (pickup.js, Supabase Realtime). A browser with scorillion-pickup-off set hides it.
@@ -2186,7 +2219,7 @@ function route(scrollMe){const pg=pageNow();
   if(pg==="reminder")PUSH.page();
   if(pg==="my-scorillion")drawMe();
   if(PICKUP_ON)pickupRoute(pg);
-  if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
+  if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive"||pg==="wom-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
   document.title="Scorillion · "+PAGES[pg][1].toLowerCase(); // set before the URL changes so GA4 logs the right title
   history.pushState({pg:1},"","#"+pg);route(scrollMe)}
@@ -2261,7 +2294,7 @@ const ARCH_PAID=true;   // Sarah, Dec 11 evening: paywall on (Stripe live)
 // The iOS/Android app never shows the archive: Apple and Google don't allow selling it through Stripe inside an app,
 // so in the app there's no archive page, button, menu item, paywall or email sign-in. It stays a website feature.
 const ARCH_SHOWN=!APP.native&&(ARCHIVE_ON||!!store.get("scorillion-archive-preview"));
-if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["nba-archive"];delete PAGES["mlb-archive"]}
+if(!ARCH_SHOWN){delete PAGES.archive;delete PAGES["nfl-archive"];delete PAGES["nba-archive"];delete PAGES["mlb-archive"];delete PAGES["wom-archive"]}
 // Prices (Sarah picks). Each url is a Stripe Payment Link she makes in her Stripe dashboard; leave "" to hide that option.
 // Set the link's "after payment" page to https://scorillion.io/?archive=paid#archive
 const ARCH_PAY=[
@@ -2280,7 +2313,10 @@ const ARCH_PAY=[
 const SPORT_PAY={
   nfl:{url:"https://buy.stripe.com/eVq9AS0yoco90698pC3ks06",price:"$2.99"},   // $1.99 link was 8x228qa8Y73P6ux35i3ks03
   nba:{url:"https://buy.stripe.com/14A8wO2Gw5ZL1ad21e3ks05",price:"$2.99"},   // $1.99 link was 00w14m5SI0FraKNcFS3ks04
-  mlb:{url:"https://buy.stripe.com/5kQbJ04OEco98CFbBO3ks09",price:"$2.99"}};   // Sarah, Dec 17: MLB archive too, and the full unlock covers it
+  mlb:{url:"https://buy.stripe.com/5kQbJ04OEco98CFbBO3ks09",price:"$2.99"},   // Sarah, Dec 17: MLB archive too, and the full unlock covers it
+  wom:{url:"https://buy.stripe.com/7sY7sKbd21JvcSVcFS3ks0a",price:"$2.99"}};   // Sarah, Dec 18: PLAY WOMEN'S archive pack, same price + format; the full unlock covers it
+// Sports whose archive is out, in menu order, for the "comes with it" lines (a sport shows once it has a past game).
+const archSports=()=>Object.keys(SPORT_PAY).filter(t=>SPORT[t]&&sportLive(t)&&sportNumber(t)>1),archList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1],archNm=t=>t==="wom"?"women's":SPORT[t].name,archNames=()=>archSports().map(t=>t==="wom"?"women's":t);
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,
 // and keeps it: "once" = $4.99 one time, "sub" = $4.99 a month, "trial" = free trial then $4.99 a month. A group whose link is ""
 // is left out of the draw (and a device already put in it falls back into the draw), so the test can start with any links ready.
@@ -2293,10 +2329,15 @@ const ARCH_PORTAL="https://billing.stripe.com/p/login/9B600i0yo9bX3il6hu3ks00";
 /* The paid archive (Dec 11). Who can play is decided ONLY by the Supabase Edge Function "archive", which checks the
    purchases the Stripe webhook recorded. This page keeps no "paid" flag: it asks every time the page opens and only
    holds the answer in memory. A new device gets in with a sign-in link sent to the email that paid. */
+if(window.__adfree)setTimeout(()=>{if(typeof ARCH!=="undefined"&&!ARCH.st)ARCH.ask().catch(()=>{})},5000);
+// Ad-free unlock (Sarah, Dec 18): any purchase (or friends pass) turns Ezoic off on this device from the next page load.
+// The flag only mirrors what the archive function just said; it lasts 14 days and is renewed on every check.
+function adFreeSet(st){try{if(st&&(st.paid&&!st.free||(st.sports||[]).length))store.set("scorillion-adfree",{until:Date.now()+14*864e5});
+  else if(st&&!st.free)localStorage.removeItem("scorillion-adfree")}catch(e){}}
 const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nfl" or "nba"
   pid(){let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}return id},
   async ask(token){const r=await fetch(SUPA.url+"/functions/v1/archive",{method:"POST",headers:{apikey:SUPA.key,"Content-Type":"application/json"},
-      body:JSON.stringify(Object.assign({pid:this.pid()},token?{token}:{},store.get("scorillion-pass")?{pass:store.get("scorillion-pass")}:{}))});if(!r.ok)throw r.status;this.st=await r.json();return this.st},
+      body:JSON.stringify(Object.assign({pid:this.pid()},token?{token}:{},store.get("scorillion-pass")?{pass:store.get("scorillion-pass")}:{}))});if(!r.ok)throw r.status;this.st=await r.json();adFreeSet(this.st);return this.st},
   async load(){if(!this.st&&!ARCH_PAID){try{const a=await getJSON("data/archive.json");
       this.st={paid:true,free:true,days:Object.entries(a.days||{}).map(([n,ids])=>({num:+n,ids}))}}catch(e){this.st={paid:true,free:true,days:[]}}}
     if(!this.st){const t=window.__archTok;window.__archTok=null;try{await this.ask(t)}catch(e){return null}}return this.st},
@@ -2333,10 +2374,9 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
   buy(o,step){if(!o.url)return;this.fl(step||"unlock_tap");location.href=o.url+(o.url.includes("?")?"&":"?")+"client_reference_id="+encodeURIComponent(this.pid())},
   async page(sc){sc=SPORT[sc]?sc:"";this.sc=sc;const SP=SPORT[sc],key=sc?sc+"-archive":"archive";this.fl(sc?sc+"_arch_open":"open");
     $("archH").textContent=SP?"THE "+SP.name+" ARCHIVE":"THE ARCHIVE";
-    $("archSub").textContent=SP?"EVERY PAST "+SP.name+" GAME · SAME 7 PROMPTS AS THAT DAY":"EVERY PAST GAME · SAME 7 PROMPTS AS THAT DAY";
-    $("archTabs").hidden=!sportLive()||sportNumber()<2;for(const b of $("archTabs").querySelectorAll("button")){const t=b.dataset.go.slice(0,3);if(SPORT[t])b.hidden=!sportLive(t)||sportNumber(t)<2;if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+    $("archTabs").hidden=!sportLive()||sportNumber()<2;for(const b of $("archTabs").querySelectorAll("button")){const t=b.dataset.go.slice(0,3);if(t!=="arc")b.hidden=!SPORT[t]||!sportLive(t)||sportNumber(t)<2;if(b.dataset.go===key)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
     $("archUH").textContent=SP?"UNLOCK THE "+SP.name+" ARCHIVE":"UNLOCK THE ARCHIVE";
-    $("archUP").textContent=SP?"every past "+SP.name+" game + every new one.":"every past game + every new one. the nfl, nba and mlb archives come with it.";
+    $("archUP").textContent=(SP?"every past "+archNm(sc)+" game + every new one.":"every past game + every new one. the "+archList(archNames())+" archives come with it.")+" and no ads.";   // Sarah, Dec 18: paid = ad-free
     const L=$("archList");if(!INDEX){L.innerHTML=`<li class="empty">loading…</li>`;setTimeout(()=>{if(pageNow()===key)this.page(sc)},300);return}
     const justPaid=new URLSearchParams(location.search).get("archive")==="paid";
     if(!this.st)L.innerHTML=`<li class="empty">${justPaid?"unlocking your archive…":"loading…"}</li>`;
@@ -2348,13 +2388,14 @@ const ARCH={st:null,sc:"",   // sc = which archive is open: "" (every game), "nf
     if(pageNow()!==key)return;   // switched tabs while it loaded
     if(!st){L.innerHTML=`<li class="empty">couldn't load the archive. check your connection and try again</li>`;$("archUnlock").hidden=true;return}
     const ok=has(st);
-    $("archOk").hidden=!ok||!!st.free;if(ok){$("archOk").textContent="✓ UNLOCKED"+(st.who?" · "+st.who:"");
+    $("archOk").hidden=!ok||!!st.free;if(ok){$("archOk").textContent="✓ UNLOCKED · NO ADS"+(st.who?" · "+st.who:"");
       if(ARCH_PORTAL&&st.sub)$("archOk").insertAdjacentHTML("beforeend",` · <a href="${ARCH_PORTAL}" target="_blank" rel="noopener">MANAGE SUBSCRIPTION</a>`)}
     $("archUnlock").hidden=ok;if(!ok)this.fl(sc?sc+"_arch_seen":"unlock_seen");
-    if(!ok){$("archFine").textContent=sc?"secure checkout by stripe. no account needed.":{sub:"secure checkout by stripe. renews monthly, cancel anytime.",both:"secure checkout by stripe. the monthly plan is free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",trial:"secure checkout by stripe. free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"secure checkout by stripe. no account needed.";
+    if(!ok){const fine=sc?"":{sub:"renews monthly, cancel anytime.",both:"the monthly plan is free for 3 days, then $4.99 a month until you cancel. cancel before day 4 and you pay nothing.",trial:"free for 7 days, then $4.99 a month until you cancel. cancel before day 8 and you pay nothing."}[this.grp()]||"";
+      $("archFine").textContent=fine;$("archFine").hidden=!fine;   // Sarah, Dec 18: no "secure checkout by stripe" line; monthly/trial terms stay stated plainly
       // sport page: $2.99 for this sport, then the everything unlock (main archive + NFL + NBA) as the second choice
-      $("archBuy").innerHTML=(sc&&SPORT_PAY[sc].url?`<button type="button" class="btn go" data-s="${sc}"><span>UNLOCK ${SP.name}<small>one time · yours forever · every past ${SP.name} game, plus every new one</small></span><b>${SPORT_PAY[sc].price}</b></button>`:"")
-        +this.offers().map((o,i)=>`<button type="button" class="btn ${i||sc?"ghost":"go"}" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: daily, nfl, nba and mlb · "+(o.price.startsWith("$")&&o.note.startsWith("one time")?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");
+      $("archBuy").innerHTML=(sc&&SPORT_PAY[sc].url?`<button type="button" class="btn ap-opt" data-s="${sc}"><span>UNLOCK ${SP.name}<small>one time · yours forever · every past ${archNm(sc)} game, plus every new one</small></span><b>${SPORT_PAY[sc].price}</b></button>`:"")
+        +this.offers().map((o,i)=>`<button type="button" class="btn ap-opt" data-i="${ARCH_PAY.indexOf(o)}"><span>${sc?"UNLOCK EVERYTHING":o.label}<small>${sc?"every past game: "+archList(["daily"].concat(archNames()))+" · "+(o.price.startsWith("$")&&o.note.startsWith("one time")?"one time":o.note.split(" · ")[0]):o.note}</small></span><b>${o.price}</b></button>`).join("");
       if(window.__archTokErr){window.__archTokErr=0;$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that sign-in didn't work. try again"}
       if(st.why==="not_paid"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="that email hasn't unlocked the archive yet"}
       if(st.why==="devices"){$("archRestore").open=true;$("archRMsg").className="ap-msg bad";$("archRMsg").textContent="this purchase is already on 10 devices. find us @scorillion"}}
@@ -2414,6 +2455,8 @@ $("mArch").onclick=()=>go("archive");$("archLobby").onclick=()=>{ARCH.fl("btn_ta
 if(pageNow())setTimeout(()=>route(true),300);
 $("lbPageJoin").onclick=()=>{LB.day=etDate();const nm=store.get("scorillion_lbname");if(nm&&!$("lbName").value)$("lbName").value=nm;LB.open()};
 $("mBox").onclick=()=>{menuOpen(false);location.href="box.html"};
+$("mAbout").onclick=()=>{menuOpen(false);location.href="about.html"};
+if(APP.native){document.documentElement.classList.add("app");$("mBox").hidden=false;$("mAbout").hidden=false}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
@@ -2619,7 +2662,7 @@ loadIndex().then(()=>{$("loadNote").textContent="";
 </script>
 <!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
 <script>
-  ezstandalone.cmd.push(function () {
+  if (!window.__adfree) ezstandalone.cmd.push(function () {
     ezstandalone.showAds();
   });
 </script>

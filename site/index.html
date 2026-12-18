@@ -126,9 +126,9 @@ canvas.px{image-rendering:pixelated;position:absolute}
 #hudAlt{color:var(--amber);text-shadow:0 0 8px rgba(255,200,58,.4)}
 #hudScore{color:var(--turf);text-shadow:0 0 8px rgba(95,212,111,.4)}
 .pips{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
-.pips .row{display:flex;gap:4px}
-.pipLogo{font-family:var(--f-logo);font-size:12.2px;line-height:1;color:var(--amber);text-shadow:1px 1px 0 var(--red),2px 2px 0 #3a0d12;margin-bottom:2px;white-space:nowrap}
-.pips i{width:14px;height:14px;background:#1a2440;box-shadow:inset 0 0 0 2px #26335a}
+.pips .row{display:flex;gap:6px}
+.pipLogo{font-family:var(--f-logo);font-size:10.6px;line-height:1;color:var(--amber);text-shadow:1px 1px 0 var(--red),2px 2px 0 #3a0d12;margin-bottom:2px;white-space:nowrap}
+.pips i{width:10px;height:10px;background:#1a2440;box-shadow:inset 0 0 0 2px #26335a}
 .pips i.now{background:var(--amber);box-shadow:none}
 .pips small{font-size:12px;letter-spacing:.22em;color:var(--dim)}
 .hudbtn{pointer-events:auto;position:fixed;top:calc(env(safe-area-inset-top,0px) + 78px);left:max(16px,env(safe-area-inset-left,0px));z-index:7;width:42px;height:38px;border:0;padding:0;cursor:pointer;
@@ -360,7 +360,8 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
 .btn.lb-cta{width:100%;font-size:22px;color:var(--amber);white-space:normal;line-height:1.2}
 /* full leaderboard page (Sarah, Dec 10) */
 #lbPage,.page{position:fixed;inset:0;z-index:6;overflow-y:auto;background:radial-gradient(1200px 600px at 50% -200px,#0c1433,var(--bg));-webkit-overflow-scrolling:touch}
-.lbp-bar{position:sticky;top:0;z-index:1;height:calc(env(safe-area-inset-top,0px) + 128px);background:linear-gradient(#060a16 78%,rgba(6,10,22,0))}
+/* Sarah, Dec 18: no dark band at the top of pages. The bar is only a see-through spacer that holds the close ✕; text scrolls under it and stays tappable */
+.lbp-bar{position:sticky;top:0;z-index:1;height:calc(env(safe-area-inset-top,0px) + 128px);background:none;pointer-events:none}.lbp-bar .lb-x{pointer-events:auto}
 .lbp-bar .lb-x{top:calc(env(safe-area-inset-top,0px) + 80px);right:max(14px,calc(50% - 300px))}
 .lbp{position:relative;max-width:620px;margin:0 auto;padding:4px 18px 60px}
 #lbPageNear li .r{color:var(--faint)}
@@ -484,8 +485,8 @@ body.in-lobby .hud .plate,body.in-lobby .hud .pips{visibility:hidden}
   .plate{min-width:84px;padding:3px 8px 5px}.plate .v{font-size:21px}
   .mini-ladder{display:none}
   #rPts{font-size:21px}
-  .pips i{width:10px;height:10px}
-  .pipLogo{font-size:9.4px}
+  .pips .row{gap:5px}.pips i{width:8px;height:8px}
+  .pipLogo{font-size:8.6px}
   #card{top:calc(env(safe-area-inset-top,0px) + 84px);width:calc(100% - 64px)}
   .mark{font-size:14px}.mark.zone{font-size:15px}
   #clock{width:62px;height:50px;font-size:28px}
@@ -546,6 +547,12 @@ body.in-lobby #world {
 @media (min-width:721px) and (min-height:501px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 98px);padding-bottom:86px}}
 /* Sarah, Dec 16: on phones the menu sat cramped near the top; center it between the menu button and the footer instead */
 @media (max-width:720px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 132px);padding-bottom:84px}}
+/* Sarah, Dec 18: PICKUP GAME and PLAY NFL / NBA / MLB as small chips under PLAY BALL, like Krillion's ARCHIVE / THEMED PACKS / UNLIMITED (14px, thin outline). The row wraps, so a 4th (PLAY WOMEN'S) still fits */
+#lobby .sport-row{flex-wrap:wrap;justify-content:center;gap:10px;margin:2px 0 0}
+#lobby .btn.sport{flex:1 1 auto;font-size:14px;padding:6px 10px 4px;letter-spacing:.12em;text-indent:.12em;white-space:nowrap;
+  box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 3px 0 3px var(--amber-deep)}
+#lobby .btn.sport:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 1px 0 3px var(--amber-deep)}
+#lobby .btn.pk-cta{flex:none;width:100%;margin:2px 0 0}#lobby .btn.pk-cta span{font-size:12px}
 </style>
 </head>
 <body>
@@ -1257,8 +1264,10 @@ if(key==="n_top5")return "Name a top-5 pick in the NFL draft (1974-2026 drafts).
   const t=QNOTE[key];return t&&!q.includes("(")?(q.endsWith("U.S.")?q+" "+t+".":q.replace(/\.$/," "+t+".")):q}
 // From WORD_FROM (Dec 9, live mid-day at her request), Sarah Dec 9: never say "debuted" (answer lists are "played in" since then), and every decade spells out its years,
 // e.g. "the 1980s (1980-1989)". The Premier League began in 1992 and nflverse rosters in 1974, so those ranges start there.
-const WORD_FROM=5;
-function wordQ(q,fam){q=q.replace(/ who debuted in the /g," who played in the ");
+const WORD_FROM=0;   // Sarah, Dec 18: past games 1-4 read the same way too (was 5)
+// Sarah, Dec 18: "debut" wording never shows anywhere, in any game (past games, PLAY NFL/NBA, box score included). Questions and hints both go through this.
+function playedQ(s){return typeof s!=="string"?s:s.replace(/ who debuted in the /g," who played in the ").replace(/ who debuted as /g," who played as ").replace(/\bdebuted\b/g,"played").replace(/\bDebuted\b/g,"Played").replace(/\bdebut\b/g,"first season").replace(/\bDebut\b/g,"First season")}
+function wordQ(q,fam){q=playedQ(q);
   return q.replace(/\b(1[89]\d|20\d)0s\b(?! \()/g,(m,c)=>{const a=+(c+"0");
     const lo=fam==="epl_decade"&&a===1990?1992:fam==="nfl_decade"&&a===1970?1974:a;
     return m+(a>=2020?` (${lo}-2026)`:` (${lo}-${a+9})`)})}   // Sarah, Dec 12: "(2020-2026)", not "onwards"
@@ -1269,11 +1278,11 @@ function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
     .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")
     .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
-  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
+  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=playedQ(noteOn?noteQ(q,k):q);return allTimeQ(wordOn?wordQ(q,k):q,k)};
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:playedQ(c.hint)});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:playedQ(f.hint),id:f.fam+":"+v,no1});}
   return out;
 }
 

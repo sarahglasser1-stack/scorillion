@@ -34,7 +34,7 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 <meta name="description" content="7 sports prompts a day: nfl, nba, college football, mlb and more. 25 seconds each. the rarer your answer, the higher you climb. free, no login.">
 <link rel="canonical" href="https://scorillion.io/">
 <!-- Google search (Sarah, Dec 13): site name + what the game is. Search engines only; nothing on screen. -->
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"scorillion","alternateName":["Scorillion","scorillion.io"],"url":"https://scorillion.io/"},{"@type":"VideoGame","name":"scorillion","url":"https://scorillion.io/","description":"a free daily sports trivia game. 7 prompts a day across the NFL, NBA, college football, MLB and more, 25 seconds each, and the rarer your answer, the higher you score.","genre":["Trivia","Sports"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://www.instagram.com/scorillion/"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"scorillion","alternateName":["Scorillion","scorillion.io"],"url":"https://scorillion.io/"},{"@type":"VideoGame","name":"scorillion","url":"https://scorillion.io/","description":"a free daily sports trivia game. 7 questions a day across the NFL, NBA, college football, MLB and more, 25 seconds each, and the rarer your answer, the higher you score.","genre":["Trivia","Sports"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://www.instagram.com/scorillion/"]}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="scorillion">
 <meta property="og:title" content="scorillion">
@@ -578,6 +578,11 @@ html.app body.in-lobby #stadium{bottom:calc(env(safe-area-inset-bottom,0px) + 18
 @media (max-width:720px){html.app #lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 122px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}}
 html.app #playPickup{display:none!important}
 #lobby .btn.sport:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 1px 0 3px var(--amber-deep)}
+/* OTHER SPORTS page (Sarah, Dec 18): title on one line, one big button per sport with its game number */
+#sportsPage .sp-h{white-space:nowrap;font-size:clamp(16px,5vw,32px);letter-spacing:.02em}
+.sp-pick{display:flex;flex-direction:column;gap:18px;margin:18px 6px 10px}
+.sp-pick .btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:22px;padding:14px 18px;text-align:left}
+.sp-pick .btn small{font-size:13px;color:var(--dim);letter-spacing:.14em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -603,13 +608,15 @@ html.app #playPickup{display:none!important}
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <!-- Sarah, Dec 13: lighter menu. BOX SCORE is in the footer; HOME came back at her request (3 PM) -->
+  <!-- Sarah, Dec 18: HOME, PLAY PAST GAMES, OTHER SPORTS, PICKUP GAME, LEADERBOARD, MY SCORILLION. One OTHER SPORTS item opens #sports; the per-sport items stay hidden -->
   <button id="mHome">HOME</button>
+  <button id="mArch" hidden>PLAY PAST GAMES</button>
+  <button id="mSports" hidden>OTHER SPORTS</button>
   <button id="mPick" hidden>PICKUP GAME</button>
   <button id="mNFL" hidden>PLAY NFL</button>
   <button id="mNBA" hidden>PLAY NBA</button>
   <button id="mMLB" hidden>PLAY MLB</button>
   <button id="mWOM" hidden>PLAY WOMEN'S</button>
-  <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mBox" hidden>BOX SCORE</button>
   <button id="mAbout" hidden>ABOUT</button>
   <button id="mLb">LEADERBOARD</button>
@@ -633,7 +640,7 @@ html.app #playPickup{display:none!important}
     <button type="button" class="lb-x" id="kickX" aria-label="close">✕</button>
     <div class="kick-emo" id="kickEmo">🏈</div>
     <h3 id="kickH">NFL #1</h3>
-    <p class="kick-meta">7 prompts · 25 seconds each<br>rarer answers fly higher</p>
+    <p class="kick-meta">7 questions · 25 seconds each<br>rarer answers score higher</p>
     <p class="kick-streak" id="kickStreak"></p>
     <p class="kick-spons" id="kickSpons" hidden></p>
     <button class="btn go" type="button" id="kickGo">▲ KICK OFF ▲</button>
@@ -696,6 +703,17 @@ html.app #playPickup{display:none!important}
   <div class="lbp pg"></div>
 </section>
 
+<section class="page" id="sportsPage" hidden aria-labelledby="spH">
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
+  <div class="lbp pg">
+    <h2 id="spH" class="sp-h">PLAY OTHER SPORTS</h2>
+    <p class="lbp-sub">WHAT SPORT DO YOU KNOW BEST?</p>
+    <div class="sp-pick" id="spPick"></div>
+    <p class="dim me-blurb">7 prompts from one sport, new game every day at midnight ET. same scoring as the daily game.</p>
+    <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
+  </div>
+</section>
+
 <section class="page" id="mePage" hidden aria-labelledby="meH">
   <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
   <div class="lbp pg">
@@ -717,11 +735,10 @@ html.app #playPickup{display:none!important}
 <section id="lobby">
   <h1 class="logo" data-t="SCORILLION">SCORILLION</h1>
   <div class="tag">THE DAILY HUSTLE</div>
-  <div class="meta">7 prompts · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers fly higher</span></div>
+  <div class="meta">7 questions · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers score higher</span></div>
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
-    <button class="btn sport pk-cta" type="button" id="playPickup" hidden>PICKUP GAME <span>· play live with friends</span></button>
     <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL" aria-label="Play NFL"><small>PLAY</small>NFL</button><button class="btn sport" type="button" id="playNBA" aria-label="Play NBA"><small>PLAY</small>NBA</button><button class="btn sport" type="button" id="playMLB" aria-label="Play MLB" hidden><small>PLAY</small>MLB</button><button class="btn sport" type="button" id="playWOM" aria-label="Play women's" hidden><small>PLAY</small>WOMEN'S</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
@@ -739,7 +756,7 @@ html.app #playPickup{display:none!important}
   <div class="ring quiet" id="card">
     <div class="pn" id="qNum">PROMPT 1 OF 7</div>
     <div class="q" id="qText"></div>
-    <div class="h" id="qHint">▲ rarer answers fly higher ▲</div>
+    <div class="h" id="qHint">▲ rarer answers score higher ▲</div>
     <div class="spons" id="qSpons" hidden></div>
   </div>
   <div id="bar">
@@ -1146,7 +1163,7 @@ const APP=(()=>{
       for(let i=0;i<14;i++){const at=new Date();at.setDate(at.getDate()+i);at.setHours(HOUR,0,0,0);
         if(at.getTime()<=now||played.has(etDate(at)))continue;
         const s=i===0?streak():0;
-        out.push({id:100+i,title:"scorillion",body:s>1?`keep the ${s}-day streak alive. today's 7 prompts are up.`:"today's 7 prompts are up. how well do you know ball?",schedule:{at:at.toISOString()}})}
+        out.push({id:100+i,title:"scorillion",body:s>1?`keep the ${s}-day streak alive. today's 7 questions are up.`:"today's 7 questions are up. how well do you know ball?",schedule:{at:at.toISOString()}})}
       if(out.length)await call("LocalNotifications","schedule",{notifications:out}).catch(()=>{})},
     // home screen widget (app only): today's ET date + your score (-1 = not played yet). the widget works out the game # itself.
     widget(){if(!native)return; const d=etDate(), sc=(store.get("scorillion-scores")||{})[d];
@@ -1198,12 +1215,12 @@ const PUSH=(()=>{
     // the reminder page (menu > REMINDER, scorillion.io/#reminder)
     page(){const el=$("remindBody");
       if(!ok&&!needsHome){el.innerHTML=`<p>pings work in a web browser on scorillion.io. in the app, turn on notifications in your phone's settings.</p>`;return}
-      if(!ok){el.innerHTML=`<p class="pg-state off">OFF</p><p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+      if(!ok){el.innerHTML=`<p class="pg-state off">OFF</p><p>we'll buzz you at 10 am when the next 7 questions drop, and give you a heads up if your streak's on the line.</p>
         <p>on iphone, pings only work from the home screen app. takes 10 seconds:</p>
         <ol class="steps"><li><b>1</b> tap share <b>⍐</b> at the bottom of safari</li><li><b>2</b> tap <b>add to home screen</b></li><li><b>3</b> open scorillion from your home screen, then menu, reminder, turn on</li></ol>`;return}
       const on=api.on(),den=Notification.permission==="denied";
       el.innerHTML=`<p class="pg-state ${on?"":"off"}">${on?"ON · 10 AM YOUR TIME":den?"BLOCKED":"OFF"}</p>
-        <p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+        <p>we'll buzz you at 10 am when the next 7 questions drop, and give you a heads up if your streak's on the line.</p>
         <p class="dim">no pings once you've played that day. one tap to turn it off.</p>
         ${den?`<p class="dim">your browser has notifications off for scorillion. turn them on in its site settings, then come back here.</p>`:`<button class="btn ${on?"":"go"}" type="button" id="remindTog">${on?"TURN OFF":"TURN ON"}</button>`}
         <p class="dim" id="remindNote" aria-live="polite"></p>`;
@@ -1835,7 +1852,7 @@ async function startRound(){
   const card=$("card"); card.classList.remove("rise","leave"); card.hidden=false; void card.offsetWidth; card.classList.add("rise");
   const risen=new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion: reduce)").matches?0:850));
   $("qNum").textContent=p.label.toUpperCase();
-  $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers fly higher\u00a0▲";
+  $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers score higher\u00a0▲";
   pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=G.mode==="archive"?`${archName(G)}ARCHIVE #${G.num} · ${G.round+1} OF ${ROUNDS}`:`PROMPT ${G.round+1} OF ${ROUNDS}`;
   $("pill").hidden=true; pending=null; pendingAs=null;
   const inp=$("answer"); inp.blur(); inp.value=""; inp.disabled=true; $("snap").disabled=true;
@@ -2194,8 +2211,17 @@ function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0
     c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
     try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
 for(const sp in SPORT){$("play"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
-  $("m"+sbid(sp)).hidden=!sportLive(sp);
+  $("m"+sbid(sp)).hidden=true;   // Sarah, Dec 18: the menu has one OTHER SPORTS item instead
   $("m"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
+// OTHER SPORTS (Sarah, Dec 18): menu item -> #sports, "what sport do you know best?", a big button per live sport
+$("mSports").hidden=!Object.keys(SPORT).some(sportLive);$("mSports").onclick=()=>go("sports");
+function drawSports(){const el=$("spPick");el.innerHTML="";
+  for(const sp in SPORT){if(!sportLive(sp))continue;const v=store.get(sportKey(sp)),done=v&&v.date===etDate();
+    const b=document.createElement("button");b.type="button";b.className="btn";
+    const t=document.createElement("span");t.textContent=(done?"":"PLAY ")+SPORT[sp].name+(done?" RESULTS":"");
+    const n=document.createElement("small");n.textContent="GAME #"+sportNumber(sp);b.append(t,n);
+    b.onclick=()=>{ARCH.fl(sp+"_menu");history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)};
+    el.appendChild(b)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
@@ -2205,7 +2231,7 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 // About + How to play moved to their own files (about.html, faq.html, privacy.html, contact.html; Sarah, Dec 11, for AdSense).
 // Old links like scorillion.io/#about still land there.
 if(location.hash==="#about"||location.hash==="#how-to-play")location.replace("about.html"+(location.hash==="#how-to-play"?"#how-to-play":""));
-const PAGES={"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"],"wom-archive":["archPage","Women's Archive"]};
+const PAGES={"sports":["sportsPage","Play Other Sports"],"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"],"wom-archive":["archPage","Women's Archive"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:/^run-[A-Za-z]{4}$/.test(h)?"pickup":""};
 // PICKUP GAME (Sarah, Dec 18): live multiplayer (pickup.js, Supabase Realtime). A browser with scorillion-pickup-off set hides it.
@@ -2224,6 +2250,7 @@ function route(scrollMe){const pg=pageNow();
   if(pg==="leaderboard")openBoard(scrollMe!==false);
   if(pg==="reminder")PUSH.page();
   if(pg==="my-scorillion")drawMe();
+  if(pg==="sports")drawSports();
   if(PICKUP_ON)pickupRoute(pg);
   if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive"||pg==="wom-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
@@ -2240,7 +2267,7 @@ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{menuOpen(fals
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
 
 $("mMe").onclick=()=>go("my-scorillion");
-if(PICKUP_ON){$("mPick").hidden=false;$("playPickup").hidden=false;$("mPick").onclick=()=>go("pickup");$("playPickup").onclick=()=>go("pickup")}
+if(PICKUP_ON){$("mPick").hidden=false;$("mPick").onclick=()=>go("pickup") /* Sarah, Dec 18: menu only, off the home screen */}
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
 // Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.
@@ -2282,7 +2309,7 @@ $("lbPageMore").onclick=async()=>{const btn=$("lbPageMore");if(!LBP.next)return;
   catch(e){}btn.textContent="SHOW MORE ▼"};
 $("mLb").onclick=()=>go("leaderboard");
 /* THE ARCHIVE (Sarah, Dec 9-10): every past game, newest first, as its own page (#archive). Each game uses the exact
-   7 prompts that were played that day, in order (data/archive.json, checked against the guesses log), scored on
+   7 questions that were played that day, in order (data/archive.json, checked against the guesses log), scored on
    today's answer lists, so every fix since counts. Today's game is never listed, and a past game that shares a prompt
    with today's waits until tomorrow. Plays never touch the daily leaderboard, plays table, crowd curve or counts. */
 // Sarah, Dec 11: the archive launches FREE (paywall built but off until Stripe is approved). Paywall later: ARCH_PAID=true, delete data/archive.json, run supabase/archive.sql, deploy the two functions.

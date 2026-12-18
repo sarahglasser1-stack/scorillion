@@ -215,6 +215,7 @@ def is_athlete(body):
     m=re.search(r"\b(?:is|was) (?:an?|the) ([^.;]{0,140})",l)
     if not m: return False,ib
     desc=m.group(1).lower()
+    if re.search(r"professional wrestler|bodybuilder",desc): return True,ib or 'lead'   # Sarah, Dec 18: The Rock and Arnold count
     # first role named must be athletic: athlete word appears before any non-sport occupation
     a=re.search(ATH,desc); o=re.search(r"politician|businessm[ae]n|business ?(?:wo)?man|entrepreneur|industrialist|actor|actress|singer|rapper|musician|engineer|executive|lawyer|journalist|writer|author|king|prince|monarch|president|aviator|inventor|designer|producer|film|comedian|television|founder|philanthropist|investor|chess",desc)
     if a and (not o or a.start()<o.start()): return True,ib or 'lead'
@@ -226,6 +227,7 @@ def actor_first(body):
     desc=m.group(1).lower(); a=re.search(ATH,desc)
     o=re.search(r"politician|businessm[ae]n|actor|actress|singer|rapper|musician|film director|filmmaker|comedian|television (?:host|personality)|king|prince|monarch|president|stuntman",desc)
     if re.search(r"actor|actress|filmmaker|stunt",desc) and 'martial artist' in desc and not re.search(r"fighter|kickboxer|boxer|wrestler|champion|olympi|judoka|competitor|mixed martial",desc): return True
+    if re.search(r"wrestler|bodybuilder",desc): return False   # Sarah, Dec 18: The Rock and Arnold count
     return bool(o and (not a or o.start()<a.start()))
 
 

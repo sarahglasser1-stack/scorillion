@@ -540,6 +540,7 @@ body.in-lobby #world {
 #glow{bottom:var(--ez-anchor-bottom-h,0px)} /* keep the faint light just above the anchor ad */
 /* Sarah, Dec 16: home menu on computers runs at 85% and sits centered between the top bar and the footer */
 :root{--home-scale:.85}
+.btn.pk-cta{width:100%;font-size:19px;padding:10px 8px;letter-spacing:.14em;color:var(--ball)}.btn.pk-cta span{color:var(--dim);font-size:15px;letter-spacing:.06em;text-transform:none}
 /* Sarah, Dec 16: no stadium on the home screen (matches staging); the faint glow (#glow) stays */
 #stadium{display:none!important}
 @media (min-width:721px) and (min-height:501px){#lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 98px);padding-bottom:86px}}
@@ -571,6 +572,7 @@ body.in-lobby #world {
 <nav class="ring quiet" id="menu" hidden>
   <!-- Sarah, Dec 13: lighter menu. BOX SCORE is in the footer; HOME came back at her request (3 PM) -->
   <button id="mHome">HOME</button>
+  <button id="mPick" hidden>PICKUP GAME</button>
   <button id="mNFL" hidden>PLAY NFL</button>
   <button id="mNBA" hidden>PLAY NBA</button>
   <button id="mMLB" hidden>PLAY MLB</button>
@@ -654,6 +656,12 @@ body.in-lobby #world {
   </div>
 </section>
 
+<!-- PICKUP GAME (Sarah, Dec 18): live multiplayer, built by pickup.js when #pickup or #run-CODE opens -->
+<section class="page" id="pickPage" hidden aria-label="pickup game">
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
+  <div class="lbp pg"></div>
+</section>
+
 <section class="page" id="mePage" hidden aria-labelledby="meH">
   <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
   <div class="lbp pg">
@@ -679,6 +687,7 @@ body.in-lobby #world {
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
+    <button class="btn sport pk-cta" type="button" id="playPickup" hidden>PICKUP GAME <span>· play live with friends</span></button>
     <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button><button class="btn sport" type="button" id="playMLB" hidden>PLAY MLB</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
@@ -2118,9 +2127,17 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 // About + How to play moved to their own files (about.html, faq.html, privacy.html, contact.html; Sarah, Dec 11, for AdSense).
 // Old links like scorillion.io/#about still land there.
 if(location.hash==="#about"||location.hash==="#how-to-play")location.replace("about.html"+(location.hash==="#how-to-play"?"#how-to-play":""));
-const PAGES={"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"]};
+const PAGES={"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"]};
 const BASE_TITLE=document.title;
-const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:""};
+const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:/^run-[A-Za-z]{4}$/.test(h)?"pickup":""};
+// PICKUP GAME (Sarah, Dec 18): live multiplayer (pickup.js, Supabase Realtime). A browser with scorillion-pickup-off set hides it.
+const PICKUP_ON=!store.get("scorillion-pickup-off");
+let pickLoad=null;
+function pickupRoute(pg){
+  if(pg!=="pickup"){if(window.PICKUP)PICKUP.close();return}
+  const m=location.hash.match(/^#run-([A-Za-z]{4})$/),code=m?m[1].toUpperCase():"";
+  if(!pickLoad)pickLoad=new Promise((ok,no)=>{const s=document.createElement("script");s.src="pickup.js?v=1";s.onload=ok;s.onerror=()=>{pickLoad=null;no()};document.head.appendChild(s)});
+  pickLoad.then(()=>PICKUP.open(code)).catch(()=>{})}
 function route(scrollMe){const pg=pageNow();
   const on=pg?PAGES[pg][0]:"";for(const k in PAGES)$(PAGES[k][0]).hidden=PAGES[k][0]!==on;
   document.title=pg?"Scorillion · "+PAGES[pg][1].toLowerCase():BASE_TITLE;
@@ -2129,6 +2146,7 @@ function route(scrollMe){const pg=pageNow();
   if(pg==="leaderboard")openBoard(scrollMe!==false);
   if(pg==="reminder")PUSH.page();
   if(pg==="my-scorillion")drawMe();
+  if(PICKUP_ON)pickupRoute(pg);
   if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}
   document.title="Scorillion · "+PAGES[pg][1].toLowerCase(); // set before the URL changes so GA4 logs the right title
@@ -2144,6 +2162,7 @@ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{menuOpen(fals
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
 
 $("mMe").onclick=()=>go("my-scorillion");
+if(PICKUP_ON){$("mPick").hidden=false;$("playPickup").hidden=false;$("mPick").onclick=()=>go("pickup");$("playPickup").onclick=()=>go("pickup")}
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
 // Sarah (Dec 10, 1:30 PM): the leaderboard is its own page. Top 10, then the rows around you (or where your score would land), SHOW MORE for the next 25.

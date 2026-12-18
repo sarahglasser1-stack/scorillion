@@ -34,7 +34,7 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 <meta name="description" content="7 sports prompts a day: nfl, nba, college football, mlb and more. 25 seconds each. the rarer your answer, the higher you climb. free, no login.">
 <link rel="canonical" href="https://scorillion.io/">
 <!-- Google search (Sarah, Dec 13): site name + what the game is. Search engines only; nothing on screen. -->
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"scorillion","alternateName":["Scorillion","scorillion.io"],"url":"https://scorillion.io/"},{"@type":"VideoGame","name":"scorillion","url":"https://scorillion.io/","description":"a free daily sports trivia game. 7 prompts a day across the NFL, NBA, college football, MLB and more, 25 seconds each, and the rarer your answer, the higher you score.","genre":["Trivia","Sports"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://www.instagram.com/scorillion/"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"scorillion","alternateName":["Scorillion","scorillion.io"],"url":"https://scorillion.io/"},{"@type":"VideoGame","name":"scorillion","url":"https://scorillion.io/","description":"a free daily sports trivia game. 7 questions a day across the NFL, NBA, college football, MLB and more, 25 seconds each, and the rarer your answer, the higher you score.","genre":["Trivia","Sports"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://www.instagram.com/scorillion/"]}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="scorillion">
 <meta property="og:title" content="scorillion">
@@ -627,7 +627,7 @@ body.in-lobby #world {
     <button type="button" class="lb-x" id="kickX" aria-label="close">✕</button>
     <div class="kick-emo" id="kickEmo">🏈</div>
     <h3 id="kickH">NFL #1</h3>
-    <p class="kick-meta">7 prompts · 25 seconds each<br>rarer answers fly higher</p>
+    <p class="kick-meta">7 questions · 25 seconds each<br>rarer answers score higher</p>
     <p class="kick-streak" id="kickStreak"></p>
     <p class="kick-spons" id="kickSpons" hidden></p>
     <button class="btn go" type="button" id="kickGo">▲ KICK OFF ▲</button>
@@ -711,7 +711,7 @@ body.in-lobby #world {
 <section id="lobby">
   <h1 class="logo" data-t="SCORILLION">SCORILLION</h1>
   <div class="tag">THE DAILY HUSTLE</div>
-  <div class="meta">7 prompts · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers fly higher</span></div>
+  <div class="meta">7 questions · 25 seconds each<span class="sep"> · </span><span class="nw">rarer answers score higher</span></div>
   <div class="lobby-col">
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
@@ -732,7 +732,7 @@ body.in-lobby #world {
   <div class="ring quiet" id="card">
     <div class="pn" id="qNum">PROMPT 1 OF 7</div>
     <div class="q" id="qText"></div>
-    <div class="h" id="qHint">▲ rarer answers fly higher ▲</div>
+    <div class="h" id="qHint">▲ rarer answers score higher ▲</div>
     <div class="spons" id="qSpons" hidden></div>
   </div>
   <div id="bar">
@@ -1139,7 +1139,7 @@ const APP=(()=>{
       for(let i=0;i<14;i++){const at=new Date();at.setDate(at.getDate()+i);at.setHours(HOUR,0,0,0);
         if(at.getTime()<=now||played.has(etDate(at)))continue;
         const s=i===0?streak():0;
-        out.push({id:100+i,title:"scorillion",body:s>1?`keep the ${s}-day streak alive. today's 7 prompts are up.`:"today's 7 prompts are up. how well do you know ball?",schedule:{at:at.toISOString()}})}
+        out.push({id:100+i,title:"scorillion",body:s>1?`keep the ${s}-day streak alive. today's 7 questions are up.`:"today's 7 questions are up. how well do you know ball?",schedule:{at:at.toISOString()}})}
       if(out.length)await call("LocalNotifications","schedule",{notifications:out}).catch(()=>{})},
     // home screen widget (app only): today's ET date + your score (-1 = not played yet). the widget works out the game # itself.
     widget(){if(!native)return; const d=etDate(), sc=(store.get("scorillion-scores")||{})[d];
@@ -1191,12 +1191,12 @@ const PUSH=(()=>{
     // the reminder page (menu > REMINDER, scorillion.io/#reminder)
     page(){const el=$("remindBody");
       if(!ok&&!needsHome){el.innerHTML=`<p>pings work in a web browser on scorillion.io. in the app, turn on notifications in your phone's settings.</p>`;return}
-      if(!ok){el.innerHTML=`<p class="pg-state off">OFF</p><p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+      if(!ok){el.innerHTML=`<p class="pg-state off">OFF</p><p>we'll buzz you at 10 am when the next 7 questions drop, and give you a heads up if your streak's on the line.</p>
         <p>on iphone, pings only work from the home screen app. takes 10 seconds:</p>
         <ol class="steps"><li><b>1</b> tap share <b>⍐</b> at the bottom of safari</li><li><b>2</b> tap <b>add to home screen</b></li><li><b>3</b> open scorillion from your home screen, then menu, reminder, turn on</li></ol>`;return}
       const on=api.on(),den=Notification.permission==="denied";
       el.innerHTML=`<p class="pg-state ${on?"":"off"}">${on?"ON · 10 AM YOUR TIME":den?"BLOCKED":"OFF"}</p>
-        <p>we'll buzz you at 10 am when the next 7 prompts drop, and give you a heads up if your streak's on the line.</p>
+        <p>we'll buzz you at 10 am when the next 7 questions drop, and give you a heads up if your streak's on the line.</p>
         <p class="dim">no pings once you've played that day. one tap to turn it off.</p>
         ${den?`<p class="dim">your browser has notifications off for scorillion. turn them on in its site settings, then come back here.</p>`:`<button class="btn ${on?"":"go"}" type="button" id="remindTog">${on?"TURN OFF":"TURN ON"}</button>`}
         <p class="dim" id="remindNote" aria-live="polite"></p>`;
@@ -1828,7 +1828,7 @@ async function startRound(){
   const card=$("card"); card.classList.remove("rise","leave"); card.hidden=false; void card.offsetWidth; card.classList.add("rise");
   const risen=new Promise(r=>setTimeout(r,matchMedia("(prefers-reduced-motion: reduce)").matches?0:850));
   $("qNum").textContent=p.label.toUpperCase();
-  $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers fly higher\u00a0▲";
+  $("qText").textContent=p.q; $("qHint").textContent="▲\u00a0rarer answers score higher\u00a0▲";
   pips(G.results,G.round); $("hudScore").textContent=total(G.results); $("pipLabel").textContent=G.mode==="archive"?`${archName(G)}ARCHIVE #${G.num} · ${G.round+1} OF ${ROUNDS}`:`PROMPT ${G.round+1} OF ${ROUNDS}`;
   $("pill").hidden=true; pending=null; pendingAs=null;
   const inp=$("answer"); inp.blur(); inp.value=""; inp.disabled=true; $("snap").disabled=true;
@@ -2275,7 +2275,7 @@ $("lbPageMore").onclick=async()=>{const btn=$("lbPageMore");if(!LBP.next)return;
   catch(e){}btn.textContent="SHOW MORE ▼"};
 $("mLb").onclick=()=>go("leaderboard");
 /* THE ARCHIVE (Sarah, Dec 9-10): every past game, newest first, as its own page (#archive). Each game uses the exact
-   7 prompts that were played that day, in order (data/archive.json, checked against the guesses log), scored on
+   7 questions that were played that day, in order (data/archive.json, checked against the guesses log), scored on
    today's answer lists, so every fix since counts. Today's game is never listed, and a past game that shares a prompt
    with today's waits until tomorrow. Plays never touch the daily leaderboard, plays table, crowd curve or counts. */
 // Sarah, Dec 11: the archive launches FREE (paywall built but off until Stripe is approved). Paywall later: ARCH_PAID=true, delete data/archive.json, run supabase/archive.sql, deploy the two functions.

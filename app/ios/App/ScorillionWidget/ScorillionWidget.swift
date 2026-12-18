@@ -98,7 +98,7 @@ private func rotatingLine(_ e: Entry) -> String {
 
 // 🔥 + number on one baseline; the flame is raised a touch so its bottom sits level with the digits
 private func streakText(_ n: Int, size: CGFloat, color: Color) -> Text {
-    Text("🔥").font(.system(size: size * 0.87)).baselineOffset(size * 0.12)
+    Text("🔥").font(.system(size: size * 0.87)).baselineOffset(size * 0.28)
     + Text("\u{2009}\(n)").font(.custom(px, size: size)).foregroundColor(color)
 }
 private func pointsText(_ n: Int, size: CGFloat, color: Color, unit: Color) -> Text {

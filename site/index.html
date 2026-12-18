@@ -571,6 +571,12 @@ body.in-lobby #world {
 #sportRow .btn.sport{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px 5px;font-size:20px;letter-spacing:.1em;text-indent:.1em;white-space:nowrap;line-height:1;
   box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 3px 0 3px var(--amber-deep)}
 #sportRow .btn.sport small{font-size:10px;color:var(--dim);letter-spacing:.2em;text-indent:.2em}
+/* Sarah, Dec 18 (app only): stadium back at the bottom of the home screen, menu sits higher to make room, no PICKUP GAME button on home (still in the ☰ menu) */
+html.app #stadium{display:block!important}
+html.app body.in-lobby #stadium{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;--lift:0px!important}
+/* centered between the ☰ button and the stadium, on every phone size */
+@media (max-width:720px){html.app #lobby{justify-content:safe center;padding-top:calc(env(safe-area-inset-top,0px) + 122px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}}
+html.app #playPickup{display:none!important}
 #lobby .btn.sport:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 1px 0 3px var(--amber-deep)}
 </style>
 </head>

@@ -1374,5 +1374,8 @@
 "k_trade": 21,
 "b_trade": 21,
 "s_transfer": 21,
-"n_coach20": 101
+"n_coach20": 101,
+"nfl_staff": 21,
+"nba_staff": 21,
+"mlb_staff": 21
 }

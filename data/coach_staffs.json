@@ -1,0 +1,10709 @@
+{
+"leagues": {
+"mlb": {
+"2027": {
+"A. J. Ellis": {
+"linked": "A. J. Ellis",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "strategy"
+}
+},
+"A. J. Hinch": {
+"linked": "A. J. Hinch",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "Manager"
+}
+},
+"Aaron Boone": {
+"linked": "Aaron Boone",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "Manager"
+}
+},
+"Aaron Gershenfeld": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "field coordinator/catching"
+}
+},
+"Aaron Leanhardt": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "field coordinator"
+}
+},
+"Adam Eaton": {
+"linked": "Adam Eaton (outfielder)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "first base and outfield"
+}
+},
+"Agustin Rivero": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "coach/interpreter"
+}
+},
+"Alec Zumwalt": {
+"linked": "Alec Zumwalt",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "hitting"
+}
+},
+"Alex Pelaez": {
+"linked": "Alex Pelaez",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "assistant hitting"
+}
+},
+"Andrew Aydt": {
+"linked": "Andrew Aydt",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Andrew Bailey": {
+"linked": "Andrew Bailey (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "pitching"
+}
+},
+"Andy González": {
+"linked": "Andy González (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "third base"
+}
+},
+"Andy Green": {
+"linked": "Andy Green (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "Manager"
+}
+},
+"Andy McKay": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "field coordinator"
+}
+},
+"Andy Schatzley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "infield"
+}
+},
+"Antoan Richardson": {
+"linked": "Antoan Richardson",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "first base"
+}
+},
+"Austin Nola": {
+"linked": "Austin Nola",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "bullpen"
+}
+},
+"Ben Fritz": {
+"linked": "Ben Fritz",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "bullpen"
+}
+},
+"Bill Murphy": {
+"linked": "Bill Murphy (baseball coach)",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "pitching"
+}
+},
+"Billy Boyer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "third base"
+}
+},
+"Blake Butera": {
+"linked": "Blake Butera",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Manager"
+}
+},
+"Blake Butler": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "infield"
+}
+},
+"Blake Lalli": {
+"linked": "Blake Lalli",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "third base"
+}
+},
+"Bob Geren": {
+"linked": "Bob Geren",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "field coordinator"
+}
+},
+"Bob Henley": {
+"linked": "Bob Henley",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "third base/infield and base running instructor"
+}
+},
+"Bobby Crosby": {
+"linked": "Bobby Crosby",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "third base"
+}
+},
+"Bobby Hearn": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "assistant pitching"
+}
+},
+"Brad Ausmus": {
+"linked": "Brad Ausmus",
+"seen": "2026-12-18",
+"teams": {
+"Houston Astros": "Manager"
+}
+},
+"Brad Goldberg": {
+"linked": "Brad Goldberg",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "assistant pitching"
+}
+},
+"Brady Anderson": {
+"linked": "Brady Anderson",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "hitting"
+}
+},
+"Brady North": {
+"linked": "Brady North",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "assistant hitting"
+}
+},
+"Brady Williams": {
+"linked": "Brady Williams",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "third base"
+}
+},
+"Brandon Allen": {
+"linked": "Brandon Allen (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "assistant hitting"
+}
+},
+"Brett Hayes": {
+"linked": "Brett Hayes",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "catching"
+}
+},
+"Brett Pill": {
+"linked": "Brett Pill",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "hitting"
+}
+},
+"Brian Esposito": {
+"linked": "Brian Esposito",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "major league coach"
+}
+},
+"Brian Reith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "pitching"
+}
+},
+"Brian Sweeney": {
+"linked": "Brian Sweeney",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "pitching"
+}
+},
+"Brian Whatley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "catching"
+}
+},
+"Bryson Nakamura": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "performance"
+}
+},
+"Buck Britton": {
+"linked": "Buck Britton",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "third base"
+}
+},
+"C. J. Gillman": {
+"linked": "C. J. Gillman",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "hitting"
+}
+},
+"Caleb Cotham": {
+"linked": "Caleb Cotham",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "pitching"
+}
+},
+"Caleb Longshore": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "bullpen"
+}
+},
+"Carl Willis": {
+"linked": "Carl Willis",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "pitching"
+}
+},
+"Carlos Cardoza": {
+"linked": "Carlos Cardoza",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "third base"
+}
+},
+"Carlos Febles": {
+"linked": "Carlos Febles",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "third base/infield"
+}
+},
+"Carlos Mendoza": {
+"linked": "Carlos Mendoza (baseball manager)",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "third base/infield"
+}
+},
+"Carson Vitale": {
+"linked": "Carson Vitale",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "bench"
+}
+},
+"Casey Chenoweth": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "assistant hitting"
+}
+},
+"Casey Dykes": {
+"linked": "Casey Dykes",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "assistant hitting"
+}
+},
+"Casey Jacobson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "assistant pitching"
+}
+},
+"Cesar Ramos": {
+"linked": "Cesar Ramos (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "bullpen"
+}
+},
+"Chad Epperson": {
+"linked": "Chad Epperson",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "third base, interim"
+}
+},
+"Chad Mottola": {
+"linked": "Chad Mottola",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "hitting"
+}
+},
+"Chad Tracy": {
+"linked": "Chad Tracy (baseball manager)",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "Manager"
+}
+},
+"Charlie Greene": {
+"linked": "Charlie Greene (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "bullpen"
+}
+},
+"Chipper Jones": {
+"linked": "Chipper Jones",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "hitting consultant"
+}
+},
+"Chris Apecechea": {
+"linked": "Chris Apecechea",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "assistant pitching"
+}
+},
+"Chris Cron": {
+"linked": "Chris Cron",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "assistant hitting"
+}
+},
+"Chris Denorfia": {
+"linked": "Chris Denorfia",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "field coordinator"
+}
+},
+"Chris Fetter": {
+"linked": "Chris Fetter",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "pitching"
+}
+},
+"Chris Hess": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "assistant hitting"
+}
+},
+"Chris Holt": {
+"linked": "Chris Holt (baseball coach)",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "bullpen"
+}
+},
+"Chris Hook": {
+"linked": "Chris Hook",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "pitching"
+}
+},
+"Chris Truby": {
+"linked": "Chris Truby",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "infield"
+}
+},
+"Chris Valaika": {
+"linked": "Chris Valaika",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "hitting"
+}
+},
+"Chris Woodward": {
+"linked": "Chris Woodward",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "first base"
+}
+},
+"Christian Marrero": {
+"linked": "Christian Marrero",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "assistant hitting"
+}
+},
+"Christian Wonders": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "assistant pitching"
+}
+},
+"Cibney Bello": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "assistant pitching"
+}
+},
+"Clayton McCullough": {
+"linked": "Clayton McCullough",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "Manager"
+}
+},
+"Cody Asche": {
+"linked": "Cody Asche",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "assistant hitting"
+}
+},
+"Cody Atkinson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "assistant hitting"
+}
+},
+"Colby Suggs": {
+"linked": "Colby Suggs",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "bullpen"
+}
+},
+"Collin Cowgill": {
+"linked": "Collin Cowgill",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "first base"
+}
+},
+"Collin Hetzler": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "interim hitting"
+}
+},
+"Connor Dawson": {
+"linked": "Connor Dawson",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "assistant hitting"
+}
+},
+"Connor McGuiness": {
+"linked": "Connor McGuiness",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "assistant pitching"
+}
+},
+"Corbin Day": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "assistant hitting"
+}
+},
+"Corey Dickerson": {
+"linked": "Corey Dickerson",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "first base"
+}
+},
+"Corey Ragsdale": {
+"linked": "Corey Ragsdale",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "third base"
+}
+},
+"Corey Ray": {
+"linked": "Corey Ray",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Craig Albernaz": {
+"linked": "Craig Albernaz",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "Manager"
+}
+},
+"Craig Counsell": {
+"linked": "Craig Counsell",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "Manager"
+}
+},
+"Craig Driver": {
+"linked": "Craig Driver",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "first base / catching instructor"
+}
+},
+"Craig Stammen": {
+"linked": "Craig Stammen",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "Manager"
+}
+},
+"Damion Easley": {
+"linked": "Damion Easley",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "assistant hitting"
+}
+},
+"Damon Hollins": {
+"linked": "Damon Hollins",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "first base"
+}
+},
+"Dan Fiorito": {
+"linked": "Dan Fiorito",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "first base/infield"
+}
+},
+"Dan Hubbs": {
+"linked": "Dan Hubbs",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "interim pitching"
+}
+},
+"Dan Puente": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "assistant hitting"
+}
+},
+"Daniel Descalso": {
+"linked": "Daniel Descalso",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "bench"
+}
+},
+"Daniel McKinney": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "assistant pitching"
+}
+},
+"Daniel Moskos": {
+"linked": "Daniel Moskos",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "pitching"
+}
+},
+"Daniel Vogelbach": {
+"linked": "Daniel Vogelbach",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "hitting"
+}
+},
+"Daniel de Mondesert": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "game preparation specialist"
+}
+},
+"Danny Farquhar": {
+"linked": "Danny Farquhar",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "assistant pitching"
+}
+},
+"Danny Lehmann": {
+"linked": "Danny Lehmann",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "bench"
+}
+},
+"Darnell Coles": {
+"linked": "Darnell Coles",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "assistant hitting"
+}
+},
+"Darren Bush": {
+"linked": "Darren Bush",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "bench"
+}
+},
+"Dave Clark": {
+"linked": "Dave Clark (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Astros": "first base"
+}
+},
+"Dave McKay": {
+"linked": "Dave McKay (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "first base"
+}
+},
+"Dave Roberts": {
+"linked": "Dave Roberts (baseball manager)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "Manager"
+}
+},
+"David Macias": {
+"linked": "David Macias",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "first base/outfield and base running instructor"
+}
+},
+"David Popkins": {
+"linked": "David Popkins",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "hitting"
+}
+},
+"DeMarlo Hale": {
+"linked": "DeMarlo Hale",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "associate manager"
+}
+},
+"Derek Florko": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "assistant hitting"
+}
+},
+"Derek Shelton": {
+"linked": "Derek Shelton",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "Manager"
+}
+},
+"Derek Shomon": {
+"linked": "Derek Shomon",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "hitting"
+}
+},
+"Desi Druschel": {
+"linked": "Desi Druschel",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "assistant pitching"
+}
+},
+"Dillon Lawson": {
+"linked": "Dillon Lawson",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "hitting"
+}
+},
+"Dino Ebel": {
+"linked": "Dino Ebel",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "third base"
+}
+},
+"Don Kelly": {
+"linked": "Don Kelly (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "Manager"
+}
+},
+"Don Mattingly": {
+"linked": "Don Mattingly",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "Manager"
+}
+},
+"Donnie Ecker": {
+"linked": "Donnie Ecker",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "bench"
+}
+},
+"Doug Bernier": {
+"linked": "Doug Bernier",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "first base/outfield"
+}
+},
+"Drew French": {
+"linked": "Drew French",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "pitching"
+}
+},
+"Dustin Garneau": {
+"linked": "Dustin Garneau",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "catching"
+}
+},
+"Dustin Glant": {
+"linked": "Dustin Glant",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Dustin Kelly": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "hitting"
+}
+},
+"Dustin Lind": {
+"linked": "Dustin Lind",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "hitting"
+}
+},
+"Dusty Blake": {
+"linked": "Dusty Blake",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "pitching"
+}
+},
+"Dusty Wathan": {
+"linked": "Dusty Wathan",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "bench"
+}
+},
+"Ed Paparella": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "hitting coordinator"
+}
+},
+"Eddie Pérez": {
+"linked": "Eddie Pérez (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "assistant"
+}
+},
+"Eric Dorton": {
+"linked": "Eric Dorton",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "assistant hitting"
+}
+},
+"Eric Theisen": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "lead hitting"
+}
+},
+"Ethan Katz": {
+"linked": "Ethan Katz",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "pitching"
+}
+},
+"Evan Martin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "game preparation specialist"
+}
+},
+"Forrest Herrmann": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "pitching"
+}
+},
+"Freddie Benavides": {
+"linked": "Freddie Benavides",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "bench coach/field coordinator"
+}
+},
+"Gabe Ribas": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "asst. pitching"
+}
+},
+"Gary Pettis": {
+"linked": "Gary Pettis",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "third base"
+}
+},
+"Gene Lamont": {
+"linked": "Gene Lamont",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "special assignment"
+}
+},
+"George Lombard": {
+"linked": "George Lombard",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "bench"
+}
+},
+"Gilbert Gomez": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "first base and outfield"
+}
+},
+"Grady Sizemore": {
+"linked": "Grady Sizemore",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "first base"
+}
+},
+"Graham Johnson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "bullpen"
+}
+},
+"Grant Anders": {
+"linked": "Grant Anders",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Grant Fink": {
+"linked": "Grant Fink",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "hitting"
+}
+},
+"Guillermo Martínez": {
+"linked": "Guillermo Martínez (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "hitting"
+}
+},
+"Hank Conger": {
+"linked": "Hank Conger",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "bullpen"
+}
+},
+"Heberto Andrade": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "bullpen catcher/coaching assistant"
+}
+},
+"J. P. Arencibia": {
+"linked": "J. P. Arencibia",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "catching"
+}
+},
+"J. R. House": {
+"linked": "J. R. House",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "third base"
+}
+},
+"J. T. Maguire": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "outfield/base running"
+}
+},
+"J.P. Martinez": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "bullpen"
+}
+},
+"Jack Simonetty": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "interim hitting assistant"
+}
+},
+"Jake Hirst": {
+"linked": "Jake Hirst (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "assistant hitting"
+}
+},
+"Jake McKinley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "field coordinator"
+}
+},
+"James Rowson": {
+"linked": "James Rowson",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "offensive coordinator"
+}
+},
+"Jason Bourgeois": {
+"linked": "Jason Bourgeois",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "first base"
+}
+},
+"Jason Kanzler": {
+"linked": "Jason Kanzler",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "Manager"
+}
+},
+"Jason Lane": {
+"linked": "Jason Lane",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "offense and strategy coordinator"
+}
+},
+"Javy Guerra": {
+"linked": "Javy Guerra (baseball, born 1985)",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "bullpen"
+}
+},
+"Jayce Tingler": {
+"linked": "Jayce Tingler",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "bench"
+}
+},
+"Jeff Banister": {
+"linked": "Jeff Banister",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "bench"
+}
+},
+"Jeff Pickler": {
+"linked": "Jeff Pickler",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "bench"
+}
+},
+"Jeremy Hefner": {
+"linked": "Jeremy Hefner",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "pitching"
+}
+},
+"Jesse Chavez": {
+"linked": "Jesse Chavez",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "bullpen"
+}
+},
+"Jim Henderson": {
+"linked": "Jim Henderson (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "pitching coordinator"
+}
+},
+"Joe Cronin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "assistant hitting"
+}
+},
+"Joe Mather": {
+"linked": "Joe Mather",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "hitting"
+}
+},
+"Joe Singley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "field coordinator/catching"
+}
+},
+"Joel McKeithan": {
+"linked": "Joel McKeithan",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "assistant hitting",
+"St. Louis Cardinals": "hitting"
+}
+},
+"John Gibbons": {
+"linked": "John Gibbons",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "bench"
+}
+},
+"John Lannan": {
+"linked": "John Lannan",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "mental performance coach"
+}
+},
+"John Mabry": {
+"linked": "John Mabry",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "assistant hitting"
+}
+},
+"John Mallee": {
+"linked": "John Mallee",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "assistant hitting"
+}
+},
+"John Schneider": {
+"linked": "John Schneider (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "Manager"
+}
+},
+"John Soteropulos": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "hitting"
+}
+},
+"Johnny Washington": {
+"linked": "Johnny Washington (baseball coach)",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "hitting"
+}
+},
+"Jon Jay": {
+"linked": "Jon Jay",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "assistant"
+}
+},
+"Jonathan Mota": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "major league coach"
+}
+},
+"Jonny Tucker": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "assistant hitting"
+}
+},
+"Jordan Comadena": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "catching"
+}
+},
+"Jordan Pacheco": {
+"linked": "Jordan Pacheco",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "asst. hitting"
+}
+},
+"Jordan Tiegs": {
+"linked": "Jordan Tiegs",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "pitching"
+}
+},
+"Jorge Moncada": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "bullpen"
+}
+},
+"Jose Javier": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "first base"
+}
+},
+"Jose Leger": {
+"linked": "Jose Leger",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "first base/outfield"
+}
+},
+"Josh Bard": {
+"linked": "Josh Bard",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "bullpen"
+}
+},
+"Josh Miller": {
+"linked": "Josh Miller (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Astros": "pitching"
+}
+},
+"José Alguacil": {
+"linked": "José Alguacil",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "infield"
+}
+},
+"José David Flores": {
+"linked": "José David Flores",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "bench, interim"
+}
+},
+"José Rosado": {
+"linked": "José Rosado",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "bullpen"
+}
+},
+"Juan Cabreja": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "assistant hitting"
+}
+},
+"Juan Sandoval": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "assistant pitching"
+}
+},
+"Junior Betances": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "assistant hitting"
+}
+},
+"Justin Jirschele": {
+"linked": "Justin Jirschele",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "third base/infield"
+}
+},
+"Justin Meccage": {
+"linked": "Justin Meccage",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "pitching"
+}
+},
+"Justin Viele": {
+"linked": "Justin Viele",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "lead hitting"
+}
+},
+"Justin Willard": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "pitching"
+}
+},
+"Kai Correa": {
+"linked": "Kai Correa",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "bench"
+}
+},
+"Keith Beauregard": {
+"linked": "Keith Beauregard",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "hitting"
+}
+},
+"Keith Johnson": {
+"linked": "Keith Johnson (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "third base"
+}
+},
+"Kevin Cash": {
+"linked": "Kevin Cash",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "Manager"
+}
+},
+"Kevin Plawecki": {
+"linked": "Kevin Plawecki",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "catching"
+}
+},
+"Kris Goodman": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "process and development"
+}
+},
+"Kristopher Negrón": {
+"linked": "Kristopher Negrón",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "bench"
+}
+},
+"Kurt Suzuki": {
+"linked": "Kurt Suzuki",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "Head coach (ESPN)"
+}
+},
+"Kyle Arnsberg": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "assistant coach"
+}
+},
+"Kyle Driscoll": {
+"linked": "Kyle Driscoll",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "assistant pitching/bullpen"
+}
+},
+"Kyle Hudson": {
+"linked": "Kyle Hudson",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "first base"
+}
+},
+"Kyle Snyder": {
+"linked": "Kyle Snyder (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "pitching"
+}
+},
+"LaTroy Hawkins": {
+"linked": "LaTroy Hawkins",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "bullpen"
+}
+},
+"Lance Zawadzki": {
+"linked": "Lance Zawadzki",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "assistant hitting"
+}
+},
+"Lou Iannotti": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "assistant hitting"
+}
+},
+"Luis Rojas": {
+"linked": "Luis Rojas (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "third base/outfield"
+}
+},
+"Luis Urueta": {
+"linked": "Luis Urueta",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "bench"
+}
+},
+"Marcus Jensen": {
+"linked": "Marcus Jensen",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "quality control"
+}
+},
+"Marcus Thames": {
+"linked": "Marcus Thames",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "assistant hitting"
+}
+},
+"Mariano Duncan": {
+"linked": "Mariano Duncan",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "major league coach"
+}
+},
+"Mark Budzinski": {
+"linked": "Mark Budzinski",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "first base/outfield"
+}
+},
+"Mark Hallberg": {
+"linked": "Mark Hallberg",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "bench"
+}
+},
+"Mark Kotsay": {
+"linked": "Mark Kotsay",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "Manager"
+}
+},
+"Mark Lowy": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "assistant pitching"
+}
+},
+"Mark Prior": {
+"linked": "Mark Prior",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "pitching"
+}
+},
+"Mark Strittmatter": {
+"linked": "Mark Strittmatter",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "bullpen"
+}
+},
+"Martín Maldonado": {
+"linked": "Martín Maldonado",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "quality control"
+}
+},
+"Matt Blake": {
+"linked": "Matt Blake",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "pitching"
+}
+},
+"Matt Borgschulte": {
+"linked": "Matt Borgschulte",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Matt Buschmann": {
+"linked": "Matt Buschmann",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "bullpen"
+}
+},
+"Matt Erickson": {
+"linked": "Matt Erickson",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "third base"
+}
+},
+"Matt Hague": {
+"linked": "Matt Hague",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "hitting"
+}
+},
+"Matt Quatraro": {
+"linked": "Matt Quatraro",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "Manager"
+}
+},
+"Matt Tracy": {
+"linked": "Matt Tracy",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "bullpen"
+}
+},
+"Matt Wise": {
+"linked": "Matt Wise",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "bullpen"
+}
+},
+"Max Stassi": {
+"linked": "Max Stassi",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "catching"
+}
+},
+"Michael Brdar": {
+"linked": "Michael Brdar",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "hitting"
+}
+},
+"Michael Johns": {
+"linked": "Michael Johns (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Michael Wuertz": {
+"linked": "Michael Wuertz",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "interim bullpen"
+}
+},
+"Miguel Cairo": {
+"linked": "Miguel Cairo",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "infield"
+}
+},
+"Miguel Garcia": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "coach"
+}
+},
+"Miguel Pérez": {
+"linked": "Miguel Pérez (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "bullpen"
+}
+},
+"Mike Aldrete": {
+"linked": "Mike Aldrete",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "hitting"
+}
+},
+"Mike Calitri": {
+"linked": "Mike Calitri",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "major league field coordinator"
+}
+},
+"Mike McCoy": {
+"linked": "Mike McCoy (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "assistant hitting"
+}
+},
+"Mike McFerran": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "assistant pitching"
+}
+},
+"Mike Rabelo": {
+"linked": "Mike Rabelo",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "assistant bench"
+}
+},
+"Mitch Plassmeyer": {
+"linked": "Mitch Plassmeyer",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "assistant pitching"
+}
+},
+"Mitch Stetter": {
+"linked": "Mitch Stetter",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "bullpen"
+}
+},
+"Morgan Burkhart": {
+"linked": "Morgan Burkhart",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "Coach"
+}
+},
+"Nate Dammann": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "quality control"
+}
+},
+"Nelson Paulino": {
+"linked": "Nelson Paulino",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "hitting, interim"
+}
+},
+"Nick Punto": {
+"linked": "Nick Punto",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "major league coach"
+}
+},
+"Néstor Corredor": {
+"linked": "Néstor Corredor",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "field coordinator"
+}
+},
+"Oliver Marmol": {
+"linked": "Oliver Marmol",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "Manager"
+}
+},
+"Oscar Bernard": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "assistant hitting"
+}
+},
+"Owen Dew": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "assistant pitching"
+}
+},
+"Ozzie Timmons": {
+"linked": "Ozzie Timmons",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "assistant hitting"
+}
+},
+"Pablo Cabrera": {
+"linked": "Pablo Cabrera",
+"seen": "2026-12-18",
+"teams": {
+"Boston Red Sox": "first base/outfield, interim"
+}
+},
+"Paco Figueroa": {
+"linked": "Paco Figueroa",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "first base"
+}
+},
+"Pat Murphy": {
+"linked": "Pat Murphy (baseball manager)",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "Manager"
+}
+},
+"Pat O'Sullivan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "assistant hitting"
+}
+},
+"Paul Hoover": {
+"linked": "Paul Hoover (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "bench"
+}
+},
+"Pedro Guerrero": {
+"linked": "Pedro Guerrero (coach)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "hitting"
+}
+},
+"Pete Walker": {
+"linked": "Pete Walker (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "pitching"
+}
+},
+"Pete Woodworth": {
+"linked": "Pete Woodworth",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "pitching"
+}
+},
+"Peter Fatse": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "hitting"
+}
+},
+"Peter Summerville": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "game planning/coaching assistant"
+}
+},
+"Preston Claiborne": {
+"linked": "Preston Claiborne",
+"seen": "2026-12-18",
+"teams": {
+"New York Yankees": "bullpen/assistant pitching"
+}
+},
+"Quintin Berry": {
+"linked": "Quintin Berry",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "third base"
+}
+},
+"Rafael Fernandez": {
+"linked": "Rafael Fernandez (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "assistant hitting"
+}
+},
+"Rafael Pena": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Phillies": "assistant hitting"
+}
+},
+"Ramon Borrego": {
+"linked": "Ramon Borrego",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "third base"
+}
+},
+"Ramón Hernández": {
+"linked": "Ramón Hernández",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "coach and interpreter"
+}
+},
+"Randy Knorr": {
+"linked": "Randy Knorr",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "bench"
+}
+},
+"Rayden Sierra": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "assistant hitting"
+}
+},
+"Rick Knapp": {
+"linked": "Rick Knapp",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "assistant pitching and rehab"
+}
+},
+"Rob Marcello": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Marlins": "assistant pitching"
+}
+},
+"Robby Hammock": {
+"linked": "Robby Hammock",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "field coordinator"
+}
+},
+"Robert Van Scoyoc": {
+"linked": "Robert Van Scoyoc",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Dodgers": "hitting"
+}
+},
+"Robin Lund": {
+"linked": "Robin Lund",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "assistant pitching"
+}
+},
+"Rod Barajas": {
+"linked": "Rod Barajas",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "quality control"
+}
+},
+"Rodney Linares": {
+"linked": "Rodney Linares",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "bench"
+}
+},
+"Ron 'Pop' Warner": {
+"linked": "Ron Warner (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "third base"
+}
+},
+"Ron Washington": {
+"linked": "Ron Washington",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "infield"
+}
+},
+"Ronnie Gideon": {
+"linked": "Ron Gideon",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "asst. bench"
+}
+},
+"Rouglas Odor": {
+"linked": "Rouglas Odor",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "third base/infield"
+}
+},
+"Ruben Niebla": {
+"linked": "Ruben Niebla",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "pitching"
+}
+},
+"Ryan Barba": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "field coordinator"
+}
+},
+"Ryan Christenson": {
+"linked": "Ryan Christenson",
+"seen": "2026-12-18",
+"teams": {
+"Athletics": "first base"
+}
+},
+"Ryan Flaherty": {
+"linked": "Ryan Flaherty",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "bench"
+}
+},
+"Ryan Goins": {
+"linked": "Ryan Goins",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "infield"
+}
+},
+"Ryan Klimek": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Orioles": "pitching strategy"
+}
+},
+"Ryan Sienko": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Tigers": "catching"
+}
+},
+"Sam Greene": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Blue Jays": "assistant pitching"
+}
+},
+"Sandy Alomar Jr.": {
+"linked": "Sandy Alomar Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "first base/catching"
+}
+},
+"Scott Servais": {
+"linked": "Scott Servais",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "coaching assistant"
+}
+},
+"Scott Stroud": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "coaching assistant"
+}
+},
+"Sean Doolittle": {
+"linked": "Sean Doolittle",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Shane Robinson": {
+"linked": "Shane Robinson (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "first base"
+}
+},
+"Shaun Larkin": {
+"linked": "Shaun Larkin",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "infield"
+}
+},
+"Shawn O'Malley": {
+"linked": "Shawn O'Malley",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Simon Mathews": {
+"linked": "Simon Mathews (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "assistant pitching",
+"Washington Nationals": "Coach"
+}
+},
+"Skip Schumaker": {
+"linked": "Skip Schumaker",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "Manager"
+}
+},
+"Spencer Allen": {
+"linked": "Spencer Allen (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Brewers": "first base"
+}
+},
+"Stephen Morales": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "assistant coach"
+}
+},
+"Stephen Vogt": {
+"linked": "Stephen Vogt",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "Manager"
+}
+},
+"Steven Souza Jr.": {
+"linked": "Steven Souza Jr.",
+"seen": "2026-12-18",
+"teams": {
+"San Diego Padres": "hitting"
+}
+},
+"Stubby Clapp": {
+"linked": "Stubby Clapp",
+"seen": "2026-12-18",
+"teams": {
+"St. Louis Cardinals": "first base"
+}
+},
+"Taira Uematsu": {
+"linked": "Taira Uematsu",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "quality control"
+}
+},
+"Tanner Swanson": {
+"linked": "Tanner Swanson",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Mariners": "bench"
+}
+},
+"Tarrik Brock": {
+"linked": "Tarrik Brock",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "first base"
+}
+},
+"Terry Francona": {
+"linked": "Terry Francona",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "Manager"
+}
+},
+"Tim Hyers": {
+"linked": "Tim Hyers",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "hitting"
+}
+},
+"Tim Leiper": {
+"linked": "Tim Leiper",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "third base and infield"
+}
+},
+"Tim Leveque": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Angels": "interim pitching"
+}
+},
+"Toby Gardenhire": {
+"linked": "Toby Gardenhire",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "major league field coordinator"
+}
+},
+"Tomas Francisco": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "field coordinator"
+}
+},
+"Tommy Hottovy": {
+"linked": "Tommy Hottovy",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Cubs": "pitching"
+}
+},
+"Tommy Joseph": {
+"linked": "Tommy Joseph",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "hitting"
+}
+},
+"Tommy Watkins": {
+"linked": "Tommy Watkins",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "third base"
+}
+},
+"Tony Arnerich": {
+"linked": "Tony Arnerich",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Guardians": "bench coach"
+}
+},
+"Tony Beasley": {
+"linked": "Tony Beasley",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Pirates": "third base"
+}
+},
+"Tony Diaz": {
+"linked": "Tony Diaz",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "assistant"
+}
+},
+"Tony Mansolino": {
+"linked": "Tony Mansolino",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "bench"
+}
+},
+"Tony Medina": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "major league assistant"
+}
+},
+"Tony Vitello": {
+"linked": "Tony Vitello",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco Giants": "Manager"
+}
+},
+"Torey Lovullo": {
+"linked": "Torey Lovullo",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "Manager"
+}
+},
+"Travis Denker": {
+"linked": "Travis Denker",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "assistant hitting"
+}
+},
+"Travis Jankowski": {
+"linked": "Travis Jankowski",
+"seen": "2026-12-18",
+"teams": {
+"Texas Rangers": "first base"
+}
+},
+"Trevor Amicone": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Twins": "assistant hitting"
+}
+},
+"Troy Snitker": {
+"linked": "Troy Snitker",
+"seen": "2026-12-18",
+"teams": {
+"New York Mets": "hitting"
+}
+},
+"Vance Wilson": {
+"linked": "Vance Wilson",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Royals": "third base"
+}
+},
+"Victor Rodriguez": {
+"linked": "Vic Rodriguez (baseball)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Astros": "hitting"
+}
+},
+"Víctor Estévez": {
+"linked": "Víctor Estévez",
+"seen": "2026-12-18",
+"teams": {
+"Washington Nationals": "Coach"
+}
+},
+"Walker McKinven": {
+"linked": "Walker McKinven",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "bench"
+}
+},
+"Walt Weiss": {
+"linked": "Walt Weiss",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Braves": "Manager"
+}
+},
+"Warren Schaeffer": {
+"linked": "Warren Schaeffer",
+"seen": "2026-12-18",
+"teams": {
+"Colorado Rockies": "Manager"
+}
+},
+"Wellington Cepeda": {
+"linked": "Wellington Cepeda",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Diamondbacks": "bullpen"
+}
+},
+"Will Bradley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Rays": "assistant hitting"
+}
+},
+"Will Remillard": {
+"linked": "Will Remillard",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "assistant hitting"
+}
+},
+"Will Venable": {
+"linked": "Will Venable",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "Manager"
+}
+},
+"Willie Harris": {
+"linked": "Willie Harris",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Reds": "third base"
+}
+},
+"Zach Bove": {
+"linked": "Zach Bove",
+"seen": "2026-12-18",
+"teams": {
+"Chicago White Sox": "pitching"
+}
+}
+}
+},
+"nba": {
+"2026-27": {
+"Adam Caporn": {
+"linked": "Adam Caporn",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Head coach"
+}
+},
+"Alexis Ajinça": {
+"linked": "Alexis Ajinça",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"Amile Jefferson": {
+"linked": "Amile Jefferson",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"Andrew Munson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Andrew Olson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Andrew Warren": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"Anthony Vereen": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Antonio Lang": {
+"linked": "Antonio Lang",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Ashton Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Beau Levesque": {
+"linked": "Beau Levesque",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Assistant coach"
+}
+},
+"Ben Johnson": {
+"linked": "Ben Johnson (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Ben Sullivan": {
+"linked": "Ben Sullivan (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Billy Donovan": {
+"linked": "Billy Donovan",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Billy Lange": {
+"linked": "Billy Lange",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Blaine Mueller": {
+"linked": "Blaine Mueller",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Blake Ahearn": {
+"linked": "Blake Ahearn",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"Bob Beyer": {
+"linked": "Bob Beyer",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Assistant coach"
+}
+},
+"Bobby Jackson": {
+"linked": "Bobby Jackson",
+"seen": "2026-12-18",
+"teams": {
+"Sacramento Kings": "Assistant coach"
+}
+},
+"Brad Jones": {
+"linked": "Brad Jones (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Brendan O'Connor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Bret Brielmaier": {
+"linked": "Bret Brielmaier",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Brett Brown": {
+"linked": "Brett Brown",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Brian Keefe": {
+"linked": "Brian Keefe",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Head coach (fired this season)"
+}
+},
+"Brian Randle": {
+"linked": "Brian Randle",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Brian Shaw": {
+"linked": "Brian Shaw (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Bruce Fraser": {
+"linked": "Bruce Fraser (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Bryan Bailey": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Bryan Gates": {
+"linked": "Bryan Gates",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Bryce Alford": {
+"linked": "Bryce Alford",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Cam Hodges": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Caron Butler": {
+"linked": "Caron Butler",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Chad Forcier": {
+"linked": "Chad Forcier",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"Chaisson Allen": {
+"linked": "Chaisson Allen",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Charles Allen": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Charles Lee": {
+"linked": "Charles Lee (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Head coach"
+}
+},
+"Chase Buford": {
+"linked": "Chase Buford",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Chip Engelland": {
+"linked": "Chip Engelland",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Chris Darnell": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Sacramento Kings": "Assistant coach"
+}
+},
+"Chris Finch": {
+"linked": "Chris Finch",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Head coach"
+}
+},
+"Chris Hines": {
+"linked": "Chris Hines",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Chris Jent": {
+"linked": "Chris Jent",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Chris Quinn": {
+"linked": "Chris Quinn",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Christopher Jones": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"Coby Karl": {
+"linked": "Coby Karl",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Cody Toppert": {
+"linked": "Cody Toppert",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"Connor Griffin": {
+"linked": "Connor Griffin",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Connor Johnson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Corey Vinson": {
+"linked": "Corey Vinson",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Corliss Williamson": {
+"linked": "Corliss Williamson",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Craig Luschenat": {
+"linked": "Craig Luschenat",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"D. J. MacLeay": {
+"linked": "D. J. MacLeay",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"D.J. Bakker": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Dahntay Jones": {
+"linked": "Dahntay Jones",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Dale Osbourne": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Darko Rajaković": {
+"linked": "Darko Rajaković",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Head coach"
+}
+},
+"Darnell Lazare": {
+"linked": "Darnell Lazare",
+"seen": "2026-12-18",
+"teams": {
+"Memphis Grizzlies": "Assistant coach"
+}
+},
+"Darren Erman": {
+"linked": "Darren Erman",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Darvin Ham": {
+"linked": "Darvin Ham",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Dave Bliss": {
+"linked": "Dave Bliss (basketball, born 1986)",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Dave Joerger": {
+"linked": "Dave Joerger",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"David Adelman": {
+"linked": "David Adelman (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Head coach"
+}
+},
+"David Akinyooye": {
+"linked": "David Akinyooye",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"David Vanterpool": {
+"linked": "David Vanterpool",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"DeMarre Carroll": {
+"linked": "DeMarre Carroll",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Deividas Dulkys": {
+"linked": "Deividas Dulkys",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Dice Yoshimoto": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Doug Christie": {
+"linked": "Doug Christie",
+"seen": "2026-12-18",
+"teams": {
+"Sacramento Kings": "Head coach (fired this season)"
+}
+},
+"Doug West": {
+"linked": "Doug West",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Drew Williamson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Drew Yoder": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Dusty May": {
+"linked": "Dusty May",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Head coach"
+}
+},
+"Dutch Gaitley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Ekpe Udoh": {
+"linked": "Ekpe Udoh",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Elston Turner": {
+"linked": "Elston Turner",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Elvis Valcarcel": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Eric Glass": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Eric Khoury": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Eric Maynor": {
+"linked": "Eric Maynor",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Erick Schmidt": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Memphis Grizzlies": "Assistant coach"
+}
+},
+"Erik Spoelstra": {
+"linked": "Erik Spoelstra",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Head coach"
+}
+},
+"Fabulous Flournoy": {
+"linked": "Fabulous Flournoy",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Frank Vogel": {
+"linked": "Frank Vogel",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Fred Vinson": {
+"linked": "Fred Vinson (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Garrett Jackson": {
+"linked": "Garrett Jackson",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Garrett Temple": {
+"linked": "Garrett Temple",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Gilbert Abraham": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Portland Trail Blazers": "Assistant coach"
+}
+},
+"God Shammgod": {
+"linked": "God Shammgod",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Grant Gibbs": {
+"linked": "Grant Gibbs (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Greg Buckner": {
+"linked": "Greg Buckner",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Greg Monroe": {
+"linked": "Greg Monroe",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Greg St. Jean": {
+"linked": "Greg St. Jean",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Assistant coach"
+}
+},
+"Ime Udoka": {
+"linked": "Ime Udoka",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Head coach"
+}
+},
+"Isaac Yacob": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Assistant coach"
+}
+},
+"Isaiah Wilkins": {
+"linked": "Isaiah Wilkins",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Ivo Simović": {
+"linked": "Ivo Simović",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"J. B. Bickerstaff": {
+"linked": "J. B. Bickerstaff",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Head coach"
+}
+},
+"J. J. Barea": {
+"linked": "J. J. Barea",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"J. J. Outlaw": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"JJ Redick": {
+"linked": "JJ Redick",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Head coach"
+}
+},
+"Jack Herum": {
+"linked": "Jack Herum",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Jacob Rubin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Jacqlyn Poss": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Jama Mahlalela": {
+"linked": "Jama Mahlalela",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Jamahl Mosley": {
+"linked": "Jamahl Mosley",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Head coach"
+}
+},
+"Jamelle McMillan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"James Fraschilla": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"James Wade": {
+"linked": "James Wade (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Jannero Pargo": {
+"linked": "Jannero Pargo",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Assistant coach"
+}
+},
+"Jared Dudley": {
+"linked": "Jared Dudley",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Jarrett Jack": {
+"linked": "Jarrett Jack",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Jason March": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Memphis Grizzlies": "Assistant coach"
+}
+},
+"Jason Terry": {
+"linked": "Jason Terry",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"Jawad Williams": {
+"linked": "Jawad Williams",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Jay Hernandez": {
+"linked": "Jay Hernandez (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Jay Larranaga": {
+"linked": "Jay Larranaga",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Jay Triano": {
+"linked": "Jay Triano",
+"seen": "2026-12-18",
+"teams": {
+"Portland Trail Blazers": "Assistant coach"
+}
+},
+"Jeff Newton": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Jeff Van Gundy": {
+"linked": "Jeff Van Gundy",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Jenny Boucek": {
+"linked": "Jenny Boucek",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Assistant coach"
+}
+},
+"Jeremy Castleberry": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Jermaine Bucknor": {
+"linked": "Jermaine Bucknor",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Jerome Allen": {
+"linked": "Jerome Allen (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Jesse Mermuys": {
+"linked": "Jesse Mermuys",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Jett Watkinson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Jim Boylen": {
+"linked": "Jim Boylen",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Assistant coach"
+}
+},
+"Jim Sann": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Jimmy Baron": {
+"linked": "Jimmy Baron (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Joe Boylan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Joe Mazzulla": {
+"linked": "Joe Mazzulla",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Head coach"
+}
+},
+"Joe Prunty": {
+"linked": "Joe Prunty",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Joey Dorsey": {
+"linked": "Joey Dorsey",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"John Beckett": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"John Little": {
+"linked": "John Little (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Johnnie Bryant": {
+"linked": "Johnnie Bryant",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Johnny Carpenter": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Jon Harris": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Jonah Herscu": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"Jordan Brink": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"Jordan Ott": {
+"linked": "Jordan Ott",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Head coach"
+}
+},
+"Jordi Fernández": {
+"linked": "Jordi Fernández",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Head coach"
+}
+},
+"Josh Bostic": {
+"linked": "Josh Bostic",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Josh Brannon": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Josh Estes": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Josh Longstaff": {
+"linked": "Josh Longstaff",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Juwan Howard": {
+"linked": "Juwan Howard",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Kameron Woods": {
+"linked": "Kameron Woods",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Kenny Atkinson": {
+"linked": "Kenny Atkinson",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Head coach"
+}
+},
+"Kevin Burleson": {
+"linked": "Kevin Burleson",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Kevin Hanson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Khalid Robinson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Kris Weems": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Kyle Neptune": {
+"linked": "Kyle Neptune",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"L. D. Williams": {
+"linked": "L. D. Williams",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Lamar Skeeter": {
+"linked": "Lamar Skeeter",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Larry Drew": {
+"linked": "Larry Drew",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Leandro Barbosa": {
+"linked": "Leandro Barbosa",
+"seen": "2026-12-18",
+"teams": {
+"Sacramento Kings": "Assistant coach"
+}
+},
+"Leron Black": {
+"linked": "Leron Black",
+"seen": "2026-12-18",
+"teams": {
+"Portland Trail Blazers": "Assistant coach"
+}
+},
+"Lindsey Harding": {
+"linked": "Lindsey Harding",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Assistant coach"
+}
+},
+"Lloyd Pierce": {
+"linked": "Lloyd Pierce",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Assistant coach"
+}
+},
+"Luke Walton": {
+"linked": "Luke Walton",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Malik Allen": {
+"linked": "Malik Allen",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Mark Bryant": {
+"linked": "Mark Bryant",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Mark Daigneault": {
+"linked": "Mark Daigneault",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Head coach"
+}
+},
+"Matt Brase": {
+"linked": "Matt Brase",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Matt Hill": {
+"linked": "Matt Hill (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Matt Reynolds": {
+"linked": "Matt Reynolds (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"Matthew Nielsen": {
+"linked": "Matthew Nielsen",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Maurice Baker": {
+"linked": "Maurice Baker",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Assistant coach"
+}
+},
+"Maurice Cheeks": {
+"linked": "Maurice Cheeks",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Max Lefevre": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Mery Andrade": {
+"linked": "Mery Andrade",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Mfon Udofia": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Micah Nori": {
+"linked": "Micah Nori",
+"seen": "2026-12-18",
+"teams": {
+"Portland Trail Blazers": "Head coach"
+}
+},
+"Michael Batiste": {
+"linked": "Michael Batiste",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Mike Brey": {
+"linked": "Mike Brey",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Mike Brown": {
+"linked": "Mike Brown (basketball, born 1970)",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Head coach"
+}
+},
+"Mike Gerrity": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Mike Hopkins": {
+"linked": "Mike Hopkins (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Mike Longabardi": {
+"linked": "Mike Longabardi",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Mike Miller": {
+"linked": "Mike Miller (basketball, born 1964)",
+"seen": "2026-12-18",
+"teams": {
+"Sacramento Kings": "Assistant coach"
+}
+},
+"Mike Moser": {
+"linked": "Mike Moser",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Mike Muscala": {
+"linked": "Mike Muscala",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Mike Wilks": {
+"linked": "Mike Wilks (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+},
+"Mike Williams": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Portland Trail Blazers": "Assistant coach",
+"Utah Jazz": "Assistant coach"
+}
+},
+"Mike Woodson": {
+"linked": "Mike Woodson",
+"seen": "2026-12-18",
+"teams": {
+"Sacramento Kings": "Head coach"
+}
+},
+"Mitch Johnson": {
+"linked": "Mitch Johnson",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Head coach"
+}
+},
+"Mody Maor": {
+"linked": "Mody Maor",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Moses Ehambe": {
+"linked": "Moses Ehambe",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Nate McMillan": {
+"linked": "Nate McMillan",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Assistant coach"
+}
+},
+"Nate Reinking": {
+"linked": "Nate Reinking",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Nathan Bubes": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Nick Kerr": {
+"linked": "Nick Kerr",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Nick Nurse": {
+"linked": "Nick Nurse",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Head coach"
+}
+},
+"Octavio De La Grana": {
+"linked": "Octavio De La Grana",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Ognjen Stojaković": {
+"linked": "Ognjen Stojaković",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Omar Cook": {
+"linked": "Omar Cook",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Pablo Prigioni": {
+"linked": "Pablo Prigioni",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Timberwolves": "Assistant coach"
+}
+},
+"Pat Delany": {
+"linked": "Pat Delany (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Patrick Ewing": {
+"linked": "Patrick Ewing",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"Patrick St. Andrews": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Phil Handy": {
+"linked": "Phil Handy",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Popeye Jones": {
+"linked": "Popeye Jones",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Quin Snyder": {
+"linked": "Quin Snyder",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Head coach"
+}
+},
+"Quinton Crawford": {
+"linked": "Quinton Crawford",
+"seen": "2026-12-18",
+"teams": {
+"Portland Trail Blazers": "Assistant coach"
+}
+},
+"Randy Gregory": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Reggis Onwukamuche": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Rex Kalamian": {
+"linked": "Rex Kalamian",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"Riccardo Fois": {
+"linked": "Riccardo Fois",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Rick Brunson": {
+"linked": "Rick Brunson",
+"seen": "2026-12-18",
+"teams": {
+"New York Knicks": "Assistant coach"
+}
+},
+"Rick Carlisle": {
+"linked": "Rick Carlisle",
+"seen": "2026-12-18",
+"teams": {
+"Indiana Pacers": "Head coach"
+}
+},
+"Rico Hines": {
+"linked": "Rico Hines",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia 76ers": "Assistant coach"
+}
+},
+"Riley Crean": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Rob Fodor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Robbie Lemons": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Rodney Billups": {
+"linked": "Rodney Billups",
+"seen": "2026-12-18",
+"teams": {
+"Denver Nuggets": "Assistant coach"
+}
+},
+"Ron Adams": {
+"linked": "Ron Adams",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Ross McMains": {
+"linked": "Ross McMains",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"Royal Ivey": {
+"linked": "Royal Ivey",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Ryan Forehan-Kelly": {
+"linked": "Ryan Forehan-Kelly",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Ryan Frazier": {
+"linked": "Ryan Frazier",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Ryan Saunders": {
+"linked": "Ryan Saunders",
+"seen": "2026-12-18",
+"teams": {
+"Memphis Grizzlies": "Assistant coach"
+}
+},
+"Ryan Schmidt": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Sam Cassell": {
+"linked": "Sam Cassell",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"Sam Hershberger": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Sanjay Lumpkin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Scott Brooks": {
+"linked": "Scott Brooks",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Lakers": "Assistant coach"
+}
+},
+"Scott King": {
+"linked": "Scott King (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Scott Morrison": {
+"linked": "Scott Morrison (basketball coach)",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"Sean Dwyer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Suns": "Assistant coach"
+}
+},
+"Sean Sheldon": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"Sean Sweeney": {
+"linked": "Sean Sweeney (basketball)",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Head coach"
+}
+},
+"Seth Cooper": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Assistant coach"
+}
+},
+"Shannan Lum": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Shaun Fein": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Assistant coach"
+}
+},
+"Sidney Lowe": {
+"linked": "Sidney Lowe",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Steve Hetzel": {
+"linked": "Steve Hetzel",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Steve Kerr": {
+"linked": "Steve Kerr",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Warriors": "Head coach"
+}
+},
+"Steve Klei": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Hawks": "Assistant coach"
+}
+},
+"Steve Scalzi": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Steve Wojciechowski": {
+"linked": "Steve Wojciechowski",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Assistant coach"
+}
+},
+"T. J. Ford": {
+"linked": "T. J. Ford",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"T. J. Sorrentine": {
+"linked": "T. J. Sorrentine",
+"seen": "2026-12-18",
+"teams": {
+"Washington Wizards": "Assistant coach"
+}
+},
+"Taj Gibson": {
+"linked": "Taj Gibson",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"Taylor Jenkins": {
+"linked": "Taylor Jenkins",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Head coach"
+}
+},
+"Tiago Splitter": {
+"linked": "Tiago Splitter",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Head coach"
+}
+},
+"Tim Martin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Antonio Spurs": "Assistant coach"
+}
+},
+"Tom Bialaszewski": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Orlando Magic": "Assistant coach"
+}
+},
+"Tony Dobbins": {
+"linked": "Tony Dobbins",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"Travis Bader": {
+"linked": "Travis Bader",
+"seen": "2026-12-18",
+"teams": {
+"Brooklyn Nets": "Assistant coach"
+}
+},
+"Trevor Hendry": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Cavaliers": "Assistant coach"
+}
+},
+"Tuomas Iisalo": {
+"linked": "Tuomas Iisalo",
+"seen": "2026-12-18",
+"teams": {
+"Memphis Grizzlies": "Head coach"
+}
+},
+"Tyler Lashbrook": {
+"linked": "Tyler Lashbrook",
+"seen": "2026-12-18",
+"teams": {
+"Boston Celtics": "Assistant coach"
+}
+},
+"Tyronn Lue": {
+"linked": "Tyronn Lue",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Clippers": "Head coach"
+}
+},
+"Vin Baker": {
+"linked": "Vin Baker",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Vin Bhavnani": {
+"linked": "Vin Bhavnani",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Raptors": "Assistant coach"
+}
+},
+"Vince Legarza": {
+"linked": "Vince Legarza",
+"seen": "2026-12-18",
+"teams": {
+"Milwaukee Bucks": "Assistant coach"
+}
+},
+"Vitaly Potapenko": {
+"linked": "Vitaly Potapenko",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Pistons": "Assistant coach"
+}
+},
+"Wayne Ellington": {
+"linked": "Wayne Ellington",
+"seen": "2026-12-18",
+"teams": {
+"Miami Heat": "Assistant coach"
+}
+},
+"Wes Unseld Jr.": {
+"linked": "Wes Unseld Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bulls": "Assistant coach"
+}
+},
+"Will Bynum": {
+"linked": "Will Bynum",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Pelicans": "Assistant coach"
+}
+},
+"Will Dunn": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Rockets": "Assistant coach"
+}
+},
+"Will Hardy": {
+"linked": "Will Hardy",
+"seen": "2026-12-18",
+"teams": {
+"Utah Jazz": "Head coach"
+}
+},
+"Willie Green": {
+"linked": "Willie Green",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Mavericks": "Assistant coach"
+}
+},
+"Zach Peterson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Charlotte Hornets": "Assistant coach"
+}
+},
+"Zoe Vernon": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Oklahoma City Thunder": "Assistant coach"
+}
+}
+}
+},
+"nfl": {
+"2026": {
+"A. J. Neibel": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Head strength and conditioning"
+}
+},
+"A.C. Carter": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Defensive line/outside linebackers"
+}
+},
+"Aaron Glenn": {
+"linked": "Aaron Glenn",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Head coach"
+}
+},
+"Aaron Hill": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Strength and conditioning coordinator"
+}
+},
+"Aaron Moorehead": {
+"linked": "Aaron Moorehead",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Wide receivers"
+}
+},
+"Aaron Sanchez": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Reconditioning/Assistant strength and conditioning"
+}
+},
+"Aaron Whitecotton": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Defensive line"
+}
+},
+"Abe Munayer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Assistant strength and conditioning"
+}
+},
+"Adam Fuller": {
+"linked": "Adam Fuller",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Safeties"
+}
+},
+"Adam Gase": {
+"linked": "Adam Gase",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Passing game specialist"
+}
+},
+"Adam Gristick": {
+"linked": "Adam Gristick",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant linebackers"
+}
+},
+"Adam Henry": {
+"linked": "Adam Henry (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Wide receivers"
+}
+},
+"Adam Schrack": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Offensive quality control"
+}
+},
+"Adam Stenavich": {
+"linked": "Adam Stenavich",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Offensive coordinator"
+}
+},
+"Addison Lynch": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Defensive backs"
+}
+},
+"Aden Durde": {
+"linked": "Aden Durde",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Defensive coordinator"
+}
+},
+"Ahmed Saleh": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Defensive assistant"
+}
+},
+"Al Golden": {
+"linked": "Al Golden",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Defensive coordinator"
+}
+},
+"Al Harris": {
+"linked": "Al Harris (cornerback)",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Defensive backs/passing game coordinator"
+}
+},
+"Al Holcomb": {
+"linked": "Al Holcomb",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Senior defensive assistant"
+}
+},
+"Al Netter": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Assistant offensive line"
+}
+},
+"Al Washington": {
+"linked": "Al Washington (coach)",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Linebackers"
+}
+},
+"Alec Osborne": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Assistant defensive line"
+}
+},
+"Alex Tanney": {
+"linked": "Alex Tanney",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Passing game coordinator"
+}
+},
+"Alex Van Pelt": {
+"linked": "Alex Van Pelt",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Quarterbacks"
+}
+},
+"Alex Ward": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Offensive assistant"
+}
+},
+"Alfredo Roberts": {
+"linked": "Alfredo Roberts",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Tight ends"
+}
+},
+"Allen Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Defensive assistant"
+}
+},
+"Allison Haley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant strength and conditioning"
+}
+},
+"Alvin Vaughn": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Defensive assistant"
+}
+},
+"Andre Coleman": {
+"linked": "Andre Coleman",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant wide receivers/returners"
+}
+},
+"Andre Curtis": {
+"linked": "Andre Curtis",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Safeties"
+}
+},
+"Andrew Hayes-Stoker": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Offensive assistant/wide receivers"
+}
+},
+"Andrew Janocko": {
+"linked": "Andrew Janocko",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive coordinator"
+}
+},
+"Andrew Mitchell": {
+"linked": "Andrew Mitchell (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Assistant offensive line"
+}
+},
+"Andrew Papirio": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant strength and conditioning coach"
+}
+},
+"Andrew Rogan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Defensive quality control"
+}
+},
+"Andy Heck": {
+"linked": "Andy Heck",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Offensive line"
+}
+},
+"Andy Reid": {
+"linked": "Andy Reid",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Head coach"
+}
+},
+"Angel Matute": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive quality control"
+}
+},
+"Anthony Blevins": {
+"linked": "Anthony Blevins",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant special teams"
+}
+},
+"Anthony Campanile": {
+"linked": "Anthony Campanile",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Defensive coordinator"
+}
+},
+"Anthony Levine Sr.": {
+"linked": "Anthony Levine",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Special teams coordinator"
+}
+},
+"Anthony Lynn": {
+"linked": "Anthony Lynn",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Running backs"
+}
+},
+"Anthony Perkins": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Defensive backs"
+}
+},
+"Anthony Watson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Strength and conditioning"
+}
+},
+"Anthony Weaver": {
+"linked": "Anthony Weaver",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Defensive coordinator"
+}
+},
+"Antwaan Randle El": {
+"linked": "Antwaan Randle El",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant head coach/wide receivers"
+}
+},
+"Asauni Rufus": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Offensive assistant"
+}
+},
+"Ashton Grant": {
+"linked": "Ashton Grant",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Quarterbacks"
+}
+},
+"August Mangin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Defensive assistant"
+}
+},
+"Austin Clark": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Defensive line"
+}
+},
+"Austin Gund": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Assistant offensive line"
+}
+},
+"Austin King": {
+"linked": "Austin King",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Tight ends"
+}
+},
+"B.J. Edmonds": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Defensive assistant"
+}
+},
+"Barrett Ruud": {
+"linked": "Barrett Ruud",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Inside linebackers"
+}
+},
+"Barry Rubin": {
+"linked": "Barry Rubin (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Senior strength and conditioning assistant"
+}
+},
+"Ben Bloom": {
+"linked": "Ben Bloom",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Senior defensive assistant"
+}
+},
+"Ben Bolling": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Linebackers"
+}
+},
+"Ben Ellefson": {
+"linked": "Ben Ellefson",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Offensive assistant"
+}
+},
+"Ben Jacobs": {
+"linked": "Ben Jacobs (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant special teams"
+}
+},
+"Ben Johnson": {
+"linked": "Ben Johnson (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Head coach"
+}
+},
+"Ben Kotwica": {
+"linked": "Ben Kotwica",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Senior assistant special teams coach"
+}
+},
+"Ben McDaniels": {
+"linked": "Ben McDaniels",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Wide receivers/offensive passing game coordinator"
+}
+},
+"Ben Schumacher": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Strength and conditioning assistant"
+}
+},
+"Ben Sirmans": {
+"linked": "Ben Sirmans",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Running backs"
+}
+},
+"Ben Wilkerson": {
+"linked": "Ben Wilkerson",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant offensive line"
+}
+},
+"Bernie Parmalee": {
+"linked": "Bernie Parmalee",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Running backs"
+}
+},
+"Beyah Rasool": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Defensive assistant"
+}
+},
+"Bill Callahan": {
+"linked": "Bill Callahan (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Offensive line/run game coordinator"
+}
+},
+"Bill Johnson": {
+"linked": "Bill Johnson (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Senior defensive assistant"
+}
+},
+"Bill Lazor": {
+"linked": "Bill Lazor",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Senior defensive assistant"
+}
+},
+"Bill Musgrave": {
+"linked": "Bill Musgrave",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Quarterbacks"
+}
+},
+"Bill Sheridan": {
+"linked": "Bill Sheridan",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Senior defensive assistant"
+}
+},
+"Billy Davis": {
+"linked": "Billy Davis (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Linebackers"
+}
+},
+"Bo Davis": {
+"linked": "Bo Davis",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Defensive line"
+}
+},
+"Bo Hardegree": {
+"linked": "Bo Hardegree",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Quarterbacks"
+}
+},
+"Bobby April III": {
+"linked": "Bobby April III",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Outside linebackers"
+}
+},
+"Bobby Babich": {
+"linked": "Bobby Babich",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Secondary/pass game coordinator"
+}
+},
+"Bobby Engram": {
+"linked": "Bobby Engram",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Wide receivers"
+}
+},
+"Bobby Johnson": {
+"linked": "Bobby Johnson (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant offensive line"
+}
+},
+"Bobby King": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Inside linebackers"
+}
+},
+"Bobby Slowik": {
+"linked": "Bobby Slowik",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Offensive coordinator"
+}
+},
+"Brad Idzik": {
+"linked": "Brad Idzik",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Offensive coordinator"
+}
+},
+"Brad Kragthorpe": {
+"linked": "Brad Kragthorpe",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Quarterbacks"
+}
+},
+"Brandon Jordan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Pass rush consultant"
+}
+},
+"Brandon Lynch": {
+"linked": "Brandon Lynch",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive backs/pass game specialist"
+}
+},
+"Brandon Martuccio": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Strength and conditioning"
+}
+},
+"Brandon Staley": {
+"linked": "Brandon Staley",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Defensive coordinator"
+}
+},
+"Brant Boyer": {
+"linked": "Brant Boyer",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Special teams coordinator"
+}
+},
+"Braylon Tatum": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant strength and conditioning/sport science"
+}
+},
+"Brendan Clark": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Defensive quality control"
+}
+},
+"Brendan Daly": {
+"linked": "Brendan Daly (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Linebackers"
+}
+},
+"Brendan Nugent": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Offensive line"
+}
+},
+"Brent Callaway": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant of sports performance"
+}
+},
+"Brent Jackson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Defensive quality control"
+}
+},
+"Brent Stocksill": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Offensive quality control"
+}
+},
+"Brett Ekkens": {
+"linked": "Brett Ekkens",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Offensive quality control"
+}
+},
+"Brian Allen": {
+"linked": "Brian Allen (offensive lineman)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant offensive line"
+}
+},
+"Brian Angelichio": {
+"linked": "Brian Angelichio",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Offensive coordinator"
+}
+},
+"Brian Callahan": {
+"linked": "Brian Callahan",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Quarterbacks/pass game coordinator"
+}
+},
+"Brian Daboll": {
+"linked": "Brian Daboll",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Offensive coordinator"
+}
+},
+"Brian Duker": {
+"linked": "Brian Duker",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Defensive coordinator"
+}
+},
+"Brian Ellis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant strength"
+}
+},
+"Brian Fleury": {
+"linked": "Brian Fleury",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Offensive coordinator"
+}
+},
+"Brian Flores": {
+"linked": "Brian Flores",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Defensive coordinator"
+}
+},
+"Brian Johnson": {
+"linked": "Brian Johnson (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Senior offensive assistant",
+"New York Jets": "Assistant strength and conditioning"
+}
+},
+"Brian Mason": {
+"linked": "Brian Mason (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Special teams coordinator"
+}
+},
+"Brian McDonough": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Strength and conditioning"
+}
+},
+"Brian Natkin": {
+"linked": "Brian Natkin",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Assistant offensive line"
+}
+},
+"Brian Niedermeyer": {
+"linked": "Brian Niedermeyer",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Defensive quality control"
+}
+},
+"Brian Picucci": {
+"linked": "Brian Picucci",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Run game coordinator"
+}
+},
+"Brian Schneider": {
+"linked": "Brian Schneider (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant special teams"
+}
+},
+"Brian Schottenheimer": {
+"linked": "Brian Schottenheimer",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Head coach"
+}
+},
+"Brian Stoldt": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Offensive quality control"
+}
+},
+"Brock Olivo": {
+"linked": "Brock Olivo",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant special teams"
+}
+},
+"Bruce Gradkowski": {
+"linked": "Bruce Gradkowski",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Assistant wide receivers"
+}
+},
+"Bryan McClendon": {
+"linked": "Bryan McClendon",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Wide receivers"
+}
+},
+"Bush Hamdan": {
+"linked": "Bush Hamdan",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Quarterbacks"
+}
+},
+"Butch Barry": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Offensive line"
+}
+},
+"Byron Storer": {
+"linked": "Byron Storer",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Special teams coordinator"
+}
+},
+"C. J. Ah You": {
+"linked": "C. J. Ah You",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Outside linebackers"
+}
+},
+"C. J. Conrad": {
+"linked": "C. J. Conrad",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Offensive assistant"
+}
+},
+"C.J. Cox": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Defensive quality control"
+}
+},
+"Cade Knox": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Offensive assistant/game management"
+}
+},
+"Caleb Collins": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Defensive assistant"
+}
+},
+"Cameron Achord": {
+"linked": "Cameron Achord",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Special teams coordinator"
+}
+},
+"Cameron Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive quality control"
+}
+},
+"Cameron Clemmons": {
+"linked": "Cameron Clemmons",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Tight ends"
+}
+},
+"Cameron Davis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Assistant defensive line"
+}
+},
+"Cameron Josse": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Assistant strength & conditioning"
+}
+},
+"Cameron Turner": {
+"linked": "Cameron Turner (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Quarterbacks"
+}
+},
+"Cannon Matthews": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Defensive assistant/nickels"
+}
+},
+"Carl Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Senior offensive consultant"
+}
+},
+"Carlos Polk": {
+"linked": "Carlos Polk",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant special teams"
+}
+},
+"Carmen Bricillo": {
+"linked": "Carmen Bricillo",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Offensive line"
+}
+},
+"Cato June": {
+"linked": "Cato June",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Assistant linebackers"
+}
+},
+"Cedric Smith": {
+"linked": "Cedric Smith (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant strength and conditioning"
+}
+},
+"Chad Hall": {
+"linked": "Chad Hall",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Wide receivers"
+}
+},
+"Chad Morton": {
+"linked": "Chad Morton",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Running backs"
+}
+},
+"Chad O'Shea": {
+"linked": "Chad O'Shea",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Wide receivers"
+}
+},
+"Chad Wade": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Head strength and conditioning"
+}
+},
+"Chandler Henley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Tight ends"
+}
+},
+"Chandler Whitmer": {
+"linked": "Chandler Whitmer",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Quarterbacks"
+}
+},
+"Charles Burks": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Secondary/cornerbacks"
+}
+},
+"Charles Byrd": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant strength and conditioning"
+}
+},
+"Charlie Bullen": {
+"linked": "Charlie Bullen",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Outside linebackers/run game coordinator"
+}
+},
+"Charlie Frye": {
+"linked": "Charlie Frye",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Defensive assistant"
+}
+},
+"Charlie Gelman": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Game management coordinator/defensive assistant"
+}
+},
+"Chase Blackburn": {
+"linked": "Chase Blackburn",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Assistant special teams"
+}
+},
+"Chase Haslett": {
+"linked": "Chase Haslett",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Tight ends"
+}
+},
+"Chauncey Scissum": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant strength and conditioning"
+}
+},
+"Chenzo Funari": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant defensive backs"
+}
+},
+"Chidera Uzo-Diribe": {
+"linked": "Chidera Uzo-Diribe",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Outside linebackers"
+}
+},
+"Chili Davis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant special teams coordinator"
+}
+},
+"Chris Allen": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant strength and conditioning"
+}
+},
+"Chris Banjo": {
+"linked": "Chris Banjo",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Special teams coordinator"
+}
+},
+"Chris Beake": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Safeties"
+}
+},
+"Chris Cervantes": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant strength and conditioning"
+}
+},
+"Chris Cook": {
+"linked": "Chris Cook (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Assistant offensive line"
+}
+},
+"Chris Foerster": {
+"linked": "Chris Foerster",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant head coach/offensive line"
+}
+},
+"Chris Gould": {
+"linked": "Chris Gould",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Assistant special teams"
+}
+},
+"Chris Harris": {
+"linked": "Chris Harris (safety)",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Defensive backs/pass game coordinator"
+}
+},
+"Chris Hewitt": {
+"linked": "Chris Hewitt",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Pass game coordinator/secondary"
+}
+},
+"Chris Horton": {
+"linked": "Chris Horton",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant head coach/special teams coordinator"
+}
+},
+"Chris Kuper": {
+"linked": "Chris Kuper",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Offensive line"
+}
+},
+"Chris Morgan": {
+"linked": "Chris Morgan (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Offensive line"
+}
+},
+"Chris O'Hara": {
+"linked": "Chris O'Hara",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant offensive coordinator"
+}
+},
+"Chris O'Leary": {
+"linked": "Chris O'Leary (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Defensive coordinator"
+}
+},
+"Chris Orr": {
+"linked": "Chris Orr (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Defensive quality control"
+}
+},
+"Chris Partridge": {
+"linked": "Chris Partridge",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Defensive run game coordinator"
+}
+},
+"Chris Shula": {
+"linked": "Chris Shula",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Defensive coordinator"
+}
+},
+"Chris Tabor": {
+"linked": "Chris Tabor",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Special teams coordinator"
+}
+},
+"Chris Watt": {
+"linked": "Chris Watt",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Assistant offensive line"
+}
+},
+"Christian Jones": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Wide receivers"
+}
+},
+"Christian Parker": {
+"linked": "Christian Parker",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Defensive coordinator"
+}
+},
+"Chuckie Keeton": {
+"linked": "Chuckie Keeton",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Offensive assistant"
+}
+},
+"Chuka Ndulue": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant defensive line"
+}
+},
+"Clint Hurtt": {
+"linked": "Clint Hurtt",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Associate head coach/senior defensive assistant/defensive line"
+}
+},
+"Clinton McMillan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Defensive line"
+}
+},
+"Cody Grimm": {
+"linked": "Cody Grimm",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive quality control"
+}
+},
+"Cole Popovich": {
+"linked": "Cole Popovich",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Offensive line/offensive run game coordinator"
+}
+},
+"Cole Weeks": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Offensive assistant"
+}
+},
+"Collin Bauer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Defensive assistant"
+}
+},
+"Colt Anderson": {
+"linked": "Colt Anderson",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant special teams"
+}
+},
+"Conner McQueen": {
+"linked": "Conner McQueen",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive quality control"
+}
+},
+"Connor Lewis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Pass game specialist/game management"
+}
+},
+"Connor Senger": {
+"linked": "Connor Senger",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Pass game specialist"
+}
+},
+"Conor Riley": {
+"linked": "Conor Riley",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Offensive line"
+}
+},
+"Corey Matthaei": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant offensive line"
+}
+},
+"Corey Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Head strength and conditioning"
+}
+},
+"Cory Bichey": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Assistant strength and conditioning"
+}
+},
+"Cory Harkey": {
+"linked": "Cory Harkey",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Assistant special teams"
+}
+},
+"Cory Undlin": {
+"linked": "Cory Undlin",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Defensive passing game coordinator"
+}
+},
+"Craig Aukerman": {
+"linked": "Craig Aukerman",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Special teams coordinator"
+}
+},
+"Craig Robertson": {
+"linked": "Craig Robertson (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Defensive quality control"
+}
+},
+"Cristian Garcia": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Defensive backs"
+}
+},
+"Curtis Modkins": {
+"linked": "Curtis Modkins",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Offensive running game coordinator/running backs"
+}
+},
+"D. J. Williams": {
+"linked": "D. J. Williams (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Quarterbacks"
+}
+},
+"DJ Mangas": {
+"linked": "DJ Mangas",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Assistant wide receivers"
+}
+},
+"Dale Jones": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant strength and conditioning"
+}
+},
+"Dalmin Gibson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant linebackers"
+}
+},
+"Dalton Hilliard": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Defensive backs/nickels"
+}
+},
+"Dan Campbell": {
+"linked": "Dan Campbell",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Head coach"
+}
+},
+"Dan Dalrymple": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Head strength and conditioning"
+}
+},
+"Dan Pitcher": {
+"linked": "Dan Pitcher",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Offensive coordinator"
+}
+},
+"Dan Quinn": {
+"linked": "Dan Quinn (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Head coach"
+}
+},
+"Dan Roushar": {
+"linked": "Dan Roushar",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Offensive line"
+}
+},
+"Dan Shamash": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant tight ends/game management coordinator"
+}
+},
+"Dan Skipper": {
+"linked": "Dan Skipper",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Offensive assistant"
+}
+},
+"Dan Williams": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant quarterbacks"
+}
+},
+"Daniel Bullocks": {
+"linked": "Daniel Bullocks",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Cornerbacks"
+}
+},
+"Daniel Stern": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Pass game strategist"
+}
+},
+"Danny Barrett": {
+"linked": "Danny Barrett (gridiron football)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant head coach/running backs"
+}
+},
+"Danny Breyer": {
+"linked": "Danny Breyer",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Pass game coordinator"
+}
+},
+"Danny Crossman": {
+"linked": "Danny Crossman",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Special teams coordinator"
+}
+},
+"Danny Etling": {
+"linked": "Danny Etling",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant quarterbacks"
+}
+},
+"Danny Smith": {
+"linked": "Danny Smith (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Special teams coordinator"
+}
+},
+"Danny Van Dijk": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Head strength coach"
+}
+},
+"Daren Bates": {
+"linked": "Daren Bates",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Assistant special teams coordinator"
+}
+},
+"Darius Eubanks": {
+"linked": "Darius Eubanks",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Special teams assistant"
+}
+},
+"Darnell Stapleton": {
+"linked": "Darnell Stapleton",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Offensive line"
+}
+},
+"Daronte Jones": {
+"linked": "Daronte Jones",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Defensive coordinator"
+}
+},
+"Darrell Bevell": {
+"linked": "Darrell Bevell",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Associate head coach/offensive specialist"
+}
+},
+"Darren Rizzi": {
+"linked": "Darren Rizzi",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Assistant head coach/special teams coordinator"
+}
+},
+"Darrin Simmons": {
+"linked": "Darrin Simmons",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant head coach/special teams coordinator"
+}
+},
+"Darryl Tapp": {
+"linked": "Darryl Tapp",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant defensive line"
+}
+},
+"Dave Borgonzi": {
+"linked": "Dave Borgonzi",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Linebackers"
+}
+},
+"Dave Canales": {
+"linked": "Dave Canales",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Head coach"
+}
+},
+"Dave Fipp": {
+"linked": "Dave Fipp",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Special teams coordinator"
+}
+},
+"Dave Huxtable": {
+"linked": "Dave Huxtable",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Senior defensive assistant"
+}
+},
+"Dave Merritt": {
+"linked": "Dave Merritt",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Defensive backs"
+}
+},
+"Dave Poluka": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Senior assistant of sports performance"
+}
+},
+"Dave Ragone": {
+"linked": "Dave Ragone",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Associate coordinator/quarterbacks"
+}
+},
+"Dave Toub": {
+"linked": "Dave Toub",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant head coach/special teams coordinator"
+}
+},
+"David Blough": {
+"linked": "David Blough",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Offensive coordinator"
+}
+},
+"David Corrao": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Senior defensive assistant/outside linebackers"
+}
+},
+"David Girardi": {
+"linked": "David Girardi",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Quarterbacks"
+}
+},
+"David Raih": {
+"linked": "David Raih",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Offensive pass game coordinator"
+}
+},
+"David Shaw": {
+"linked": "David Shaw (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Pass game specialist"
+}
+},
+"Davis Koetter": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant wide receivers"
+}
+},
+"Davis Webb": {
+"linked": "Davis Webb",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Offensive coordinator"
+}
+},
+"DeAndre Smith": {
+"linked": "DeAndre Smith",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Running backs"
+}
+},
+"DeAndre Ward Sr": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Assistant strength and conditioning"
+}
+},
+"DeMarco Murray": {
+"linked": "DeMarco Murray",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Running backs"
+}
+},
+"DeMeco Ryans": {
+"linked": "DeMeco Ryans",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Head coach"
+}
+},
+"DeShawn Shead": {
+"linked": "DeShawn Shead",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant defensive backs/Nickels"
+}
+},
+"Dean Petzing": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Offensive assistant"
+}
+},
+"Declan Doyle": {
+"linked": "Declan Doyle",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Offensive coordinator"
+}
+},
+"Demeitre Brim": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant defensive line"
+}
+},
+"Dennard Wilson": {
+"linked": "Dennard Wilson",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Defensive coordinator"
+}
+},
+"Dennis Allen": {
+"linked": "Dennis Allen (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Defensive coordinator"
+}
+},
+"Dennis Johnson": {
+"linked": "Dennis Johnson (coach)",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Defensive line"
+}
+},
+"Denzel Martin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Assistant outside linebackers"
+}
+},
+"Derek Warehime": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant offensive line"
+}
+},
+"Deron Mayo": {
+"linked": "Deron Mayo",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Strength and conditioning"
+}
+},
+"Derrick Ansley": {
+"linked": "Derrick Ansley",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Defensive backs/pass game coordinator"
+}
+},
+"Derrick Foster": {
+"linked": "Derrick Foster",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Running backs"
+}
+},
+"Derrick LeBlanc": {
+"linked": "Derrick LeBlanc",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant defensive line"
+}
+},
+"Derron Montgomery": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant wide receivers"
+}
+},
+"Deshea Townsend": {
+"linked": "Deshea Townsend",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Passing game coordinator/defensive backs"
+}
+},
+"Deuce Schwartz": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Offensive assistant/tight ends"
+}
+},
+"Devin Fitzsimmons": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Assistant special teams"
+}
+},
+"Devin Woodhouse": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Head of strength and conditioning"
+}
+},
+"Diego Ortiz": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Offensive quality control"
+}
+},
+"Dillon Doyle": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Defensive quality control"
+}
+},
+"Dino Vasso": {
+"linked": "Dino Vasso",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Defensive backs"
+}
+},
+"Dom Capers": {
+"linked": "Dom Capers",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Senior defensive assistant"
+}
+},
+"Domata Peko": {
+"linked": "Domata Peko",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Defensive line"
+}
+},
+"Donald D'Alesio": {
+"linked": "Donald D'Alesio",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Secondary/pass game coordinator"
+}
+},
+"Doug Belk": {
+"linked": "Doug Belk",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Defensive backs"
+}
+},
+"Doug Marrone": {
+"linked": "Doug Marrone",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Offensive line"
+}
+},
+"Doug Nussmeier": {
+"linked": "Doug Nussmeier",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Offensive coordinator"
+}
+},
+"Drew Gaither": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive quality control"
+}
+},
+"Drew Lascari": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant defensive backs"
+}
+},
+"Drew Petzing": {
+"linked": "Drew Petzing",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Offensive coordinator"
+}
+},
+"Drew Terrell": {
+"linked": "Drew Terrell",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Wide receivers"
+}
+},
+"Drew Wilkins": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Pass rush coordinator"
+}
+},
+"Dré Thompson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Defensive quality control"
+}
+},
+"Duce Staley": {
+"linked": "Duce Staley",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Running backs"
+}
+},
+"Dustin Woods": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant strength and conditioning"
+}
+},
+"Dwayne Ledford": {
+"linked": "Dwayne Ledford",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Offensive line/run game coordinator"
+}
+},
+"Dwayne Stukes": {
+"linked": "Dwayne Stukes",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Special teams/defensive assistant"
+}
+},
+"Dylan Roney": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Outside linebackers"
+}
+},
+"Eddie Faulkner": {
+"linked": "Eddie Faulkner",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Running backs"
+}
+},
+"Eddie Gordon": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Assistant offensive line"
+}
+},
+"Edgar Bennett": {
+"linked": "Edgar Bennett",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Wide receivers"
+}
+},
+"Ephraim Banda": {
+"linked": "Ephraim Banda",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive passing game coordinator"
+}
+},
+"Eric Bieniemy": {
+"linked": "Eric Bieniemy",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Offensive coordinator"
+}
+},
+"Eric Ciano": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Head strength and conditioning coach"
+}
+},
+"Eric Dickerson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Offensive assistant/assistant tight ends"
+}
+},
+"Eric Henderson": {
+"linked": "Eric Henderson",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Defensive line/run game coordinator"
+}
+},
+"Eric Simonelli": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Offensive quality control"
+}
+},
+"Eric Studesville": {
+"linked": "Eric Studesville",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Running backs"
+}
+},
+"Eric Yarber": {
+"linked": "Eric Yarber",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Senior offensive assistant/wide receivers"
+}
+},
+"Fernando Noriega": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Head strength and conditioning"
+}
+},
+"Frank Bush": {
+"linked": "Frank Bush",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Inside linebackers"
+}
+},
+"Frank Cignetti Jr.": {
+"linked": "Frank Cignetti Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Senior offensive assistant"
+}
+},
+"Frank Okam": {
+"linked": "Frank Okam",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant defensive line"
+}
+},
+"Frank Reich": {
+"linked": "Frank Reich",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Offensive coordinator"
+}
+},
+"Frank Ross": {
+"linked": "Frank Ross (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Special teams coordinator"
+}
+},
+"Frank Smith": {
+"linked": "Frank Smith (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant head coach"
+}
+},
+"Fred Walker": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Offensive assistant"
+}
+},
+"Frisman Jackson": {
+"linked": "Frisman Jackson",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Wide receivers"
+}
+},
+"Garrett Swanson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant strength and conditioning"
+}
+},
+"George Banko": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant linebackers"
+}
+},
+"George Edwards": {
+"linked": "George Edwards (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Pass game coordinator"
+}
+},
+"George Warhop": {
+"linked": "George Warhop",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Offensive line"
+}
+},
+"Gerald Alexander": {
+"linked": "Gerald Alexander",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Defensive passing game coordinator/defensive backs"
+}
+},
+"Giff Smith": {
+"linked": "Giff Smith",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Defensive line/run game coordinator"
+}
+},
+"Grady Brown": {
+"linked": "Grady Brown (American football)",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Cornerbacks"
+}
+},
+"Grant Morgan": {
+"linked": "Grant Morgan (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Defensive assistant"
+}
+},
+"Grant Newsome": {
+"linked": "Grant Newsome",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant offensive line"
+}
+},
+"Grant Udinski": {
+"linked": "Grant Udinski",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Offensive coordinator"
+}
+},
+"Greg Austin": {
+"linked": "Greg Austin (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Assistant offensive line"
+}
+},
+"Greg Carbin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant strength and conditioning"
+}
+},
+"Greg Lewis": {
+"linked": "Greg Lewis (wide receiver)",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Wide receivers"
+}
+},
+"Greg Roman": {
+"linked": "Greg Roman",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Senior offensive assistant"
+}
+},
+"Greg Scruggs": {
+"linked": "Greg Scruggs",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant defensive line"
+}
+},
+"Greg Segrove": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant strength and conditioning"
+}
+},
+"Greg Williams": {
+"linked": "Greg Williams (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Inside linebackers"
+}
+},
+"Gus Bradley": {
+"linked": "Gus Bradley",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Defensive coordinator"
+}
+},
+"Hal Luther": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Assistant strength & conditioning"
+}
+},
+"Haley Roberts": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant strength and conditioning"
+}
+},
+"Hank Fraley": {
+"linked": "Hank Fraley",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Run game coordinator/offensive line"
+}
+},
+"Harland Bower": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Outside linebackers"
+}
+},
+"Harold Goodwin": {
+"linked": "Harold Goodwin (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Assistant head coach/run game coordinator"
+}
+},
+"Harold Nash": {
+"linked": "Harold Nash",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Strength and conditioning"
+}
+},
+"Heath Farwell": {
+"linked": "Heath Farwell",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Associate head coach/Special teams coordinator"
+}
+},
+"Ian Kolste": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Offensive quality control"
+}
+},
+"Ike Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant strength and conditioning coach"
+}
+},
+"Ilir Emini": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Defensive assistant"
+}
+},
+"Isaac Shewmaker": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Outside linebackers"
+}
+},
+"Isaac Williams": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant offensive line"
+}
+},
+"Isaiah Ford": {
+"linked": "Isaiah Ford",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Offensive quality control"
+}
+},
+"Israel Woolfork": {
+"linked": "Israel Woolfork",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Quarterbacks"
+}
+},
+"J. T. Barrett": {
+"linked": "J. T. Barrett",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Quarterbacks"
+}
+},
+"J.J. Clark": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant linebackers"
+}
+},
+"JD Johnson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Offensive quality control"
+}
+},
+"Jacob Webster": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Offensive assistant/quarterbacks"
+}
+},
+"Jacques Cesaire": {
+"linked": "Jacques Cesaire",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive line"
+}
+},
+"Jahmile Addae": {
+"linked": "Jahmile Addae",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Defensive backs/Cornerbacks"
+}
+},
+"Jahri Evans": {
+"linked": "Jahri Evans",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Assistant offensive line"
+}
+},
+"Jake Flint": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Strength and conditioning assistant"
+}
+},
+"Jake Lynch": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive quality control"
+}
+},
+"Jake Moreland": {
+"linked": "Jake Moreland",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Tight ends"
+}
+},
+"Jake Peetz": {
+"linked": "Jake Peetz",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Passing game coordinator/quarterbacks"
+}
+},
+"Jamael Lett": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Defensive quality control"
+}
+},
+"Jamel Mutunga": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant running backs"
+}
+},
+"James Bettcher": {
+"linked": "James Bettcher",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Linebackers"
+}
+},
+"James Campen": {
+"linked": "James Campen",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Offensive line"
+}
+},
+"James Casey": {
+"linked": "James Casey (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Tight ends/run game coordinator"
+}
+},
+"James Ferentz": {
+"linked": "James Ferentz",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Tight ends"
+}
+},
+"Jamie Yanchar": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Strength & conditioning assistant"
+}
+},
+"Jason Houghtaling": {
+"linked": "Jason Houghtaling",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Assistant offensive line"
+}
+},
+"Jason Oszvart": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Strength & conditioning assistant"
+}
+},
+"Jason Rebrovich": {
+"linked": "Jason Rebrovich",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Senior defensive assistant"
+}
+},
+"Jason Simmons": {
+"linked": "Jason Simmons",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Defensive pass game coordinator/defensive backs"
+}
+},
+"Jason Tarver": {
+"linked": "Jason Tarver",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Linebackers/run game coordinator"
+}
+},
+"Jason Vrable": {
+"linked": "Jason Vrable",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Passing game coordinator"
+}
+},
+"Jay Harbaugh": {
+"linked": "Jay Harbaugh",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Special teams coordinator"
+}
+},
+"Jay Rodgers": {
+"linked": "Jay Rodgers",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Edges"
+}
+},
+"Jay Simpson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Defensive assistant"
+}
+},
+"Jay Valai": {
+"linked": "Jay Valai",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Cornerbacks"
+}
+},
+"Jeff Anderson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive assistant/nickelbacks"
+}
+},
+"Jeff Blasko": {
+"linked": "Jeff Blasko",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Tight ends/run game coordinator"
+}
+},
+"Jeff Hafley": {
+"linked": "Jeff Hafley",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Head coach"
+}
+},
+"Jeff Howard": {
+"linked": "Jeff Howard",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Safeties"
+}
+},
+"Jeff Kastl": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Assistant tight ends"
+}
+},
+"Jeff Koonz": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Assistant special teams"
+}
+},
+"Jeff Rodgers": {
+"linked": "Jeff Rodgers",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Special teams coordinator"
+}
+},
+"Jeff Schmedding": {
+"linked": "Jeff Schmedding",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Inside linebackers"
+}
+},
+"Jeff Ulbrich": {
+"linked": "Jeff Ulbrich",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Defensive coordinator"
+}
+},
+"Jemal Singleton": {
+"linked": "Jemal Singleton",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Assistant head coach/running backs"
+}
+},
+"Jeremiah Kolone": {
+"linked": "Jeremiah Kolone",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Offensive assistant"
+}
+},
+"Jeremiah Washburn": {
+"linked": "Jeremiah Washburn",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Defensive ends/outside linebackers"
+}
+},
+"Jeremy Bruce": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Defensive quality control"
+}
+},
+"Jeremy Garrett": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Defensive line"
+}
+},
+"Jeremy Scott": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Strength and conditioning"
+}
+},
+"Jeremy Springer": {
+"linked": "Jeremy Springer",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Special teams coordinator"
+}
+},
+"Jerome Henderson": {
+"linked": "Jerome Henderson",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Defensive backs"
+}
+},
+"Jerrod Johnson": {
+"linked": "Jerrod Johnson",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Senior offensive assistant/special projects"
+}
+},
+"Jerry Gray": {
+"linked": "Jerry Gray",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive pass game coordinator"
+}
+},
+"Jerry Montgomery": {
+"linked": "Jerry Montgomery",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Defensive line/run game coordinator"
+}
+},
+"Jerry Schuplinski": {
+"linked": "Jerry Schuplinski",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Quarterbacks"
+}
+},
+"Jesse Madden": {
+"linked": "Jesse Madden",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant running backs"
+}
+},
+"Jesse Minter": {
+"linked": "Jesse Minter",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Head coach"
+}
+},
+"Jett Modkins": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Assistant special teams"
+}
+},
+"Jim Bob Cooter": {
+"linked": "Jim Bob Cooter",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Offensive coordinator"
+}
+},
+"Jim Dray": {
+"linked": "Jim Dray",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Tight ends"
+}
+},
+"Jim Harbaugh": {
+"linked": "Jim Harbaugh",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Head coach"
+}
+},
+"Jim Leonhard": {
+"linked": "Jim Leonhard",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Defensive coordinator"
+}
+},
+"Jim O'Neil": {
+"linked": "Jim O'Neil (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Assistant head coach/safeties"
+}
+},
+"Jimmie Dougherty": {
+"linked": "Jimmie Dougherty",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Offensive assistant"
+}
+},
+"Jimmy Lake": {
+"linked": "Jimmy Lake",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Defensive backs/pass game coordinator"
+}
+},
+"Joe Barry": {
+"linked": "Joe Barry",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Run game coordinator/Senior defensive assistant"
+}
+},
+"Joe Bleymaier": {
+"linked": "Joe Bleymaier",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Pass game coordinator"
+}
+},
+"Joe Brady": {
+"linked": "Joe Brady",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Head coach"
+}
+},
+"Joe Coniglio": {
+"linked": "Joe Coniglio",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Outside linebackers"
+}
+},
+"Joe Cullen": {
+"linked": "Joe Cullen  (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Defensive line"
+}
+},
+"Joe Danna": {
+"linked": "Joe Danna",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Secondary"
+}
+},
+"Joe DeCamillis": {
+"linked": "Joe DeCamillis",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Special teams coordinator"
+}
+},
+"Joe Distor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant strength and conditioning"
+}
+},
+"Joe Distor Jr.": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Head strength coach"
+}
+},
+"Joe Gilbert": {
+"linked": "Joe Gilbert (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Offensive line"
+}
+},
+"Joe Graves": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Run game coordinator"
+}
+},
+"Joe Hastings": {
+"linked": "Joe Hastings (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Senior assistant special teams"
+}
+},
+"Joe Kasper": {
+"linked": "Joe Kasper",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Defensive pass game coordinator"
+}
+},
+"Joe Lombardi": {
+"linked": "Joe Lombardi",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Senior offensive assistant"
+}
+},
+"Joe Vitt": {
+"linked": "Joe Vitt",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Senior defensive assistant"
+}
+},
+"Joe Whitt Jr.": {
+"linked": "Joe Whitt Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Assistant head coach/secondary"
+}
+},
+"Joe Woods": {
+"linked": "Joe Woods (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive pass game coordinator/defensive backs"
+}
+},
+"Joel Thomas": {
+"linked": "Joel Thomas (American football)",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Associate head coach/running backs"
+}
+},
+"Joey Boese": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Strength and conditioning"
+}
+},
+"Joey Fitzgerald": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Defensive quality control"
+}
+},
+"John Benton": {
+"linked": "John Benton (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Senior offensive assistant/offensive line"
+}
+},
+"John Dunn": {
+"linked": "John Dunn (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Tight ends"
+}
+},
+"John Egorugwu": {
+"linked": "John Egorugwu",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Inside linebackers"
+}
+},
+"John Fassel": {
+"linked": "John Fassel",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant head coach/special teams coordinator"
+}
+},
+"John Fox": {
+"linked": "John Fox (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Senior assistant"
+}
+},
+"John Glenn": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant special teams"
+}
+},
+"John Harbaugh": {
+"linked": "John Harbaugh",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Head coach"
+}
+},
+"John Morton": {
+"linked": "John Morton (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Offensive pass game coordinator"
+}
+},
+"John Pagano": {
+"linked": "John Pagano",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Outside linebackers"
+}
+},
+"John Rudnicki": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Offensive assistant"
+}
+},
+"John Shaw": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant of sports performance & speed training"
+}
+},
+"John Timu": {
+"linked": "John Timu (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Outside linebackers"
+}
+},
+"John Van Dam": {
+"linked": "John Van Dam",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Pass game specialist"
+}
+},
+"John Wozniak": {
+"linked": "John Wozniak (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant wide receivers"
+}
+},
+"Johnathan Williams": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Offensive assistant"
+}
+},
+"Johnny Holland": {
+"linked": "Johnny Holland",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive run game coordinator"
+}
+},
+"Jonathan Brooks": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Head of strength and conditioning"
+}
+},
+"Jonathan Decoster": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Offensive line assistant"
+}
+},
+"Jonathan Gannon": {
+"linked": "Jonathan Gannon",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Defensive coordinator"
+}
+},
+"Jonathan Krause": {
+"linked": "Jonathan Krause (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant wide receivers"
+}
+},
+"Jordan Kovacs": {
+"linked": "Jordan Kovacs",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Secondary/safeties"
+}
+},
+"Jordan Nieuwsma": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant strength and conditioning"
+}
+},
+"Jordan Reid": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Assistant quarterbacks"
+}
+},
+"Jordan Salkin": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant quarterbacks"
+}
+},
+"Jordan Traylor": {
+"linked": "Jordan Traylor",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant quarterbacks/passing game specialist"
+}
+},
+"Josh Bynes": {
+"linked": "Josh Bynes",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Outside linebackers"
+}
+},
+"Josh Grizzard": {
+"linked": "Josh Grizzard",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Pass game coordinator"
+}
+},
+"Josh Hammond": {
+"linked": "Josh Hammond",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Assistant wide receivers/special teams"
+}
+},
+"Josh McCown": {
+"linked": "Josh McCown",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Offensive passing game coordinator/quarterbacks"
+}
+},
+"Josh McDaniels": {
+"linked": "Josh McDaniels",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Offensive coordinator"
+}
+},
+"Josh Schuler": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Head strength & conditioning"
+}
+},
+"Julian Campenni": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Assistant defensive line"
+}
+},
+"Junior Adams": {
+"linked": "Junior Adams",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Wide receivers"
+}
+},
+"Junior Taylor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Offensive assistant"
+}
+},
+"Justin Frye": {
+"linked": "Justin Frye",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Offensive line"
+}
+},
+"Justin Hamilton": {
+"linked": "Justin Hamilton (safety)",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Cornerbacks"
+}
+},
+"Justin Hill": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Running backs"
+}
+},
+"Justin Hinds": {
+"linked": "Justin Hinds (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Defensive line"
+}
+},
+"Justin Hood": {
+"linked": "Justin Hood (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Secondary"
+}
+},
+"Justin Mesa": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Offensive quality control"
+}
+},
+"Justin Outten": {
+"linked": "Justin Outten",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Run game coordinator"
+}
+},
+"Justin Peelle": {
+"linked": "Justin Peelle",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Tight ends"
+}
+},
+"Justin Rascati": {
+"linked": "Justin Rascati",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Passing game coordinator"
+}
+},
+"Justus Galac": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Assistant strength and conditioning"
+}
+},
+"K. J. Wright": {
+"linked": "K. J. Wright",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Linebackers"
+}
+},
+"Kacy Rodgers": {
+"linked": "Kacy Rodgers",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Run game coordinator/defensive line"
+}
+},
+"Kaelyn Buskey": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Assistant strength and conditioning"
+}
+},
+"Kalon Humphries": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Assistant defensive line"
+}
+},
+"Karl Dunbar": {
+"linked": "Karl Dunbar",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Defensive line"
+}
+},
+"Karl Scott": {
+"linked": "Karl Scott",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Passing game coordinator/defensive backs"
+}
+},
+"Keary Colbert": {
+"linked": "Keary Colbert",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Wide receivers"
+}
+},
+"Keenan McCardell": {
+"linked": "Keenan McCardell",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Wide receivers"
+}
+},
+"Keith Carter": {
+"linked": "Keith Carter (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Offensive line"
+}
+},
+"Keith Tandy": {
+"linked": "Keith Tandy",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant special teams"
+}
+},
+"Keith Williams": {
+"linked": "Keith Williams (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Wide receivers"
+}
+},
+"Kellen Moore": {
+"linked": "Kellen Moore",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Head coach"
+}
+},
+"Keller Chryst": {
+"linked": "Keller Chryst",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Defensive quality control"
+}
+},
+"Kelly Skipper": {
+"linked": "Kelly Skipper",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Running backs"
+}
+},
+"Kelvin Sheppard": {
+"linked": "Kelvin Sheppard",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Defensive coordinator"
+}
+},
+"Ken Dorsey": {
+"linked": "Ken Dorsey",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Pass game specialist"
+}
+},
+"Ken Norton Jr.": {
+"linked": "Ken Norton Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Linebackers"
+}
+},
+"Ken Zampese": {
+"linked": "Ken Zampese",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Senior offensive assistant/pass game specialist"
+}
+},
+"Kendall Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant strength and conditioning"
+}
+},
+"Kenny Norton III": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Defensive quality control"
+}
+},
+"Kenyon Jackson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant defensive line"
+}
+},
+"Ketner Kupp": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive quality control"
+}
+},
+"Kevin Carberry": {
+"linked": "Kevin Carberry",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Run game coordinator/offensive line"
+}
+},
+"Kevin Hartman": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Assistant strength and conditioning"
+}
+},
+"Kevin Koch": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant linebackers"
+}
+},
+"Kevin Koger": {
+"linked": "Kevin Koger",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Tight ends"
+}
+},
+"Kevin O'Connell": {
+"linked": "Kevin O'Connell",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Head coach"
+}
+},
+"Kevin O'Dea": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Special teams assistant"
+}
+},
+"Kevin Patullo": {
+"linked": "Kevin Patullo",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Passing game coordinator"
+}
+},
+"Kevin Peterson": {
+"linked": "Kevin Peterson",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Defensive assistant"
+}
+},
+"Kevin Richardson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Defensive assistant"
+}
+},
+"Kevin Stefanski": {
+"linked": "Kevin Stefanski",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Head coach"
+}
+},
+"Kevin Wilkins": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant linebackers"
+}
+},
+"Keyshawn Colmon": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Offensive assistant"
+}
+},
+"Kirk Campbell": {
+"linked": "Kirk Campbell",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Offensive assistant"
+}
+},
+"Kirk Olivadotti": {
+"linked": "Kirk Olivadotti",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Senior defensive assistant"
+}
+},
+"Klay Kubiak": {
+"linked": "Klay Kubiak",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Offensive coordinator"
+}
+},
+"Klayton Adams": {
+"linked": "Klayton Adams",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Offensive coordinator"
+}
+},
+"Kliff Kingsbury": {
+"linked": "Kliff Kingsbury",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant head coach"
+}
+},
+"Klint Kubiak": {
+"linked": "Klint Kubiak",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Head coach"
+}
+},
+"Kris Kocurek": {
+"linked": "Kris Kocurek",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive line"
+}
+},
+"Kyle Caskey": {
+"linked": "Kyle Caskey",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Offensive quality control"
+}
+},
+"Kyle DeVan": {
+"linked": "Kyle DeVan",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant offensive line"
+}
+},
+"Kyle Fuller": {
+"linked": "Kyle Fuller (offensive lineman)",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant offensive line/quality control"
+}
+},
+"Kyle Hoke": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant special teams coach"
+}
+},
+"Kyle Kempt": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Offensive quality control"
+}
+},
+"Kyle Sammons": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Head strength and conditioning"
+}
+},
+"Kyle Shanahan": {
+"linked": "Kyle Shanahan",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Head coach"
+}
+},
+"Kyle Shurmur": {
+"linked": "Kyle Shurmur",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Assistant quarterbacks"
+}
+},
+"Kyle Valero": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant wide receivers"
+}
+},
+"Kyle Wilber": {
+"linked": "Kyle Wilber",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant special teams"
+}
+},
+"Ladell Betts": {
+"linked": "Ladell Betts",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Running backs"
+}
+},
+"Lanier Coleman": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant strength and conditioning coach"
+}
+},
+"Larry Foote": {
+"linked": "Larry Foote",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Run game coordinator/outside linebackers"
+}
+},
+"Larry Izzo": {
+"linked": "Larry Izzo",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Special teams coordinator"
+}
+},
+"Leander Wallace": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Offensive assistant"
+}
+},
+"Lemuel Jeanpierre": {
+"linked": "Lemuel Jeanpierre",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant tight ends"
+}
+},
+"Leonard Hankerson": {
+"linked": "Leonard Hankerson",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Passing game coordinator/wide receivers"
+}
+},
+"Leslie Frazier": {
+"linked": "Leslie Frazier",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Assistant head coach"
+}
+},
+"Liam Coen": {
+"linked": "Liam Coen",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Head coach"
+}
+},
+"Logan Kilgore": {
+"linked": "Logan Kilgore",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Quarterbacks"
+}
+},
+"Lou Anarumo": {
+"linked": "Lou Anarumo",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Defensive coordinator"
+}
+},
+"Lou Ayeni": {
+"linked": "Lou Ayeni",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Running backs"
+}
+},
+"Lou Esposito": {
+"linked": "Lou Esposito",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Defensive line"
+}
+},
+"Luke Butkus": {
+"linked": "Luke Butkus",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Offensive line"
+}
+},
+"Luke Johnson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Defensive quality control"
+}
+},
+"Luke Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Special teams assistant"
+}
+},
+"Luke Steckel": {
+"linked": "Luke Steckel",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Tight ends"
+}
+},
+"Luke Stocker": {
+"linked": "Luke Stocker",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Tight ends"
+}
+},
+"Luke Thompson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant special teams"
+}
+},
+"Lunda Wells": {
+"linked": "Lunda Wells",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Tight ends"
+}
+},
+"Mack Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Tight ends"
+}
+},
+"Marc Lubick": {
+"linked": "Marc Lubick",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Pass game specialist/game management"
+}
+},
+"Marcus Brady": {
+"linked": "Marcus Brady",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Pass game coordinator"
+}
+},
+"Marcus Dixon": {
+"linked": "Marcus Dixon",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Defensive line"
+}
+},
+"Marcus Jones": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Strength and conditioning assistant"
+}
+},
+"Marcus West": {
+"linked": "Marcus West",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Defensive line"
+}
+},
+"Mario Jeberaeel": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive run game coordinator"
+}
+},
+"Marion Hobby": {
+"linked": "Marion Hobby",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Defensive line"
+}
+},
+"Mark Brunell": {
+"linked": "Mark Brunell",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Quarterbacks"
+}
+},
+"Mark Lovat": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Head strength and conditioning"
+}
+},
+"Mark Naylor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant strength and conditioning"
+}
+},
+"Mark Philipp": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Associate head strength coach"
+}
+},
+"Mark Philippi": {
+"linked": "Mark Philippi",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant strength and conditioning"
+}
+},
+"Mark Sheridan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Defensive assistant"
+}
+},
+"Marquand Manuel": {
+"linked": "Marquand Manuel",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Defensive backs/safeties"
+}
+},
+"Marques Tuiasosopo": {
+"linked": "Marques Tuiasosopo",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Offensive assistant"
+}
+},
+"Marquice Williams": {
+"linked": "Marquice Williams",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Senior special teams assistant"
+}
+},
+"Marwan Maalouf": {
+"linked": "Marwan Maalouf",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Assistant special teams"
+}
+},
+"Mathieu Araujo": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Defensive pass game coordinator"
+}
+},
+"Matt Aponte": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Offensive quality control"
+}
+},
+"Matt Applebaum": {
+"linked": "Matt Applebaum",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant offensive line"
+}
+},
+"Matt Baker": {
+"linked": "Matt Baker (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant quarterbacks"
+}
+},
+"Matt Burke": {
+"linked": "Matt Burke (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Defensive coordinator"
+}
+},
+"Matt Clapp": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Strength and conditioning coach"
+}
+},
+"Matt Daniels": {
+"linked": "Matt Daniels",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Special teams coordinator"
+}
+},
+"Matt Eberflus": {
+"linked": "Matt Eberflus",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant head coach/defense"
+}
+},
+"Matt Edwards": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Defensive line"
+}
+},
+"Matt Feeney": {
+"linked": "Matt Feeney",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Outside linebackers"
+}
+},
+"Matt Giordano": {
+"linked": "Matt Giordano",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant defensive backs/safeties"
+}
+},
+"Matt House": {
+"linked": "Matt House",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Outside linebackers"
+}
+},
+"Matt Jones": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Assistant offensive line"
+}
+},
+"Matt King": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Assistant strength and conditioning"
+}
+},
+"Matt LaFleur": {
+"linked": "Matt LaFleur",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Head coach"
+}
+},
+"Matt Merritt": {
+"linked": "Matt Merritt",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Running backs"
+}
+},
+"Matt Nagy": {
+"linked": "Matt Nagy",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Offensive coordinator"
+}
+},
+"Matt O'Donnell": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Assistant linebackers"
+}
+},
+"Matt Pees": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant linebackers"
+}
+},
+"Matt Robinson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Safeties"
+}
+},
+"Matt Schaub": {
+"linked": "Matt Schaub",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Quarterbacks"
+}
+},
+"Matthew Fyle": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant strength and conditioning"
+}
+},
+"Matthew Sargent": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Offensive assistant"
+}
+},
+"Max McCaffrey": {
+"linked": "Max McCaffrey",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Running backs"
+}
+},
+"Mayur Chaudhari": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Assistant linebackers coach"
+}
+},
+"Megan Rosburg": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant to the head coach/defensive assistant"
+}
+},
+"Michael Bearden": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Coaching fellow/offensive assistant"
+}
+},
+"Michael Byrne": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Assistant tight ends"
+}
+},
+"Michael Clay": {
+"linked": "Michael Clay",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Special teams coordinator"
+}
+},
+"Michael Ghobrial": {
+"linked": "Michael Ghobrial",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Special teams coordinator"
+}
+},
+"Michael Hodges": {
+"linked": "Michael Hodges (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Linebackers"
+}
+},
+"Michael Hunter": {
+"linked": "Michael Hunter (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant defensive backs"
+}
+},
+"Michael McCarthy": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant offensive line"
+}
+},
+"Michael Pitre": {
+"linked": "Michael Pitre",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Runningbacks"
+}
+},
+"Michael Wilhoite": {
+"linked": "Michael Wilhoite",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Front seven"
+}
+},
+"Mick Lombardi": {
+"linked": "Mick Lombardi",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Quarterbacks"
+}
+},
+"Miguel Reveles": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Offensive assistant"
+}
+},
+"Mike Bajakian": {
+"linked": "Mike Bajakian",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Quarterbacks"
+}
+},
+"Mike Bercovici": {
+"linked": "Mike Bercovici",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Pass game coordinator"
+}
+},
+"Mike Bloomgren": {
+"linked": "Mike Bloomgren",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Offensive line"
+}
+},
+"Mike Caldwell": {
+"linked": "Mike Caldwell (linebacker)",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Inside linebackers"
+}
+},
+"Mike Elston": {
+"linked": "Mike Elston (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Run game coordinator/defensive line"
+}
+},
+"Mike Eubanks": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Head strength and conditioning"
+}
+},
+"Mike Hiestand": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Run game specialist"
+}
+},
+"Mike Kafka": {
+"linked": "Mike Kafka",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Passing game coordinator"
+}
+},
+"Mike LaFleur": {
+"linked": "Mike LaFleur",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Head coach"
+}
+},
+"Mike Macdonald": {
+"linked": "Mike Macdonald",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Head coach"
+}
+},
+"Mike Martinez": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant to the head coach"
+}
+},
+"Mike McCarthy": {
+"linked": "Mike McCarthy",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Head coach"
+}
+},
+"Mike McCoy": {
+"linked": "Mike McCoy (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant head coach"
+}
+},
+"Mike Mickens": {
+"linked": "Mike Mickens",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Pass game coordinator/secondary"
+}
+},
+"Mike Moon": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant defensive line"
+}
+},
+"Mike Nicolini": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Head strength and conditioning"
+}
+},
+"Mike Pellegrino": {
+"linked": "Mike Pellegrino",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Secondary"
+}
+},
+"Mike Pettine": {
+"linked": "Mike Pettine",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Senior defensive assistant"
+}
+},
+"Mike Rutenberg": {
+"linked": "Mike Rutenberg",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive coordinator"
+}
+},
+"Mike Siravo": {
+"linked": "Mike Siravo",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Senior defensive assistant/inside linebackers"
+}
+},
+"Mike Smith": {
+"linked": "Mike Smith (linebacker)",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Outside linebackers"
+}
+},
+"Mike Snyder": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Offensive quality control"
+}
+},
+"Mike Sullivan": {
+"linked": "Mike Sullivan (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Quarterbacks"
+}
+},
+"Mike Vrabel": {
+"linked": "Mike Vrabel",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Head coach"
+}
+},
+"Miles Taylor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Assistant defensive backs"
+}
+},
+"Montgomery VanGorder": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Offensive assistant/assistant quarterbacks"
+}
+},
+"Monty Gibson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant strength and conditioning"
+}
+},
+"Nate Ollie": {
+"linked": "Nate Ollie",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Defensive line"
+}
+},
+"Nate Pagan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Offensive quality control"
+}
+},
+"Nathan Scheelhaase": {
+"linked": "Nathan Scheelhaase",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Offensive coordinator"
+}
+},
+"Nathaniel Hackett": {
+"linked": "Nathaniel Hackett",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Offensive coordinator"
+}
+},
+"Nathaniel Willingham": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Assistant linebackers"
+}
+},
+"Neiko Thorpe": {
+"linked": "Neiko Thorpe",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Defensive assistant/defensive backs"
+}
+},
+"Nic McKissic-Luke": {
+"linked": "Nic McKissic-Luke",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Running backs"
+}
+},
+"Nick Caley": {
+"linked": "Nick Caley",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Offensive coordinator"
+}
+},
+"Nick Cassetta": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant strength and conditioning"
+}
+},
+"Nick Charlton": {
+"linked": "Nick Charlton",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Offensive assistant"
+}
+},
+"Nick Hardwick": {
+"linked": "Nick Hardwick (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Assistant offensive line"
+}
+},
+"Nick Holz": {
+"linked": "Nick Holz",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive pass game coordinator"
+}
+},
+"Nick Lacy": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Strength & conditioning assistant"
+}
+},
+"Nick Sirianni": {
+"linked": "Nick Sirianni",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Head coach"
+}
+},
+"Nick Sorensen": {
+"linked": "Nick Sorensen",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Special teams coordinator"
+}
+},
+"Noah Pauley": {
+"linked": "Noah Pauley",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Wide receivers"
+}
+},
+"Noble Landry": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant strength and conditioning"
+}
+},
+"Omar Young": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Running backs"
+}
+},
+"P. J. Volker": {
+"linked": "P. J. Volker",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Safeties"
+}
+},
+"Parks Frazier": {
+"linked": "Parks Frazier",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Quarterbacks"
+}
+},
+"Pat McPherson": {
+"linked": "Pat McPherson",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Tight ends"
+}
+},
+"Pat Meyer": {
+"linked": "Pat Meyer",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Offensive line"
+}
+},
+"Pat Moorer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant strength and conditioning"
+}
+},
+"Pat Reilly": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Defensive assistant"
+}
+},
+"Patrick Graham": {
+"linked": "Patrick Graham (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Defensive coordinator"
+}
+},
+"Patrick Hill": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Assistant defensive line"
+}
+},
+"Patrick Kramer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Offensive quality control"
+}
+},
+"Patrick Toney": {
+"linked": "Patrick Toney",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Defensive passing game coordinator"
+}
+},
+"Paul Jackson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant strength and conditioning coach"
+}
+},
+"Paul Worrilow": {
+"linked": "Paul Worrilow",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive quality control"
+}
+},
+"Pete Carmichael": {
+"linked": "Pete Carmichael Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Offensive coordinator"
+}
+},
+"Pete Collins": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive quality control"
+}
+},
+"Pete Kwiatkowski": {
+"linked": "Pete Kwiatkowski",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Defensive line"
+}
+},
+"Peter Giunta": {
+"linked": "Peter Giunta (American football)",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Senior defensive assistant"
+}
+},
+"Peter Hansen": {
+"linked": "Peter Hansen (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Assistant defensive coordinator/linebackers"
+}
+},
+"Peter Sirmon": {
+"linked": "Peter Sirmon",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Linebackers"
+}
+},
+"Phil Galiano": {
+"linked": "Phil Galiano",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Special teams coordinator"
+}
+},
+"Pierre Ngo": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Head strength and conditioning"
+}
+},
+"Porter Ellett": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant special teams"
+}
+},
+"Prentice Gill": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Assistant wide receivers"
+}
+},
+"Press Taylor": {
+"linked": "Press Taylor",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Offensive coordinator"
+}
+},
+"Quinshon Odom": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Assistant offensive line"
+}
+},
+"Raheem Morris": {
+"linked": "Raheem Morris",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive coordinator"
+}
+},
+"Ralph Street": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant defensive line"
+}
+},
+"Ramon Chinyoung Sr.": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Running backs"
+}
+},
+"Randy Brown": {
+"linked": "Randy Brown (politician)",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Senior special teams coach"
+}
+},
+"Randy Jordan": {
+"linked": "Randy Jordan",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Running backs/Bill Walsh diversity coaching fellowship coordinator"
+}
+},
+"Rashad Johnson": {
+"linked": "Rashad Johnson",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Cornerbacks"
+}
+},
+"Ray Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Defensive backs/cornerbacks"
+}
+},
+"Ray Ventrone": {
+"linked": "Ray Ventrone",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Special teams coordinator"
+}
+},
+"Rayna Stewart": {
+"linked": "Rayna Stewart",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant special teams"
+}
+},
+"Reggie Wayne": {
+"linked": "Reggie Wayne",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Wide receivers"
+}
+},
+"Renaldo Hill": {
+"linked": "Renaldo Hill",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Secondary"
+}
+},
+"Reshard Langford": {
+"linked": "Reshard Langford",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Assistant strength and conditioning"
+}
+},
+"Rich Pruett": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Assistant strength and conditioning"
+}
+},
+"Richard Angulo": {
+"linked": "Richard Angulo",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Tight ends"
+}
+},
+"Richard Hightower": {
+"linked": "Richard Hightower",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Special teams coordinator"
+}
+},
+"Richard Howell": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Senior head strength and conditioning"
+}
+},
+"Richard Smith": {
+"linked": "Richard Smith (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Linebackers"
+}
+},
+"Rick Dennison": {
+"linked": "Rick Dennison",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive line"
+}
+},
+"Rick Slate": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant head strength and conditioning"
+}
+},
+"Ricky Manning": {
+"linked": "Ricky Manning",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Assistant defensive backs/nickels"
+}
+},
+"Riley Larkin": {
+"linked": "Riley Larkin",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Offensive assistant"
+}
+},
+"Rob Boras": {
+"linked": "Rob Boras",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Run game coordinator/tight ends"
+}
+},
+"Rob Calabrese": {
+"linked": "Rob Calabrese",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Wide receivers"
+}
+},
+"Rob Caprice": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Defensive assistant"
+}
+},
+"Rob Everett": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Offensive assistant"
+}
+},
+"Rob Grosso": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Assistant wide receivers"
+}
+},
+"Rob Leonard": {
+"linked": "Rob Leonard",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive coordinator"
+}
+},
+"Rob Moore": {
+"linked": "Rob Moore (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Wide receivers"
+}
+},
+"Rob Wenning": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant strength and conditioning"
+}
+},
+"Robert Blanton": {
+"linked": "Robert Blanton",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Assistant defensive backs"
+}
+},
+"Robert Kugler": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Tight ends"
+}
+},
+"Robert Livingston": {
+"linked": "Robert Livingston (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Defensive pass game coordinator"
+}
+},
+"Robert Muschamp": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant secondary"
+}
+},
+"Robert Prince": {
+"linked": "Robert Prince (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Wide receivers"
+}
+},
+"Robert Saleh": {
+"linked": "Robert Saleh",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Head coach"
+}
+},
+"Robert Turner Jr": {
+"linked": "Bobby Turner",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Running backs"
+}
+},
+"Robert Wright": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Senior defensive assistant"
+}
+},
+"Rod Wilson": {
+"linked": "Rod Wilson",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Inside linebackers"
+}
+},
+"Rod Wright": {
+"linked": "Rodrique Wright",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Defensive line/defensive run game coordinator"
+}
+},
+"Roman Sapolu": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Assistant offensive line"
+}
+},
+"Ron Gould": {
+"linked": "Ron Gould (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Running backs"
+}
+},
+"Ron Middleton": {
+"linked": "Ron Middleton (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Tight ends"
+}
+},
+"Ron Shrift": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Strength and conditioning"
+}
+},
+"Ronald Blair III": {
+"linked": "Ronald Blair",
+"seen": "2026-12-18",
+"teams": {
+"San Francisco 49ers": "Special teams quality control"
+}
+},
+"Ronald Booker": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Defensive assistant/nickels"
+}
+},
+"Ronald Curry": {
+"linked": "Ronald Curry",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Wide receivers"
+}
+},
+"Ronell Williams": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Linebackers"
+}
+},
+"Ronnie Regula": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant linebackers"
+}
+},
+"Roy Anderson": {
+"linked": "Roy Anderson (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Cornerbacks"
+}
+},
+"Ryan Cordell": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Tight ends/game management coordinator"
+}
+},
+"Ryan Downard": {
+"linked": "Ryan Downard",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Defensive backs/Passing game coordinator"
+}
+},
+"Ryan Ficken": {
+"linked": "Ryan Ficken",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Special teams coordinator"
+}
+},
+"Ryan Mahaffey": {
+"linked": "Ryan Mahaffey",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Run game coordinator/tight ends"
+}
+},
+"Ryan Nielsen": {
+"linked": "Ryan Nielsen",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Defensive running game coordinator"
+}
+},
+"Ryan Slowik": {
+"linked": "Ryan Slowik",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Safeties"
+}
+},
+"Ryan Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Secondary"
+}
+},
+"Ryan Wendell": {
+"linked": "Ryan Wendell",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Offensive line"
+}
+},
+"Sam Coad": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Performance manager/assistant strength and conditioning"
+}
+},
+"Sam Sewell": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Assistant special teams"
+}
+},
+"Sam Siefkes": {
+"linked": "Sam Siefkes",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Linebackers"
+}
+},
+"Sanders Davis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Offensive assistant/offensive line"
+}
+},
+"Sanjay Lal": {
+"linked": "Sanjay Lal",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Wide receivers"
+}
+},
+"Scott Booker": {
+"linked": "Scott Booker",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Secondary"
+}
+},
+"Scott Elliott": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Strength and conditioning coordinator"
+}
+},
+"Scott Huff": {
+"linked": "Scott Huff",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Tight ends"
+}
+},
+"Scott Linehan": {
+"linked": "Scott Linehan",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Senior offensive assistant"
+}
+},
+"Scott McCurley": {
+"linked": "Scott McCurley",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Inside linebackers"
+}
+},
+"Scott Peters": {
+"linked": "Scott Peters (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Offensive line"
+}
+},
+"Scott Symons": {
+"linked": "Scott Symons (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Inside linebackers"
+}
+},
+"Scott Tolzien": {
+"linked": "Scott Tolzien",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Quarterbacks"
+}
+},
+"Scottie Montgomery": {
+"linked": "Scottie Montgomery",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Associate head coach/wide receivers"
+}
+},
+"Sean Baker": {
+"linked": "Sean Baker (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Special teams/defensive assistant"
+}
+},
+"Sean Desai": {
+"linked": "Sean Desai",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Senior defensive assistant"
+}
+},
+"Sean Duggan": {
+"linked": "Sean Duggan (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Defensive coordinator"
+}
+},
+"Sean Mannion": {
+"linked": "Sean Mannion (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Offensive coordinator"
+}
+},
+"Sean McVay": {
+"linked": "Sean McVay",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Head coach"
+}
+},
+"Sean Payton": {
+"linked": "Sean Payton",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Head coach"
+}
+},
+"Sean Spence": {
+"linked": "Sean Spence",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Linebackers"
+}
+},
+"Seth Ryan": {
+"linked": "Seth Ryan",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Pass game coordinator"
+}
+},
+"Shane Day": {
+"linked": "Shane Day",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Interim offensive coordinator/passing game coordinator/quarterbacks"
+}
+},
+"Shane Steichen": {
+"linked": "Shane Steichen",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Head coach"
+}
+},
+"Shane Toub": {
+"linked": "Shane Toub",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Assistant offensive line"
+}
+},
+"Shane Waldron": {
+"linked": "Shane Waldron",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant head coach/Pass game coordinator"
+}
+},
+"Shaun Dion Hamilton": {
+"linked": "Shaun Dion Hamilton",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Linebackers"
+}
+},
+"Shaun Sarrett": {
+"linked": "Shaun Sarrett",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Offensive line"
+}
+},
+"Shawn Flaherty": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Assistant offensive line"
+}
+},
+"Shawn Howe": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Defensive assistant"
+}
+},
+"Shawn Jefferson": {
+"linked": "Shawn Jefferson",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Wide receivers"
+}
+},
+"Shea Tierney": {
+"linked": "Shea Tierney",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Quarterbacks"
+}
+},
+"Siriki Diabate": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Defensive quality control"
+}
+},
+"Skip Peete": {
+"linked": "Skip Peete",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Running backs"
+}
+},
+"Spencer Reid": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant strength and conditioning"
+}
+},
+"Spencer Whipple": {
+"linked": "Spencer Whipple",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Quarterbacks"
+}
+},
+"Stephen Adegoke": {
+"linked": "Stephen Adegoke",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Safeties"
+}
+},
+"Stephen Bravo-Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Assistant wide receivers"
+}
+},
+"Steve Clinkscale": {
+"linked": "Steve Clinkscale",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Chargers": "Passing game coordinator/defensive backs"
+}
+},
+"Steve Ferentz": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive assistant"
+}
+},
+"Steve Heiden": {
+"linked": "Steve Heiden",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Offensive line"
+}
+},
+"Steve Oliver": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Tight ends"
+}
+},
+"Steve Shimko": {
+"linked": "Steve Shimko",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Cowboys": "Quarterbacks"
+}
+},
+"Steve Spagnuolo": {
+"linked": "Steve Spagnuolo",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Defensive coordinator"
+}
+},
+"T. C. McCartney": {
+"linked": "T. C. McCartney",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Offensive quality control"
+}
+},
+"T. J. Ingels": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Assistant to the head coach"
+}
+},
+"T. J. Weist": {
+"linked": "T. J. Weist",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Assistant special teams"
+}
+},
+"T.J. Paganetti": {
+"linked": "T.J. Paganetti",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Run game coordinator"
+}
+},
+"T.J. Yates": {
+"linked": "T.J. Yates",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Pass game coordinator"
+}
+},
+"Tanner Engstrand": {
+"linked": "Tanner Engstrand",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Passing game coordinator"
+}
+},
+"Tanzel Smart": {
+"linked": "Tanzel Smart",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant defensive line"
+}
+},
+"Tashard Choice": {
+"linked": "Tashard Choice",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Running backs"
+}
+},
+"Taylor Embree": {
+"linked": "Taylor Embree",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Offensive assistant"
+}
+},
+"Taylor Porter": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Assistant strength and conditioning"
+}
+},
+"Tem Lukabu": {
+"linked": "Tem Lukabu",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Linebackers"
+}
+},
+"Terrance Jamison": {
+"linked": "Terrance Jamison",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Defensive line"
+}
+},
+"Terrell Williams": {
+"linked": "Terrell Williams",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Assistant head coach"
+}
+},
+"Terry Bradden Jr.": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Assistant defensive line"
+}
+},
+"Terry Joseph": {
+"linked": "Terry Joseph",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Defensive pass game coordinator"
+}
+},
+"Teryl Austin": {
+"linked": "Teryl Austin",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Defensive coordinator"
+}
+},
+"Tevin Duncan": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant strength and conditioning"
+}
+},
+"Thad Bogardus": {
+"linked": "Thad Bogardus",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Outside linebackers"
+}
+},
+"Thaddeus Jackson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Detroit Lions": "Assistant strength & conditioning"
+}
+},
+"Thomas Barbeau": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Strength and conditioning assistant/return to play coordinator"
+}
+},
+"Thomas Brown": {
+"linked": "Thomas Brown (American football coach)",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Tight ends/passing game coordinator"
+}
+},
+"Thomas Garcia": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Strength & conditioning assistant"
+}
+},
+"Thomas Hammock": {
+"linked": "Thomas Hammock",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Senior offensive assistant/running backs"
+}
+},
+"Thomas Merkle": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Offensive assistant/assistant quarterbacks"
+}
+},
+"Thomas Myslinski": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New York Jets": "Assistant strength and conditioning"
+}
+},
+"Tim Atkins": {
+"linked": "Tim Atkins (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Safeties"
+}
+},
+"Tim Berbenich": {
+"linked": "Tim Berbenich",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Game management/quarterbacks"
+}
+},
+"Tim Kelly": {
+"linked": "Tim Kelly (American football)",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Tight ends"
+}
+},
+"Tim McConnell": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Assistant special teams"
+}
+},
+"Tim Ojeda": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Strength & conditioning assistant"
+}
+},
+"Tim Zetts": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive assistant"
+}
+},
+"Timothy Rabas": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Human performance assistant"
+}
+},
+"Tiquan Underwood": {
+"linked": "Tiquan Underwood",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant wide receivers"
+}
+},
+"Tobijah Hughley": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Offensive assistant"
+}
+},
+"Todd Bowles": {
+"linked": "Todd Bowles",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Head coach"
+}
+},
+"Todd Bowles Jr.": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Defensive assistant"
+}
+},
+"Todd Davis": {
+"linked": "Todd Davis (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Defensive quality control"
+}
+},
+"Todd Downing": {
+"linked": "Todd Downing",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Wide receivers"
+}
+},
+"Todd Hunt": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Assistant strength and conditioning"
+}
+},
+"Todd Monken": {
+"linked": "Todd Monken",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Head coach"
+}
+},
+"Todd Wash": {
+"linked": "Todd Wash",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Interim defensive coordinator"
+}
+},
+"Tom Arth": {
+"linked": "Tom Arth",
+"seen": "2026-12-18",
+"teams": {
+"Pittsburgh Steelers": "Quarterbacks"
+}
+},
+"Tom Jones": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Assistant to the head coach"
+}
+},
+"Tom Manning": {
+"linked": "Tom Manning (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Tight ends"
+}
+},
+"Tom Melvin": {
+"linked": "Tom Melvin",
+"seen": "2026-12-18",
+"teams": {
+"Kansas City Chiefs": "Tight ends"
+}
+},
+"Tom Quinn": {
+"linked": "Tom Quinn (American football)",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Assistant special teams"
+}
+},
+"Tommy Donatell": {
+"linked": "Tommy Donatell",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Safeties"
+}
+},
+"Tommy Rees": {
+"linked": "Tommy Rees (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Offensive coordinator"
+}
+},
+"Tony Dews": {
+"linked": "Tony Dews",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Running backs"
+}
+},
+"Tony Oden": {
+"linked": "Tony Oden",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Passing game coordinator/cornerbacks"
+}
+},
+"Tony Sorrentino": {
+"linked": "Tony Sorrentino (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Wide receivers"
+}
+},
+"Tony Sparano Jr.": {
+"linked": "Tony Sparano Jr.",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Offensive line"
+}
+},
+"Torrey Gill": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Offensive quality control"
+}
+},
+"Trace McSorley": {
+"linked": "Trace McSorley",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Offensive assistant"
+}
+},
+"Tracy Smith": {
+"linked": "Tracy Smith (American football)",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Special teams coordinator"
+}
+},
+"Travis Smith": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Defensive line"
+}
+},
+"Travis Switzer": {
+"linked": "Travis Switzer",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Offensive coordinator"
+}
+},
+"Trevor Browder": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Tennessee Titans": "Offensive assistant"
+}
+},
+"Trevor Mendelson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Offensive assistant"
+}
+},
+"Troy Kruchten": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Falcons": "Defensive quality control"
+}
+},
+"Troy Walters": {
+"linked": "Troy Walters",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Wide receivers"
+}
+},
+"Turner West": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Assistant special teams"
+}
+},
+"Ty Taylor": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Assistant strength and conditioning"
+}
+},
+"Tyke Tolbert": {
+"linked": "Tyke Tolbert",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Wide receivers"
+}
+},
+"Tyler Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Special teams assistant"
+}
+},
+"Tyler Santucci": {
+"linked": "Tyler Santucci",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Inside linebackers"
+}
+},
+"Tyler Scudder": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Assistant linebackers"
+}
+},
+"Tyler Tettleton": {
+"linked": "Tyler Tettleton",
+"seen": "2026-12-18",
+"teams": {
+"Jacksonville Jaguars": "Assistant wide receivers"
+}
+},
+"Tyrell Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Strength and conditioning assistant"
+}
+},
+"Tyson Prince": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Quarterbacks"
+}
+},
+"Vance Joseph": {
+"linked": "Vance Joseph",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Defensive coordinator"
+}
+},
+"Vic Fangio": {
+"linked": "Vic Fangio",
+"seen": "2026-12-18",
+"teams": {
+"Philadelphia Eagles": "Defensive coordinator"
+}
+},
+"Vince Oghobaase": {
+"linked": "Vince Oghobaase",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Defensive line"
+}
+},
+"Vinny DePalma": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Inside linebackers"
+}
+},
+"Wendel Davis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Assistant linebackers"
+}
+},
+"Wes Phillips": {
+"linked": "Wes Phillips",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Offensive coordinator"
+}
+},
+"Wes Welker": {
+"linked": "Wes Welker",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Tight ends"
+}
+},
+"Will Burnham": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Houston Texans": "Assistant special teams"
+}
+},
+"Will Clapp": {
+"linked": "Will Clapp",
+"seen": "2026-12-18",
+"teams": {
+"New Orleans Saints": "Offensive assistant"
+}
+},
+"Will Greenberg": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Buffalo Bills": "Head strength and conditioning"
+}
+},
+"Will Harriger": {
+"linked": "Will Harriger",
+"seen": "2026-12-18",
+"teams": {
+"Carolina Panthers": "Quarterbacks"
+}
+},
+"Will Johnson": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Vikings": "Defensive assistant"
+}
+},
+"Will Smart": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Green Bay Packers": "Defensive quality control"
+}
+},
+"William Gay": {
+"linked": "William Gay (cornerback)",
+"seen": "2026-12-18",
+"teams": {
+"Washington Commanders": "Cornerbacks"
+}
+},
+"Willie Snead IV": {
+"linked": "Willie Snead IV",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Offensive quality control"
+}
+},
+"Willie Taggart": {
+"linked": "Willie Taggart",
+"seen": "2026-12-18",
+"teams": {
+"New York Giants": "Running backs"
+}
+},
+"Zac Etheridge": {
+"linked": "Zac Etheridge",
+"seen": "2026-12-18",
+"teams": {
+"Arizona Cardinals": "Cornerbacks"
+}
+},
+"Zac Robinson": {
+"linked": "Zac Robinson",
+"seen": "2026-12-18",
+"teams": {
+"Tampa Bay Buccaneers": "Offensive coordinator"
+}
+},
+"Zac Taylor": {
+"linked": "Zac Taylor",
+"seen": "2026-12-18",
+"teams": {
+"Cincinnati Bengals": "Head coach"
+}
+},
+"Zach Azzanni": {
+"linked": "Zach Azzanni",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Raiders": "Wide receivers"
+}
+},
+"Zach Cable": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Bears": "Defensive quality control"
+}
+},
+"Zach Dunn": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Cleveland Browns": "Defensive assistant/assistant linebackers"
+}
+},
+"Zach Line": {
+"linked": "Zach Line",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Special teams quality control"
+}
+},
+"Zach Orr": {
+"linked": "Zach Orr",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Seahawks": "Inside linebackers"
+}
+},
+"Zach Strief": {
+"linked": "Zach Strief",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Assistant head coach/offensive run game coordinator"
+}
+},
+"Zach Yenser": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Miami Dolphins": "Offensive line"
+}
+},
+"Zack Grossi": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Baltimore Ravens": "Tight ends"
+}
+},
+"Zak Kromer": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Rams": "Assistant offensive line"
+}
+},
+"Zak Kuhr": {
+"linked": "Zak Kuhr",
+"seen": "2026-12-18",
+"teams": {
+"New England Patriots": "Defensive coordinator"
+}
+},
+"Zane Fakes": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Indianapolis Colts": "Strength and conditioning assistant"
+}
+},
+"Zaviar Gooden": {
+"linked": "Zaviar Gooden",
+"seen": "2026-12-18",
+"teams": {
+"Denver Broncos": "Assistant strength and conditioning"
+}
+}
+}
+},
+"wnba": {
+"2027": {
+"Addi Walters": {
+"linked": "Addi Walters",
+"seen": "2026-12-18",
+"teams": {
+"New York Liberty": "Assistant coach"
+}
+},
+"Alex Sarama": {
+"linked": "Alex Sarama",
+"seen": "2026-12-18",
+"teams": {
+"Portland Fire": "Head coach"
+}
+},
+"Andrew Wade": {
+"linked": "Andrew Wade",
+"seen": "2026-12-18",
+"teams": {
+"New York Liberty": "Assistant coach"
+}
+},
+"Ashlee McGee": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Connecticut Sun": "Assistant coach"
+}
+},
+"Barbara Turner": {
+"linked": "Barbara Turner",
+"seen": "2026-12-18",
+"teams": {
+"Washington Mystics": "Assistant coach"
+}
+},
+"Becky Hammon": {
+"linked": "Becky Hammon",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Aces": "Head coach"
+}
+},
+"Brandi Poole": {
+"linked": "Brandi Poole",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Dream": "Assistant coach"
+}
+},
+"Brian Lankton": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Tempo": "Assistant coach"
+}
+},
+"Brittni Donaldson": {
+"linked": "Brittni Donaldson",
+"seen": "2026-12-18",
+"teams": {
+"Portland Fire": "Assistant coach"
+}
+},
+"Camille Smith": {
+"linked": "Camille_Little",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Wings": "Assistant coach"
+}
+},
+"Camryn Brown": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Dream": "Assistant coach"
+}
+},
+"Carly Clarke": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Tempo": "Assistant coach"
+}
+},
+"Charlene Thomas-Swinson": {
+"linked": "Charlene Thomas-Swinson",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Aces": "Assistant coach"
+}
+},
+"Chelsea Lyles": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Dream": "Assistant coach"
+}
+},
+"Cheryl Reeve": {
+"linked": "Cheryl Reeve",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Lynx": "Head coach"
+}
+},
+"Chevelle Saunsoci": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Assistant coach"
+}
+},
+"Ciara Carl": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Tempo": "Assistant coach"
+}
+},
+"Courtney Paris": {
+"linked": "Courtney Paris",
+"seen": "2026-12-18",
+"teams": {
+"New York Liberty": "Assistant coach"
+}
+},
+"Danielle Boiago": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Portland Fire": "Assistant coach"
+}
+},
+"David Adkins": {
+"linked": "David_Adkins_",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Wings": "Assistant coach"
+}
+},
+"Ebony Hoffman": {
+"linked": "Ebony Hoffman",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Sparks": "Assistant coach"
+}
+},
+"Empress Davenport": {
+"linked": "Empress Davenport",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Wings": "Assistant coach"
+}
+},
+"Emre Vatansever": {
+"linked": "Emre Vatansever",
+"seen": "2026-12-18",
+"teams": {
+"Washington Mystics": "Assistant coach"
+}
+},
+"Eric Thibault": {
+"linked": "Eric Thibault",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Lynx": "Assistant coach"
+}
+},
+"James Wade": {
+"linked": "James Wade",
+"seen": "2026-12-18",
+"teams": {
+"New York Liberty": "Head coach (ESPN)"
+}
+},
+"Janel McCarville": {
+"linked": "Janel McCarville",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Lynx": "Assistant coach"
+}
+},
+"Jarell Christian": {
+"linked": "Jarell Christian",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Storm": "Assistant coach"
+}
+},
+"Jessie Miller": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Washington Mystics": "Assistant coach"
+}
+},
+"Jhared Simpson": {
+"linked": "Jhared Simpson",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Sky": "Assistant coach"
+}
+},
+"John McCullough": {
+"linked": "John McCullough",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Assistant coach"
+}
+},
+"Jose Fernandez": {
+"linked": "Jose Fernandez",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Wings": "Head coach"
+}
+},
+"Karl Smesko": {
+"linked": "Karl Smesko",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Dream": "Head coach"
+}
+},
+"Kasib Powell": {
+"linked": "Kasib Powell",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Valkyries": "Assistant coach"
+}
+},
+"Kelly Faris": {
+"linked": "Kelly Faris",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Sky": "Assistant coach"
+}
+},
+"Kristi Toliver": {
+"linked": "Kristi Toliver",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Assistant coach"
+}
+},
+"LaToya Sanders": {
+"linked": "LaToya Sanders",
+"seen": "2026-12-18",
+"teams": {
+"Atlanta Dream": "Assistant coach"
+}
+},
+"Landon Tatum": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Valkyries": "Assistant coach"
+}
+},
+"Larry Lewis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Aces": "Assistant coach"
+}
+},
+"Latricia Trammell": {
+"linked": "Latricia Trammell",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Sky": "Assistant coach"
+}
+},
+"Lindsay Whalen": {
+"linked": "Lindsay Whalen",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Lynx": "Assistant coach"
+}
+},
+"Megan Vogel": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Assistant coach"
+}
+},
+"Michael Joiner": {
+"linked": "Michael Joiner",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Storm": "Assistant coach"
+}
+},
+"Mike Neighbors": {
+"linked": "Mike Neighbors",
+"seen": "2026-12-18",
+"teams": {
+"Dallas Wings": "Assistant coach"
+}
+},
+"Natalie Achonwa": {
+"linked": "Natalie Achonwa",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Storm": "Assistant coach"
+}
+},
+"Natalie Nakase": {
+"linked": "Natalie Nakase",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Valkyries": "Head coach"
+}
+},
+"Nate Tibbetts": {
+"linked": "Nate Tibbetts",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Head coach"
+}
+},
+"Nola Henry": {
+"linked": "Nola Henry",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Aces": "Assistant coach"
+}
+},
+"Olaf Lange": {
+"linked": "Olaf Lange",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Tempo": "Assistant coach"
+}
+},
+"Pascal Angillis": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Connecticut Sun": "Assistant coach"
+}
+},
+"Rachid Meziane": {
+"linked": "Rachid Meziane",
+"seen": "2026-12-18",
+"teams": {
+"Connecticut Sun": "Head coach"
+}
+},
+"Rebekkah Brunson": {
+"linked": "Rebekkah Brunson",
+"seen": "2026-12-18",
+"teams": {
+"Minnesota Lynx": "Assistant coach"
+}
+},
+"Rena Wakama": {
+"linked": "Rena Wakama",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Sky": "Assistant coach"
+}
+},
+"Roneeka Hodges": {
+"linked": "Roneeka Hodges",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Sky": "Assistant coach",
+"Connecticut Sun": "Assistant coach"
+}
+},
+"Sadie Edwards": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Tempo": "Assistant coach"
+}
+},
+"Sandy Brondello": {
+"linked": "Sandy Brondello",
+"seen": "2026-12-18",
+"teams": {
+"Toronto Tempo": "Head coach"
+}
+},
+"Sefu Bernard": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Portland Fire": "Assistant coach"
+}
+},
+"Sonia Raman": {
+"linked": "Sonia Raman",
+"seen": "2026-12-18",
+"teams": {
+"Seattle Storm": "Head coach"
+}
+},
+"Sugar Rodgers": {
+"linked": "Sugar Rodgers",
+"seen": "2026-12-18",
+"teams": {
+"Golden State Valkyries": "Assistant coach"
+}
+},
+"Sydney Johnson": {
+"linked": "Sydney Johnson",
+"seen": "2026-12-18",
+"teams": {
+"Washington Mystics": "Head coach"
+}
+},
+"Sylvia Fowles": {
+"linked": "Sylvia Fowles",
+"seen": "2026-12-18",
+"teams": {
+"Portland Fire": "Assistant coach"
+}
+},
+"TC Swirsky": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Assistant coach"
+}
+},
+"Tangela Smith": {
+"linked": "Tangela Smith",
+"seen": "2026-12-18",
+"teams": {
+"Phoenix Mercury": "Assistant coach"
+}
+},
+"Tyler Marsh": {
+"linked": "Tyler Marsh",
+"seen": "2026-12-18",
+"teams": {
+"Chicago Sky": "Head coach"
+}
+},
+"Tyrone Ellis": {
+"linked": "Tyrone Ellis",
+"seen": "2026-12-18",
+"teams": {
+"Las Vegas Aces": "Assistant coach"
+}
+},
+"Will Sheehey": {
+"linked": "Will Sheehey",
+"seen": "2026-12-18",
+"teams": {
+"New York Liberty": "Assistant coach"
+}
+},
+"Zach O'Brien": {
+"linked": "Zach_O'Brien_",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Sparks": "Assistant coach"
+}
+},
+"Zak Buncik": {
+"linked": "",
+"seen": "2026-12-18",
+"teams": {
+"Los Angeles Sparks": "Assistant coach"
+}
+}
+}
+}
+},
+"source": "Source: each team's Wikipedia staff/roster template, which editors copy from the team's official staff page and date-stamp\n(team sites themselves block cloud requests):\n  NFL  \"Template:<Team> staff\"   head coaches, offensive / defensive / special teams coaches, strength and conditioning\n                                   (front office, scouts, analysts, research and medical staff are left out)\n  NBA  \"Template:<Team> roster\"  NBA roster footer head_coach + asst_coach\n  WNBA \"Template:<Team> roster\"  sports roster head_coach + asst_coach\n  MLB  \"Template:<Team> roster\"  Manager= + Coaches= (bullpen catchers, analysts and interpreters left out)\nNFL head coaches who coached a 2026 game (nflverse, data/nfl_game_coaches.json) are added so a coach fired mid-season\nstill counts. NHL has no staff on its Wikipedia roster templates, so it is not here yet.",
+"updated": "2026-12-18"
+}

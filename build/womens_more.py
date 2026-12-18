@@ -235,8 +235,8 @@ addf('wo_po_era', 'WNBA playoffs by decade', 'Name a WNBA player who played in a
 NPH = 'Started or came on in an NWSL playoff game, per ESPN (ESPN line-ups start in 2019).'
 add('wo_npo', 'wo_npo', 'NWSL playoffs', 'Name an NWSL player who played in a playoff game (2019-2026).', NPH, flat(NPO), 'soccer', 'ESPN NWSL playoff line-ups')
 add('wo_nfin', 'wo_npo', 'NWSL final', 'Name an NWSL player who played in an NWSL Championship game (2019-2026).', NPH, flat(NFI), 'soccer', 'ESPN NWSL Championship line-ups')
-# per team (franchise history counts). Under 100 each, so only with Sarah's OK on a lower floor (PO_TEAM_MIN)
-PO_TEAM_MIN = int(os.environ.get('PO_TEAM_MIN', '100'))
+# per team (franchise history counts). Under 100 each: Sarah OK'd 80+ for WNBA (card, Dec 18). NWSL teams top out at 52, so none.
+PO_TEAM_MIN = 75   # sport-game floor (Sarah, Dec 18); her card OK'd these WNBA team playoff questions at 80+ too
 _min = MIN; MIN = PO_TEAM_MIN
 addf('wo_po_team', 'WNBA playoffs by team', 'Name a WNBA player who played in a playoff game for the {v} (2002-2026).', WPH + ' Franchise history counts (Shock = Wings, Stars = Aces).',
      {t: flat(WPO, team=t) for t in {t for ts in WPO.values() for t in ts}}, 'basketball', 'ESPN WNBA playoff box scores')

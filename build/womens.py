@@ -18,7 +18,7 @@ Usage: python3 build/womens.py"""
 import csv, json, os, re, collections, unicodedata, urllib.parse, urllib.request, time, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D, S = os.path.join(ROOT, 'data') + '/', os.path.join(ROOT, 'site', 'data') + '/'
-SD, DAY, MIN = 15, 21, 100
+SD, DAY, MIN = 15, 21, 75   # Sarah, Dec 18 7:27 PM (standing): sport-specific games need 75+ answers (these are all PLAY WOMEN'S only)
 
 LETTERS = str.maketrans({'ø': 'o', 'æ': 'ae', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'œ': 'oe', 'ı': 'i'})
 def norm(s):

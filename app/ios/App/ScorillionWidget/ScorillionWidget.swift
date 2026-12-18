@@ -1,8 +1,7 @@
 import WidgetKit
 import SwiftUI
 
-// "play scorillion" home screen widget.
-// Before you play: goat + PLAY SCORILLION + "game #N is live". After: your score + countdown to the next game (midnight ET).
+// Scorillion home screen widgets (Jumbotron, Down marker, Classic).
 // The game writes today's date + score into the App Group (WidgetPlugin.swift); the widget works out the game # itself.
 
 private let et = TimeZone(identifier: "America/New_York")!
@@ -59,8 +58,10 @@ struct Provider: TimelineProvider {
     }
 }
 
-// Sarah, Dec 18: widget = streak + game #, with a line that changes through the day.
-// Not played yet: rotates through PLAY_LINES every hour. Played: your score, then a countdown to the next game.
+// Sarah, Dec 18: three widget styles people pick from in the widget gallery, each small (square) + medium (rectangle):
+//   Jumbotron (hangs over a hardwood court), Down marker (black board on turf), Classic (plain Scorillion navy).
+// Before you play: a line that rotates every hour + PLAY #N. After: today's points. No live countdown
+// (Text(.timer) rendered the whole widget black on device).
 private let PLAY_LINES = [
     "keep it alive",
     "it's game time",
@@ -74,87 +75,227 @@ private let FIRST_LINES = [ // no streak yet
     "find the sleeper",
 ]
 
-private let navyTop = Color(red: 20/255, green: 30/255, blue: 64/255)
-private let navyBot = Color(red: 8/255, green: 13/255, blue: 31/255)
-private let amber = Color(red: 1, green: 200/255, blue: 58/255)
-private let turf = Color(red: 79/255, green: 211/255, blue: 106/255)
-private let dim = Color(red: 150/255, green: 160/255, blue: 192/255)
-private let chalk = Color(red: 242/255, green: 238/255, blue: 223/255)
-private let bg = LinearGradient(colors: [navyTop, navyBot], startPoint: .top, endPoint: .bottom)
+private func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r/255, green: g/255, blue: b/255) }
+private let amber = rgb(255, 200, 58)
+private let amberDeep = rgb(106, 74, 7)
+private let turfGreen = rgb(79, 211, 106)
+private let chalk = rgb(242, 238, 223)
+private let dim = rgb(141, 151, 181)
+private let ink = rgb(3, 5, 12)
+private let navy = rgb(6, 10, 22)
+private let sky = rgb(22, 34, 74)
+private let steel = rgb(27, 36, 64)
+private let px = "PressStart2P-Regular"
+private let vt = "VT323-Regular"
 
-struct WidgetView: View {
-    let e: Entry
-    @Environment(\.widgetFamily) private var family
-    private var line: String {
-        let h = etCal.component(.hour, from: e.date)
-        let lines = e.streak > 0 ? PLAY_LINES : FIRST_LINES
-        return lines[h % lines.count]
-    }
-    // flame and number share one line, nudged so the flame sits level with the digits
-    private func streakNumber(_ size: CGFloat) -> some View {
-        (Text("🔥").font(.system(size: size * 0.85)).baselineOffset(size * 0.12)
-         + Text(" \(e.streak)").font(.custom("PressStart2P-Regular", size: size)).foregroundColor(chalk))
-            .lineLimit(1).minimumScaleFactor(0.5)
-    }
-    private var message: some View {
-        Group {
-            if let s = e.score {
-                VStack(spacing: 1) {
-                    Text("#\(e.game) · \(s) pts").foregroundColor(turf)
-                    // no live countdown: the .timer text rendered the whole widget black on device (Dec 18)
-                    Text("new game at midnight ET").foregroundColor(dim).lineLimit(1)
-                }
-            } else {
-                VStack(spacing: 1) {
-                    Text(line).foregroundColor(chalk).lineLimit(2)
-                    Text("▲ play #\(e.game) 🐐").foregroundColor(amber).lineLimit(1)
-                }
-            }
-        }
-        .minimumScaleFactor(0.75).multilineTextAlignment(.center)
-    }
-    var body: some View {
-        if family == .systemMedium {
-            // rectangle: streak on the left, today's line on the right
-            HStack(spacing: 12) {
-                VStack(spacing: 6) {
-                    Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber).kerning(0.5)
-                    streakNumber(30)
-                    Text("DAY STREAK").font(.custom("PressStart2P-Regular", size: 7)).foregroundColor(dim).kerning(1)
-                }
-                .frame(maxWidth: .infinity)
-                Rectangle().fill(Color.white.opacity(0.10)).frame(width: 1).padding(.vertical, 10)
-                message.font(.custom("VT323-Regular", size: 21))
-                    .frame(maxWidth: .infinity)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+enum Style { case jumbotron, downs, classic }
+
+private func rotatingLine(_ e: Entry) -> String {
+    let h = etCal.component(.hour, from: e.date)
+    let lines = e.streak > 0 ? PLAY_LINES : FIRST_LINES
+    return lines[h % lines.count]
+}
+
+// 🔥 + number on one baseline; the flame is raised a touch so its bottom sits level with the digits
+private func streakText(_ n: Int, size: CGFloat, color: Color) -> Text {
+    Text("🔥").font(.system(size: size * 0.87)).baselineOffset(size * 0.12)
+    + Text("\u{2009}\(n)").font(.custom(px, size: size)).foregroundColor(color)
+}
+private func pointsText(_ n: Int, size: CGFloat, color: Color, unit: Color) -> Text {
+    Text("\(n)").font(.custom(px, size: size)).foregroundColor(color)
+    + Text(" PTS").font(.custom(px, size: 8)).foregroundColor(unit)
+}
+
+// trapezoid for the jumbotron's top cap (narrow top) and underside (narrow bottom)
+struct Trapezoid: Shape {
+    var narrowTop: Bool
+    var inset: CGFloat = 0.08
+    func path(in r: CGRect) -> Path {
+        var p = Path(); let d = r.width * inset
+        if narrowTop {
+            p.move(to: CGPoint(x: r.minX + d, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX - d, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
         } else {
-            VStack(spacing: 0) {
-                Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber).kerning(0.5)
-                Spacer(minLength: 2)
-                streakNumber(26)
-                Text("DAY STREAK").font(.custom("PressStart2P-Regular", size: 7)).foregroundColor(dim).kerning(1).padding(.top, 6)
-                Spacer(minLength: 2)
-                Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1).padding(.horizontal, 6)
-                message.font(.custom("VT323-Regular", size: 16)).padding(.top, 5)
+            p.move(to: CGPoint(x: r.minX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX - d, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX + d, y: r.maxY))
+        }
+        p.closeSubpath(); return p
+    }
+}
+
+struct Background: View {
+    let style: Style
+    var body: some View {
+        switch style {
+        case .jumbotron: // faded hardwood
+            LinearGradient(colors: [rgb(220, 174, 116), rgb(207, 154, 92)], startPoint: .top, endPoint: .bottom)
+                .overlay(LinearGradient(colors: [Color.white.opacity(0.10), .clear], startPoint: .topLeading, endPoint: .center))
+        case .downs: // turf with soft mowing stripes and two yard lines
+            ZStack {
+                LinearGradient(colors: [rgb(47, 138, 62), rgb(37, 115, 58)], startPoint: .top, endPoint: .bottom)
+                HStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { i in
+                        Rectangle().fill(i % 2 == 0 ? Color.white.opacity(0.05) : Color.black.opacity(0.05))
+                    }
+                }
+                GeometryReader { g in
+                    Rectangle().fill(Color.white.opacity(0.45)).frame(width: 3).position(x: g.size.width * 0.105, y: g.size.height / 2)
+                    Rectangle().fill(Color.white.opacity(0.45)).frame(width: 3).position(x: g.size.width * 0.895, y: g.size.height / 2)
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .classic:
+            RadialGradient(colors: [sky, navy], center: .top, startRadius: 0, endRadius: 220)
         }
     }
 }
 
-@main
-struct ScorillionWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "ScorillionWidget", provider: Provider()) { e in
-            if #available(iOS 17.0, *) {
-                WidgetView(e: e).containerBackground(for: .widget) { bg }
-            } else {
-                WidgetView(e: e).padding().background(bg)
+struct WidgetView: View {
+    let e: Entry
+    let style: Style
+    @Environment(\.widgetFamily) private var family
+    private var wide: Bool { family == .systemMedium }
+
+    // what goes on the board / screen
+    private var boardContent: some View {
+        HStack(spacing: 0) {
+            streakText(e.streak, size: 23, color: style == .downs ? .white : amber)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+            if wide {
+                Rectangle().fill(style == .downs ? rgb(43, 45, 51) : steel).frame(width: 2).padding(.vertical, 10)
+                Group {
+                    if let s = e.score {
+                        pointsText(s, size: 23, color: style == .downs ? amber : turfGreen, unit: style == .downs ? rgb(207, 211, 220) : dim)
+                    } else {
+                        Text("GAME #\(e.game)").font(.custom(px, size: 11)).foregroundColor(chalk)
+                    }
+                }
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
             }
         }
-        .configurationDisplayName("play scorillion")
-        .description("your streak and today's game #.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+
+    // the line(s) under the board
+    private var caption: some View {
+        VStack(spacing: 5) {
+            if let s = e.score {
+                Text(wide ? "NEXT GAME 12 AM ET" : "\(s) PTS TODAY")
+                    .font(.custom(px, size: 7)).foregroundColor(wide ? dim : turfGreen)
+            } else {
+                Text(rotatingLine(e)).font(.custom(vt, size: 16)).foregroundColor(chalk)
+                if wide {
+                    Text("▲ PLAY #\(e.game)").font(.custom(px, size: 7)).foregroundColor(amber)
+                }
+            }
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.horizontal, style == .classic ? 0 : 9).padding(.vertical, style == .classic ? 0 : 6)
+        .background(style == .classic ? Color.clear : navy.opacity(0.88))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    private var board: some View {
+        let w: CGFloat = wide ? 236 : 116
+        return Group {
+            switch style {
+            case .jumbotron:
+                VStack(spacing: 0) {
+                    // one center mast running up out of the widget
+                    Rectangle().fill(rgb(58, 74, 122)).frame(width: 4, height: 0)
+                        .overlay(alignment: .bottom) { Rectangle().fill(rgb(58, 74, 122)).frame(width: 4, height: 120) }
+                    Rectangle().fill(rgb(42, 55, 96)).frame(width: 18, height: 5)
+                    Trapezoid(narrowTop: true).fill(LinearGradient(colors: [rgb(74, 90, 140), rgb(42, 55, 96)], startPoint: .top, endPoint: .bottom))
+                        .frame(width: w, height: 16)
+                        .overlay(Text("SCORILLION").font(.custom(px, size: 7)).foregroundColor(amber).padding(.top, 2))
+                    boardContent
+                        .frame(width: w - 10, height: 44)
+                        .background(rgb(2, 4, 10))
+                        .padding(5)
+                        .background(rgb(35, 47, 85))
+                    Trapezoid(narrowTop: false).fill(LinearGradient(colors: [rgb(20, 28, 54), rgb(11, 17, 36)], startPoint: .top, endPoint: .bottom))
+                        .frame(width: w, height: 10)
+                }
+                .shadow(color: rgb(50, 25, 0).opacity(0.35), radius: 4, y: 6)
+            case .downs:
+                VStack(spacing: 4) {
+                    Text("SCORILLION").font(.custom(px, size: 6)).foregroundColor(.white)
+                    boardContent
+                        .frame(width: wide ? 280 : 122, height: 52)
+                        .background(rgb(10, 11, 13))
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(chalk, lineWidth: 3))
+                }
+                .shadow(color: Color.black.opacity(0.35), radius: 4, y: 5)
+            case .classic:
+                VStack(spacing: 12) {
+                    Text("SCORILLION").font(.custom(px, size: 7)).foregroundColor(amber)
+                    boardContent.frame(width: wide ? 290 : 126)
+                }
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: style == .classic ? 12 : 12) {
+            board
+            caption
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// jumbotron-style frame around every widget: steel ring + a thin dark-amber line inside it
+private struct Frame: View {
+    var body: some View {
+        ZStack {
+            ContainerRelativeShape().strokeBorder(steel, lineWidth: 4)
+            ContainerRelativeShape().inset(by: 4).strokeBorder(amberDeep, lineWidth: 2)
+        }
+    }
+}
+
+private func styled(_ e: Entry, _ style: Style) -> some View {
+    Group {
+        if #available(iOS 17.0, *) {
+            WidgetView(e: e, style: style)
+                .containerBackground(for: .widget) { Background(style: style).overlay(Frame()) }
+        } else {
+            WidgetView(e: e, style: style).background(Background(style: style).overlay(Frame()))
+        }
+    }
+}
+
+struct JumbotronWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ScorillionJumbotron", provider: Provider()) { e in styled(e, .jumbotron) }
+            .configurationDisplayName("Jumbotron")
+            .description("your streak on the big screen, over the court.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+struct DownsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ScorillionDowns", provider: Provider()) { e in styled(e, .downs) }
+            .configurationDisplayName("Down marker")
+            .description("your streak on the sideline board.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+struct ClassicWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ScorillionWidget", provider: Provider()) { e in styled(e, .classic) }
+            .configurationDisplayName("Classic")
+            .description("your streak in Scorillion navy.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+@main
+struct ScorillionWidgets: WidgetBundle {
+    var body: some Widget {
+        JumbotronWidget()
+        DownsWidget()
+        ClassicWidget()
     }
 }

@@ -110,9 +110,9 @@ for ab, nm in PROV.items():
 add('nh_gr', 'nh_hand', 'Hands', 'Name an NHL goalie who catches with his right hand (all time).', 'As NHL.com lists it ("catches R"), 1917-18 to 2025-26.', [p['n'] for p in P if p['pos'] == 'G' and p['sh'] == 'R'])
 add('nh_dr', 'nh_hand', 'Hands', 'Name an NHL defenseman who shoots right (all time).', 'As NHL.com lists it, 1917-18 to 2025-26.', [p['n'] for p in P if p['pos'] == 'D' and p['sh'] == 'R'])
 add('nh_cl', 'nh_hand', 'Hands', 'Name an NHL center who shoots left (all time).', 'As NHL.com lists it, 1917-18 to 2025-26.', [p['n'] for p in P if p['pos'] == 'C' and p['sh'] == 'L'])
-add('nh_undr', 'nh_undr', 'Undrafted', 'Name an NHL player who was never drafted (first season 1979-80 onwards).', 'Played in the NHL without being picked in the NHL draft, debut 1979-80 to today.',
+add('nh_undr', 'nh_undr', 'Undrafted', 'Name an NHL player who was never drafted (first season 1979-80 onwards).', 'Played in the NHL without being picked in the NHL draft, first NHL season 1979-80 to today.',
     [p['n'] for p in P if p['y0'] >= 1979 and not p['dy']])
-add('nh_undr_g', 'nh_undr', 'Undrafted', 'Name an NHL goalie who was never drafted (first season 1979-80 onwards).', 'Debut 1979-80 to today.',
+add('nh_undr_g', 'nh_undr', 'Undrafted', 'Name an NHL goalie who was never drafted (first season 1979-80 onwards).', 'First NHL season 1979-80 to today.',
     [p['n'] for p in P if p['y0'] >= 1979 and not p['dy'] and p['pos'] == 'G'])
 # ---- team x position (franchise history counts, like "NHL by team")
 FR = {'Boston Bruins': 'BOS', 'Toronto Maple Leafs': 'TOR TSP TAN', 'Detroit Red Wings': 'DET DCG DFL', 'Chicago Blackhawks': 'CHI', 'Montreal Canadiens': 'MTL',

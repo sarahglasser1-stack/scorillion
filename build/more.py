@@ -159,6 +159,11 @@ def add(g):
         for k, c in car.items():
             if c[stat] >= n: out.setdefault(nm[k], tier[k])
         return list(out.items())
+    # Sarah, Dec 18: build.py's 200-homer and 100-win lists only had Lahman (through 2020) plus a few hand-picked current
+    # names, so George Springer, Francisco Lindor, Kevin Gausman... were missing. Same Lahman + MLB Stats API careers here.
+    for _c in CATS:
+        if _c.id in ('mlb_hr', 'mlb_wins'):
+            for n, t in career('HR' if _c.id == 'mlb_hr' else 'W', 200 if _c.id == 'mlb_hr' else 100): _c.add(n, t)
     cat('b_csb50', 'Career milestones', 'Name an MLB player with 50 career stolen bases (all time).', 'Regular season, any era.', career('SB', 50),
         warm=['Rickey Henderson', 'Lou Brock', 'Ty Cobb', 'Ichiro Suzuki', 'Shohei Ohtani', 'Derek Jeter'])   # Sarah, Dec 16: career, not a single season
     cat('b_c2000h', 'Career milestones', 'Name an MLB player with 1,500 career hits.', 'Regular season, any era.', career('H', 1500),
@@ -631,6 +636,9 @@ def add(g):
             wts = json.load(open(D + 'nba_weights_espn.json'))
             cat('hn_w250', 'Big men', 'Name a current NBA player listed at 250 pounds or more (2026-27 rosters).', 'Listed weight on current NBA rosters (ESPN).',
                 [(n, htier(n)) for n, w in wts.items() if w >= 250], warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Bam Adebayo'])
+            # Sarah, Dec 18: 250+ had only 65 answers (100 is the floor); 200+ plays Dec 19 at Q6
+            cat('hn_w200', 'Big men', 'Name a current NBA player listed at 200 pounds or more (2026-27 rosters).', 'Listed weight on current NBA rosters (ESPN).',
+                [(n, htier(n)) for n, w in wts.items() if w >= 200], fam='hn_w250', warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Giannis Antetokounmpo'])
         for cid, x, warm in [('h_ppg10', 10, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan']),
                              ('h_ppg20', 20, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Allen Iverson', 'Luka Doncic'])]:
             cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per Basketball Reference.',

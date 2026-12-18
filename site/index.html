@@ -572,6 +572,11 @@ body.in-lobby #world {
   box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 3px 0 3px var(--amber-deep)}
 #sportRow .btn.sport small{font-size:10px;color:var(--dim);letter-spacing:.2em;text-indent:.2em}
 #lobby .btn.sport:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 1px 0 3px var(--amber-deep)}
+/* OTHER SPORTS page (Sarah, Dec 18): title on one line, one big button per sport with its game number */
+#sportsPage .sp-h{white-space:nowrap;font-size:clamp(16px,5vw,32px);letter-spacing:.02em}
+.sp-pick{display:flex;flex-direction:column;gap:18px;margin:18px 6px 10px}
+.sp-pick .btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:22px;padding:14px 18px;text-align:left}
+.sp-pick .btn small{font-size:13px;color:var(--dim);letter-spacing:.14em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -597,13 +602,15 @@ body.in-lobby #world {
 <button class="hudbtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 <nav class="ring quiet" id="menu" hidden>
   <!-- Sarah, Dec 13: lighter menu. BOX SCORE is in the footer; HOME came back at her request (3 PM) -->
+  <!-- Sarah, Dec 18: HOME, PLAY PAST GAMES, OTHER SPORTS, PICKUP GAME, LEADERBOARD, MY SCORILLION. One OTHER SPORTS item opens #sports; the per-sport items stay hidden -->
   <button id="mHome">HOME</button>
+  <button id="mArch" hidden>PLAY PAST GAMES</button>
+  <button id="mSports" hidden>OTHER SPORTS</button>
   <button id="mPick" hidden>PICKUP GAME</button>
   <button id="mNFL" hidden>PLAY NFL</button>
   <button id="mNBA" hidden>PLAY NBA</button>
   <button id="mMLB" hidden>PLAY MLB</button>
   <button id="mWOM" hidden>PLAY WOMEN'S</button>
-  <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mBox" hidden>BOX SCORE</button>
   <button id="mAbout" hidden>ABOUT</button>
   <button id="mLb">LEADERBOARD</button>
@@ -688,6 +695,17 @@ body.in-lobby #world {
 <section class="page" id="pickPage" hidden aria-label="pickup game">
   <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
   <div class="lbp pg"></div>
+</section>
+
+<section class="page" id="sportsPage" hidden aria-labelledby="spH">
+  <div class="lbp-bar"><button type="button" class="lb-x pgX" aria-label="close">✕</button></div>
+  <div class="lbp pg">
+    <h2 id="spH" class="sp-h">PLAY OTHER SPORTS</h2>
+    <p class="lbp-sub">WHAT SPORT DO YOU KNOW BEST?</p>
+    <div class="sp-pick" id="spPick"></div>
+    <p class="dim me-blurb">7 prompts from one sport, new game every day at midnight ET. same scoring as the daily game.</p>
+    <div class="pg-links"><button type="button" data-go="leaderboard">LEADERBOARD</button></div>
+  </div>
 </section>
 
 <section class="page" id="mePage" hidden aria-labelledby="meH">
@@ -2187,8 +2205,17 @@ function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0
     c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
     try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
 for(const sp in SPORT){$("play"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
-  $("m"+sbid(sp)).hidden=!sportLive(sp);
+  $("m"+sbid(sp)).hidden=true;   // Sarah, Dec 18: the menu has one OTHER SPORTS item instead
   $("m"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
+// OTHER SPORTS (Sarah, Dec 18): menu item -> #sports, "what sport do you know best?", a big button per live sport
+$("mSports").hidden=!Object.keys(SPORT).some(sportLive);$("mSports").onclick=()=>go("sports");
+function drawSports(){const el=$("spPick");el.innerHTML="";
+  for(const sp in SPORT){if(!sportLive(sp))continue;const v=store.get(sportKey(sp)),done=v&&v.date===etDate();
+    const b=document.createElement("button");b.type="button";b.className="btn";
+    const t=document.createElement("span");t.textContent=(done?"":"PLAY ")+SPORT[sp].name+(done?" RESULTS":"");
+    const n=document.createElement("small");n.textContent="GAME #"+sportNumber(sp);b.append(t,n);
+    b.onclick=()=>{ARCH.fl(sp+"_menu");history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)};
+    el.appendChild(b)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});
@@ -2198,7 +2225,7 @@ document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(
 // About + How to play moved to their own files (about.html, faq.html, privacy.html, contact.html; Sarah, Dec 11, for AdSense).
 // Old links like scorillion.io/#about still land there.
 if(location.hash==="#about"||location.hash==="#how-to-play")location.replace("about.html"+(location.hash==="#how-to-play"?"#how-to-play":""));
-const PAGES={"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"],"wom-archive":["archPage","Women's Archive"]};
+const PAGES={"sports":["sportsPage","Play Other Sports"],"pickup":["pickPage","Pickup Game"],"reminder":["remindPage","Reminder"],"leaderboard":["lbPage","Leaderboard"],"my-scorillion":["mePage","My Scorillion"],"archive":["archPage","Archive"],"nfl-archive":["archPage","NFL Archive"],"nba-archive":["archPage","NBA Archive"],"mlb-archive":["archPage","MLB Archive"],"wom-archive":["archPage","Women's Archive"]};
 const BASE_TITLE=document.title;
 const pageNow=()=>{const h=location.hash.slice(1);return PAGES[h]?h:/^run-[A-Za-z]{4}$/.test(h)?"pickup":""};
 // PICKUP GAME (Sarah, Dec 18): live multiplayer (pickup.js, Supabase Realtime). A browser with scorillion-pickup-off set hides it.
@@ -2217,6 +2244,7 @@ function route(scrollMe){const pg=pageNow();
   if(pg==="leaderboard")openBoard(scrollMe!==false);
   if(pg==="reminder")PUSH.page();
   if(pg==="my-scorillion")drawMe();
+  if(pg==="sports")drawSports();
   if(PICKUP_ON)pickupRoute(pg);
   if(pg==="archive"||pg==="nfl-archive"||pg==="nba-archive"||pg==="mlb-archive"||pg==="wom-archive")ARCH.page(pg==="archive"?"":pg.slice(0,3))}
 function go(pg,scrollMe){menuOpen(false);if(pageNow()===pg){route(scrollMe);return}

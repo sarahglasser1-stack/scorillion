@@ -590,6 +590,27 @@ def oclean(n):
     return n
 OAKA = {'Bruce Jenner': ['Caitlyn Jenner'], 'Steffi Graf': ['Stephanie Graf'], 'Florence Griffith Joyner': ['Flo-Jo', 'Flo Jo', 'FloJo', 'Florence Griffith-Joyner']}
 oly = list(csv.DictReader(open(D + 'oly.csv')))
+# Dec 18 (Neymar missed Rio 2016: oly.csv has "Neymar da Silva Santos Jnior", ú dropped): team-sport medalists also answer to
+# the name on their Wikipedia Olympic roster (data/oly_ball.json, build/oly_ball.py). Safe match only: same sport, every word of
+# the roster name is a whole word of the oly.csv name, and exactly one roster name fits.
+def _ball_aka():
+    if not os.path.exists(D + 'oly_ball.json'): return
+    w = lambda x: re.findall(r'[a-z]+', norm(x))
+    by = collections.defaultdict(list)
+    for n, sps in json.load(open(D + 'oly_ball.json', encoding='utf-8'))['people']:
+        for sp in sps: by[sp].append((n, set(w(n)), (w(n) or [''])[0]))
+    claim = collections.defaultdict(set); seen = set()
+    for r in oly:
+        if r['Medal'] == 'NA' or r['Sport'] not in by or r['ID'] in seen: continue
+        seen.add(r['ID']); rw = w(re.sub(r'\(.*?\)|"[^"]*"', ' ', r['Name']))
+        if not rw: continue
+        # the roster name starts with the athlete's given name and all its words are in the oly.csv name
+        hits = [n for n, nw, f in by[r['Sport']] if f == rw[0] and nw <= set(rw) and (len(nw) >= 2 or len(f) >= 5)]
+        if len(hits) == 1: claim[hits[0]].add(r['Name'])
+    for n, raws in claim.items():
+        if len(raws) != 1: continue   # two medalists fit one roster name (Ronaldo Nazario / Ronaldo de Assis Moreira): neither gets it
+        n0 = oclean(next(iter(raws)))
+        if key(n) != key(n0): OAKA.setdefault(n0, []).append(n)
 med = collections.defaultdict(set); ath = {}
 for r in oly:
     # Dec 16 (Clara Hughes miss): each medal keeps its own sport and NOC. ath[i] is the athlete's LAST row, so multi-sport
@@ -609,6 +630,7 @@ def oalts(n):
     if len(t) >= 2 and t[-1].count('-') == 1:   # double surnames both ways: Rothenburger-Luding = Luding-Rothenburger
         x, y = t[-1].split('-'); a.append(' '.join(t[:-1] + [y + '-' + x]))
     return a
+_ball_aka()
 def ocat(cid, label, q, hint, pred):
     c = Cat(cid, label, q, hint)
     for i, ms in med.items():
@@ -1680,7 +1702,8 @@ def famout(f):
     else:
         vs = [v for v in vs if ok(v['v'], v['i'])]
     for v in vs: v['e'] = sum(1 for i in v['i'] if tiers[i] <= 1)
-    out = dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] for n in names], v=vs)
+    # Dec 18: family answers carry other names too (Neymar for "Neymar da Silva Santos Jnior"); the game reads p[i][2:]
+    out = dict(fam=f['fam'], label=f['label'], q=f['q'], hint=f['hint'], p=[[n, f['people'][n]] + (OAKA.get(n, []) if f['fam'].startswith('oly_') else []) for n in names], v=vs)
     if f.get('no1'): out['no1'] = {v['v']: f['no1'][v['v']] for v in vs if v['v'] in f['no1']}
     return out
 def retier(c):

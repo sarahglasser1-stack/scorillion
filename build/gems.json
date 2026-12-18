@@ -75,5 +75,21 @@
   "nfl_posdec:defensive tackle who debuted in the 1990s": "Alphonso Taylor",
   "n_coach": "Harold Muller",
   "songs_drop": "I Think I Can Beat Mike Tyson (D.J. Jazzy Jeff)",
-  "songs_nba": "That's How I Beat Shaq (Aaron Carter)"
+  "songs_nba": "That's How I Beat Shaq (Aaron Carter)",
+ "sp_team": "Kho kho",
+ "sp_indiv": "Duathlon",
+ "sp_partner": "Teqball",
+ "sp_big": "Camogie",
+ "sp_small": "Cycle ball",
+ "sp_ball": "Jai alai",
+ "sp_noball": "Skijoring",
+ "sp_racket": "Wheelchair tennis",
+ "sp_water": "Canoe slalom",
+ "sp_winter": "Telemark skiing",
+ "sp_combat": "Capoeira",
+ "sp_motor": "Monster truck",
+ "sp_animal": "Dog agility",
+ "sp_stick": "Shinty",
+ "sp_net": "Sitting volleyball",
+ "sp_board": "Standup paddleboarding"
 }

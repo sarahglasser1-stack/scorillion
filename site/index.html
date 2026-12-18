@@ -791,7 +791,8 @@ const EASY_FROM=3;
 const OTHER_OK=new Set(["athletes","a_mvp","a_fmvp","a_roy","a_champcoach","coach","golf","tennis","animal","brands","mascot","movies","nick","rivalry",
   "sports","teams","trophy","venue","vgames","leagues","minors","f1","nhl_all","nhl","fight","oly_gold","oly_swim","oly_gym","oly_track","oly_multi","oly_2gold","oly_3med","epl","wc","balls","city_lv","city_la","conf_nhle","conf_nhlw","oly_nomed","oly_ball"]);
 // From day 21 the "other" slot also takes these, so 100 days pass without an exact repeat (Sarah's goal; hockey kept to a few)
-const OTHER_OK21=new Set(["booth","moment","suits","a_finalcoach","oly_winter","oly_5med","oly_3gold","wteams","f1_pod","k_ht","k_g","k_hof"]);
+const OTHER_OK21=new Set(["booth","moment","suits","a_finalcoach","oly_winter","oly_5med","oly_3gold","wteams","f1_pod","k_ht","k_g","k_hof",
+  "sp_team","sp_indiv","sp_partner","sp_big","sp_small","sp_ball","sp_noball","sp_racket","sp_water","sp_winter","sp_combat","sp_motor","sp_animal","sp_stick","sp_net","sp_board"]);   // "Name a sport that..." (Dec 18, from day 22)
 const OTHER_FAM21={oly_sport:v=>["alpine skiing","speed skating","diving","wrestling","cycling","fencing"].includes(v), oly_games:()=>true,
   oly_country:v=>["Great Britain","Australia","Germany","Japan","Norway"].includes(v)};
 const OTHER_FAM={city:()=>true, oly_sport:v=>["swimming","gymnastics","athletics","figure skating","boxing"].includes(v), oly_country:v=>v==="the USA",
@@ -844,6 +845,7 @@ const rareG=p=>{if(!p)return [];const id=p.kind==="fam"?p.fam:p.id, g=[];
   if(/(champ|ring|^n_sb|sbteam|wc_win|fmvp|finalcoach|_finals$|mlb_ws|bowlwin|bowl10|r_wshof|r_sbhof)/.test(id))g.push("title");
   if(/^(club_alltime|epl_alltime|epl_team|wc_team|pl_city)$/.test(id))g.push("club");
   if(/^wc(_|$)/.test(id))g.push("club");   // World Cup questions count as soccer-team questions (Dec 11)
+  if(/^sp_/.test(id))g.push("sptype");   // "Name a sport that..." questions never on back-to-back days (Dec 18)
   return g};
 // Sarah, Dec 13 (from day 21): fewer draft/position questions, no two of the same kind back to back, and a fun NBA/NFL one each game.
 // nar(): the "kind" of a question. One draft, one position, one age and one name question per game at most,
@@ -945,7 +947,7 @@ function buildIndex(entries){
 // prompts whose answers are teams, places or things, not people: one word ("Chiefs", "Azteca", "Lambeau") is a full answer
 // prompts whose answers are team names: "Red Sox" alone is the Boston Red Sox
 const TEAMNAMES=new Set("teams wteams nbateams nhlteams minors".split(" "));
-const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors".split(" "));
+const NONPERSON=new Set("balls teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors sp_team sp_indiv sp_partner sp_big sp_small sp_ball sp_noball sp_racket sp_water sp_winter sp_combat sp_motor sp_animal sp_stick sp_net sp_board".split(" "));
 /* Returns {type:"hit"|"suggest"|"ambiguous"|"partial"|"miss", e} */
 function judge(idx,input,noNick){
   const k=keyOf(input); if(!k) return {type:"miss"};
@@ -1426,6 +1428,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(d>=RARE_FROM&&lv<3&&rareG(p).some(g=>prevRare.has(g))) return false;
       if(d>=RARE_FROM&&lv<3&&(uses[p.id]||0)>minUse) return false;   // ...but never by bringing back a prompt that already played   // no Olympics / titles / soccer-team prompts on back-to-back days
       if(fams.has(grp(p))||fams.has(p.fam)) return false;            // never two of a kind in one game
+      if(/^sp_/.test(p.id)&&s.some(x=>/^sp_/.test(x.id))) return false;   // one "Name a sport that..." question a game (Dec 18)
       if(d>=NAR_FROM&&lv<3&&NAR_ONE.has(nar(p))&&s.some(x=>nar(x)===nar(p))) return false;   // one draft / position / age / name question a game
       const team=x=>x.kind==="fam"&&/(_team|draftteam)$/.test(x.fam);
       if(team(p)&&lv<3&&s.some(team)) return false;                  // "played for the X" is hard: one per game

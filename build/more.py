@@ -2427,6 +2427,56 @@ def add(g):
              'The song has to say the name (Kobe, LeBron, Yankee Stadium). Title alone is fine.', lambda x: True)
         scat('songs_nba', 'NBA songs', 'Name a Billboard Hot 100 song whose lyrics name an NBA player or team (all time).',
              'The song has to say the name (Kobe, Shaq, the Knicks). Title alone is fine.', lambda x: any(m[2] == 'nba' for m in x['m']))
+    # ---------- "Name a sport that..." sport-type prompts (Sarah, Dec 18) ----------
+    # data/sport_types.json from build/wiki_sport_types.py: Wikipedia "List of sports" sections + sport categories + each
+    # sport's Infobox sport (players per side, singles/doubles, ball/puck/shuttlecock). Common names (Soccer, Hockey, Ping pong)
+    # come from the live "Name a sport" list's spellings. Tiers rank by a year of Wikipedia page views (cutoffs() split);
+    # the 100 is the least-read answer that still gets 30,000+ reads a year (obscure but gettable); Wikipedia language count
+    # (25+ languages) stands in until page views are in.
+    STF = os.path.join(D, 'sport_types.json')
+    if os.path.exists(STF):
+        ST = json.load(open(STF, encoding='utf-8'))
+        live = json.load(open(os.path.join(os.path.dirname(D.rstrip('/')), 'site', 'data', 'c_sports.json'), encoding='utf-8')) if os.path.exists(os.path.join(os.path.dirname(D.rstrip('/')), 'site', 'data', 'c_sports.json')) else []
+        common = {}
+        for row in live:
+            for n_ in [row[0]] + row[2:]: common.setdefault(key(n_), row)
+        def sname(t, v):
+            for n_ in [t, v['n']] + v['a']:
+                if key(n_) in common: r_ = common[key(n_)]; return r_[0], [x for x in [t, v['n']] + v['a'] + r_[2:] if x != r_[0]]
+            return v['n'], [x for x in [t] + v['a'] if x != v['n']]
+        STG = {}
+        def stcat(cid, label, q, hint, keep):
+            rows = [(t, v) for t, v in ST.items() if keep(v)]
+            usepv = sum(1 for t, v in rows if v['pv'] >= 0) >= .85 * len(rows)
+            rows.sort(key=lambda x: (-x[1]['pv'],) if usepv else (-x[1].get('lang', 0), -x[1]['len']))
+            c = cat(cid, label, q, hint, [], fam=cid); n_ = len(rows)   # own family each; index.html rareG keeps two sp_ days apart
+            c0 = min(10, max(3, round(1.2 * n_ ** .3))); c1 = min(c0 * 2, n_)   # same split as build.py cutoffs()
+            c2 = min(n_, max(c1 + 6, round(2.2 * n_ ** .5))); c3 = min(n_, max(c2 + 12, round(6 * n_ ** .5), c2 + round(.15 * n_)))
+            for i_, (t, v) in enumerate(rows):
+                nm, al = sname(t, v)
+                c.add(nm, 0 if i_ < c0 else 1 if i_ < c1 else 2 if i_ < c2 else 3 if i_ < c3 else 4, al)
+            gem = [sname(t, v)[0] for t, v in rows if (v['pv'] >= 30000 if usepv else v.get('lang', 0) >= 25)]
+            if gem: STG[cid] = gem[-1]; c.e[key(gem[-1])][1] = 5
+            c.min, c.known = 20, 0
+            print('  ' + cid, len(c.e), 'gem', STG.get(cid))
+        hb = 'Any sport on Wikipedia\'s list of sports counts, from the big ones to backyard games.'
+        stcat('sp_team', 'Team sports', 'Name a team sport.', hb, lambda v: v['team'])
+        stcat('sp_indiv', 'Solo sports', 'Name an individual sport.', 'You compete on your own (golf, boxing, skiing). ' + hb, lambda v: v['indiv'])
+        stcat('sp_partner', 'Partner up', 'Name a sport you can play with a partner (doubles or pairs).', 'Doubles, pairs or two-person teams: tennis doubles, beach volleyball, pairs skating.', lambda v: v['partner'])
+        stcat('sp_big', 'Big squads', 'Name a team sport with more than 5 players per side.', 'Counts the players on the field/court per team at once (soccer 11, hockey 6).', lambda v: v['side'] > 5)
+        stcat('sp_small', 'Small squads', 'Name a team sport with 5 or fewer players per side.', 'Counts the players on the field/court per team at once (basketball 5, beach volleyball 2).', lambda v: 2 <= v['side'] <= 5)
+        stcat('sp_ball', 'Ball sports', 'Name a sport played with a ball.', hb, lambda v: v['ball'])
+        stcat('sp_noball', 'No ball', 'Name a sport played without a ball.', 'Pucks, shuttlecocks and stones count as no ball (hockey, badminton, curling).', lambda v: not v['ball'])
+        stcat('sp_racket', 'Racquet sports', 'Name a sport played with a racquet or paddle.', 'Tennis, pickleball, ping pong... ' + hb, lambda v: v['rack'])
+        stcat('sp_water', 'Water sports', 'Name a water sport.', 'In, on or under the water. ' + hb, lambda v: v['water'])
+        stcat('sp_winter', 'Winter sports', 'Name a winter sport (snow or ice).', hb, lambda v: v['winter'])
+        stcat('sp_combat', 'Fight night', 'Name a combat sport or martial art.', hb, lambda v: v['combat'])
+        stcat('sp_motor', 'Motorsports', 'Name a motorsport.', 'Cars, bikes, boats, planes... ' + hb, lambda v: v['motor'])
+        stcat('sp_animal', 'Animal sports', 'Name a sport with animals (horses, dogs, bulls...).', hb, lambda v: v['animal'])
+        stcat('sp_stick', 'Stick sports', 'Name a sport played with a stick.', 'Hockey sticks, lacrosse sticks, polo mallets... ' + hb, lambda v: v['stick'])
+        stcat('sp_net', 'Over the net', 'Name a sport played over a net.', 'Tennis, volleyball, badminton... (a goal net doesn\'t count). ' + hb, lambda v: v['net'])
+        stcat('sp_board', 'Board sports', 'Name a board sport.', 'Skate, surf, snow, wake... ' + hb, lambda v: v['board'])
+        g['ST_GEMS'] = STG
     CATS.extend(new)
     return new
 

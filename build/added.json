@@ -1379,5 +1379,21 @@
 "nba_staff": 21,
 "mlb_staff": 21,
 "songs_drop": 21,
-"songs_nba": 21
+"songs_nba": 21,
+"sp_team": 22,
+"sp_indiv": 22,
+"sp_partner": 22,
+"sp_big": 22,
+"sp_small": 22,
+"sp_ball": 22,
+"sp_noball": 22,
+"sp_racket": 22,
+"sp_water": 22,
+"sp_winter": 22,
+"sp_combat": 22,
+"sp_motor": 22,
+"sp_animal": 22,
+"sp_stick": 22,
+"sp_net": 22,
+"sp_board": 22
 }

@@ -48,7 +48,7 @@ struct Provider: TimelineProvider {
         let cur = read(now)
         var entries = [cur]
         // one entry per hour until midnight ET so the "play today" line rotates
-        var t = etCal.date(bySetting: .minute, value: 0, of: now.addingTimeInterval(3600)) ?? now.addingTimeInterval(3600)
+        var t = Date(timeIntervalSince1970: (floor(now.timeIntervalSince1970 / 3600) + 1) * 3600) // top of the next hour
         while t < mid {
             entries.append(Entry(date: t, game: cur.game, score: cur.score, next: cur.next, streak: cur.streak))
             t = t.addingTimeInterval(3600)

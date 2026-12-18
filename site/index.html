@@ -1242,8 +1242,10 @@ if(key==="n_top5")return "Name a top-5 pick in the NFL draft (1974-2026 drafts).
   const t=QNOTE[key];return t&&!q.includes("(")?(q.endsWith("U.S.")?q+" "+t+".":q.replace(/\.$/," "+t+".")):q}
 // From WORD_FROM (Dec 9, live mid-day at her request), Sarah Dec 9: never say "debuted" (answer lists are "played in" since then), and every decade spells out its years,
 // e.g. "the 1980s (1980-1989)". The Premier League began in 1992 and nflverse rosters in 1974, so those ranges start there.
-const WORD_FROM=5;
-function wordQ(q,fam){q=q.replace(/ who debuted in the /g," who played in the ");
+const WORD_FROM=0;   // Sarah, Dec 18: past games 1-4 read the same way too (was 5)
+// Sarah, Dec 18: "debut" wording never shows anywhere, in any game (past games, PLAY NFL/NBA, box score included). Questions and hints both go through this.
+function playedQ(s){return typeof s!=="string"?s:s.replace(/ who debuted in the /g," who played in the ").replace(/ who debuted as /g," who played as ").replace(/\bdebuted\b/g,"played").replace(/\bDebuted\b/g,"Played").replace(/\bdebut\b/g,"first season").replace(/\bDebut\b/g,"First season")}
+function wordQ(q,fam){q=playedQ(q);
   return q.replace(/\b(1[89]\d|20\d)0s\b(?! \()/g,(m,c)=>{const a=+(c+"0");
     const lo=fam==="epl_decade"&&a===1990?1992:fam==="nfl_decade"&&a===1970?1974:a;
     return m+(a>=2020?` (${lo}-2026)`:` (${lo}-${a+9})`)})}   // Sarah, Dec 12: "(2020-2026)", not "onwards"
@@ -1254,11 +1256,11 @@ function allTimeQ(q,k){if(etDate()<"2026-12-16")return q;
     .replace(/\(\d{4} onwards, franchise history counts\)/,"(all time, franchise history counts)")
     .replace(/in the (\d{3})0s \(no preseason\)/,(m,x)=>`in the ${x}0s (${x}0-${x==="202"?"2026":x+"9"}, no preseason)`)}   // Sarah, Dec 9/16: every decade states its range
 function allPrompts(){
-  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=noteOn?noteQ(q,k):q;return allTimeQ(wordOn?wordQ(q,k):q,k)};
-  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:c.hint});
+  const out=[], noteOn=gameNumber()-1+SLATE_SHIFT>=NOTE_FROM, wordOn=gameNumber()-1+SLATE_SHIFT>=WORD_FROM, nq=(q,k)=>{q=playedQ(noteOn?noteQ(q,k):q);return allTimeQ(wordOn?wordQ(q,k):q,k)};
+  for(const c of INDEX.cats) out.push({kind:"cat",id:c.id,fam:c.fam,s:c.s||"mixed",e:c.e||0,n:c.n||0,d:c.d||0,vr:c.vr||0,x:c.x||0,so:c.so||0,sd:c.sd||0,label:c.label,q:nq(c.q,c.id),hint:playedQ(c.hint)});
   const no1On=gameNumber()-1+SLATE_SHIFT>=NO1_FROM;
   for(const f of INDEX.fams) for(const [v,n,e,d] of f.v){const no1=no1On&&f.no1&&f.no1[v]||null;
-    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:f.hint,id:f.fam+":"+v,no1});}
+    out.push({kind:"fam",fam:f.fam,s:f.s||"mixed",e:e||0,n:n||0,d:d||0,so:f.so||0,sd:f.sd||0,v,label:f.label,q:nq(f.q.replace("{v}",v).replace(/ draft\.$/,no1?` draft (the ${no1.split("|")[0]} draft).`:" draft."),f.fam),hint:playedQ(f.hint),id:f.fam+":"+v,no1});}
   return out;
 }
 

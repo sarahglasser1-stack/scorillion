@@ -863,7 +863,7 @@ def add(g):
         vcat('h_3dec', 'l_hoops', 'Lifers', 'Name an NBA player who played in three different decades.', 'At least one season in each, like 1998, 2005 and 2012.',
              [(nm(f), htier(nm(f))) for f in PI if f[9].isdigit() and f[10].isdigit() and int(f[10]) // 10 - int(f[9]) // 10 >= 2],
              ['LeBron James', 'Vince Carter', 'Dirk Nowitzki', 'Kevin Garnett', 'Tim Duncan', 'Kareem Abdul-Jabbar', 'Robert Parish'], mn=150)
-        cat('h_undr', 'Undrafted', 'Name an NBA player who went undrafted (1980 on).', 'Never drafted, still made it. Debut 1980 or later.',
+        cat('h_undr', 'Undrafted', 'Name an NBA player who went undrafted (1980 on).', 'Never drafted, still made it. First NBA season 1980 or later.',
             [(nm(f), htier(nm(f))) for f in PI if f[6] == '' and f[9].isdigit() and int(f[9]) >= 1980],
             warm=['Ben Wallace', 'Fred VanVleet', 'Udonis Haslem', 'Jose Calderon', 'Brad Miller', 'Austin Reaves', 'Alex Caruso'])
         # WNBA (NBA.com WNBA player index): first-round picks, long careers, UConn, single-game feats
@@ -2254,7 +2254,7 @@ def add(g):
         acat('b_age40', 'Old school', 'Name an MLB player who played at 40 or older (1876-2026).', 'Age on the day of his last MLB game.',
              mlbn(lambda v: v[3] and yrs_at(PD(v[1]), PD(v[3])) >= 40),
              warm=['Nolan Ryan', 'Satchel Paige', 'Jamie Moyer', 'Bartolo Colon', 'Rickey Henderson', 'Julio Franco', 'Ichiro Suzuki', 'Randy Johnson', 'Roger Clemens', 'Albert Pujols'])
-        acat('b_teen', 'Teen phenoms', 'Name an MLB player who debuted as a teenager (19 or younger, 1876-2026).', 'Age on the day of his first MLB game.',
+        acat('b_teen', 'Teen phenoms', 'Name an MLB player who played in the majors as a teenager (19 or younger, 1876-2026).', 'Age on the day of his first MLB game.',
              mlbn(lambda v: v[2] and yrs_at(PD(v[1]), PD(v[2])) <= 19),
              warm=['Ken Griffey Jr.', 'Alex Rodriguez', 'Bryce Harper', 'Juan Soto', 'Adrian Beltre', 'Felix Hernandez', 'Mel Ott', 'Robin Yount'])
         acat('k_u25', 'Young guns', 'Name a current NHL player under 25 (born in 2002 or later).', 'On an NHL roster now, per ESPN.', by(AG['nhl_now'], lo=2002),

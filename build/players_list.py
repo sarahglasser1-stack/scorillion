@@ -106,7 +106,7 @@ def main():
     if not by: L += ['_no misses logged for this day (3+ players)._', '']
 
     if close:
-        L += ['## close calls', 'the game said "close" or "which one?". often a spelling or alias fix (those merge right away).', '']
+        L += ['## close calls', 'the game said "needs the full name" or "which one?". one-word names are usually by design (full name needed); only a star known by one name (like neymar) or a common spelling is worth a fix.', '']
         for pid, r in sorted(close, key=lambda x: -x[1]['players'])[:12]:
             L.append(f"- {r['guess']} ({r['players']}, {r['how']}) on `{pid}`")
         L.append('')

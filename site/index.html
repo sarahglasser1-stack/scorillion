@@ -583,6 +583,7 @@ body.in-lobby #world {
   <button id="mNFL" hidden>PLAY NFL</button>
   <button id="mNBA" hidden>PLAY NBA</button>
   <button id="mMLB" hidden>PLAY MLB</button>
+  <button id="mWOM" hidden>PLAY WOMEN'S</button>
   <button id="mArch" hidden>PLAY PAST GAMES</button>
   <button id="mBox" hidden>BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
@@ -695,7 +696,7 @@ body.in-lobby #world {
     <button class="btn go" id="playDaily">▲ PLAY BALL ▲</button>
     <button class="btn arch-cta" id="archLobby" hidden>PLAY THE ARCHIVE</button>
     <button class="btn sport pk-cta" type="button" id="playPickup" hidden>PICKUP GAME <span>· play live with friends</span></button>
-    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button><button class="btn sport" type="button" id="playMLB" hidden>PLAY MLB</button></div>
+    <div class="sport-row" id="sportRow" hidden><button class="btn sport" type="button" id="playNFL">PLAY NFL</button><button class="btn sport" type="button" id="playNBA">PLAY NBA</button><button class="btn sport" type="button" id="playMLB" hidden>PLAY MLB</button><button class="btn sport" type="button" id="playWOM" hidden>PLAY WOMEN'S</button></div>
     <div class="sub-row">
       <span class="gnum" id="gameNum">GAME #1 · STREAK 0</span>
     </div>
@@ -1376,7 +1377,7 @@ const ORDER2_FROM=6, ORDER2=[0,4,1,6,2,5,3];
 const WEEK_FROM=13, WEEK=7;
 // Sarah, Dec 16: at most one deep cut a game (main game from day 16, days 13-15 set by hand; PLAY NFL/NBA from Dec 17).
 // kind of question, for "PLAY NFL/NBA never ask what the main game asks that week": height/weight lists are one kind, All-Star lists one kind, else the family
-const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":
+const qKind=p=>/^(n_h\d+|n_te7\d|n_qb7\d|n_wr\d\d|n_w\d+|n_short|hn_h\d+|hn_w\d+|wo_h\d+)$/.test(p.id)?"size":/^(nba|r_asnoring|r_ringnoas|h_allnba)$/.test(p.id)?"allstar":
   p.s==="baseball"&&/^(mlb|mlb_asg|b_hof|r_wshof)$/.test(p.id)?"mlbstar":p.s==="baseball"&&/^b_c?[a-z]*\d+[a-z]*$/.test(p.id)?p.id.replace(/\d+/g,""):p.fam;   // PLAY MLB: 30 vs 40 homers = same kind
 const DEEP_FROM=16, DEEP_N=250, deep=p=>((p.n||0)<DEEP_N&&!/(_team|_alltime)$/.test(p.fam||""))||/^(nfl_posdec|nba_tpos_[gfc]|wnba_tpos_[gfc])$/.test(p.fam||"");   // deep cut = under 250 answers (team rosters aside), or a position-by-decade / position-by-team question
 const WEEK_BLOCK={13:["NY"],14:["NY"],15:["NY"],16:["NY"],17:["NY"],18:["NY"],19:["NY"]};   // Sarah, Dec 16: no Knicks / no New York for a week
@@ -1558,14 +1559,22 @@ const OPEN_FROM=12;
 const SPORT_LAUNCH="2026-12-13", SPORT_GAP=14, SPORT_TEAMS=3;   // Sarah, Dec 13 (cards): 2+ weeks from the main game, up to 3 team questions a game
 // Sponsor (Sarah sells these): {name, url}. Shows "presented by" on the sport game's question card and end screen.
 // Never gambling, DFS or prediction markets. Empty = hidden.
-const SPONSOR={nfl:null,nba:null,mlb:null};
+const SPONSOR={nfl:null,nba:null,mlb:null,wom:null};
 const SPORT={
   nfl:{name:"NFL",emo:"🏈",ok:p=>p.s==="football"&&!/^(c_|cfb_)/.test(p.id)&&!/_pair$/.test(p.fam||"")},
   nba:{name:"NBA",emo:"🏀",ok:p=>p.s==="basketball"&&(p.kind==="fam"?/^nba_/.test(p.fam)&&p.fam!=="nba_pair":p.id==="h_hof"||(/\bNBA\b/.test(p.q)&&!/WNBA/.test(p.q)))},
   // PLAY MLB (Sarah, Dec 17): launched in the offseason with its own game #1. late: it is built after NFL/NBA and yields to
   // them and to the main game (their lineups never change because of it); it checks their days, they don't check its.
   mlb:{name:"MLB",emo:"⚾",launch:"2026-12-17",late:true,
-    ok:p=>p.s==="baseball"&&!/_pair$/.test(p.fam||"")&&(p.kind==="fam"?/^mlb/.test(p.fam):/\bMLB\b|Baseball Hall of Fame|World Series/.test(p.q||""))}};
+    ok:p=>p.s==="baseball"&&!/_pair$/.test(p.fam||"")&&(p.kind==="fam"?/^mlb/.test(p.fam):/\bMLB\b|Baseball Hall of Fame|World Series/.test(p.q||""))},
+  // PLAY WOMEN'S (Sarah, Dec 18 card: "PLAY WOMEN'S, WNBA-led"): WNBA, NWSL, tennis, golf, Olympics, PWHL and more (build/womens.py).
+  // bid = the button/menu id (playWOM, mWOM), since the name has an apostrophe. cap: at most 4 WNBA and 1 of each other sport a game;
+  // soccer and Olympic questions already follow rowBad (never 2 in a game or on back-to-back days).
+  wom:{name:"WOMEN'S",bid:"WOM",emo:"🏀",launch:"2026-12-19",late:true,
+    ok:p=>/^(wo_|w_|wn_)/.test(p.kind==="fam"?p.fam:p.id)||/^(wnba|wsoccer|wteams)$/.test(p.id)||/^wnba_(alltime|team)$/.test(p.fam||""),
+    own:p=>/^wo_/.test(p.fam||p.id),fresh:true,   // its own questions skip the main game's soccer/other-sport allow lists (built for this game)
+    cap:(p,s)=>{const L={basketball:4,tennis:1,golf:1,hockey:1,niche:1,mixed:1};return s.filter(x=>x.s===p.s).length>=(L[p.s]??7)}}};
+const sbid=sp=>SPORT[sp].bid||SPORT[sp].name;   // home button / menu id: playNFL, mNFL ... playWOM, mWOM
 const isSport=m=>!!SPORT[m];
 const sportKey=sp=>"scorillion-"+sp+"-v1", sportHistKey=sp=>"scorillion-"+sp+"-history";
 const sportLaunch=sp=>(SPORT[sp]&&SPORT[sp].launch)||SPORT_LAUNCH;   // NFL/NBA: Dec 13, MLB: its own day
@@ -1579,12 +1588,15 @@ const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf
 // Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
 // years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
 const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
-const KIND_OF=p=>{const f=p.fam||"";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini)$/.test(f))return "name";if(f==="wo_size")return "size";if(/^wo_(region|intl)$/.test(f))return "born";if(f==="wo_conf")return "campus";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
   if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
   if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
   if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
   if(/^bb_(ctpos|cpos|stpos)$|^mlb_(p|c|1b|2b|3b|ss|of)_team$|^mlb_pos$/.test(f))return "pos";return null};   // Dec 17: team / birthplace / college x position, one a game
 // k = sport day index (0 = game #1). pinned = {k: [ids]} for days already published (kept as played).
+// Sarah, Dec 18: the sport games drop the one-deep-cut / one-medium-hard limit ("if you're playing sports specific you should prob know"),
+// from main day 16 (Dec 20; Dec 19 is locked). Hard kinds still never play, and a medium-hard one still never opens a game.
+const SPORT_DEEP_OFF=16;
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
@@ -1603,20 +1615,21 @@ function sportSlateFor(sp,k,pinned){
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
-      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&easyOK(p,m21)&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
+      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&((S.own&&S.own(p))||easyOK(p,m21))&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
       const r=rng(hashStr(sp+"-day-"+d)), tie={}; for(const p of all)tie[p.id]=r();
       const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
       s=[]; const fams=new Set(), teams=new Set();
       const fits=(p,lv)=>{
         if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
         if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
-        if(m>=WEEK_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
+        if(m>=WEEK_FROM&&lv<3&&m<SPORT_DEEP_OFF&&deep(p)&&s.some(deep)) return false;
         if(m>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
         if(m>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,out||[]))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
-        if(m>=HARD_FROM&&lv<3&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
+        if(m>=HARD_FROM&&lv<3&&m<SPORT_DEEP_OFF&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
+        if(S.cap&&lv<3&&S.cap(p,s)) return false;                      // PLAY WOMEN'S: sport mix per game
         const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;
         if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
@@ -1627,7 +1640,8 @@ function sportSlateFor(sp,k,pinned){
         if(lv<1&&lastId[p.id]!=null&&d-lastId[p.id]<30) return false;
         if(lv<1&&lastFam[p.fam]!=null&&d-lastFam[p.fam]<2) return false;   // same kind of question not two days running
         return true};
-      while(s.length<ROUNDS){let i=-1;for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));if(i<0)break;
+      while(s.length<ROUNDS){let i=-1;if(S.fresh)for(let lv=0;lv<3&&i<0;lv++)i=q.findIndex(p=>!uses[p.id]&&fits(p,lv));   // PLAY WOMEN'S: an unplayed question beats a repeat
+        for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));if(i<0)break;
         const p=q.splice(i,1)[0];fams.add(p.fam);const t=teamOf(p);if(t)teams.add(t);s.push(p)}
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
@@ -2127,8 +2141,8 @@ function initLobby(){ window._tl=null; tierLines(null);
   const saved=store.get(DAILY_KEY), played=saved&&saved.date===etDate();
   $("playDaily").textContent=played?"▲ TODAY'S RESULTS ▲":"▲ PLAY BALL ▲";
   $("gameNum").textContent="GAME #"+gameNumber()+" · STREAK "+streak();
-  $("sportRow").hidden=!sportLive();for(const sp in SPORT)$("play"+SPORT[sp].name).hidden=!sportLive(sp);
-  for(const sp in SPORT){const v=store.get(sportKey(sp));$("play"+SPORT[sp].name).textContent=v&&v.date===etDate()?SPORT[sp].name+" RESULTS":"PLAY "+SPORT[sp].name} $("pipLabel").textContent="GAME #"+gameNumber();
+  $("sportRow").hidden=!sportLive();for(const sp in SPORT)$("play"+sbid(sp)).hidden=!sportLive(sp);
+  for(const sp in SPORT){const v=store.get(sportKey(sp));$("play"+sbid(sp)).textContent=v&&v.date===etDate()?SPORT[sp].name+" RESULTS":"PLAY "+SPORT[sp].name} $("pipLabel").textContent="GAME #"+gameNumber();
   pips([], -1); $("hudScore").textContent="0"; setAlt(0); show("lobby");
 }
 $("howBtn").onclick=()=>{location.href="about.html#how-to-play"};
@@ -2138,7 +2152,7 @@ $("lobbyBtn").onclick=initLobby;
 function playSport(sp){const s=store.get(sportKey(sp));if(s&&s.date===etDate()){const by=new Map(allPrompts().map(p=>[p.id,p]));
     renderEnd({mode:sp,num:s.num,date:s.date,results:s.results,slate:(s.ids||[]).map(id=>by.get(id)),ret:true})}else kickoff(sp)}
 // The kickoff card: "🏈 NFL #4", the rules, your streak and the sponsor, then KICK OFF (NFL) / TIP OFF (NBA).
-const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF",mlb:"PLAY BALL"};
+const GO_WORD={nfl:"KICK OFF",nba:"TIP OFF",mlb:"PLAY BALL",wom:"TIP OFF"};
 function kickoff(sp){const d=$("kickPop"),S=SPORT[sp];
   $("kickEmo").textContent=S.emo;$("kickH").textContent=S.name+" #"+sportNumber(sp);
   const st=sportStreak(sp);$("kickStreak").textContent=st?"🔥 "+S.name+" STREAK "+st:"";
@@ -2153,9 +2167,9 @@ function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0
   const tick=()=>{if(i>=steps.length){c.hidden=true;c.className="countdown";res();return}
     c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
     try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
-for(const sp in SPORT){$("play"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
-  $("m"+SPORT[sp].name).hidden=!sportLive(sp);
-  $("m"+SPORT[sp].name).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
+for(const sp in SPORT){$("play"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
+  $("m"+sbid(sp)).hidden=!sportLive(sp);
+  $("m"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
 const menuOpen=o=>{$("menu").hidden=!o;$("menuBtn").setAttribute("aria-expanded",String(o))};
 $("menuBtn").onclick=e=>{e.stopPropagation();menuOpen($("menu").hidden)};
 document.addEventListener("click",e=>{if(!$("menu").hidden&&!$("menu").contains(e.target))menuOpen(false)});

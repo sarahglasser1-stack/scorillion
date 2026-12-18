@@ -796,5 +796,6 @@
  "sal_nfl": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
  "sal_nfl_ol": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
  "sal_nfl_dl": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
- "sal_nfl_db": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py"
+ "sal_nfl_db": "Over The Cap active contracts, APY $10M+ with OTC position (data/sal_nfl_otc.json, read Dec 17 2026); build/sport_sal.py",
+ "n_coach20": "nflverse nfldata games.csv home_coach/away_coach, coached an NFL game 2020-2026 (data/nfl_game_coaches.json)"
 }

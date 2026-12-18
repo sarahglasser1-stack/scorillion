@@ -307,7 +307,7 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
     <li>you've got the rock: answer before the shot clock hits 0, then it passes.</li>
     <li>wrong, repeat or too slow = a foul. 3 fouls and you foul out.</li>
     <li>a sleeper or 🐐 answer is an and-one. it wipes a foul.</li>
-    <li>the clock gets shorter every lap. lap 10 is overtime: one more foul and you're out.</li>
+    <li>the shot clock gets a second shorter every lap. no lap limit, but from lap 10 on it's overtime: your next foul and you're out.</li>
     <li>last one on the court wins.</li></ol></div>
 </div>
 <div id="pk_wait" hidden><p class="pk-sub" id="pkWaitMsg">walking into the gym…</p></div>

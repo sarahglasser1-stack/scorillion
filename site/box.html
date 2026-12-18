@@ -8,6 +8,7 @@
      same Ezoic tags as before, in the same order (consent first, then the header script). -->
 <script>
 window.__adfree=(function(){try{var v=JSON.parse(localStorage.getItem("scorillion-adfree")||"null");return !!(v&&v.until>Date.now())}catch(e){return false}})();
+if(window.__adfree)document.documentElement.classList.add("adfree");   // side rails (PR 321) only reserve ad space on html:not(.adfree)
 if(!window.__adfree)document.write('<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"><\/script>'
   +'<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"><\/script>'
   +'<script async src="//www.ezojs.com/ezoic/sa.min.js"><\/script>'

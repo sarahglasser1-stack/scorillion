@@ -1130,7 +1130,7 @@ const APP=(()=>{
       if(out.length)await call("LocalNotifications","schedule",{notifications:out}).catch(()=>{})},
     // home screen widget (app only): today's ET date + your score (-1 = not played yet). the widget works out the game # itself.
     widget(){if(!native)return; const d=etDate(), sc=(store.get("scorillion-scores")||{})[d];
-      call("ScorillionWidget","update",{day:d,score:sc==null?-1:sc}).catch(()=>{})},
+      call("ScorillionWidget","update",{day:d,score:sc==null?-1:sc,streak:(()=>{try{return streak()}catch(e){return 0}})()}).catch(()=>{})},
     async setRemind(on){
       if(on){const p=await call("LocalNotifications","requestPermissions").catch(()=>({display:"denied"}));
         if(p.display!=="granted"){$("mRemind").textContent="REMINDER: BLOCKED";return}}

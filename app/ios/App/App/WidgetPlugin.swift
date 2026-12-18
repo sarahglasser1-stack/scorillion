@@ -14,6 +14,7 @@ public class WidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         let shared = UserDefaults(suiteName: "group.io.scorillion.app")
         shared?.set(call.getString("day") ?? "", forKey: "day")
         shared?.set(call.getInt("score") ?? -1, forKey: "score")
+        shared?.set(call.getInt("streak") ?? 0, forKey: "streak")
         WidgetCenter.shared.reloadAllTimelines()
         call.resolve()
     }

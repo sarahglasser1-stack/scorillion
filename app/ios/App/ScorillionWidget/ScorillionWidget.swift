@@ -96,14 +96,22 @@ private func rotatingLine(_ e: Entry) -> String {
     return lines[h % lines.count]
 }
 
-// 🔥 + number on one baseline; the flame is raised a touch so its bottom sits level with the digits
-private func streakText(_ n: Int, size: CGFloat, color: Color) -> Text {
-    Text("🔥").font(.system(size: size * 0.87)).baselineOffset(size * 0.28)
-    + Text("\u{2009}\(n)").font(.custom(px, size: size)).foregroundColor(color)
+// STANDARD (Sarah, Dec 18): 🔥 and the number sit side by side, bottoms level, and the pair is centered in its box.
+// The flame is lifted with .offset (draws higher without changing the layout), so the pair's box stays the
+// number's own box and centers cleanly. Never use baselineOffset here: it adds space above and pushes the pair up.
+private func streakView(_ n: Int, size: CGFloat, color: Color) -> some View {
+    HStack(alignment: .lastTextBaseline, spacing: size * 0.1) {
+        Text("🔥").font(.system(size: size * 0.87)).offset(y: -size * 0.28)
+        Text("\(n)").font(.custom(px, size: size)).foregroundColor(color)
+    }
+    .lineLimit(1).minimumScaleFactor(0.6)
 }
-private func pointsText(_ n: Int, size: CGFloat, color: Color, unit: Color) -> Text {
-    Text("\(n)").font(.custom(px, size: size)).foregroundColor(color)
-    + Text(" PTS").font(.custom(px, size: 8)).foregroundColor(unit)
+private func pointsView(_ n: Int, size: CGFloat, color: Color, unit: Color) -> some View {
+    HStack(alignment: .lastTextBaseline, spacing: 5) {
+        Text("\(n)").font(.custom(px, size: size)).foregroundColor(color)
+        Text("PTS").font(.custom(px, size: 8)).foregroundColor(unit)
+    }
+    .lineLimit(1).minimumScaleFactor(0.6)
 }
 
 // trapezoid for the jumbotron's top cap (narrow top) and underside (narrow bottom)
@@ -157,23 +165,24 @@ struct WidgetView: View {
 
     // what goes on the board / screen
     private var boardContent: some View {
-        HStack(spacing: 0) {
-            streakText(e.streak, size: 23, color: style == .downs ? .white : amber)
-                .lineLimit(1).minimumScaleFactor(0.6)
+        // both halves share one baseline so 🔥 1 and 195 line up; each half is centered in its own side
+        HStack(alignment: .lastTextBaseline, spacing: 0) {
+            streakView(e.streak, size: 23, color: style == .downs ? .white : amber)
                 .frame(maxWidth: .infinity)
             if wide {
-                Rectangle().fill(style == .downs ? rgb(43, 45, 51) : steel).frame(width: 2).padding(.vertical, 10)
                 Group {
                     if let s = e.score {
-                        pointsText(s, size: 23, color: style == .downs ? amber : turfGreen, unit: style == .downs ? rgb(207, 211, 220) : dim)
+                        pointsView(s, size: 23, color: style == .downs ? amber : turfGreen, unit: style == .downs ? rgb(207, 211, 220) : dim)
                     } else {
-                        Text("GAME #\(e.game)").font(.custom(px, size: 11)).foregroundColor(chalk)
+                        Text("GAME #\(e.game)").font(.custom(px, size: 11)).foregroundColor(chalk).lineLimit(1)
                     }
                 }
-                .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+    private var divider: some View {
+        Rectangle().fill(style == .downs ? rgb(43, 45, 51) : steel).frame(width: 2, height: 28).opacity(wide ? 1 : 0)
     }
 
     // the line(s) under the board
@@ -211,6 +220,7 @@ struct WidgetView: View {
                     boardContent
                         .frame(width: w - 10, height: 44)
                         .background(rgb(2, 4, 10))
+                        .overlay(divider)
                         .padding(5)
                         .background(rgb(35, 47, 85))
                     Trapezoid(narrowTop: false).fill(LinearGradient(colors: [rgb(20, 28, 54), rgb(11, 17, 36)], startPoint: .top, endPoint: .bottom))
@@ -223,6 +233,7 @@ struct WidgetView: View {
                     boardContent
                         .frame(width: wide ? 280 : 122, height: 52)
                         .background(rgb(10, 11, 13))
+                        .overlay(divider)
                         .clipShape(RoundedRectangle(cornerRadius: 4))
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(chalk, lineWidth: 3))
                 }
@@ -230,7 +241,7 @@ struct WidgetView: View {
             case .classic:
                 VStack(spacing: 12) {
                     Text("SCORILLION").font(.custom(px, size: 7)).foregroundColor(amber)
-                    boardContent.frame(width: wide ? 290 : 126)
+                    boardContent.frame(width: wide ? 290 : 126, height: 36).overlay(divider)
                 }
             }
         }

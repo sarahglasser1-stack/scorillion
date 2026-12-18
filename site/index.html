@@ -788,17 +788,18 @@ body.in-lobby #world {
     </div>
     <div class="curve-wrap"><svg id="curve" viewBox="0 0 720 230" role="img" aria-label="How your score compares with today's players"></svg></div>
     <p class="vs" id="endVs"></p>
+    <!-- Sarah, Dec 18: share buttons right under the curve + "you did better than", above the climb log (web + app) -->
+    <div class="end-btns">
+      <button class="btn go" id="copyBtn">COPY RESULT</button>
+      <button class="btn ghost" id="picBtn">SHARE PIC</button>
+    </div>
+    <p id="copied" aria-live="polite"></p>
     <button class="btn arch-cta" id="archBtn" hidden>PLAY THE ARCHIVE</button>
 
     <div class="sec"><h2>CLIMB LOG <span>HIGHER = RARER</span></h2><div class="climb" id="climbLog"></div></div>
 
     <div class="sec"><h2>THE SCOUTING REPORT</h2><table class="bands" id="bands"></table></div>
 
-    <div class="end-btns">
-      <button class="btn go" id="copyBtn">COPY RESULT</button>
-      <button class="btn ghost" id="picBtn">SHARE PIC</button>
-    </div>
-    <p id="copied" aria-live="polite"></p>
 
     <div class="sec lb" id="lb" hidden>
       <h2>LEADERBOARD <span>RESETS 12 AM ET</span></h2>
@@ -2518,7 +2519,6 @@ async function sharePic(){const g=window._endG;if(!g||!window.ShareCard)return;i
 // (Sarah, Dec 9) sharing stays exactly as it was: tapping SHARE PIC or COPY RESULT cancels the leaderboard pop-up
 $("picBtn").onclick=()=>{LB.noPop();return sharePic()};$("copyBtn").addEventListener("click",()=>LB.noPop(),true);
 $("copyBtn").onclick=async()=>{logShare();const txt=$("shareText").textContent,done=m=>{$("copied").textContent=m};
-  if(APP.native){try{await APP.call("Share","share",{text:txt,dialogTitle:"share your scorillion"});return done("")}catch(e){}}
   // 1) modern clipboard (needs https)  2) old-school copy (works on http and iOS)  3) show the text to copy by hand
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);return done("Copied! Go flex in the group chat.")}}catch(e){}
   try{const t=document.createElement("textarea");t.value=txt;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
@@ -2674,7 +2674,6 @@ if(APP.native){
   document.body.classList.add("app");
   $("mRemind").hidden=false; $("mRemind").textContent="REMINDER: "+(store.get("scorillion-remind")?"10 AM":"OFF");
   $("mRemind").onclick=()=>APP.setRemind(!store.get("scorillion-remind"));
-  $("copyBtn").textContent="SHARE RESULT";
   APP.remind(); APP.widget();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)APP.widget()});
 }else if(/(^|\.)scorillion\.io$|github\.io$|^localhost$/.test(location.hostname)){

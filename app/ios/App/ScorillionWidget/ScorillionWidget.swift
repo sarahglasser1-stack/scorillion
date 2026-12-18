@@ -45,44 +45,80 @@ struct Provider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) { completion(read(Date())) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let now = Date(), mid = nextMidnightET(now)
-        // flip back to "play" for the new game right at midnight ET
         let cur = read(now)
-        let fresh = Entry(date: mid, game: gameNumber(mid.addingTimeInterval(60)), score: nil, next: nextMidnightET(mid.addingTimeInterval(60)), streak: cur.score != nil ? cur.streak : 0)
-        completion(Timeline(entries: [cur, fresh], policy: .after(mid.addingTimeInterval(60))))
+        var entries = [cur]
+        // one entry per hour until midnight ET so the "play today" line rotates
+        var t = etCal.date(bySetting: .minute, value: 0, of: now.addingTimeInterval(3600)) ?? now.addingTimeInterval(3600)
+        while t < mid {
+            entries.append(Entry(date: t, game: cur.game, score: cur.score, next: cur.next, streak: cur.streak))
+            t = t.addingTimeInterval(3600)
+        }
+        // flip back to "play" for the new game right at midnight ET (a streak survives only if you played today)
+        entries.append(Entry(date: mid, game: gameNumber(mid.addingTimeInterval(60)), score: nil, next: nextMidnightET(mid.addingTimeInterval(60)), streak: cur.score != nil ? cur.streak : 0))
+        completion(Timeline(entries: entries, policy: .after(mid.addingTimeInterval(60))))
     }
 }
 
-// Sarah, Dec 18: widget = streak + game #. Lighter navy than before so it never reads as a black square.
-private let navyTop = Color(red: 26/255, green: 36/255, blue: 72/255)
-private let navyBot = Color(red: 12/255, green: 18/255, blue: 40/255)
+// Sarah, Dec 18: widget = streak + game #, with a line that changes through the day.
+// Not played yet: rotates through PLAY_LINES every hour. Played: your score, then a countdown to the next game.
+private let PLAY_LINES = [
+    "keep the streak alive",
+    "today's 7 are live",
+    "how well do you know ball?",
+    "find the deep cut",
+]
+private let FIRST_LINES = [ // no streak yet
+    "today's game is live",
+    "how well do you know ball?",
+    "7 prompts. 25 seconds.",
+    "find the deep cut",
+]
+
+private let navyTop = Color(red: 20/255, green: 30/255, blue: 64/255)
+private let navyBot = Color(red: 8/255, green: 13/255, blue: 31/255)
 private let amber = Color(red: 1, green: 200/255, blue: 58/255)
 private let turf = Color(red: 79/255, green: 211/255, blue: 106/255)
-private let dim = Color(red: 160/255, green: 170/255, blue: 200/255)
+private let dim = Color(red: 150/255, green: 160/255, blue: 192/255)
 private let chalk = Color(red: 242/255, green: 238/255, blue: 223/255)
 private let bg = LinearGradient(colors: [navyTop, navyBot], startPoint: .top, endPoint: .bottom)
 
 struct WidgetView: View {
     let e: Entry
+    private var line: String {
+        let h = etCal.component(.hour, from: e.date)
+        let lines = e.streak > 0 ? PLAY_LINES : FIRST_LINES
+        return lines[h % lines.count]
+    }
     var body: some View {
         VStack(spacing: 0) {
-            Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber)
-            Spacer(minLength: 4)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("🔥").font(.system(size: 24))
-                Text("\(e.streak)").font(.custom("PressStart2P-Regular", size: 26)).foregroundColor(chalk)
-                    .minimumScaleFactor(0.5).lineLimit(1)
+            Text("SCORILLION").font(.custom("PressStart2P-Regular", size: 8)).foregroundColor(amber).kerning(0.5)
+            Spacer(minLength: 2)
+            // flame and number share one line, nudged so the flame sits level with the digits
+            (Text("🔥").font(.system(size: 22)).baselineOffset(3)
+             + Text(" \(e.streak)").font(.custom("PressStart2P-Regular", size: 26)).foregroundColor(chalk))
+                .lineLimit(1).minimumScaleFactor(0.5)
+            Text("DAY STREAK").font(.custom("PressStart2P-Regular", size: 7)).foregroundColor(dim).kerning(1).padding(.top, 6)
+            Spacer(minLength: 2)
+            Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1).padding(.horizontal, 6)
+            Group {
+                if let s = e.score {
+                    VStack(spacing: 1) {
+                        Text("#\(e.game) · \(s) pts").foregroundColor(turf)
+                        HStack(spacing: 4) {
+                            Text("next in").foregroundColor(dim)
+                            Text(e.next, style: .timer).foregroundColor(dim).monospacedDigit().fixedSize()
+                        }
+                    }
+                } else {
+                    VStack(spacing: 1) {
+                        Text(line).foregroundColor(chalk)
+                        Text("▲ play #\(e.game) 🐐").foregroundColor(amber)
+                    }
+                }
             }
-            Text("day streak").font(.custom("VT323-Regular", size: 17)).foregroundColor(dim)
-            Spacer(minLength: 4)
-            if let s = e.score {
-                Text("#\(e.game) · \(s) pts").font(.custom("VT323-Regular", size: 19)).foregroundColor(turf)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            } else {
-                Text("▲ PLAY #\(e.game)").font(.custom("PressStart2P-Regular", size: 9)).foregroundColor(amber)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            }
+            .font(.custom("VT323-Regular", size: 16)).lineLimit(1).minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center).padding(.top, 6)
         }
-        .padding(.vertical, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

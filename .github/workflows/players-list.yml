@@ -1,0 +1,29 @@
+# Daily "players list" (Sarah, Dec 18): yesterday's most common wrong answers per question + new App Store reviews,
+# posted as a GitHub issue each morning (GitHub emails it). Free: public game key, no AI, no secrets.
+# Read-only: never changes the game, its answers or its scoring.
+name: Players list
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 8 AM EST / 9 AM EDT
+  workflow_dispatch:
+    inputs:
+      day: { description: "ET date (YYYY-MM-DD), blank = yesterday", required: false }
+permissions:
+  contents: read
+  issues: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the list
+        run: |
+          python3 build/players_list.py ${{ github.event.inputs.day && format('--day {0}', github.event.inputs.day) || '' }} --out list.md
+          cat list.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Post it as an issue (and close older lists)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh label create players-list --color FFC83A --description "daily players list" --force
+          title=$(head -1 list.md | sed 's/^# //')
+          for n in $(gh issue list --label players-list --state open --json number --jq '.[].number'); do gh issue close "$n"; done
+          gh issue create --title "$title" --body-file list.md --label players-list

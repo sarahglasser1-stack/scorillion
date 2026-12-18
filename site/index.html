@@ -1414,6 +1414,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
   const famN={}, famV={}; for(const p of every) if(p.kind==="cat"){famN[p.fam]=(famN[p.fam]||0)+1; if(p.vr) famV[p.fam]=1}
   const lastVr={}, byId={}; for(const p of every) byId[p.id]=p; let prevRare=new Set();
   const lastSubj={}, spDays=wkSportDays();   // one-week rule (Sarah, Dec 16)
+  let prevS=[];
   const wkBad=(p,d,s)=>{const blk=WEEK_BLOCK[d]||[];for(const k of subjOf(p)){if(blk.includes(k))return true;if(k==="NY")continue;
     if(lastSubj[k]!=null&&d-lastSubj[k]<WEEK)return true;if(s.some(x=>subjOf(x).includes(k)))return true;
     for(let j=d-WEEK+1;j<d;j++)if((spDays[j]||[]).includes(k))return true}return false};
@@ -1446,7 +1447,10 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(lv<1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<1) return false; // let a template rest 3 days
       if(d>=LADDER_FROM&&lv<2&&p.kind==="cat"&&famN[p.fam]>1&&lastGrp[grp(p)]!=null&&d-lastGrp[grp(p)]<(famV[p.fam]&&!(p.vr&&lastVr[grp(p)])?VAR_GAP:LADDER_GAP)) return false;
       if(d>=WEEK_FROM&&wkBad(p,d,s)) return false;            // no team / state / school twice in 7 days (all three games)
-      if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;   // at most one deep cut a game (Sarah, Dec 16)
+      if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
+      if(d>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
+      if(d>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,prevS))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
+      if(d>=HARD_FROM&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game (Sarah, Dec 16)
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
     if(d>=NAR_FROM){   // a fun NBA/NFL question leads the picks, if one is still unplayed (never a repeat for it)
@@ -1469,7 +1473,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       const lastN=d>=NAR_FROM&&ord.length?nar(ord[ord.length-1]):null;
       for(let i=0;i<rest.length;i++){if(rest[i].s===last||(lastN&&nar(rest[i])===lastN))continue;const p=rest.splice(i,1)[0];ord.push(p);if(dfs())return true;ord.pop();rest.splice(i,0,p)}return false};
     if(!dfs()){ord.length=0;ord.push(...s.slice().sort((a,b)=>W(b)-W(a)))}
-    out=ord; {const ed=editSlate(ord,d,every); if(coll)coll[d]=ed; for(const p of ed)for(const k of subjOf(p))if(k!=="NY")lastSubj[k]=d}
+    out=ord; {const ed=editSlate(ord,d,every); prevS=ed; if(coll)coll[d]=ed; for(const p of ed)for(const k of subjOf(p))if(k!=="NY")lastSubj[k]=d}
   }
   return editSlate(out,day,every);
 }
@@ -1478,6 +1482,21 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
 // Sarah, Dec 13 rule, applied from day 13 (Dec 17): no single-year questions at all (MLB/NHL seasons, NFL/NBA draft classes). Sarah, Dec 15: no first-round draft questions.
 // Sarah, Dec 9: fewer draft prompts. From day 21 no decade drafts, and only even-year NBA/NFL draft classes; days 6-20 swap theirs by hand below
 // Sarah, Dec 13: no single-season "played in <year>" prompts; decades only ("2000s (2000-2009)"). Days 11-20 swap theirs by hand below
+// Sarah, Dec 18 ("make sure all going forward are super easy"): from HARD_FROM, every game skips the kinds that bricked 25%+ (draft rounds / picks,
+// pre-2000 or linemen/linebacker position-by-decade, undrafted-by-position, MLB 150 wins / 1,000 RBIs / teen players),
+// and the medium-hard kinds (single World Cup / Olympics, NHL / Premier League clubs, MLB decades and career totals) play at most once a game, never as Q1.
+const HARD_FROM=15;
+const hard=p=>{const f=p.fam||"",id=p.id||"";
+  if(/^(nfl_round|nfl_class|nba_class|nba_drdec|nfl_r1pos)$/.test(f)) return true;
+  if(/^(nfl_r1|h_r1|h_r2|w_r1|h_no1|h_pk\d|n_top5|h_top5|h_top10|n_late|n_draft21|(qb|wr|rb|te)_(r\d|late|undr)|h_undr|nh_undr(_g)?|b_c150w|b_c1000rbi|b_teen)$/.test(id)) return true;
+  if(f==="nfl_posdec"){const y=+((String(p.v).match(/(\d{4})s/)||[])[1]||0);if(y<2000||/linebacker|defensive (tackle|end|line)|offensive|guard|center|tackle|safet|kicker|punter/.test(p.v))return true}
+  return false};
+const med=p=>/^(wc_tour|oly_games|nhl_alltime|nhl_team|epl_team|epl_alltime|mlb_decade)$/.test(p.fam||"")||/^b_c\d/.test(p.id||"")||qKind(p)==="size"||/^bb_(h\d+|w\d+|short)$/.test(p.id||"");   // 16-34% bricks (Dec 7-18); height/weight never Q1 (Sarah, Dec 18)
+const tough=p=>deep(p)||med(p);
+const MIN_N=100;   // Sarah, Dec 18 (permanent): every question needs at least 100 answers
+const socQ=p=>p.s==="soccer", olyQ=p=>p.s==="olympics"||/(^|_)oly/.test((p.id||"")+" "+(p.fam||""));   // Sarah, Dec 18: never 2 soccer or 2 Olympic in a row (same game or back-to-back days)
+const rowBad=(p,s,prev)=>(socQ(p)&&(s.some(socQ)||prev.some(socQ)))||(olyQ(p)&&(s.some(olyQ)||prev.some(olyQ)));
+const easyFirst=(o,d)=>{if(d<HARD_FROM||!o.length||!tough(o[0]))return o;const i=o.findIndex((x,j)=>j>0&&!tough(x)&&x.s!==(o[1]||{}).s);const j=i>0?i:o.findIndex(x=>!tough(x));if(j<=0)return o;const r=o.slice();[r[0],r[j]]=[r[j],r[0]];return r};
 const draftCut=(p,d)=>(d>=WEEK_FROM&&p.kind==="fam"&&/^(mlbyr_season|nhl_season|nfl_class|nba_class|nfl_r1pos)$/.test(p.fam))||d>=WEEK_FROM&&p.kind==="fam"&&(p.fam==="nba_drdec"||((p.fam==="nba_class"||p.fam==="nfl_class")&&+p.v%2===1));
 // Sarah, Dec 10: no more "played for both" pairs, and NBA and WNBA are separate (their own NBA-only / WNBA-only prompts) from day 21
 const COMBO=new Set(["h_p40","h_p50","h_p35","h_td","h_r20","h_a15","h_t8","h_b7","h_pr2020","h_s6","h_p30r15","h_a12","h_t7","h_15yr","l_hoops"]);
@@ -1497,7 +1516,7 @@ const SLATE_EDIT={
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","rivalry":"tennis","nfl_r1pos:linebacker":"nfl_ca","wc_tour:2018 men's World Cup":"oly_winter"},order:["nba_alltime:Knicks","nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","nfl_ca","nba_tpos_g:Los Angeles Lakers (1948-49 to now)","tennis","b_hr30","oly_winter"]},   // Sarah, Dec 15: no rivalry/derby, no first round, no No. 1 ranking (Krillion did it); California schools; Winter Olympics instead of a 2nd World Cup day in a row; open with NBA/NFL   // Sarah, Dec 10: no "both" pairs
   13:{swap:{"h_fr7":"h_fr5","nba_decade:2000s":"h_ppg15r","nhl":"k_hof"},order:["h_fr5","mlb","wc_tour:2010 men's World Cup","nfl_draftteam:Steelers","h_ppg15r","f_rush150","k_hof"]},   // Sarah, Dec 16: 5+ franchises (7 felt hard), a 15-ppg career average, Hockey Hall of Fame instead of the hand-made "NHL star" list
   14:{swap:{"n_h80":"n_h78","b_sb50":"n_coach"},order:["n_h78","s_a200","nba","oly_games:Rio de Janeiro 2016 Summer Games","nba_team:Phoenix Suns","nfl_posdec:defensive tackle who debuted in the 1990s","n_coach"]},   // Sarah, Dec 17: NFL head coach last instead of MLB steals   // Sarah, Dec 16: 6-foot-6, 50 career steals
-  15:{swap:{"n_w340":"hn_w250"},order:["hn_w250","nhl_all","b_avg300","nfl_college:LSU","nba_decade:1990s","s_brace","nba_alltime:Mavericks"]},   // Sarah, Dec 16: open with an NBA question (Dec 18 opens with NFL)
+  15:{swap:{"n_w340":"hn_w200","mlb_team:Red Sox":"n_pres"},order:["nba_decade:1990s","nfl_college:LSU","nhl_all","nba_alltime:Mavericks","b_avg300","hn_w200","n_pres"]},   // Sarah, Dec 18: no brace, a fun one instead, weight question at Q6 and 200+ lbs (250+ had 65 answers)
   16:{pin:["n_cfp26"]},   // Sarah, Dec 13: a College Football Playoff question on the first-round weekend (Dec 20). Days 13-20 hand swaps dropped Dec 16: the one-week rule reshuffles them and the day-21 rules now start at 13
   99:{pin:["c_mmwin"]},   // Sarah, Dec 13: March Madness question the day before Selection Sunday (Mar 13)
   104:{pin:["c_mm_no16"]},   // March Madness first round (Thu Mar 18, 2027)
@@ -1513,6 +1532,8 @@ function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   // Sarah, Dec 15: never open with baseball, hockey or soccer (they turn people away); an NFL or NBA question goes first.
   // International questions (Olympics, tennis, golf...) may still open. Hand-ordered days keep their order.
   else if(day>=OPEN_FROM&&o.length&&["baseball","hockey","soccer"].includes(o[0].s)){const i=o.findIndex(p=>p.s==="football"||p.s==="basketball");if(i>0)o=[o[i],...o.slice(0,i),...o.slice(i+1)]}
+  // Sarah, Dec 18: never open with a deep cut or a medium-hard question either
+  if(!E.order&&day>=HARD_FROM&&o.length&&tough(o[0])){const i=o.findIndex(p=>!tough(p)&&!["baseball","hockey","soccer"].includes(p.s));if(i>0)o=[o[i],...o.slice(0,i),...o.slice(i+1)]}
   return o}
 const OPEN_FROM=12;
 /* ================= NFL-ONLY / NBA-ONLY GAMES (Sarah, Dec 13) =================
@@ -1576,7 +1597,10 @@ function sportSlateFor(sp,k,pinned){
       const fits=(p,lv)=>{
         if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
         if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
-        if(m>=WEEK_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;   // at most one deep cut a game
+        if(m>=WEEK_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
+        if(m>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
+        if(m>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,out||[]))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
+        if(m>=HARD_FROM&&lv<3&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
@@ -1594,6 +1618,7 @@ function sportSlateFor(sp,k,pinned){
         const p=q.splice(i,1)[0];fams.add(p.fam);const t=teamOf(p);if(t)teams.add(t);s.push(p)}
       const W=p=>(p.e+Math.min(p.n||0,8000)/40)*(p.kind==="fam"?.6:1), byW=s.slice().sort((a,b)=>W(b)-W(a));
       s=byW.length===ORDER2.length?ORDER2.map(i=>byW[i]):byW;          // easiest first, then easy and hard take turns
+      s=easyFirst(s,m);                                              // never open with a deep / medium-hard question (Sarah, Dec 18)
     }
     for(const p of s){lastId[p.id]=d;lastFam[p.fam]=d;{const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;if(kd)lastKind[kd]=d}uses[p.id]=(uses[p.id]||0)+1;for(const x of subjOf(p))if(x!=="NY")lastSubj[x]=d}
     out=s;

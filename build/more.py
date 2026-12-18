@@ -636,6 +636,9 @@ def add(g):
             wts = json.load(open(D + 'nba_weights_espn.json'))
             cat('hn_w250', 'Big men', 'Name a current NBA player listed at 250 pounds or more (2026-27 rosters).', 'Listed weight on current NBA rosters (ESPN).',
                 [(n, htier(n)) for n, w in wts.items() if w >= 250], warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Bam Adebayo'])
+            # Sarah, Dec 18: 250+ had only 65 answers (100 is the floor); 200+ plays Dec 19 at Q6
+            cat('hn_w200', 'Big men', 'Name a current NBA player listed at 200 pounds or more (2026-27 rosters).', 'Listed weight on current NBA rosters (ESPN).',
+                [(n, htier(n)) for n, w in wts.items() if w >= 200], fam='hn_w250', warm=['Nikola Jokic', 'Joel Embiid', 'Zion Williamson', 'LeBron James', 'Anthony Davis', 'Giannis Antetokounmpo'])
         for cid, x, warm in [('h_ppg10', 10, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Stephen Curry', 'Tim Duncan']),
                              ('h_ppg20', 20, ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kevin Durant', 'Allen Iverson', 'Luka Doncic'])]:
             cat(cid, 'Scorers', f'Name an NBA player who averaged {x} points a game for his career.', 'Career regular-season scoring average, per Basketball Reference.',

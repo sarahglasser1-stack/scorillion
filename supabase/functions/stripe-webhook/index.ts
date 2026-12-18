@@ -34,7 +34,7 @@ const SPORT_LINKS: Record<string, "nfl" | "nba" | "mlb" | "wom"> = {
   "plink_1UnllBAAgUgWgmbgAEtcRMZd": "nfl", // $2.99 from Dec 17
   "plink_1UnlkjAAgUgWgmbgLZCUJvd9": "nba", // $2.99 from Dec 17
   "plink_1UnlsdAAgUgWgmbg8w8L2b5u": "mlb", // $2.99 from Dec 17
-  "__WOM_PLINK__": "wom", // women's archive $2.99 (Sarah, Dec 18)
+  "plink_1Uo7JDAAgUgWgmbgxdaAIfQh": "wom", // women's archive $2.99 (Sarah, Dec 18)
 };
 const linkId = (l: unknown) => (typeof l === "string" ? l : (l as { id?: string } | null)?.id) ?? "";
 

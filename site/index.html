@@ -2274,7 +2274,7 @@ const SPORT_PAY={
   nfl:{url:"https://buy.stripe.com/eVq9AS0yoco90698pC3ks06",price:"$2.99"},   // $1.99 link was 8x228qa8Y73P6ux35i3ks03
   nba:{url:"https://buy.stripe.com/14A8wO2Gw5ZL1ad21e3ks05",price:"$2.99"},   // $1.99 link was 00w14m5SI0FraKNcFS3ks04
   mlb:{url:"https://buy.stripe.com/5kQbJ04OEco98CFbBO3ks09",price:"$2.99"},   // Sarah, Dec 17: MLB archive too, and the full unlock covers it
-  wom:{url:"__WOM_LINK__",price:"$2.99"}};   // Sarah, Dec 18: PLAY WOMEN'S archive pack, same price + format; the full unlock covers it
+  wom:{url:"https://buy.stripe.com/7sY7sKbd21JvcSVcFS3ks0a",price:"$2.99"}};   // Sarah, Dec 18: PLAY WOMEN'S archive pack, same price + format; the full unlock covers it
 // Sports whose archive is out, in menu order, for the "comes with it" lines (a sport shows once it has a past game).
 const archSports=()=>Object.keys(SPORT_PAY).filter(t=>SPORT[t]&&sportLive(t)&&sportNumber(t)>1),archList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1],archNm=t=>t==="wom"?"women's":SPORT[t].name,archNames=()=>archSports().map(t=>t==="wom"?"women's":t);
 // Price split test (Sarah, Dec 12): A/B/C in thirds. Each device is put in ONE group the first time it needs one, at random,

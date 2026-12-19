@@ -18,7 +18,7 @@ Usage: python3 build/womens.py"""
 import csv, json, os, re, collections, unicodedata, urllib.parse, urllib.request, time, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D, S = os.path.join(ROOT, 'data') + '/', os.path.join(ROOT, 'site', 'data') + '/'
-SD, DAY, MIN = 15, 21, 100
+SD, DAY, MIN = 15, 21, 75   # Sarah, Dec 18 7:27 PM (standing): sport-specific games need 75+ answers (these are all PLAY WOMEN'S only)
 
 LETTERS = str.maketrans({'ø': 'o', 'æ': 'ae', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'œ': 'oe', 'ı': 'i'})
 def norm(s):
@@ -295,7 +295,7 @@ for g, rows in W.get('oly', {}).items():
 for n in json.load(open(D + 'tennis_wiki.json'))['women']: TITLE.setdefault(n, n)
 def pv(n):
     t = TITLE.get(n, n)
-    if t in views: return views[t]
+    if views.get(t) is not None or (t in views and os.environ.get('CACHED_VIEWS')): return views[t]   # CACHED_VIEWS=1: no refetch of failed lookups
     url = ('https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/'
            + urllib.parse.quote(t.replace(' ', '_'), safe='') + '/monthly/2025120100/2026113000')
     v = None
@@ -305,9 +305,19 @@ def pv(n):
             v = sum(x['views'] for x in d['items']); break
         except urllib.error.HTTPError as e:
             if e.code == 404: v = -1; break
+            if e.code == 429: break   # rate-limited: use the page's own info page below
             time.sleep(2 * (i + 1))
         except Exception: time.sleep(2 * (i + 1))
+    if v is None: v = pv_info(t)
     views[t] = v; return v
+def pv_info(t):   # fallback: "Page views in the past 30 days" on Wikipedia's action=info page, x12 for a year
+    try:
+        h = urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/index.php?action=info&title=' + urllib.parse.quote(t.replace(' ', '_')),
+                                                          headers={'User-Agent': 'scorillion-build/1.0 (data build)'}), timeout=20).read().decode()
+    except urllib.error.HTTPError as e: return -1 if e.code == 404 else None
+    except Exception: return None
+    m = re.search(r'mw-pvi-month">.*?>([\d,]+)</a>', h)
+    return int(m.group(1).replace(',', '')) * 12 if m else (0 if 'mw-pvi-month' in h else None)
 def gem(ns, ts, s, cid):
     own = {'basketball': {'basketball'}, 'soccer': {'soccer'}, 'olympics': {'olympics'}}.get(s, {s})
     deepest = max((t for t in ts if t <= 4), default=4)
@@ -324,8 +334,12 @@ def gem(ns, ts, s, cid):
         if best is None or v < best[1]: best = (n, v)
     return best and best[0]
 
+exec(open(os.path.join(ROOT, 'build', 'womens_more.py')).read())   # Dec 18 4:36 PM batch (leagues, names, positions, families...)
 OK_NAME = set(TITLE)   # gems only from names whose real Wikipedia title we know (a bare name can hit a tiny redirect)
-def entry(n): k = key(n); return [n, tier.get(k, 4)] + alias.get(k, [])
+def entry(n):
+    k = key(n); t = XT[n] if n in XOVR else tier.get(k, XT.get(n, 4))
+    if n in XONLY: return [n, t] + XA.get(n, [])   # leagues: only their own aliases (not a namesake's from another list)
+    return [n, t] + alias.get(k, []) + [a for a in XA.get(n, []) if a not in alias.get(k, [])]
 GEMS = {k: v for k, v in json.load(open(os.path.join(ROOT, 'build', 'gems.json'))).items() if not k.startswith('wo_')}
 idx['cats'] = [c for c in idx['cats'] if not c['id'].startswith('wo_')]
 idx['fams'] = [f for f in idx['fams'] if not f['fam'].startswith('wo_')]
@@ -346,7 +360,7 @@ for fam, x in sorted(newf.items()):
     pool = sorted({n for ns in x['vals'].values() for n in ns}); at = {n: j for j, n in enumerate(pool)}
     vs, vrow = [], []
     for v, ns in sorted(x['vals'].items()):
-        ts = [tier.get(key(n), 4) for n in ns]
+        ts = [tier.get(key(n), XT.get(n, 4)) for n in ns]
         g = gem(ns, ts, x['s'], fam + ':' + v)
         if g: ts[ns.index(g)] = 5; GEMS[fam + ':' + v] = g
         vs.append({'v': v, 'i': [at[n] for n in ns], 't': ts}); vrow.append([v, len(ns), sum(1 for t in ts if t <= 1), DAY])

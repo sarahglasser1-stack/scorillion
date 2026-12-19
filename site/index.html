@@ -1535,7 +1535,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(d>=WEEK_FROM&&wkBad(p,d,s)) return false;            // no team / state / school twice in 7 days (all three games)
       if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
       if(d>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
-      if(d>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,prevS))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
+      if(d>=HARD_FROM&&((p.n||0)<minN(p)||rowBad(p,s,prevS))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
       if(d>=HARD_FROM&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game (Sarah, Dec 16)
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
@@ -1580,6 +1580,8 @@ const hard=p=>{const f=p.fam||"",id=p.id||"";
 const med=p=>/^(wc_tour|oly_games|nhl_alltime|nhl_team|epl_team|epl_alltime|mlb_decade)$/.test(p.fam||"")||/^b_c\d/.test(p.id||"")||qKind(p)==="size"||/^bb_(h\d+|w\d+|short)$/.test(p.id||"");   // 16-34% bricks (Dec 7-18); height/weight never Q1 (Sarah, Dec 18)
 const tough=p=>deep(p)||med(p);
 const MIN_N=100;   // Sarah, Dec 18 (permanent): every question needs at least 100 answers
+const SPORT_MIN_N=75;   // Sarah, Dec 18 7:27 PM (standing rule): sport-specific games (PLAY NFL/NBA/MLB/WOMEN'S...) need only 75 answers
+const minN=(p,sport)=>{const f=p.fam||p.id||"";return f==="wo_league"?50:sport?SPORT_MIN_N:MIN_N};   // women's leagues 50+ (Sarah's card Dec 18)
 const socQ=p=>p.s==="soccer", olyQ=p=>p.s==="olympics"||/(^|_)oly/.test((p.id||"")+" "+(p.fam||""));   // Sarah, Dec 18: never 2 soccer or 2 Olympic in a row (same game or back-to-back days)
 const rowBad=(p,s,prev)=>(socQ(p)&&(s.some(socQ)||prev.some(socQ)))||(olyQ(p)&&(s.some(olyQ)||prev.some(olyQ)));
 const easyFirst=(o,d)=>{if(d<HARD_FROM||!o.length||!tough(o[0]))return o;const i=o.findIndex((x,j)=>j>0&&!tough(x)&&x.s!==(o[1]||{}).s);const j=i>0?i:o.findIndex(x=>!tough(x));if(j<=0)return o;const r=o.slice();[r[0],r[j]]=[r[j],r[0]];return r};
@@ -1661,7 +1663,7 @@ const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf
 // Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
 // years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
 const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
-const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini)$/.test(f))return "name";if(f==="wo_size")return "size";if(/^wo_(region|intl)$/.test(f))return "born";if(f==="wo_conf")return "campus";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini|fini|(ten|golf|soc)(name|lini|fini))$/.test(f))return "name";if(f==="wo_size")return "size";if(/^wo_(region|intl|state)$/.test(f))return "born";if(/^wo_(conf|school)$/.test(f))return "campus";if(/^wo_(wpos|npos)$/.test(f))return "pos";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
   if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
   if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
   if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
@@ -1697,7 +1699,7 @@ function sportSlateFor(sp,k,pinned){
         if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
         if(m>=WEEK_FROM&&lv<3&&m<SPORT_DEEP_OFF&&deep(p)&&s.some(deep)) return false;
         if(m>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
-        if(m>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,out||[]))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
+        if(m>=HARD_FROM&&((p.n||0)<minN(p,true)||rowBad(p,s,out||[]))) return false;   // 75+ answers (sport games); soccer / Olympics never two in a row (Sarah, Dec 18)
         if(m>=HARD_FROM&&lv<3&&m<SPORT_DEEP_OFF&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days

@@ -1178,7 +1178,7 @@ const APP=(()=>{
       else call("Haptics","impact",{style:t>=3?"HEAVY":t>=1?"MEDIUM":"LIGHT"}).catch(()=>{})},
     // answer buzz (Sarah, Dec 18): nothing for warm-up through buzzer-beater or a brick. Sleeper = 1 buzz,
     // the 100 = 2 buzzes ("ta-da"). App: native haptics. Web: navigator.vibrate (Android browsers; iPhone Safari has none).
-    tierBuzz(t){const sleeper=TIERS.length-2;if(t==null||t<sleeper)return;const two=t>sleeper;
+    tierBuzz(t){if(APP.buzzOn&&!APP.buzzOn())return;const sleeper=TIERS.length-2;if(t==null||t<sleeper)return;const two=t>sleeper;
       if(native){const hit=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});hit();if(two)setTimeout(hit,180);return}
       try{navigator.vibrate&&navigator.vibrate(two?[70,110,70]:60)}catch(e){}},
     // the next 14 mornings, skipping any day you've already played; if you stop opening the app, it stops nagging

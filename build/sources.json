@@ -1775,5 +1775,17 @@
  "hx_coach_michaelmalone": "Wikipedia NBA team-season articles (roster + player statistics + coach), data/nba_season_rosters.json, build/nba_mates.py",
  "hx_coach_donchaney": "Wikipedia NBA team-season articles (roster + player statistics + coach), data/nba_season_rosters.json, build/nba_mates.py",
  "hx_coach_davejoerger": "Wikipedia NBA team-season articles (roster + player statistics + coach), data/nba_season_rosters.json, build/nba_mates.py",
- "hx_coach_mikedunleavysr": "Wikipedia NBA team-season articles (roster + player statistics + coach), data/nba_season_rosters.json, build/nba_mates.py"
+ "hx_coach_mikedunleavysr": "Wikipedia NBA team-season articles (roster + player statistics + coach), data/nba_season_rosters.json, build/nba_mates.py",
+ "aw_nba_roy": "Wikipedia: NBA Rookie of the Year Award (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nba_3": "Wikipedia: NBA Sixth Man of the Year Award; NBA Most Improved Player Award; NBA Defensive Player of the Year Award (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nba_dunk": "Wikipedia: Slam Dunk Contest (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nba_skills": "Wikipedia: Skills Challenge (NBA); NBA Skills Challenge (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nfl_poy": "Wikipedia: AP NFL Most Valuable Player; AP NFL Offensive Player of the Year Award; AP NFL Defensive Player of the Year Award (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nfl_roy": "Wikipedia: AP NFL Offensive Rookie of the Year Award; AP NFL Defensive Rookie of the Year Award (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nfl_heisman": "Wikipedia: Category:Heisman Trophy winners (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_mlb_cy": "Wikipedia: Cy Young Award (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_mlb_gg": "Wikipedia: List of Gold Glove Award winners at pitcher; List of Gold Glove Award winners at catcher; List of Gold Glove Award winners at first base; List of Gold Glove Award winners at second base; List of Gold Glove Award winners at third base; List of Gold Glove Award winners at shortstop; List of Gold Glove Award winners at outfield (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_mlb_ss": "Wikipedia: List of Silver Slugger Award winners at catcher; List of Silver Slugger Award winners at first base; List of Silver Slugger Award winners at second base; List of Silver Slugger Award winners at third base; List of Silver Slugger Award winners at shortstop; List of Silver Slugger Award winners at outfield; List of Silver Slugger Award winners at designated hitter; List of Silver Slugger Award winners at pitcher (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nhl_big4": "Wikipedia: Hart Memorial Trophy; Vezina Trophy; James Norris Memorial Trophy; Calder Memorial Trophy (winners checked against our all-time player lists), build/awards_wiki.py",
+ "aw_nhl_more": "Wikipedia: Conn Smythe Trophy; Art Ross Trophy; Lady Byng Memorial Trophy; Selke Trophy; Ted Lindsay Award; Bill Masterton Memorial Trophy (winners checked against our all-time player lists), build/awards_wiki.py"
 }

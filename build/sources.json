@@ -1824,5 +1824,8 @@
  "bc_mlb": "Wikipedia broadcaster/announcer category tree (2 levels of team + network subcategories), build/broadcast_wiki.py",
  "bc_mlb_ex": "Wikipedia broadcaster/announcer category tree (2 levels of team + network subcategories), build/broadcast_wiki.py",
  "bc_nhl": "Wikipedia broadcaster/announcer category tree (2 levels of team + network subcategories), build/broadcast_wiki.py",
- "bc_cfb": "Wikipedia broadcaster/announcer category tree (2 levels of team + network subcategories), build/broadcast_wiki.py"
+ "bc_cfb": "Wikipedia broadcaster/announcer category tree (2 levels of team + network subcategories), build/broadcast_wiki.py",
+ "hn_usa": "NBA.com all-time player index (data/nba.json pi) minus Wikipedia's List of NBA players born outside the United States (data/nba_born_abroad.json) and NBA.com non-US countries; build/nba_usa.py",
+ "b_pitch": "MLB Stats API primary position P/TWP (data/mlb_bios.json) + Lahman Pitching.csv (10+ games pitched); build/mlb_easy.py",
+ "b_1515": "Lahman Batting.csv season HR/SB (through 2020) + MLB Stats API season hitting (data/mlb_recent.json, 2021 on); build/mlb_easy.py"
 }

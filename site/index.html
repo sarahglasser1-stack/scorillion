@@ -65,10 +65,10 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
   animation:popfly var(--d) cubic-bezier(.15,.7,.3,1) forwards;animation-delay:var(--w)}
 #popfx i.g{background:none;width:auto;height:auto;font-size:var(--s);line-height:1}
 @keyframes popfly{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
-#popfx .flash{position:absolute;inset:0;background:radial-gradient(50% 40% at 50% 45%,var(--tc),transparent 70%);opacity:0;animation:popflash .9s ease-out forwards}
+#popfx .flash{position:absolute;inset:0;background:radial-gradient(50% 40% at 50% 45%,var(--tc),transparent 70%);opacity:0;animation:popflash .7s ease-out forwards}
 @keyframes popflash{0%{opacity:0}15%{opacity:.55}100%{opacity:0}}
 #result.pop #rTier,#result.pop #rEmoji{animation:poppunch .55s cubic-bezier(.2,1.6,.4,1)}
-#result.pop100 #rTier,#result.pop100 #rEmoji{animation:poppunch100 .9s cubic-bezier(.2,1.6,.4,1)}
+#result.pop100 #rTier,#result.pop100 #rEmoji{animation:poppunch100 .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes poppunch{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes poppunch100{0%{transform:scale(.3) rotate(-8deg)}45%{transform:scale(1.35) rotate(3deg)}70%{transform:scale(.95)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#popfx{display:none}#result.pop #rTier,#result.pop #rEmoji,#result.pop100 #rTier,#result.pop100 #rEmoji{animation:none}}
@@ -1166,7 +1166,7 @@ function coreOf(idx,G){idx.core=new Map();for(const e of idx.all){for(const s of
 /* ================= APP =================
    scorillion.io is also an installable home-screen app (manifest.webmanifest + sw.js) and, through app/ (Capacitor),
    an iOS and Android app. In the app, window.Capacitor is there and these add the phone stuff:
-   a daily reminder, the share sheet, and a buzz on every answer. On the web they quietly do nothing. */
+   a daily reminder, the share sheet, and a buzz on a sleeper or the 100. On the web they quietly do nothing. */
 const APP=(()=>{
   const cap=window.Capacitor, native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
   const call=(plugin,method,opts)=>native?cap.nativePromise(plugin,method,opts||{}):Promise.reject("web");
@@ -1176,6 +1176,11 @@ const APP=(()=>{
       if(t<0)call("Haptics","notification",{type:"ERROR"}).catch(()=>{});
       else if(t>=TIERS.length-1)call("Haptics","notification",{type:"SUCCESS"}).catch(()=>{});
       else call("Haptics","impact",{style:t>=3?"HEAVY":t>=1?"MEDIUM":"LIGHT"}).catch(()=>{})},
+    // answer buzz (Sarah, Dec 18): nothing for warm-up through buzzer-beater or a brick. Sleeper = 1 buzz,
+    // the 100 = 2 buzzes ("ta-da"). App: native haptics. Web: navigator.vibrate (Android browsers; iPhone Safari has none).
+    tierBuzz(t){const sleeper=TIERS.length-2;if(t==null||t<sleeper)return;const two=t>sleeper;
+      if(native){const hit=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});hit();if(two)setTimeout(hit,180);return}
+      try{navigator.vibrate&&navigator.vibrate(two?[70,110,70]:60)}catch(e){}},
     // the next 14 mornings, skipping any day you've already played; if you stop opening the app, it stops nagging
     async remind(){if(!native)return; const ids=[...Array(14)].map((_,i)=>({id:100+i}));
       await call("LocalNotifications","cancel",{notifications:ids}).catch(()=>{});
@@ -1939,9 +1944,9 @@ function popFx(t,color){
   if(big){const f=document.createElement("div");f.className="flash";fx.appendChild(f)}
   for(let i=0;i<n;i++){const e=document.createElement("i"),a=Math.random()*Math.PI*2,dist=(big?160:90)+Math.random()*(big?260:110);
     if(big&&i%5===0){e.className="g";e.textContent="🐐"}
-    e.style.cssText=`--x:${cx}px;--y:${cy}px;--s:${(big&&i%5===0)?22+Math.random()*14:5+Math.random()*7}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist+(big?60:30)}px;--r:${(Math.random()*2-1)*540}deg;--d:${(big?1.3:.8)+Math.random()*.5}s;--w:${Math.random()*(big?.25:.08)}s`;
+    e.style.cssText=`--x:${cx}px;--y:${cy}px;--s:${(big&&i%5===0)?22+Math.random()*14:5+Math.random()*7}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist+(big?60:30)}px;--r:${(Math.random()*2-1)*540}deg;--d:${(big?1:.7)+Math.random()*.4}s;--w:${Math.random()*(big?.15:.06)}s`;
     fx.appendChild(e)}
-  setTimeout(()=>{if(fx.firstChild)fx.innerHTML=""},2400);
+  setTimeout(()=>{if(fx.firstChild)fx.innerHTML=""},1700);
 }
 async function finish(entry,shown){
   clearInterval(timer); busy=true;
@@ -1956,7 +1961,7 @@ async function finish(entry,shown){
   window._leaveT=setTimeout(()=>{bar.hidden=true;card.hidden=true;bar.classList.remove("leave");card.classList.remove("leave")},1000);
   const target=total(G.results)*FT_PER_PT;
   const reveal=()=>{
-    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.buzz(entry?entry.t:-1); requestAnimationFrame(()=>popFx(entry?entry.t:null,T.color));
+    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.tierBuzz(entry?entry.t:-1); requestAnimationFrame(()=>popFx(entry?entry.t:null,T.color));
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+nm+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;

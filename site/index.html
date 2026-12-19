@@ -58,7 +58,7 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 @font-face{font-family:"VT323";src:url(fonts/VT323.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
 
-/* rare-answer pop (Sarah, Dec 19 preview): a quick burst for a deep cut (buzzer-beater / sleeper), a bigger moment for the 100.
+/* rare-answer pop (Sarah, Dec 19 preview): a quick burst for a sleeper, a bigger moment for the 100.
    Visual only, skipped for people who ask their phone for less motion. */
 #popfx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
 #popfx i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:2px;background:var(--tc);opacity:0;
@@ -1929,10 +1929,10 @@ async function floorOf(p,entry){
       body:JSON.stringify({d,p:p.id,a:entry.n})}).then(x=>x.ok?x.json():null),new Promise(r=>setTimeout(()=>r(null),FLOOR.wait))]);
     if(!r||typeof r.t!=="number"||r.t<FLOOR.minPlayers)return entry;
     return r.n<=Math.floor(r.t*FLOOR.share)?{...entry,t:FLOOR.tier,floored:1}:entry}catch(e){return entry}}
-// rare-answer pop: tier 3-4 = a quick burst in the tier color, tier 5 (the 100) = a flash + goats + a bigger burst
+// rare-answer pop (Sarah, Dec 18): sleeper = a quick burst in the tier color, tier 5 (the 100) = a flash + goats + a bigger burst
 function popFx(t,color){
   const r=$("result"); r.classList.remove("pop","pop100"); void r.offsetWidth;
-  if(t==null||t<3||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(t==null||t<4||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   r.classList.add(t===5?"pop100":"pop");
   const fx=$("popfx"); fx.innerHTML=""; fx.style.setProperty("--tc",color);
   const at=$("rTier").getBoundingClientRect(), cx=at.left+at.width/2, cy=at.top+at.height/2, big=t===5, n=big?70:26;

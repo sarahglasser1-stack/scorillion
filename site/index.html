@@ -57,6 +57,21 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 <style>
 @font-face{font-family:"VT323";src:url(fonts/VT323.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
+
+/* rare-answer pop (Sarah, Dec 19 preview): a quick burst for a sleeper, a bigger moment for the 100.
+   Visual only, skipped for people who ask their phone for less motion. */
+#popfx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#popfx i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:2px;background:var(--tc);opacity:0;
+  animation:popfly var(--d) cubic-bezier(.15,.7,.3,1) forwards;animation-delay:var(--w)}
+#popfx i.g{background:none;width:auto;height:auto;font-size:var(--s);line-height:1}
+@keyframes popfly{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
+#popfx .flash{position:absolute;inset:0;background:radial-gradient(50% 40% at 50% 45%,var(--tc),transparent 70%);opacity:0;animation:popflash .7s ease-out forwards}
+@keyframes popflash{0%{opacity:0}15%{opacity:.55}100%{opacity:0}}
+#result.pop #rTier,#result.pop #rEmoji{animation:poppunch .55s cubic-bezier(.2,1.6,.4,1)}
+#result.pop100 #rTier,#result.pop100 #rEmoji{animation:poppunch100 .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes poppunch{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes poppunch100{0%{transform:scale(.3) rotate(-8deg)}45%{transform:scale(1.35) rotate(3deg)}70%{transform:scale(.95)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#popfx{display:none}#result.pop #rTier,#result.pop #rEmoji,#result.pop100 #rTier,#result.pop100 #rEmoji{animation:none}}
 </style>
 <style>
 /* Layout: full-screen night-game scene. A ball launches off a pixel stadium and climbs a sky ruler; HUD on top, prompt card under it, answer bar at the bottom. Single dark look, by design. */
@@ -775,6 +790,7 @@ html.app #playPickup{display:none!important}
       <div class="timebar"><i id="timebar"></i></div>
     </div>
   </div>
+  <div id="popfx" aria-hidden="true"></div>
   <div id="result" hidden aria-live="polite">
     <div id="rEmoji"></div>
     <div id="rTier"></div>
@@ -800,7 +816,7 @@ html.app #playPickup{display:none!important}
     <!-- Sarah, Dec 18: share buttons right under the curve + "you did better than", above the climb log (web + app) -->
     <div class="end-btns">
       <button class="btn go" id="copyBtn">COPY RESULT</button>
-      <button class="btn ghost" id="picBtn">SHARE PIC</button>
+      <button class="btn ghost" id="picBtn">SHARE STATS</button>
     </div>
     <p id="copied" aria-live="polite"></p>
     <button class="btn arch-cta" id="archBtn" hidden>PLAY THE ARCHIVE</button>
@@ -1157,7 +1173,7 @@ function coreOf(idx,G){idx.core=new Map();for(const e of idx.all){for(const s of
 /* ================= APP =================
    scorillion.io is also an installable home-screen app (manifest.webmanifest + sw.js) and, through app/ (Capacitor),
    an iOS and Android app. In the app, window.Capacitor is there and these add the phone stuff:
-   a daily reminder, the share sheet, and a buzz on every answer. On the web they quietly do nothing. */
+   a daily reminder, the share sheet, and a buzz on a sleeper or the 100. On the web they quietly do nothing. */
 const APP=(()=>{
   const cap=window.Capacitor, native=!!(cap&&cap.isNativePlatform&&cap.isNativePlatform());
   const call=(plugin,method,opts)=>native?cap.nativePromise(plugin,method,opts||{}):Promise.reject("web");
@@ -1165,8 +1181,14 @@ const APP=(()=>{
   const api={native,call,live:"https://scorillion.io/",
     buzz(t){if(!native)return;
       if(t<0)call("Haptics","notification",{type:"ERROR"}).catch(()=>{});
-      else if(t>=TIERS.length-1)call("Haptics","notification",{type:"SUCCESS"}).catch(()=>{});
-      else call("Haptics","impact",{style:t>=3?"HEAVY":t>=1?"MEDIUM":"LIGHT"}).catch(()=>{})},
+      else if(t>=TIERS.length-1){const h=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});h();setTimeout(h,160)} // goat: ta-da, 2 buzzes
+      else if(t===TIERS.length-2)call("Haptics","impact",{style:"HEAVY"}).catch(()=>{}); // sleeper: 1 buzz
+      else call("Haptics","impact",{style:t>=3?"MEDIUM":"LIGHT"}).catch(()=>{})},
+    // answer buzz (Sarah, Dec 18): nothing for warm-up through buzzer-beater or a brick. Sleeper = 1 buzz,
+    // the 100 = 2 buzzes ("ta-da"). App: native haptics. Web: navigator.vibrate (Android browsers; iPhone Safari has none).
+    tierBuzz(t){if(APP.buzzOn&&!APP.buzzOn())return;const sleeper=TIERS.length-2;if(t==null||t<sleeper)return;const two=t>sleeper;
+      if(native){const hit=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});hit();if(two)setTimeout(hit,180);return}
+      try{navigator.vibrate&&navigator.vibrate(two?[70,110,70]:60)}catch(e){}},
     // the next 14 mornings, skipping any day you've already played; if you stop opening the app, it stops nagging
     async remind(){if(!native)return; const ids=[...Array(14)].map((_,i)=>({id:100+i}));
       await call("LocalNotifications","cancel",{notifications:ids}).catch(()=>{});
@@ -1521,7 +1543,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(d>=WEEK_FROM&&wkBad(p,d,s)) return false;            // no team / state / school twice in 7 days (all three games)
       if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
       if(d>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
-      if(d>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,prevS))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
+      if(d>=HARD_FROM&&((p.n||0)<minN(p)||rowBad(p,s,prevS))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
       if(d>=HARD_FROM&&tough(p)&&s.some(tough)) return false;
       if(d>=OPEN_BIG_FROM&&lv<3&&s.length<=1&&!s.some(bigOK)&&!bigOK(p)) return false;   // every game keeps one easy 1,000+ opener for Q1 (Sarah, Dec 18 night)   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game (Sarah, Dec 16)
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
@@ -1569,6 +1591,8 @@ const hard=p=>{const f=p.fam||"",id=p.id||"";
 const med=p=>/^(wc_tour|oly_games|nhl_alltime|nhl_team|epl_team|epl_alltime|mlb_decade)$/.test(p.fam||"")||/^b_c\d/.test(p.id||"")||qKind(p)==="size"||/^bb_(h\d+|w\d+|short)$/.test(p.id||"");   // 16-34% bricks (Dec 7-18); height/weight never Q1 (Sarah, Dec 18)
 const tough=p=>deep(p)||med(p);
 const MIN_N=100;   // Sarah, Dec 18 (permanent): every question needs at least 100 answers
+const SPORT_MIN_N=75;   // Sarah, Dec 18 7:27 PM (standing rule): sport-specific games (PLAY NFL/NBA/MLB/WOMEN'S...) need only 75 answers
+const minN=(p,sport)=>{const f=p.fam||p.id||"";return f==="wo_league"?50:sport?SPORT_MIN_N:MIN_N};   // women's leagues 50+ (Sarah's card Dec 18)
 const socQ=p=>p.s==="soccer", olyQ=p=>p.s==="olympics"||/(^|_)oly/.test((p.id||"")+" "+(p.fam||""));   // Sarah, Dec 18: never 2 soccer or 2 Olympic in a row (same game or back-to-back days)
 const rowBad=(p,s,prev)=>(socQ(p)&&(s.some(socQ)||prev.some(socQ)))||(olyQ(p)&&(s.some(olyQ)||prev.some(olyQ)));
 const easyFirst=(o,d)=>{if(d<HARD_FROM||!o.length||!tough(o[0]))return o;const i=o.findIndex((x,j)=>j>0&&!tough(x)&&x.s!==(o[1]||{}).s);const j=i>0?i:o.findIndex(x=>!tough(x));if(j<=0)return o;const r=o.slice();[r[0],r[j]]=[r[j],r[0]];return r};
@@ -1591,7 +1615,7 @@ const SLATE_EDIT={
   12:{swap:{"nba_drdec:1980s":"nba_tpos_g:Los Angeles Lakers (1948-49 to now)","nfl_class:2019":"nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","rivalry":"tennis","nfl_r1pos:linebacker":"nfl_ca","wc_tour:2018 men's World Cup":"oly_winter"},order:["nba_alltime:Knicks","nfl_side_o:Dallas Cowboys (1960 onwards, franchise history counts)","nfl_ca","nba_tpos_g:Los Angeles Lakers (1948-49 to now)","tennis","b_hr30","oly_winter"]},   // Sarah, Dec 15: no rivalry/derby, no first round, no No. 1 ranking (Krillion did it); California schools; Winter Olympics instead of a 2nd World Cup day in a row; open with NBA/NFL   // Sarah, Dec 10: no "both" pairs
   13:{swap:{"h_fr7":"h_fr5","nba_decade:2000s":"h_ppg15r","nhl":"k_hof"},order:["h_fr5","mlb","wc_tour:2010 men's World Cup","nfl_draftteam:Steelers","h_ppg15r","f_rush150","k_hof"]},   // Sarah, Dec 16: 5+ franchises (7 felt hard), a 15-ppg career average, Hockey Hall of Fame instead of the hand-made "NHL star" list
   14:{swap:{"n_h80":"n_h78","b_sb50":"n_coach"},order:["n_h78","s_a200","nba","oly_games:Rio de Janeiro 2016 Summer Games","nba_team:Phoenix Suns","nfl_posdec:defensive tackle who debuted in the 1990s","n_coach"]},   // Sarah, Dec 17: NFL head coach last instead of MLB steals   // Sarah, Dec 16: 6-foot-6, 50 career steals
-  15:{swap:{"n_w340":"hn_w200","mlb_team:Red Sox":"n_pres"},order:["nba_decade:1990s","nfl_college:LSU","nhl_all","nba_alltime:Mavericks","b_avg300","hn_w200","n_pres"]},   // Sarah, Dec 18: no brace, a fun one instead, weight question at Q6 and 200+ lbs (250+ had 65 answers)
+  15:{swap:{"n_w340":"hn_w200","mlb_team:Red Sox":"n_pres"},order:["nhl_all","nfl_college:LSU","nba_decade:1990s","b_avg300","nba_alltime:Mavericks","n_pres","hn_w200"]},   // Sarah, Dec 18: no brace, a fun one instead, 200+ lbs (250+ had 65 answers); 8:15 PM: open with NHL, then LSU, then NBA 1990s (weight moves to Q7 so two basketball Qs never sit back to back)
   16:{pin:["n_cfp26"]},
   40:{swap:{"nfl_side_o:Miami Dolphins (1966 onwards, franchise history counts)":"nfl_def"}},   // Sarah, Dec 18 card "Swap these 5 days now": no easy opener in these days
   57:{swap:{"nfl_side_o:Kansas City Chiefs (1960 onwards, franchise history counts)":"f_pen_fm"}},
@@ -1661,7 +1685,7 @@ const SPORT_TEAMQ=/(_team|_alltime|draftteam|_side_[odph]|_tpos_[gfc]|_div|_conf
 // Sarah, Dec 17: similar kinds of question are spaced out (one a game, not two days running): name letters, size,
 // years played, where he was born, where he went to college. Only PLAY MLB uses it for now (NFL/NBA lineups stay as previewed).
 const KIND_FROM=16;   // NFL/NBA join the spacing from Dec 20 (main day 16); MLB always
-const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini)$|^nm_|^wp_/.test(f))return "name";if(f==="wo_size")return "size";if(/^wo_(region|intl)$/.test(f))return "born";if(f==="wo_conf")return "campus";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
+const KIND_OF=p=>{const f=p.fam||"";if(/^wo_(name|ini|fini|(ten|golf|soc)(name|lini|fini))$|^nm_|^wp_/.test(f))return "name";if(f==="wo_size")return "size";if(/^wo_(region|intl|state)$/.test(f))return "born";if(/^wo_(conf|school)$/.test(f))return "campus";if(/^wo_(wpos|npos)$/.test(f))return "pos";if(/^(ini|fin)_|^bb_(l5|end|vowel|vowelf|dbl|allit|jr)$|^h?n_(vowel|vowelf|allit|hyph|apos|initials|jr)$/.test(f))return "name";
   if(/^bb_size$|^n_(w340|h80|short|w180|h78|qb77|wr76|wr69|te78)$|^hn_(h82|h76)$/.test(f))return "size";
   if(/^(nf_cpos|nf_spos|hb_cpos|n_conf|hn_conf|n_col5a|n_col5b)$/.test(f))return "campus";if(f==="hb_abpos")return "born";
   if(/^bb_years$|^l_mlb$/.test(f))return "years";if(/^bb_(born|region|country)$/.test(f))return "born";if(/^bb_(cstate|cregion|cconf|col)$|^mlb_college$/.test(f))return "campus";
@@ -1675,7 +1699,7 @@ const SPORT_DEEP_OFF=16;
 const SPORT_FRESH_FROM=16;
 // Sarah, Dec 18 (standing): sport-only questions need 75+ answers (main game 100), up to 4 team questions a game, and the
 // hard / niche kinds may play there. NBA mascots play at 72 (she OK'd "add it at 73").
-const SPORT_MIN_N=70, SPORT_TEAMS2=4, SPORT_LOW={};   // Sarah Dec 18 7:12 PM: sport games 70+ answers ("near 75 = 70-75")
+const SPORT_MIN_N2=70, SPORT_TEAMS2=4, SPORT_LOW={};   // Sarah Dec 18 7:12 PM: sport games 70+ answers ("near 75 = 70-75")
 // Sarah's Dec 18 card ("Loosen all three"): sport games may use single-year draft classes / seasons / first rounds and two
 // letter or name questions a game, from main day 16.
 const SPORT_LOOSE_FROM=16;
@@ -1706,7 +1730,7 @@ function sportSlateFor(sp,k,pinned){
         if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
         if(m>=WEEK_FROM&&lv<3&&m<SPORT_DEEP_OFF&&deep(p)&&s.some(deep)) return false;
         if(m>=HARD_FROM&&m<SPORT_DEEP_OFF&&hard(p)) return false;   // the kinds that bricked 25%+ never play (Sarah, Dec 18); sport games may from Dec 20 ("multiple hard, as niche as possible")
-        if(m>=HARD_FROM&&((p.n||0)<(m>=SPORT_DEEP_OFF?(SPORT_LOW[p.id]||SPORT_MIN_N):MIN_N)||rowBad(p,s,out||[]))) return false;   // 100+ answers (75+ in sport games from Dec 20); soccer / Olympics never two in a row (Sarah, Dec 18)
+        if(m>=HARD_FROM&&((p.n||0)<(m>=SPORT_DEEP_OFF?(SPORT_LOW[p.id]||Math.min(minN(p,true),SPORT_MIN_N2)):minN(p,true))||rowBad(p,s,out||[]))) return false;   // 100+ answers (75+ in sport games from Dec 20); soccer / Olympics never two in a row (Sarah, Dec 18)
         if(m>=HARD_FROM&&lv<3&&m<SPORT_DEEP_OFF&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.filter(x=>/^(ini|fin)_/.test(x.id)).length>=(m>=SPORT_LOOSE_FROM?2:1)) return false;   // one first/last-letter question a game (two in sport games from Dec 20, Sarah's Dec 18 card)
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
@@ -1946,6 +1970,20 @@ async function floorOf(p,entry){
       body:JSON.stringify({d,p:p.id,a:entry.n})}).then(x=>x.ok?x.json():null),new Promise(r=>setTimeout(()=>r(null),FLOOR.wait))]);
     if(!r||typeof r.t!=="number"||r.t<FLOOR.minPlayers)return entry;
     return r.n<=Math.floor(r.t*FLOOR.share)?{...entry,t:FLOOR.tier,floored:1}:entry}catch(e){return entry}}
+// rare-answer pop (Sarah, Dec 18): sleeper = a quick burst in the tier color, tier 5 (the 100) = a flash + goats + a bigger burst
+function popFx(t,color){
+  const r=$("result"); r.classList.remove("pop","pop100"); void r.offsetWidth;
+  if(t==null||t<4||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  r.classList.add(t===5?"pop100":"pop");
+  const fx=$("popfx"); fx.innerHTML=""; fx.style.setProperty("--tc",color);
+  const at=$("rTier").getBoundingClientRect(), cx=at.left+at.width/2, cy=at.top+at.height/2, big=t===5, n=big?70:26;
+  if(big){const f=document.createElement("div");f.className="flash";fx.appendChild(f)}
+  for(let i=0;i<n;i++){const e=document.createElement("i"),a=Math.random()*Math.PI*2,dist=(big?160:90)+Math.random()*(big?260:110);
+    if(big&&i%5===0){e.className="g";e.textContent="🐐"}
+    e.style.cssText=`--x:${cx}px;--y:${cy}px;--s:${(big&&i%5===0)?22+Math.random()*14:5+Math.random()*7}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist+(big?60:30)}px;--r:${(Math.random()*2-1)*540}deg;--d:${(big?1:.7)+Math.random()*.4}s;--w:${Math.random()*(big?.15:.06)}s`;
+    fx.appendChild(e)}
+  setTimeout(()=>{if(fx.firstChild)fx.innerHTML=""},1700);
+}
 async function finish(entry,shown){
   clearInterval(timer); busy=true;
   if(entry){const p0=G.slate[G.round];entry=await floorOf(p0,entry)}
@@ -1959,7 +1997,7 @@ async function finish(entry,shown){
   window._leaveT=setTimeout(()=>{bar.hidden=true;card.hidden=true;bar.classList.remove("leave");card.classList.remove("leave")},1000);
   const target=total(G.results)*FT_PER_PT;
   const reveal=()=>{
-    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.buzz(entry?entry.t:-1);
+    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.tierBuzz(entry?entry.t:-1); requestAnimationFrame(()=>popFx(entry?entry.t:null,T.color));
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+nm+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;
@@ -2388,9 +2426,10 @@ const ARCH_PAY=[
   // Dec 17 (Sarah): new 50/50 test from Dec 18. Both groups get the same $14.99 one-time unlock;
   // "both" ALSO gets the monthly plan (3 days free, then $4.99 a month), "life" gets $14.99 one time only. That is the one difference.
   // Devices from the old test (once/trial) are re-drawn. Same Stripe link for $14.99 in both groups.
+  // Dec 18 7:14 PM ET (Sarah's card): $14.99 missed her 1-in-200 line in both groups -> $9.99 one time (link 9B68wO94U5ZLbOR35i3ks0b). $14.99 link bJe7sK94U87TbOR49m3ks07 retired.
   {url:"https://buy.stripe.com/5kQaEWdlaco99GJ0Xa3ks08",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"both"},
-  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
-  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
+  {url:"https://buy.stripe.com/9B68wO94U5ZLbOR35i3ks0b",label:"UNLOCK FOREVER",price:"$9.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
+  {url:"https://buy.stripe.com/9B68wO94U5ZLbOR35i3ks0b",label:"UNLOCK FOREVER",price:"$9.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
   {url:"",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Dec 11-17: $4.99 one time (link 9B600i0yo9bX3il6hu3ks00, ended Dec 17)
   {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
   {url:"",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // Dec 12-17: free trial, then $4.99/month (link 5kQ9ASftidsd2eh49m3ks02, ended Dec 17)

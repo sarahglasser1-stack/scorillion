@@ -2355,9 +2355,10 @@ const ARCH_PAY=[
   // Dec 17 (Sarah): new 50/50 test from Dec 18. Both groups get the same $14.99 one-time unlock;
   // "both" ALSO gets the monthly plan (3 days free, then $4.99 a month), "life" gets $14.99 one time only. That is the one difference.
   // Devices from the old test (once/trial) are re-drawn. Same Stripe link for $14.99 in both groups.
+  // Dec 18 7:14 PM ET (Sarah's card): $14.99 missed her 1-in-200 line in both groups -> $9.99 one time (link 9B68wO94U5ZLbOR35i3ks0b). $14.99 link bJe7sK94U87TbOR49m3ks07 retired.
   {url:"https://buy.stripe.com/5kQaEWdlaco99GJ0Xa3ks08",label:"UNLOCK",price:"FREE",note:"3 days free, then $4.99 a month · cancel anytime",grp:"both"},
-  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
-  {url:"https://buy.stripe.com/bJe7sK94U87TbOR49m3ks07",label:"UNLOCK FOREVER",price:"$14.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
+  {url:"https://buy.stripe.com/9B68wO94U5ZLbOR35i3ks0b",label:"UNLOCK FOREVER",price:"$9.99",note:"one time · yours forever · every past game, plus every new one",grp:"both",tap:"life"},   // taps logged as life_tap / <sport>_arch_life
+  {url:"https://buy.stripe.com/9B68wO94U5ZLbOR35i3ks0b",label:"UNLOCK FOREVER",price:"$9.99",note:"one time · yours forever · every past game, plus every new one",grp:"life",tap:"life"},
   {url:"",label:"UNLOCK",price:"$4.99",note:"one time · yours forever · every past game, plus every new one",grp:"once"},   // Dec 11-17: $4.99 one time (link 9B600i0yo9bX3il6hu3ks00, ended Dec 17)
   {url:"",label:"UNLOCK",price:"$4.99",note:"$4.99 a month · every past game, plus every new one · cancel anytime",grp:"sub"},   // split test (Sarah, Dec 12): a third of devices, same button, only the description differs
   {url:"",label:"UNLOCK",price:"FREE",note:"7 days free, then $4.99 a month · cancel anytime",grp:"trial"},   // Dec 12-17: free trial, then $4.99/month (link 5kQ9ASftidsd2eh49m3ks02, ended Dec 17)

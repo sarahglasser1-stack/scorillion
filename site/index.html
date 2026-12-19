@@ -1626,7 +1626,7 @@ const OPEN_FROM=12;
    SPORT_GAP days (either way) of the main game playing it. Each day's lineup is written to data/lineup.json by every
    deploy (build/lineup.js, key "sports") and locked like the main game's (a started day, and tomorrow from 9 PM ET).
    Easy rules: big answer pools (50+), at most 2 team questions a game, never the same team twice, one title question. */
-const SPORT_LAUNCH="2026-12-13", SPORT_GAP=14, SPORT_TEAMS=3;   // Sarah, Dec 13 (cards): 2+ weeks from the main game, up to 3 team questions a game
+const SPORT_LAUNCH="2026-12-13", SPORT_GAP=14, SPORT_TEAMS=3, SPORT_GAP2=7, SPORT_GAP2_FROM=16;   // Sarah, Dec 18 night: a week, not two, from Dec 20 (Dec 19 is locked)   // Sarah, Dec 13 (cards): 2+ weeks from the main game, up to 3 team questions a game
 // Sponsor (Sarah sells these): {name, url}. Shows "presented by" on the sport game's question card and end screen.
 // Never gambling, DFS or prediction markets. Empty = hidden.
 const SPONSOR={nfl:null,nba:null,mlb:null,wom:null};
@@ -1690,7 +1690,7 @@ function sportSlateFor(sp,k,pinned){
     for(let j=m-WEEK+1;j<(sp==="nba"||S.late?m+1:m);j++)if((other[j]||[]).includes(k))return true}  // the other sport game's published days
     return false};
   for(let d=0;d<=k;d++){
-    const m=OFF+d, near=new Set(); for(let j=Math.max(0,m-SPORT_GAP);j<=m+SPORT_GAP;j++)for(const p of (mainS[j]||[]))near.add(p.id);
+    const m=OFF+d, gap=m>=SPORT_GAP2_FROM?SPORT_GAP2:SPORT_GAP, near=new Set(); for(let j=Math.max(0,m-gap);j<=m+gap;j++)for(const p of (mainS[j]||[]))near.add(p.id);
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do

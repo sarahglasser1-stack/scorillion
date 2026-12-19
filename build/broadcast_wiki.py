@@ -72,7 +72,7 @@ for lg, sp, root, mid, nm in L:
               f'Anyone in Wikipedia\'s {root[9:]} category or its team and network subcategories.', 0))
     if M:
         ex = [[M[key(n)], t] for n, t in es if key(n) in M and played(n, lg)]
-        Q.append((f'bc_{lg}_ex', sp, ex, f'Name a former {nm} player who became a {nm} broadcaster (all time).',
+        Q.append((f'bc_{lg}_ex', sp, ex, f'Name a former {nm} player who became a broadcaster (all time).',
                   f'Played in the {nm} and is in Wikipedia\'s {root[9:]} category tree.', 0))
 idx = json.load(open(S + 'index.json')); own = re.compile(r'^bc_')
 GEMS = json.load(open(os.path.join(ROOT, 'build', 'gems.json'))); SJ = json.load(open(os.path.join(ROOT, 'build', 'sources.json')))

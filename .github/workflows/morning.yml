@@ -1,0 +1,43 @@
+# Morning re-tier (Sarah, Dec 11; moved off Claude to a free GitHub job Dec 18 to save usage).
+# At 7 AM ET, answers that many of today's players already picked stop being deep (build/morning.py:
+# 0.3%+ of players -> buzzer-beater at most, 1%+ glue guy, 3%+ layup). Warm-ups and the day's 100 never move.
+# Public key only, no AI. Touches only build/review.json and today's site/data c_/f_ files, then republishes.
+name: Morning re-tier
+on:
+  schedule:
+    - cron: "0 12 * * *"   # 7 AM EST / 8 AM EDT
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: data-push
+jobs:
+  retier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-tier today's answers
+        run: python3 build/morning.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Check the files still read and keep one 100 per prompt
+        run: |
+          python3 - <<'PY'
+          import glob, json, subprocess
+          changed = subprocess.run(['git', 'diff', '--name-only'], capture_output=True, text=True).stdout.split()
+          for f in changed:
+              if not f.startswith('site/data/'): continue
+              d = json.load(open(f))
+              if isinstance(d, list): assert sum(1 for e in d if e[1] == 5) <= 1, f
+              else:
+                  for v in d['v']: assert sum(1 for t in v['t'] if t == 5) <= 1, (f, v['v'])
+          print('ok:', len(changed), 'files')
+          PY
+      - name: Commit and republish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git diff --quiet && { echo "nothing to re-tier"; exit 0; }
+          git config user.name "scorillion-morning"; git config user.email "actions@users.noreply.github.com"
+          git add build/review.json site/data/c_*.json site/data/f_*.json
+          git commit -m "Morning re-tier: $(TZ=America/New_York date +%F)"
+          for i in 1 2 3; do git pull --no-rebase -q origin main && git push && break; sleep 5; done
+          gh workflow run pages.yml --ref main

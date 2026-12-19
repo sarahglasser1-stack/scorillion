@@ -2322,5 +2322,21 @@
 "aw_nhl_big4": 21,
 "aw_nhl_more": 21,
 "x_exp_2000": 78,
-"x_exp_6099": 78
+"x_exp_6099": 78,
+"wp_nba_color": 21,
+"wp_nba_job": 21,
+"wp_nba_lastfirst": 21,
+"wp_mlb_color": 21,
+"wp_mlb_animal": 21,
+"wp_mlb_job": 21,
+"wp_mlb_lastfirst": 21,
+"wp_nhl_job": 21,
+"wp_nhl_lastfirst": 21,
+"wp_nfl_color": 21,
+"wp_nfl_animal": 21,
+"wp_nfl_job": 21,
+"wp_nfl_lastfirst": 21,
+"wp_all_color": 78,
+"wp_all_animal": 78,
+"wp_all_job": 78
 }

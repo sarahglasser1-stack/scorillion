@@ -57,6 +57,21 @@ else if(h.indexOf("error_description=")>-1){window.__archTokErr=1;history.replac
 <style>
 @font-face{font-family:"VT323";src:url(fonts/VT323.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2");font-display:swap}
+
+/* rare-answer pop (Sarah, Dec 19 preview): a quick burst for a deep cut (buzzer-beater / sleeper), a bigger moment for the 100.
+   Visual only, skipped for people who ask their phone for less motion. */
+#popfx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#popfx i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:2px;background:var(--tc);opacity:0;
+  animation:popfly var(--d) cubic-bezier(.15,.7,.3,1) forwards;animation-delay:var(--w)}
+#popfx i.g{background:none;width:auto;height:auto;font-size:var(--s);line-height:1}
+@keyframes popfly{0%{opacity:1;transform:translate(0,0) scale(.4) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
+#popfx .flash{position:absolute;inset:0;background:radial-gradient(50% 40% at 50% 45%,var(--tc),transparent 70%);opacity:0;animation:popflash .9s ease-out forwards}
+@keyframes popflash{0%{opacity:0}15%{opacity:.55}100%{opacity:0}}
+#result.pop #rTier,#result.pop #rEmoji{animation:poppunch .55s cubic-bezier(.2,1.6,.4,1)}
+#result.pop100 #rTier,#result.pop100 #rEmoji{animation:poppunch100 .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes poppunch{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes poppunch100{0%{transform:scale(.3) rotate(-8deg)}45%{transform:scale(1.35) rotate(3deg)}70%{transform:scale(.95)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#popfx{display:none}#result.pop #rTier,#result.pop #rEmoji,#result.pop100 #rTier,#result.pop100 #rEmoji{animation:none}}
 </style>
 <style>
 /* Layout: full-screen night-game scene. A ball launches off a pixel stadium and climbs a sky ruler; HUD on top, prompt card under it, answer bar at the bottom. Single dark look, by design. */
@@ -775,6 +790,7 @@ html.app #playPickup{display:none!important}
       <div class="timebar"><i id="timebar"></i></div>
     </div>
   </div>
+  <div id="popfx" aria-hidden="true"></div>
   <div id="result" hidden aria-live="polite">
     <div id="rEmoji"></div>
     <div id="rTier"></div>
@@ -1913,6 +1929,20 @@ async function floorOf(p,entry){
       body:JSON.stringify({d,p:p.id,a:entry.n})}).then(x=>x.ok?x.json():null),new Promise(r=>setTimeout(()=>r(null),FLOOR.wait))]);
     if(!r||typeof r.t!=="number"||r.t<FLOOR.minPlayers)return entry;
     return r.n<=Math.floor(r.t*FLOOR.share)?{...entry,t:FLOOR.tier,floored:1}:entry}catch(e){return entry}}
+// rare-answer pop: tier 3-4 = a quick burst in the tier color, tier 5 (the 100) = a flash + goats + a bigger burst
+function popFx(t,color){
+  const r=$("result"); r.classList.remove("pop","pop100"); void r.offsetWidth;
+  if(t==null||t<3||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  r.classList.add(t===5?"pop100":"pop");
+  const fx=$("popfx"); fx.innerHTML=""; fx.style.setProperty("--tc",color);
+  const at=$("rTier").getBoundingClientRect(), cx=at.left+at.width/2, cy=at.top+at.height/2, big=t===5, n=big?70:26;
+  if(big){const f=document.createElement("div");f.className="flash";fx.appendChild(f)}
+  for(let i=0;i<n;i++){const e=document.createElement("i"),a=Math.random()*Math.PI*2,dist=(big?160:90)+Math.random()*(big?260:110);
+    if(big&&i%5===0){e.className="g";e.textContent="🐐"}
+    e.style.cssText=`--x:${cx}px;--y:${cy}px;--s:${(big&&i%5===0)?22+Math.random()*14:5+Math.random()*7}px;--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist+(big?60:30)}px;--r:${(Math.random()*2-1)*540}deg;--d:${(big?1.3:.8)+Math.random()*.5}s;--w:${Math.random()*(big?.25:.08)}s`;
+    fx.appendChild(e)}
+  setTimeout(()=>{if(fx.firstChild)fx.innerHTML=""},2400);
+}
 async function finish(entry,shown){
   clearInterval(timer); busy=true;
   if(entry){const p0=G.slate[G.round];entry=await floorOf(p0,entry)}
@@ -1926,7 +1956,7 @@ async function finish(entry,shown){
   window._leaveT=setTimeout(()=>{bar.hidden=true;card.hidden=true;bar.classList.remove("leave");card.classList.remove("leave")},1000);
   const target=total(G.results)*FT_PER_PT;
   const reveal=()=>{
-    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.buzz(entry?entry.t:-1);
+    const r=$("result"); r.style.setProperty("--tc",T.color); r.hidden=false; APP.buzz(entry?entry.t:-1); requestAnimationFrame(()=>popFx(entry?entry.t:null,T.color));
     $("rEmoji").textContent=T.emoji; $("rTier").textContent=T.name; $("rOdds").textContent=entry?"":"CLOCK EXPIRED"; $("rOdds").hidden=!!entry;
     $("rAns").textContent=entry?"“"+nm+"”":"—";
     $("rPts").innerHTML=`<b>+${T.pts} PTS</b> · climb ${(T.pts*FT_PER_PT).toLocaleString()} ft`; $("rLadder").hidden=true;

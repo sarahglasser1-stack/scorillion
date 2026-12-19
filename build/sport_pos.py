@@ -1,7 +1,7 @@
 """Position questions for PLAY NFL and PLAY NBA (Sarah, Dec 17: "do position specific for these niche games ... position
 for xyz team, position in college ... do the same for NFL and NBA. more niche").
 
-NFL: each current-conference list (c_n_conf_*: SEC / Big Ten / ACC / Big 12 school, 1974 onwards, transfers count) split by
+NFL: each current-conference list (c_n_conf_*: SEC / Big Ten / ACC / Big 12 school, all time, transfers count) split by
 the position nflverse lists (data/nfl_players.csv), and the biggest college programs by position (nflverse college).
 NBA: each current-conference list (c_hn_conf_*) and the born-outside-the-US list (Wikipedia) split into guards / forwards /
 centers by Wikipedia's position categories (data/hoops_pos_wiki.json), the same source as the NBA team x position questions.
@@ -38,14 +38,16 @@ G = {'QB': 'QB', 'RB': 'RB', 'FB': 'RB', 'WR': 'WR', 'TE': 'TE', 'OT': 'OL', 'G'
 W = {'QB': 'quarterback', 'RB': 'running back', 'WR': 'wide receiver', 'TE': 'tight end', 'OL': 'offensive lineman', 'DL': 'defensive lineman',
      'LB': 'linebacker', 'DB': 'defensive back', 'K': 'kicker', 'P': 'punter'}
 EXTRA = {'RB': ' Fullbacks count.', 'OL': ' Tackles, guards and centers.', 'DL': ' Ends, tackles and nose tackles.', 'DB': ' Cornerbacks and safeties.'}
-rows = [r for r in csv.DictReader(open(os.path.join(D, 'nfl_players.csv'))) if r['position'] in G]
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nfl_rows import nfl_rows   # 1920 on (Sarah, Dec 18: all time)
+rows = [r for r in nfl_rows() if r['position'] in G]
 npos = collections.defaultdict(set)
 for r in rows: npos[r['display_name']].add(G[r['position']])
 CONF = {'sec': 'SEC', 'b10': 'Big Ten', 'acc': 'ACC', 'b12': 'Big 12'}
 for sid, cf in CONF.items():
     base = load('n_conf_' + sid)
     for ps, w in W.items():
-        add(f'nf_cp_{sid}_{ps.lower()}', 'football', 'nf_cpos', 'Conference call', f'Name an NFL {w} who played college football at a current {cf} school (1974 onwards).',
+        add(f'nf_cp_{sid}_{ps.lower()}', 'football', 'nf_cpos', 'Conference call', f'Name an NFL {w} who played college football at a current {cf} school (all time).',
             f'{cf} football members for the 2026 season, whatever conference the school was in back then. Transfers count. Position as nflverse lists it.' + EXTRA.get(ps, ''),
             [e for e in base if ps in npos.get(e[0], ())])
 fc = json.load(open(os.path.join(S, 'f_nfl_college.json')))   # the "NFL by college" lists (nflverse + Wikipedia school lists: transfers count)
@@ -55,7 +57,7 @@ for v in fc['v']:
     for ps in ('QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB'):
         sub = [e for e in ns if ps in npos.get(e[0], ())]
         if len(sub) < 60: continue
-        add(f'nf_sp_{key(c)[:12]}_{ps.lower()}', 'football', 'nf_spos', 'NFL by college', f'Name an NFL {W[ps]} who played college football at {c} (1974 onwards).',
+        add(f'nf_sp_{key(c)[:12]}_{ps.lower()}', 'football', 'nf_spos', 'NFL by college', f'Name an NFL {W[ps]} who played college football at {c} (all time).',
             'Position as nflverse lists it.' + EXTRA.get(ps, '') + ' Transfers count.', sub)
 # ---- NBA
 hp = collections.defaultdict(set)

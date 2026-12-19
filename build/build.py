@@ -230,7 +230,9 @@ for p in nbap.get_players():
 CATS.append(nba)
 
 # ---------- NFL (nflverse players) ----------
-nfl = list(csv.DictReader(open(D + 'nfl_players.csv')))
+# Sarah, Dec 18: all time. nflverse players.csv (1974 on) + 1920-73 rosters and Wikipedia drafts (build/nfl_pre74.py)
+from nfl_rows import nfl_rows
+nfl = nfl_rows()
 star = {  # hand fame for non-QBs
  0: "Jerry Rice;Randy Moss;Travis Kelce;Rob Gronkowski;Justin Jefferson;Tyreek Hill;Emmitt Smith;Barry Sanders;Walter Payton;Adrian Peterson;Christian McCaffrey;Derrick Henry;Saquon Barkley;Lawrence Taylor;Ray Lewis;J.J. Watt;Aaron Donald;Deion Sanders;Reggie White;Justin Tucker;Adam Vinatieri;Pat McAfee;Ja'Marr Chase;Calvin Johnson",
  1: "Larry Fitzgerald;Terrell Owens;Tony Gonzalez;Davante Adams;CeeDee Lamb;Cooper Kupp;Puka Nacua;Odell Beckham Jr.;Julio Jones;Antonio Brown;DK Metcalf;Stefon Diggs;A.J. Brown;Amon-Ra St. Brown;Marvin Harrison;Michael Irvin;Cris Carter;Steve Smith Sr.;Chad Johnson;Ochocinco;Megatron;LaDainian Tomlinson;Marshawn Lynch;Bijan Robinson;Jahmyr Gibbs;Ashton Jeanty;Eric Dickerson;Marcus Allen;Bo Jackson;Marshall Faulk;Edgerrin James;Frank Gore;Le'Veon Bell;Ezekiel Elliott;Alvin Kamara;Josh Jacobs;Jonathan Taylor;Shaun Alexander;Thurman Thomas;Curtis Martin;Tony Dorsett;Earl Campbell;Terrell Davis;Jamal Lewis;Priest Holmes;Clinton Portis;Reggie Bush;Micah Parsons;T.J. Watt;Myles Garrett;Ed Reed;Troy Polamalu;Brian Urlacher;Charles Woodson;Champ Bailey;Darrelle Revis;Richard Sherman;Michael Strahan;Bruce Smith;Derrick Thomas;Junior Seau;Von Miller;Nick Bosa;Sauce Gardner;Jalen Ramsey;Ronnie Lott;Mike Singletary;Jason Taylor;Dwight Freeney;Julius Peppers;Jared Allen;Khalil Mack;Sean Taylor;Bobby Wagner;Luke Kuechly;Patrick Willis;Jevon Kearse;Warren Sapp;Ndamukong Suh;Joey Bosa;Aidan Hutchinson;Maxx Crosby;Fred Warner;Derwin James;Jalen Carter;Chris Jones;Morten Andersen;Ray Guy;Sebastian Janikowski;Shane Lechler;Brandon Aubrey;Harrison Butker;Jason Elam;Gary Anderson;George Kittle;Mark Andrews;Brock Bowers;Sam LaPorta;Trey McBride;Jason Witten;Antonio Gates;Shannon Sharpe;Jimmy Graham;Greg Olsen;Zach Ertz;Kellen Winslow;Mike Ditka;Malik Nabers;Garrett Wilson;Chris Olave;Drake London;Nico Collins;Mike Evans;Chris Godwin;DeVonta Smith;Jaylen Waddle;Deebo Samuel;Brandon Aiyuk;Tee Higgins;Rashee Rice;Xavier Worthy;Brian Thomas Jr.;Ladd McConkey;Jaxon Smith-Njigba;Zay Flowers;Terry McLaurin;DJ Moore;Keenan Allen;Mike Williams;Amari Cooper;Jarvis Landry;Tyler Lockett;Adam Thielen;Hines Ward;Wes Welker;Julian Edelman;Andre Johnson;Reggie Wayne;Torry Holt;Isaac Bruce;Andre Reed;James Lofton;Tim Brown;Sterling Sharpe;Herman Moore;Joe Horn;DeAndre Hopkins;Demaryius Thomas;Dez Bryant;Josh Gordon;Alshon Jeffery;Brandon Marshall;Vincent Jackson;Roddy White;Victor Cruz;Kenny Golladay;Allen Robinson;Kenny Stills? ;Breece Hall;Kyren Williams;James Cook;De'Von Achane;Jalen? ;Joe Mixon;Aaron Jones;Nick Chubb;Dalvin Cook;Austin Ekeler;David Johnson;Todd Gurley;Leonard Fournette;Kareem Hunt;Melvin Gordon;Chris Johnson;Arian Foster;Ray Rice;Maurice Jones-Drew;Steven Jackson;Brian Westbrook;Willis McGahee;Fred Taylor;Ricky Williams;Corey Dillon;Jerome Bettis;Eddie George;Ahman Green;Tiki Barber;Warrick Dunn;Garrison Hearst;Ricky Watters;Barry Foster;Natrone Means;Herschel Walker;Roger Craig;John Riggins;Franco Harris;O.J. Simpson;Larry Csonka;Jim Brown;Gale Sayers;Kenny Easley? "}
@@ -1808,6 +1810,20 @@ SPORT.update(h_trade='basketball', wn_trade='basketball', k_trade='hockey', b_tr
 def sp(i): return SPORT.get(i, 'mixed')
 idx = dict(cats=[{k: c[k] for k in ('id','fam','label','q','hint')} | {'n': len(c['e']), 'e': known(c['e']), 's': sp(c['id'])} | ({'vr': 1} if c.get('vr') else {}) | ({'x': 1} if c.get('x') else {}) for c in outc],
            fams=[{k: f[k] for k in ('fam','label','q','hint')} | {'s': sp(f['fam']), 'v': [[v['v'], len(v['i']), v['e']] for v in f['v']]} | ({'no1': f['no1']} if f.get('no1') else {}) for f in outf if f['v']])
+# Sarah, Dec 18 (card: "Yes, all time from 1920"): NFL player pools now run 1920 to now (build/nfl_pre74.py), so the
+# 1974 cutoffs leave the wording. Stat questions (1999 on) and lists from other sources keep their own spans.
+NFL_ALLTIME = [(r'\s*\(1974( draft)? onwards\)', ' (all time)'), (r';\s*1974 onwards\)', '; all time)'),
+               (r'Any position, any NFL era since 1974\.', 'Any position, any NFL era.'), (r'Any position, any team, since 1970-ish\.', 'Any position, any team, any era.'),(r'Since 1974 in the database, plus the legends\.', 'Any era, 1920 to now.'),
+               (r'Anyone who has suited up since 1974\.', 'Anyone who has suited up, any era.'), (r'Anyone who (kicked|punted) in an NFL game since 1974\.', r'Anyone who \1 in an NFL game, any era.'),
+               (r'Listed height and weight, anyone since 1974\.', 'Listed height and weight, any era.'), (r'Any NFL draft since 1974\.', 'Any NFL draft (1936 to now).'),
+               (r'Anyone who went undrafted and still played, 1974 on\.', 'Anyone who went undrafted and still played, any era.'),
+               (r'Seasons from first to last, 1974 on\.', 'Seasons from first to last, any era.'), (r'1974 draft to now\.', 'Any draft, 1936 to now.'),
+               (r'Picks 1 through 5, 1974 to now\.', 'Picks 1 through 5, 1936 to now.'), (r'Made an NFL roster without being drafted, 1974 to now\.', 'Made an NFL roster without being drafted, any era.'),
+               (r'Any round, 1974 draft through 2026\.', 'Any round, 1936 draft through 2026.'), (r'Rounds 6 to 12, 1974 draft to now\.', 'Round 6 or later, 1936 to now.')]
+for c in idx['cats'] + idx['fams']:
+    if c['s'] in ('football', 'athletes') and c.get('id') not in ('n_6fr',):   # n_6fr: franchise data starts 1974 (ages.py)
+        for k_ in ('q', 'hint'):
+            for a_, b_ in NFL_ALLTIME: c[k_] = re.sub(a_, b_, c[k_])
 # Prompts added after launch carry the game day they join the daily rotation ('d', game 1 = day 0).
 # The game skips a prompt on every day before its 'd', so already-played days never reshuffle.
 # build/added.json lists them; check.py refuses any other new prompt.

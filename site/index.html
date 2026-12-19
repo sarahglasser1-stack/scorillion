@@ -1174,8 +1174,9 @@ const APP=(()=>{
   const api={native,call,live:"https://scorillion.io/",
     buzz(t){if(!native)return;
       if(t<0)call("Haptics","notification",{type:"ERROR"}).catch(()=>{});
-      else if(t>=TIERS.length-1)call("Haptics","notification",{type:"SUCCESS"}).catch(()=>{});
-      else call("Haptics","impact",{style:t>=3?"HEAVY":t>=1?"MEDIUM":"LIGHT"}).catch(()=>{})},
+      else if(t>=TIERS.length-1){const h=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});h();setTimeout(h,160)} // goat: ta-da, 2 buzzes
+      else if(t===TIERS.length-2)call("Haptics","impact",{style:"HEAVY"}).catch(()=>{}); // sleeper: 1 buzz
+      else call("Haptics","impact",{style:t>=3?"MEDIUM":"LIGHT"}).catch(()=>{})},
     // answer buzz (Sarah, Dec 18): nothing for warm-up through buzzer-beater or a brick. Sleeper = 1 buzz,
     // the 100 = 2 buzzes ("ta-da"). App: native haptics. Web: navigator.vibrate (Android browsers; iPhone Safari has none).
     tierBuzz(t){if(APP.buzzOn&&!APP.buzzOn())return;const sleeper=TIERS.length-2;if(t==null||t<sleeper)return;const two=t>sleeper;

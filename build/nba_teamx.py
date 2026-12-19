@@ -78,7 +78,7 @@ for f in os.listdir(S):
     if own.match(f[2:]) and f.startswith('c_'): os.remove(S + f)
 for cid, x in new.items():
     json.dump(x['es'], open(S + f'c_{cid}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    idx['cats'].append(dict(id=cid, fam=x['fam'], label='Team mix', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='basketball', d=DAY, sd=DAY))
+    idx['cats'].append(dict(id=cid, fam=x['fam'], label='Team mix', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='basketball', d=DAY, sd=DAY, so=1))   # sport games only (main game never plays it)
     GEMS[cid] = x['gem']; ADDED[cid] = DAY; SJ[cid] = x['src'] + ', build/nba_teamx.py'
 open(os.path.join(ROOT, 'build', 'gems.json'), 'w').write(json.dumps(GEMS, ensure_ascii=False, indent=2) + '\n')
 open(os.path.join(ROOT, 'build', 'sources.json'), 'w').write(json.dumps(SJ, ensure_ascii=False, indent=1) + '\n')

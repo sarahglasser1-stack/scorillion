@@ -49,7 +49,7 @@ for f in os.listdir(S):
     if f.startswith('c_hx_tf_'): os.remove(S + f)
 for cid, x in new.items():
     json.dump(x['es'], open(S + f'c_{cid}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    idx['cats'].append(dict(id=cid, fam=x['fam'], label='Team feats', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='basketball', d=DAY, sd=DAY))
+    idx['cats'].append(dict(id=cid, fam=x['fam'], label='Team feats', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='basketball', d=DAY, sd=DAY, so=1))   # sport games only (main game never plays it)
     GEMS[cid] = x['gem']; ADDED[cid] = DAY
     SJ[cid] = 'Wikipedia franchise all-time rosters (data/team_stints.json) x ESPN box-score feat lists (c_hn_*), build/nba_teamfeats.py'
 open(os.path.join(ROOT, 'build', 'gems.json'), 'w').write(json.dumps(GEMS, ensure_ascii=False, indent=2) + '\n')

@@ -1607,7 +1607,13 @@ function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   else if(day>=OPEN_FROM&&o.length&&["baseball","hockey","soccer"].includes(o[0].s)){const i=o.findIndex(p=>p.s==="football"||p.s==="basketball");if(i>0)o=[o[i],...o.slice(0,i),...o.slice(i+1)]}
   // Sarah, Dec 18: never open with a deep cut or a medium-hard question either
   if(!E.order&&day>=HARD_FROM&&o.length&&tough(o[0])){const i=o.findIndex(p=>!tough(p)&&!["baseball","hockey","soccer"].includes(p.s));if(i>0)o=[o[i],...o.slice(0,i),...o.slice(i+1)]}
+  // Sarah, Dec 18 night ("double check that all first questions going forward aren't too hard"; Dec 18 Q1 bricked 26%): from OPEN_BIG_FROM
+  // Q1 is a big, easy list: 1,000+ answers, not one team's side / college / since-2010 roster, not a first/last-letter question.
+  // Only the order changes: the day keeps the same 7 questions. With none in the day, the biggest allowed list opens.
+  if(!E.order&&day>=OPEN_BIG_FROM&&o.length&&!bigOK(o[0])){let i=o.findIndex(bigOK);if(i<0){let b=0;o.forEach((p,j)=>{if(openOK(p)&&(p.n||0)>(o[b].n||0))b=j});i=b}if(i>0)o=[o[i],...o.slice(0,i),...o.slice(i+1)]}
   return o}
+const OPEN_BIG_FROM=21, openOK=p=>!tough(p)&&!["baseball","hockey","soccer"].includes(p.s),
+  bigOK=p=>openOK(p)&&(p.n||0)>=1000&&!(p.kind==="fam"&&/(_side_[odph]|_college|_team)$/.test(p.fam||""))&&!/^(fin_|ini_)/.test(p.id||"");
 const OPEN_FROM=12;
 /* ================= NFL-ONLY / NBA-ONLY GAMES (Sarah, Dec 13) =================
    PLAY NFL and PLAY NBA under PLAY BALL: their own daily game of 7, own game number and streak, same scoring.

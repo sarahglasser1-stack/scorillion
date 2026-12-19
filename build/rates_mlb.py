@@ -79,7 +79,7 @@ for f in os.listdir(S):
     if own.match(f[2:]) and f.startswith('c_'): os.remove(S + f)
 for cid, x in new.items():
     json.dump(x['es'], open(S + f'c_{cid}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    idx['cats'].append(dict(id=cid, fam='b_rt', label='Career rates', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='baseball', d=DAY, sd=DAY))
+    idx['cats'].append(dict(id=cid, fam='b_rt', label='Career rates', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='baseball', d=DAY, sd=DAY, so=1))   # sport games only (main game never plays it)
     if x['gem']: GEMS[cid] = x['gem']
     SJ[cid] = 'Lahman Batting 1871-2020 + MLB Stats API hitting 2021-2026 (data/mlb_recent.json) + career games (data/career.json), build/rates_mlb.py'; ADDED[cid] = DAY
 open(os.path.join(ROOT, 'build', 'gems.json'), 'w').write(json.dumps(GEMS, ensure_ascii=False, indent=2) + '\n')

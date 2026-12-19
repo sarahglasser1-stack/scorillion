@@ -86,7 +86,7 @@ for f in os.listdir(S):
 for cid, x in new.items():
     json.dump(x['es'], open(S + f'c_{cid}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     fam = re.sub(r'\d+.*$', '', cid) if cid.startswith(('hx_pk', 'hx_dec')) else cid
-    idx['cats'].append(dict(id=cid, fam=fam, label='NBA deep cuts', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='basketball', d=DAY, sd=DAY))
+    idx['cats'].append(dict(id=cid, fam=fam, label='NBA deep cuts', q=x['q'], hint=x['hint'], n=len(x['es']), e=sum(1 for e in x['es'] if e[1] <= 1), s='basketball', d=DAY, sd=DAY, so=1))   # sport games only (main game never plays it)
     GEMS[cid] = x['gem']; ADDED[cid] = DAY
     SJ[cid] = 'NBA.com all-time player index (data/nba.json pi) + Basketball-Reference career games/points (data/bbref_nba_career.json), build/nba_more2.py'
 open(os.path.join(ROOT, 'build', 'gems.json'), 'w').write(json.dumps(GEMS, ensure_ascii=False, indent=2) + '\n')

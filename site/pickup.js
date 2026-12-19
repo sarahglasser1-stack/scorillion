@@ -15,7 +15,7 @@
    INDEX, NONPERSON, TEAMNAMES, BADGES, bestStreak, loadIndex. */
 (function(){
 "use strict";
-const PK={MAX:8, MIN_N:300, FOULS:3, CLOCK0:12, CLOCK_MIN:5, LAPS_PER_Q:2, AUTO_TIP:20000, AUTO_FULL:6, GRACE:500, OT_LAP:10};   // from lap OT_LAP on it's overtime: one more foul and you're out, no and-ones
+const PK={MAX:8, MIN_N:300, FOULS:3, CLOCK0:14, CLOCK_MIN:7, READ:3000, LAPS_PER_Q:2, AUTO_TIP:20000, AUTO_FULL:6, GRACE:500, OT_LAP:10};   // from lap OT_LAP on it's overtime: one more foul and you're out, no and-ones
 // MIX = football (NFL + college), basketball and baseball; NFL / NBA / MLB use the same rules as PLAY NFL / NBA / MLB (SPORT[x].ok)
 const MIX={mix:p=>["football","basketball","baseball"].includes(p.s),nfl:p=>sportOk("nfl",p),nba:p=>sportOk("nba",p),mlb:p=>sportOk("mlb",p)};
 const MIX_NAME={mix:"MIX",nfl:"NFL",nba:"NBA",mlb:"MLB"};
@@ -37,6 +37,21 @@ const shownName=n=>okName(String(n||""))?String(n):"player";
 function pid(){let id=store.get("scorillion_pid");if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());store.set("scorillion_pid",id)}return id}
 function myBadge(){try{const b=bestStreak();const e=BADGES.filter(x=>b>=x[0]);return e.length?e[e.length-1][2]:""}catch(e){return ""}}
 const ME={id:pid(),name:store.get("scorillion-pickup-name")||"",badge:myBadge()};
+// Rating (Sarah, Dec 18, like Krillion's party rating): on this device, no login. Starts at 1000. After each run it moves
+// Elo-style on where you finished against everyone's ratings (K 32), plus a rarity bonus for your hits that run:
+// +1 per buzzer-beater, +2 per sleeper, +4 per 🐐 (max +8). Shown beside names in rooms.
+const RKEY="scorillion-pickup-rating";
+const myRating=()=>{const r=store.get(RKEY);return r&&typeof r.r==="number"?r:{r:1000,g:0,w:0,seen:[]}};
+function rateRun(st){const R=myRating();if(!st.gid||(R.seen||[]).includes(st.gid))return null;
+  const n=st.players.length,me=st.players.find(p=>p.id===ME.id);if(!me||n<2)return null;
+  const order=[...(st.outs||[])];const alive=st.players.filter(p=>!p.out).map(p=>p.id);
+  const place=id=>alive.includes(id)?1:n-order.indexOf(id);   // first out = last place
+  const myPlace=place(ME.id),score=(n-myPlace)/(n-1);
+  const opp=st.players.filter(p=>p.id!==ME.id),exp=opp.reduce((a,p)=>a+1/(1+Math.pow(10,((p.r||1000)-R.r)/400)),0)/opp.length;
+  const bonus=Math.min(8,(st.all||[]).filter(x=>x.id===ME.id).reduce((a,x)=>a+(x.t>=5?4:x.t===4?2:x.t===3?1:0),0));
+  const d=Math.round(32*(score-exp))+bonus;
+  const out={r:Math.max(100,R.r+d),g:R.g+1,w:R.w+(myPlace===1?1:0),seen:(R.seen||[]).concat([st.gid]).slice(-50),last:d,place:myPlace,n,bonus};
+  store.set(RKEY,out);return out}
 
 // ---------- realtime ----------
 let SB=null, CH=null, GYM=null, CODE="", PUB=false, S=null, HOST=false, PRES={}, JOINED_AT=0;
@@ -51,7 +66,7 @@ function send(ev,payload){if(!CH)return;
   if(ev==="ans"&&HOST)hostAnswer(payload);
   else if(ev==="re"&&payload.to===ME.id)onReply(payload);
   else CH.send({type:"broadcast",event:ev,payload})}
-function presList(){const out=[];for(const k in PRES){const m=PRES[k]&&PRES[k][0];if(m)out.push({id:k,n:shownName(m.n),b:m.b||"",t:m.t||0})}
+function presList(){const out=[];for(const k in PRES){const m=PRES[k]&&PRES[k][0];if(m)out.push({id:k,n:shownName(m.n),b:m.b||"",t:m.t||0,r:Math.max(100,Math.min(4000,+m.r||1000))})}
   return out.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1))}
 
 async function openRoom(code,opts){
@@ -66,7 +81,7 @@ async function openRoom(code,opts){
   ch.on("broadcast",{event:"hello"},()=>{if(ch===CH&&HOST&&S)push()});
   const st=await sub(ch); if(ch!==CH)return;
   if(st!=="SUBSCRIBED")return fail("the gym's packed right now. try again in a minute.");
-  await ch.track({n:ME.name,b:ME.badge,t:JOINED_AT});
+  await ch.track({n:ME.name,b:ME.badge,t:JOINED_AT,r:myRating().r});
   history.replaceState(history.state,"","#run-"+code);
   if(opts.host){HOST=true;S={v:0,code,pub:PUB,ph:"lobby",host:ME.id,mix:"mix",players:[],feed:[],used:[],auto:0};hostLobby();push()}
   else{send("hello",{});setTimeout(()=>{if(ch===CH&&!S)send("hello",{})},1500);
@@ -102,7 +117,7 @@ async function startRun(pub){if(!nameOK())return;$("pkMsg").textContent="";
 // ---------- host: referee ----------
 function push(){if(!HOST||!S||!CH)return;S.v++;if(S.ph==="play")S.ms=Math.max(0,S.dl-Date.now());
   const {_rx,...out}=S;CH.send({type:"broadcast",event:"st",payload:out});S._rx=Date.now();applyState(S,true);gymList()}
-function hostLobby(){if(!HOST||!S||S.ph!=="lobby")return;const pl=presList().slice(0,PK.MAX);S.players=pl.map(p=>({id:p.id,n:p.n,b:p.b}));
+function hostLobby(){if(!HOST||!S||S.ph!=="lobby")return;const pl=presList().slice(0,PK.MAX);S.players=pl.map(p=>({id:p.id,n:p.n,b:p.b,r:p.r}));
   clearInterval(autoTimer);autoTimer=null;S.auto=0;
   if(PUB&&pl.length>=2){if(pl.length>=PK.AUTO_FULL){tipOff();return}
     S.autoAt=S.autoAt||Date.now()+PK.AUTO_TIP;S.auto=Math.max(0,S.autoAt-Date.now());
@@ -111,7 +126,7 @@ function hostLobby(){if(!HOST||!S||S.ph!=="lobby")return;const pl=presList().sli
 function onPresence(){const pl=presList();
   if(S&&S.host&&!PRES[S.host]&&pl.length){const nh=pl[0];if(nh.id===ME.id&&!HOST)takeOver()}
   if(HOST&&S){if(S.ph==="lobby"){hostLobby();push()}
-    else if(S.ph==="play"){let ch=false;for(const p of S.players)if(!p.out&&!PRES[p.id]){p.out=1;p.left=1;feed(`${p.n} left the court`,"out");ch=true;
+    else if(S.ph==="play"){let ch=false;for(const p of S.players)if(!p.out&&!PRES[p.id]){p.out=1;p.left=1;S.outs=(S.outs||[]).concat([p.id]);feed(`${p.n} left the court`,"out");ch=true;
         if(S.players[S.turn]&&S.players[S.turn].id===p.id){if(!checkEnd())nextTurn(true);return}}
       if(ch){if(!checkEnd())push()}}}
   render()}
@@ -126,7 +141,8 @@ async function hostPool(){if(POOL)return POOL;
   const sp=L.sports||{};for(const s in sp){const k=sportNumber(s)-1;for(const d in (sp[s].days||{}))for(const id of sp[s].days[d])(+d<k?ids:spoil).add(id)}
   POOL=[...ids].filter(id=>!spoil.has(id)).map(id=>by.get(id)).filter(p=>p&&p.n>=PK.MIN_N);
   return POOL}
-function clockMs(){return Math.max(PK.CLOCK_MIN,PK.CLOCK0-((S.lap||1)-1))*1000}
+// Sarah, Dec 18: +2s on every turn (14s, down 1s a lap to 7s); the first turn on a new question gets READ ms more to read it
+function clockMs(){return Math.max(PK.CLOCK_MIN,PK.CLOCK0-((S.lap||1)-1))*1000+(S.qTurns===0?PK.READ:0)}
 async function hostLoad(){const p=allPrompts().find(x=>x.id===S.q.id);if(!p)throw new Error("prompt");
   let entries=await loadPrompt(p);
   if(p.no1){const nk=p.no1.split("|").map(keyOf);entries=entries.filter(x=>!nk.includes(keyOf(x.n)))}
@@ -139,8 +155,8 @@ async function newQuestion(){const all=await hostPool();let pool=all.filter(MIX[
   S.q={id:p.id,label:p.label,q:p.q,n:p.n};S.qn=(S.qn||0)+1;S.said=[];S.qTurns=0;await hostLoad()}
 async function tipOff(){if(!HOST||!S)return;const pl=presList().slice(0,PK.MAX);if(pl.length<2)return;
   clearInterval(autoTimer);autoTimer=null;S.auto=0;S.autoAt=0;
-  const order=pl.map(p=>({id:p.id,n:p.n,b:p.b,f:0,p:0,out:0})).sort(()=>Math.random()-.5);
-  Object.assign(S,{ph:"loading",players:order,turn:0,lap:1,qn:0,feed:[],said:[],tk:0,fin:null});push();
+  const order=pl.map(p=>({id:p.id,n:p.n,b:p.b,r:p.r,f:0,p:0,out:0})).sort(()=>Math.random()-.5);
+  Object.assign(S,{ph:"loading",players:order,turn:0,lap:1,qn:0,feed:[],said:[],all:[],outs:[],tk:0,fin:null,gid:Math.random().toString(36).slice(2,10)});push();
   try{await newQuestion()}catch(e){S.ph="lobby";feed("couldn't load a question. tip off again.","bad");push();return}
   S.ph="play";S.dl=Date.now()+clockMs();S.tk=1;arm();push()}
 function arm(){clearTimeout(hostTimer);const tk=S.tk;hostTimer=setTimeout(()=>{if(HOST&&S&&S.ph==="play"&&S.tk===tk)foul(S.players[S.turn],"shot clock")},Math.max(0,S.dl-Date.now())+PK.GRACE)}
@@ -155,11 +171,11 @@ function nextTurn(fromFoul){const n=S.players.length;let i=S.turn,wrapped=false;
   if(wrapped){S.lap++;if(S.lap===PK.OT_LAP)feed("OVERTIME · next foul and you're out","bad")}S.turn=i;S.qTurns++;
   const done=S.qTurns>=PK.LAPS_PER_Q*alive().length||(IDX&&S.said.length>=IDX.size*.8);
   const go=()=>{S.dl=Date.now()+clockMs();S.tk++;arm();push()};
-  if(done){S.ph="loading";push();newQuestion().then(()=>{S.ph="play";feed("new question","dim");go()}).catch(()=>{S.ph="play";go()})}
+  if(done){S.ph="loading";push();newQuestion().then(()=>{S.ph="play";feed("🔔 new question","new");go()}).catch(()=>{S.ph="play";go()})}
   else go()}
 function foul(p,why){if(!p||p.out)return;p.f++;if((S.lap||1)>=PK.OT_LAP)p.f=PK.FOULS;const t=why==="shot clock"?"shot clock":why;
   feed(`🧱 ${p.n} · ${t}`,"brick");
-  if(p.f>=PK.FOULS){p.out=1;feed(`${p.n} fouled out`,"out")}
+  if(p.f>=PK.FOULS){p.out=1;S.outs=(S.outs||[]).concat([p.id]);feed(`${p.n} fouled out`,"out")}
   if(!checkEnd())nextTurn(true)}
 function hostAnswer(a){if(!S||S.ph!=="play"||!a)return;const p=S.players[S.turn];
   if(!p||a.from!==p.id||a.tk!==S.tk||Date.now()>S.dl+PK.GRACE)return;
@@ -167,7 +183,7 @@ function hostAnswer(a){if(!S||S.ph!=="play"||!a)return;const p=S.players[S.turn]
   const r=judge(IDX,text);
   if(r.type==="hit"){const k=keyOf(r.e.n);
     if(S.said.some(x=>x.k===k)){foul(p,`“${r.e.n}” already said`);return}
-    const T=TIERS[r.e.t]||TIERS[0];p.p+=T.pts;S.said.push({n:r.e.n,k,t:r.e.t,by:p.n});S.all=(S.all||[]).concat([{n:r.e.n,t:r.e.t,by:p.n,q:S.q.q}]);
+    const T=TIERS[r.e.t]||TIERS[0];p.p+=T.pts;S.said.push({n:r.e.n,k,t:r.e.t,by:p.n});S.all=(S.all||[]).concat([{n:r.e.n,t:r.e.t,by:p.n,id:p.id}]);
     let and1=false;if(r.e.t>=4&&p.f>0&&(S.lap||1)<PK.OT_LAP){p.f--;and1=true}
     feed(`${T.emoji} ${p.n} · ${r.e.n} · ${T.name.toLowerCase()} +${T.pts}${and1?" · and-one":""}`,"t"+r.e.t);
     nextTurn(false);return}
@@ -183,6 +199,7 @@ function applyState(st,local){if(!st)return;
   if(!local){if(S&&st.v<=S.v&&st.host===S.host)return;if(HOST&&st.host===ME.id)return;
     if(HOST){HOST=false;clearTimeout(hostTimer);clearInterval(autoTimer);autoTimer=null}
     st._rx=Date.now();S=st}
+  if(S.ph==="lobby")lastQn=0;
   if(S.ph==="play"&&S.tk!==lastTk){lastTk=S.tk;deadline=performance.now()+(S.ms||0);waiting=false;sugg=null;
     const mine=S.players[S.turn]&&S.players[S.turn].id===ME.id;const inp=$("pkIn");
     if(inp){inp.value="";if(mine&&matchMedia("(pointer: fine)").matches)setTimeout(()=>inp.focus({preventScroll:true}),30)}
@@ -209,7 +226,7 @@ function render(){if(!$("pk_home"))return;
   const link=location.origin+location.pathname+"#run-"+CODE, meIn=S.players&&S.players.some(p=>p.id===ME.id);
   if(S.ph==="lobby"){view("room");$("pkCode").textContent=CODE;$("pkLink").textContent=link.replace(/^https?:\/\//,"");
     const pl=S.players||[];$("pkCount").textContent=`ON THE COURT · ${pl.length}/${PK.MAX}`;
-    $("pkList").innerHTML=pl.map(p=>`<li><span>${esc(p.n)}${p.id===S.host?" (host)":""}${p.id===ME.id?" · you":""}</span><span class="b">${esc(p.b||"")}</span></li>`).join("")+
+    $("pkList").innerHTML=pl.map(p=>`<li><span>${esc(p.n)}${p.id===S.host?" (host)":""}${p.id===ME.id?" · you":""}</span><span class="b">${esc(p.b?p.b+" · ":"")}${p.r||1000}</span></li>`).join("")+
       (pl.length<PK.MAX?`<li class="open"><span>open spot</span><span></span></li>`:"");
     $("pkMix").innerHTML=Object.keys(MIX).map(k=>`<button type="button" data-mix="${k}" class="${S.mix===k?"on":""}"${HOST?"":" disabled"}>${MIX_NAME[k]}</button>`).join("");
     $("pkTip").hidden=!HOST;$("pkTip").disabled=pl.length<2;
@@ -219,7 +236,8 @@ function render(){if(!$("pk_home"))return;
     tickUi();return}
   if(S.ph==="loading"||S.ph==="play"){view("game");
     const p=S.players[S.turn]||{},mine=p.id===ME.id&&S.ph==="play";
-    $("pkQn").textContent=`QUESTION ${S.qn||1}`;$("pkLap").textContent=(S.lap||1)>=PK.OT_LAP?"OVERTIME":`LAP ${S.lap||1}`;$("pkLap").classList.toggle("ot",(S.lap||1)>=PK.OT_LAP);
+    $("pkQn").textContent=`QUESTION ${S.qn||1}`;
+    if(S.qn&&S.qn!==lastQn){const first=!lastQn;lastQn=S.qn;if(!first||S.qn>1)flashQ()}$("pkLap").textContent=(S.lap||1)>=PK.OT_LAP?"OVERTIME":`LAP ${S.lap||1}`;$("pkLap").classList.toggle("ot",(S.lap||1)>=PK.OT_LAP);
     $("pkLabel").textContent=S.q?String(S.q.label||"").toUpperCase():"";$("pkQ").textContent=S.ph==="loading"?"next question coming up…":S.q?S.q.q:"";
     $("pkCourt").innerHTML=S.players.map((x,i)=>`<div class="p${i===S.turn&&S.ph==="play"?" on":""}${x.out?" out":""}${x.id===ME.id?" me":""}">${i===S.turn&&S.ph==="play"?`<span class="ball">🏀</span>`:""}<span class="nm">${esc(x.n)}</span><span class="pt">${x.p}</span><span class="f">${[0,1,2].map(k=>`<i class="${k<x.f?"x":""}"></i>`).join("")}</span></div>`).join("");
     $("pkFeed").innerHTML=(S.feed||[]).slice().reverse().map(f=>`<div class="${esc(f.c)}"${/^t\d$/.test(f.c)?` style="color:${TCOL[+f.c[1]]}"`:""}>${esc(f.t)}</div>`).join("")||`<div class="dim">tip off. first one up has the rock</div>`;
@@ -236,8 +254,15 @@ function render(){if(!$("pk_home"))return;
     const rows=S.players.slice().sort((a,b)=>(a.out-b.out)||(b.p-a.p));
     $("pkBox").innerHTML=rows.map(p=>`<li class="${p.id===ME.id?"me":""}"><span>${esc(p.n)}</span><span>${p.p} · ${p.out?(p.left?"left":"fouled out"):p.f+" foul"+(p.f===1?"":"s")}</span></li>`).join("");
     const d=f.deep;$("pkDeep").innerHTML=d?`<span style="color:${TCOL[d.t]}">${TIERS[d.t].emoji} ${esc(d.n)}</span> · ${esc(TIERS[d.t].name.toLowerCase())} · ${esc(d.by)}`:"no hits this run";
+    const rr=rateRun(S)||lastRate;if(rr&&rr.gid!==S.gid)rr.gid=S.gid;lastRate=rr;
+    $("pkRateD").innerHTML=rr&&S.players.some(p=>p.id===ME.id)?`your rating <b>${rr.r.toLocaleString()}</b> <span class="${rr.last>=0?"up":"dn"}">${rr.last>=0?"+":""}${rr.last}</span>${rr.bonus?` · rare-answer bonus +${rr.bonus}`:""}`:"";
     $("pkAgain").hidden=!HOST;$("pkAgainNote").textContent=HOST?"":"the host can run it back";return}
 }
+// Sarah, Dec 18: make a new question impossible to miss: a NEW QUESTION banner drops over the card and the card glows
+let lastQn=0,lastRate=null;
+function flashQ(){const b=$("pkNewQ"),c=$("pkCard");if(!b)return;b.textContent=`NEW QUESTION · #${S.qn}`;
+  b.classList.remove("on");c.classList.remove("glow");void b.offsetWidth;b.classList.add("on");c.classList.add("glow");
+  clearTimeout(flashQ._t);flashQ._t=setTimeout(()=>{b.classList.remove("on");c.classList.remove("glow")},2600);try{APP.buzz(3)}catch(e){}}
 function tickUi(){if(uiTimer)return;uiTimer=setInterval(()=>{if(!S){clearInterval(uiTimer);uiTimer=null;return}
   if(S.ph==="play"){const rem=Math.max(0,deadline-performance.now()),s=Math.ceil(rem/1000);$("pkClock").textContent=s;$("pkClock").classList.toggle("hot",s<=3);
     const tot=Math.max(PK.CLOCK_MIN,PK.CLOCK0-((S.lap||1)-1))*1000;$("pkBarT").style.width=Math.min(100,rem/tot*100)+"%"}
@@ -267,6 +292,14 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
 #pickPage .pk-mix button.on{color:var(--ink);background:var(--amber);border-color:var(--amber)}#pickPage .pk-mix button:disabled{cursor:default}
 #pickPage .pk-note{text-align:center;color:var(--dim);font-size:18px;margin:-4px 6px 10px}
 #pickPage .pk-top{display:flex;justify-content:space-between;margin:0 6px 8px}
+#pickPage .pk-card{position:relative;transition:border-color .3s,box-shadow .3s}
+#pickPage .pk-card.glow{border-color:var(--amber);box-shadow:0 0 22px rgba(255,200,58,.55)}
+#pickPage .pk-newq{position:absolute;left:-2px;right:-2px;top:-2px;transform:translateY(-100%);background:var(--amber);color:var(--ink);font-family:var(--f-logo);font-size:13px;letter-spacing:.12em;text-align:center;padding:8px 4px;opacity:0;pointer-events:none}
+#pickPage .pk-newq.on{animation:pkNewQ 2.6s ease forwards}
+@keyframes pkNewQ{0%{opacity:0;transform:translateY(-60%)}10%{opacity:1;transform:translateY(-100%)}80%{opacity:1}100%{opacity:0}}
+#pickPage .pk-feed .new{color:var(--amber)}
+#pickPage .pk-rate{text-align:center;font-size:20px;color:var(--dim);margin:-6px 6px 14px}#pickPage .pk-rate b{color:var(--amber);font-weight:400}
+#pickPage .pk-rate .up{color:var(--turf)}#pickPage .pk-rate .dn{color:var(--red)}
 #pickPage .pk-q{font-size:26px;line-height:1.1;margin-top:4px}#pickPage .pk-lab{font-family:var(--f-logo);font-size:10px;color:var(--red);letter-spacing:.14em}
 #pickPage .pk-court{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 6px 10px}
 #pickPage .pk-court .p{position:relative;border:2px solid #24345e;background:#0b1124;text-align:center;padding:6px 2px 5px;font-size:18px;line-height:1.05;min-width:0}
@@ -298,6 +331,7 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
 <div id="pk_home">
   <h2 class="pk-h">PICKUP GAME</h2>
   <p class="pk-sub">pass the rock before the shot clock hits 0.<br>last one on the court wins.</p>
+  <p class="pk-rate" id="pkMyRate"></p>
   <div class="pk-box"><div class="pk-k">YOUR NAME</div><input id="pkName" maxlength="15" placeholder="pick a name" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
   <button class="btn go pk-find" type="button" id="pkFind">FIND A RUN<small>jump into an open game with 2-6 people</small></button>
   <button class="btn go" type="button" id="pkStart">START A RUN<small>private room, send your friends the link</small></button>
@@ -308,7 +342,8 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
     <li>wrong, repeat or too slow = a foul. 3 fouls and you foul out.</li>
     <li>a sleeper or 🐐 answer is an and-one. it wipes a foul.</li>
     <li>the shot clock gets a second shorter every lap. no lap limit, but from lap 10 on it's overtime: your next foul and you're out.</li>
-    <li>last one on the court wins.</li></ol></div>
+    <li>last one on the court wins.</li>
+    <li>your rating goes up when you finish high and hit rare answers, and down when you go out early.</li></ol></div>
 </div>
 <div id="pk_wait" hidden><p class="pk-sub" id="pkWaitMsg">walking into the gym…</p></div>
 <div id="pk_room" hidden>
@@ -323,7 +358,7 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
 </div>
 <div id="pk_game" hidden>
   <div class="pk-top pk-k"><span id="pkQn">QUESTION 1</span><span id="pkLap">LAP 1</span></div>
-  <div class="pk-box"><div class="pk-lab" id="pkLabel"></div><div class="pk-q" id="pkQ"></div></div>
+  <div class="pk-box pk-card" id="pkCard"><div class="pk-newq" id="pkNewQ" aria-live="assertive"></div><div class="pk-lab" id="pkLabel"></div><div class="pk-q" id="pkQ"></div></div>
   <div class="pk-court" id="pkCourt"></div>
   <div class="pk-box pk-feed" id="pkFeed" aria-live="polite"></div>
   <div class="pk-box"><div class="pk-k" id="pkSaidH">ALREADY SAID</div><div class="pk-said" id="pkSaid"></div></div>
@@ -340,6 +375,7 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
 <div id="pk_final" class="pk-final" hidden>
   <h2 class="pk-h">FINAL</h2>
   <div class="pk-box"><div class="pk-k">LAST ONE ON THE COURT</div><div class="pk-big" id="pkWin"></div></div>
+  <p class="pk-rate" id="pkRateD"></p>
   <div class="pk-box"><div class="pk-k">MVP · MOST POINTS</div><div class="pk-big" id="pkMvp"></div></div>
   <div class="pk-box"><div class="pk-k" style="text-align:left">BOX SCORE</div><ol class="pk-bs" id="pkBox"></ol></div>
   <div class="pk-box"><div class="pk-k" style="text-align:left">DEEPEST CUT OF THE RUN</div><div style="font-size:21px" id="pkDeep"></div></div>
@@ -365,7 +401,7 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
 
 window.PICKUP={
   // called by route() whenever #pickup or #run-CODE opens
-  open(code){build();ME.badge=myBadge();
+  open(code){build();ME.badge=myBadge();{const R=myRating();$("pkMyRate").innerHTML=`your rating <b>${R.r.toLocaleString()}</b> · ${R.g} run${R.g===1?"":"s"} · ${R.w} win${R.w===1?"":"s"}`}
     if(code&&/^[A-Z]{4}$/.test(code)){if(CH&&CODE===code){render();return}
       if(!okName(ME.name)){view("home");$("pkJoinC").value=code;$("pkMsg").textContent="pick a name, then tap JOIN";$("pkName").focus();return}
       openRoom(code,{});return}

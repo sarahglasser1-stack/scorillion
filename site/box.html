@@ -2,16 +2,22 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <!-- Ezoic ads (from Kyle at Ezoic, Dec 15; live on scorillion.io from Dec 16). Privacy (consent) script must stay first, then the header script. The app build strips this block (app/scripts/copy-web.mjs). -->
-<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
-<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
-<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<!-- Ad-free unlock (Sarah, Dec 18): a device that paid (archive unlock, monthly plan, a $2.99 sport archive or a friends
+     pass) never loads Ezoic. The archive check (Edge Function "archive") sets localStorage scorillion-adfree = {until}
+     each time it confirms a purchase and clears it when it doesn't; nothing else turns ads off. Everyone else gets the
+     same Ezoic tags as before, in the same order (consent first, then the header script). -->
 <script>
-    window.ezstandalone = window.ezstandalone || {};
-    ezstandalone.cmd = ezstandalone.cmd || [];
+window.__adfree=(function(){try{var v=JSON.parse(localStorage.getItem("scorillion-adfree")||"null");return !!(v&&v.until>Date.now())}catch(e){return false}})();
+if(window.__adfree)document.documentElement.classList.add("adfree");   // side rails (PR 321) only reserve ad space on html:not(.adfree)
+if(!window.__adfree)document.write('<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"><\/script>'
+  +'<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"><\/script>'
+  +'<script async src="//www.ezojs.com/ezoic/sa.min.js"><\/script>'
+  +'<script src="//ezoicanalytics.com/analytics.js"><\/script>');
+window.ezstandalone = window.ezstandalone || {};
+ezstandalone.cmd = ezstandalone.cmd || [];
 </script>
-<script src="//ezoicanalytics.com/analytics.js"></script>
 <!-- /Ezoic head -->
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
 <script>if(location.hostname==="scorillion.io"||location.hostname==="www.scorillion.io"){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-YKTSP0E1SE";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","G-YKTSP0E1SE",{allow_google_signals:false,allow_ad_personalization_signals:false})}</script>
 <!-- Google AdSense (pub-2286962100888578). Plain tag so Google's crawler can verify the site; the app build strips it (app/scripts/copy-web.mjs). No auto ads unless turned on in AdSense. -->
@@ -32,7 +38,7 @@
 --amber:#ffc83a;--turf:#4fd36a;--red:#ff5a4e;--t0:#93a2c1;--t1:#7be0fb;--t2:#ec5f59;--t3:#ff9f43;--t4:#c3a8ff;--t5:#f8d377;
 --px:"VT323",ui-monospace,Menlo,monospace;--logo:"Press Start 2P","VT323",monospace;--txt:system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px);color:var(--chalk);font:16px/1.55 var(--txt);overflow-x:clip}
+body{margin:0;background:linear-gradient(var(--sky),var(--bg) 520px);color:var(--chalk);font:16px/1.55 var(--txt);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
 .band{padding:clamp(22px,3.4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
 h1{font:clamp(18px,3.2vw,30px)/1.3 var(--logo);margin:0;color:var(--amber);text-shadow:0 0 14px rgba(255,200,58,.45)}
 h2{font:600 20px/1.2 var(--txt);margin:0 0 4px}
@@ -97,7 +103,7 @@ body>.band:first-of-type{padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <button class="hudbtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
-<nav id="menu" hidden><a href="./">HOME</a><a href="./#nfl">PLAY NFL</a><a href="./#nba">PLAY NBA</a><a href="./#archive">PLAY PAST GAMES</a><a href="./#leaderboard">LEADERBOARD</a><a href="./#my-scorillion">MY SCORILLION</a><a href="./#reminder" id="mRemind" hidden>REMINDER: OFF</a></nav>
+<nav id="menu" hidden><a href="./">HOME</a><a href="./#archive">PLAY PAST GAMES</a><a href="./#sports">OTHER SPORTS</a><a href="./#leaderboard">LEADERBOARD</a><a href="./#my-scorillion">MY SCORILLION</a><a href="about.html">ABOUT</a><a href="./#reminder" id="mRemind" hidden>REMINDER: OFF</a></nav>
 <section class="band">
   <div class="top">
     <div><h1>scorillion box score</h1></div>
@@ -287,7 +293,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")menuOpen(false)});
 </script>
 <!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
 <script>
-  ezstandalone.cmd.push(function () {
+  if (!window.__adfree) ezstandalone.cmd.push(function () {
     ezstandalone.showAds();
   });
 </script>

@@ -1608,6 +1608,9 @@ const SPORT_DEEP_OFF=16;
 // Sarah, Dec 18: every sport game plays an unplayed question before it brings one back (PLAY NBA repeated the triple-double
 // at game 18 with ~280 unplayed questions left), from main day 16 (Dec 20; Dec 19 is locked).
 const SPORT_FRESH_FROM=16;
+// Sarah, Dec 18 (standing): sport-only questions need 75+ answers (main game 100), up to 4 team questions a game, and the
+// hard / niche kinds may play there. NBA mascots play at 72 (she OK'd "add it at 73").
+const SPORT_MIN_N=75, SPORT_TEAMS2=4, SPORT_LOW={hn_mascot:70};
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
@@ -1634,8 +1637,8 @@ function sportSlateFor(sp,k,pinned){
         if(lv<3&&near.has(p.id)) return false;                       // not within SPORT_GAP days of the main game
         if(m>=WEEK_FROM&&lv<3&&p.kind==="cat"){for(let j=m-WEEK+1;j<=m+WEEK-1;j++)if(mainF(j).includes(qKind(p)))return false}
         if(m>=WEEK_FROM&&lv<3&&m<SPORT_DEEP_OFF&&deep(p)&&s.some(deep)) return false;
-        if(m>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
-        if(m>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,out||[]))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
+        if(m>=HARD_FROM&&m<SPORT_DEEP_OFF&&hard(p)) return false;   // the kinds that bricked 25%+ never play (Sarah, Dec 18); sport games may from Dec 20 ("multiple hard, as niche as possible")
+        if(m>=HARD_FROM&&((p.n||0)<(m>=SPORT_DEEP_OFF?(SPORT_LOW[p.id]||SPORT_MIN_N):MIN_N)||rowBad(p,s,out||[]))) return false;   // 100+ answers (75+ in sport games from Dec 20); soccer / Olympics never two in a row (Sarah, Dec 18)
         if(m>=HARD_FROM&&lv<3&&m<SPORT_DEEP_OFF&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
         if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
@@ -1645,7 +1648,8 @@ function sportSlateFor(sp,k,pinned){
         if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
         const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
-        if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?SPORT_TEAMS:SPORT_TEAMS+1)) return false;
+        const nT=m>=SPORT_DEEP_OFF?SPORT_TEAMS2:SPORT_TEAMS;
+        if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?nT:nT+1)) return false;
         const t=teamOf(p); if(tq&&t&&teams.has(t)) return false;
         if(lv<2&&rareG(p).includes("title")&&s.some(x=>rareG(x).includes("title"))) return false;
         if(lv<1&&lastId[p.id]!=null&&d-lastId[p.id]<30) return false;

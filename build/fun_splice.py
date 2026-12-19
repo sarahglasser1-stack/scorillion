@@ -56,7 +56,7 @@ def add(cid, label, q, hint, rows, s, src, fam=None, person=True, gemskip=()):
         if not k: continue
         if k in seen: seen[k][1] = max(seen[k][1], sl); continue
         seen[k] = [n, sl, t]; rr.append(seen[k])
-    if len(rr) < (100 if s == 'mixed' else 75): print(f'  skip {cid}: {len(rr)}'); return   # Sarah, Dec 18: sport-only questions need 75+, main-game (mixed) 100
+    if len(rr) < (100 if s == 'mixed' else 70 if cid == 'hn_mascot' else 75): print(f'  skip {cid}: {len(rr)}'); return   # sport-only 75+ (Sarah, Dec 18), main 100; NBA mascots OK'd at 73
     rr.sort(key=lambda r: (tier.get(key(r[0]), 9) if person else 9, -r[1]))
     c = cut(len(rr)); es = []
     for i, (n, sl, t) in enumerate(rr):

@@ -1702,7 +1702,7 @@ function sportSlateFor(sp,k,pinned){
         const kMax=m>=SPORT_LOOSE_FROM&&kd==="name"?2:1;   // Sarah's Dec 18 card: two name questions a sport game
         if(kd&&(lv<1?s.filter(x=>KIND_OF(x)===kd).length>=kMax:lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=kMax+1)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
-        const isTQ=x=>(x.kind==="fam"&&SPORT_TEAMQ.test(x.fam))||/^hx_tf_/.test(x.id), tq=isTQ(p);
+        const isTQ=x=>(x.kind==="fam"&&SPORT_TEAMQ.test(x.fam))||/^hx_(tf|both|tx)_/.test(x.id), tq=isTQ(p);
         const nT=m>=SPORT_DEEP_OFF?SPORT_TEAMS2:SPORT_TEAMS;
         if(tq&&s.filter(isTQ).length>=(lv<2?nT:nT+1)) return false;
         const t=teamOf(p); if(tq&&t&&teams.has(t)) return false;

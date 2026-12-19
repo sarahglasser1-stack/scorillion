@@ -12,7 +12,9 @@ def key(s): return re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode
 TS = json.load(open(D + 'team_stints.json'))['basketball']
 FEATS = [('hn_p35', 'scored 35+ points in a game'), ('hn_p40', 'scored 40+ points in a game'), ('hn_td', 'had a triple-double'),
          ('hn_a12', 'had a 12-assist game'), ('hn_t7', 'made 7+ threes in a game'), ('hn_r20', 'had a 20-rebound game'),
-         ('hn_s6', 'had a 6-steal game'), ('hn_b7', 'had a 7-block game')]
+         ('hn_s6', 'had a 6-steal game'), ('hn_b7', 'had a 7-block game'),
+         # stat ladders (build/nba_ladders.py, same box scores; Sarah Dec 18 7:12 PM "league and per team")
+         ('hl_r15', 'had a 15-rebound game'), ('hl_a10', 'had a 10-assist game'), ('hl_b5', 'had a 5-block game'), ('hl_p30', 'scored 30+ points in a game')]
 idx = json.load(open(S + 'index.json')); own = re.compile(r'^hx_tf_')
 new = {}
 for fid, what in FEATS:

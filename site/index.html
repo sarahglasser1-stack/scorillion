@@ -930,7 +930,7 @@ const fun=p=>FUN.has(p.id)||(p.kind==="fam"&&/^ini_(nba|nfl)$/.test(p.fam));
 // retired numbers, Dancing with the Stars, Wheaties, mascots, leagues, movies, nicknames...). An unplayed one first; when none
 // is left, the fun question that rested longest (4+ weeks). build/fun_splice.py makes the new ones (all sourced, 100+ answers).
 const FUN2_FROM=21;
-const FUN2=new Set(["fam_pro","fam_x","n_family","hn_family","b_family","k_family","two_sport","n_two","hn_two","ret_any","n_retired","hn_retired","b_retired","k_retired",
+const FUN2=new Set(["x_exp_2000","x_exp_6099","fam_pro","fam_x","n_family","hn_family","b_family","k_family","two_sport","n_two","hn_two","ret_any","n_retired","hn_retired","b_retired","k_retired",
   "dance","wheaties","mascots","leagues_x","w_leagues","movies","vgames","nick","songs_drop","songs_nba","ath_biz","ath_charity","n_biz","n_charity","hn_biz","hn_charity"]);
 const funOK=(p,d)=>d>=FUN2_FROM&&FUN2.has(p.id)&&p.s==="mixed";   // the mixed fun ones may fill the "other" slot (easyOK)
 // Sarah (Dec 7): a broad prompt never comes back as-is; after 4+ weeks it returns as a slight variation (vr) of itself.

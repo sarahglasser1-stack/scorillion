@@ -22,6 +22,7 @@ for c in idx['cats']:
     except Exception: continue
     for e in es:
         k = key(e[0]); FAME[k] = min(FAME.get(k, 9), min(e[1], 4)); FAME.setdefault('n:' + k, e[0])
+TERR = {'Puerto Rico', 'PR', 'Virgin Islands', 'U.S. Virgin Islands', 'US Virgin Islands', 'VI', 'American Samoa', 'AS', 'Guam', 'GU', 'Northern Mariana Islands', 'MP'}
 seen, by, abroad, miss = set(), collections.defaultdict(dict), {}, 0
 for f in sorted(glob.glob(os.path.join(sys.argv[1], 'roster_*.csv'))):
     if int(re.search(r'(\d{4})', f).group(1)) < 2000: continue
@@ -34,6 +35,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], 'roster_*.csv'))):
         if not b: miss += 1; continue
         st = b.rsplit(',', 1)[-1].strip()
         if st in ST: by[ST[st]][key(n)] = n
+        elif st in TERR: pass   # Sarah, Dec 18 (standing, every sport): US territories count as born in the US
         else: abroad[key(n)] = n
 print('players', len(seen), 'no birthplace', miss)
 new = {}
@@ -43,7 +45,7 @@ for st, d in sorted(by.items(), key=lambda x: -len(x[1])):
     es = entries(d)
     if len(es) < MIN: continue
     new['n_born_' + key(st)] = (f'Name an NFL player born in {st}{" (the state)" if st == "Washington" else ""} (played 2000-2026).', es, len(es) < MAIN)
-new['n_born_abroad'] = ('Name an NFL player born outside the United States (played 2000-2026).', entries(abroad), len(abroad) < MAIN)
+new['n_born_abroad'] = ('Name an NFL player born outside the United States (played 2000-2026; U.S. territories like Puerto Rico and American Samoa count as the U.S.).', entries(abroad), len(abroad) < MAIN)
 own = re.compile(r'^n_born_')
 GEMS = json.load(open(os.path.join(ROOT, 'build', 'gems.json'))); SJ = json.load(open(os.path.join(ROOT, 'build', 'sources.json')))
 ADDED = json.load(open(os.path.join(ROOT, 'build', 'added.json')))

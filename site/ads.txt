@@ -1,1 +1,13 @@
-google.com, pub-2286962100888578, DIRECT, f08c47fec0942fa0
+#Ezoic exclusive partner
+#Ads.txt scorillion.io
+#Ads.txt managed by AdsTxtManager.com - the free ads.txt management tool for publishers
+#Fallback snapshot (Dec 18, 2026). The publish workflow replaces this with Ezoic's live file.
+ownerdomain=scorillion.io
+contact=directsales@ezoic.com
+managerdomain=ezoic.ai
+
+ezoic.ai, ccef0f66e2198e8f4f88274939d0897a, DIRECT
+ezoic.ai, 893829b36f7cdf0d6c34bec484312755, DIRECT
+google.com, pub-6644558441501035, DIRECT, f08c47fec0942fa0
+google.com, pub-1175987143200523, RESELLER, f08c47fec0942fa0
+google.com, pub-4152552776930088, DIRECT, f08c47fec0942fa0

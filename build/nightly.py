@@ -110,6 +110,18 @@ def main():
             for r, n, t in deep:
                 cl = career_str(n, g)
                 print(f"    {'GEM ' if t == 5 else '    '}{n:28} reads/day {r:>8}  {cl}")
+    if cmd == 'list':
+        # players list (Sarah, Dec 18): today's most common wrong answers, read by this same nightly run instead of a
+        # separate Claude job. Read-only. Flag to Sarah (one line each, with a source) only answers that look REAL
+        # and missing, or "close calls" that are clearly the right player typed a common way. Most big misses are
+        # honest wrong answers. Don't change answer lists or matching in the nightly run.
+        try:
+            import subprocess
+            today = datetime.datetime.now(ZoneInfo('America/New_York')).date().isoformat()
+            out = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'players_list.py'),
+                                  '--day', today, '--top', '5'], capture_output=True, text=True, timeout=300).stdout
+            print('\n' + '=' * 60 + '\nPLAYERS LIST, today so far (gap check: flag likely real missing answers to Sarah)\n' + out)
+        except Exception as e: print('players list not read:', e)
     if cmd == 'check':
         print(f'\n{flags} flagged')
         sys.exit(1 if flags else 0)

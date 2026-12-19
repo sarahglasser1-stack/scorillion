@@ -19,6 +19,7 @@ ezstandalone.cmd = ezstandalone.cmd || [];
 </script>
 <!-- /Ezoic head -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="fonts/VT323.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin><!-- Dec 18: fonts load before first paint, so the home text doesn't jump when they swap in (layout shift) -->
 <meta name="theme-color" content="#060a16">
 <!-- Google Analytics: page views. Only on scorillion.io (not the app or previews); ads features and Google signals off. -->
 <script>/* archive sign-in link (Supabase Auth): take the token out of the address before anything (incl. analytics) reads it */
@@ -544,19 +545,17 @@ body.in-end .hud,body.in-lobby .hud{top:0;padding-top:calc(env(safe-area-inset-t
 /* Ezoic side rails (Kyle, Dec 18): side rail ads are 160px wide, so on computers the depth meter (rail, ticks, YOU marker, right-side labels) sits 170px in from the right edge. Ad-free devices (html.adfree) keep it at the edge */
 @media (min-width:1024px){html:not(.adfree) #rail{right:calc(26px + 170px)}html:not(.adfree) .tick{right:calc(10px + 170px)}html:not(.adfree) #you{right:calc(8px + 170px)}html:not(.adfree) .mark.r{right:calc(16px + 54px + 170px)}html:not(.adfree) .tline{right:calc(64px + 170px)}}
 @media (max-width:520px){.meta .sep{display:block;height:0;overflow:hidden}.btn.go{font-size:clamp(18px,5.8vw,24px);letter-spacing:.12em;text-indent:.12em;padding:14px 10px}}
-/* Ezoic anchor ad (CSS from Ezoic, Dec 15; same as staging PRs 3, 4, 8): lift the fixed panels, footer and glow above the bottom anchor ad. Falls back to 0 when there's no anchor. */
-body:not(.kb) #game,
-#lobby,
-#end {
-  bottom: var(--ez-anchor-bottom-h, 0px);
-}
-#lobbyFoot {
-  bottom: var(--ez-anchor-bottom-h, 0px);
-}
-body.in-lobby #world {
-  bottom: var(--ez-anchor-bottom-h, 0px);
-}
-#glow{bottom:var(--ez-anchor-bottom-h,0px)} /* keep the faint light just above the anchor ad */
+/* Ezoic anchor ad (CSS from Ezoic, Dec 15; same as staging PRs 3, 4, 8): lift the panels, footer and glow above the bottom anchor ad. Falls back to 0 when there's no anchor.
+   Dec 18 (layout shift / CLS fix): this used to change "bottom", which re-lays-out the whole screen when the anchor slides in a few seconds after load (or changes size), and Google counts that as layout shift (real-user CLS 0.32).
+   It now uses "translate", which moves things on screen the same way but isn't a layout change, so it doesn't count. Centered things (home menu, answer result) move up half the anchor height, like centering in the smaller space did. */
+:root{--ezA:var(--ez-anchor-bottom-h,0px)}
+body:not(.kb) #bar{translate:0 calc(-1 * var(--ezA))}
+body:not(.kb) #result{translate:0 calc(var(--ezA) / -2)}
+#lobby>:not(#lobbyFoot){translate:0 calc(var(--ezA) / -2)}
+#lobbyFoot{translate:0 calc(-1 * var(--ezA))}
+body.in-lobby #world{translate:0 calc(-1 * var(--ezA))}
+#glow{translate:0 calc(-1 * var(--ezA))} /* keep the faint light just above the anchor ad */
+#end{bottom:var(--ezA)} /* scroll box only: its content stays put, so this isn't a shift */
 /* Sarah, Dec 16: home menu on computers runs at 85% and sits centered between the top bar and the footer */
 :root{--home-scale:.85}
 .btn.pk-cta{width:100%;font-size:19px;padding:10px 8px;letter-spacing:.14em;color:var(--ball)}.btn.pk-cta span{color:var(--dim);font-size:15px;letter-spacing:.06em;text-transform:none}
@@ -1770,7 +1769,7 @@ function fitLobby(){const lb=$("lobby");if(!lb)return;for(const c of lb.children
   const ft=$("lobbyFoot").offsetParent?$("lobbyFoot").getBoundingClientRect().top:lb.getBoundingClientRect().bottom;const avail=ft-16-(lb.getBoundingClientRect().top+parseFloat(getComputedStyle(lb).paddingTop));
   if(C>avail)set(Math.max(window.innerWidth<=720?.8:.56,S*avail/C))}
 // Ezoic sets --ez-anchor-bottom-h when its bottom anchor ad shows or closes: re-fit the home menu then (same as staging).
-{let lastWB=null;setInterval(()=>{const w=$("world");if(!w)return;const v=getComputedStyle(w).bottom;if(v!==lastWB){lastWB=v;fitStadium()}},500)}
+{let lastWB=null;setInterval(()=>{const v=getComputedStyle(document.documentElement).getPropertyValue("--ez-anchor-bottom-h");if(v!==lastWB){lastWB=v;fitStadium()}},500)}
 function fitStadium(){fitLobby();const st=$("stadium");if(!st)return;let lift=0;
   if(document.body.classList.contains("in-lobby")){
     const top=window.innerHeight-parseFloat(st.style.bottom)-st.offsetHeight+Y(curAlt);

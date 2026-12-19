@@ -2360,5 +2360,11 @@
 "n_born_abroad": 21,
 "hn_usa": 101,
 "b_pitch": 101,
-"b_1515": 101
+"b_1515": 101,
+"ath_biz": 23,
+"ath_charity": 23,
+"n_biz": 23,
+"n_charity": 23,
+"hn_biz": 23,
+"hn_charity": 23
 }

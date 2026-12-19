@@ -1158,8 +1158,9 @@ const APP=(()=>{
   const api={native,call,live:"https://scorillion.io/",
     buzz(t){if(!native)return;
       if(t<0)call("Haptics","notification",{type:"ERROR"}).catch(()=>{});
-      else if(t>=TIERS.length-1)call("Haptics","notification",{type:"SUCCESS"}).catch(()=>{});
-      else call("Haptics","impact",{style:t>=3?"HEAVY":t>=1?"MEDIUM":"LIGHT"}).catch(()=>{})},
+      else if(t>=TIERS.length-1){const h=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});h();setTimeout(h,160)} // goat: ta-da, 2 buzzes
+      else if(t===TIERS.length-2)call("Haptics","impact",{style:"HEAVY"}).catch(()=>{}); // sleeper: 1 buzz
+      else call("Haptics","impact",{style:t>=3?"MEDIUM":"LIGHT"}).catch(()=>{})},
     // the next 14 mornings, skipping any day you've already played; if you stop opening the app, it stops nagging
     async remind(){if(!native)return; const ids=[...Array(14)].map((_,i)=>({id:100+i}));
       await call("LocalNotifications","cancel",{notifications:ids}).catch(()=>{});

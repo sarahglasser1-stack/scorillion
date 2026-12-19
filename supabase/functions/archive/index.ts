@@ -6,7 +6,7 @@
 // POST {"pid": "<player id>", "token": "<access token from a sign-in link, optional>", "pass": "<friends link code, optional>"}
 //   -> {"paid": true,  "who": "sa•••@gmail.com", "days": [{"num": 6, "day": "2026-12-09", "ids": [...7 prompt ids]}, ...]}
 //   -> {"paid": false, "days": [<the free games only>]}
-//   "sports": ["nfl", "nba", "mlb"] = the NFL-only / NBA-only archives this player may open ($1.99 each, or both with the $4.99 unlock).
+//   "sports": ["nfl", "nba", "mlb", "wom"] = the NFL-only / NBA-only archives this player may open ($1.99 each, or both with the $4.99 unlock).
 //   A sport-only buyer gets paid:false (main archive still locked) with their sports listed.
 // Deploy with JWT verification OFF (players call it with the public key; it checks sign-in tokens itself).
 // Secrets it uses: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Supabase sets both for every function).
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     const { data: acc } = await db.from("archive_access").select("email, active_until, kind").eq("email", e).maybeSingle();
     const main = live(acc);
     const { data: sp } = main ? { data: [] } : await db.from("sport_access").select("sport").eq("email", e);
-    return { main, sub: main && acc!.kind === "sub", sports: main ? ["nfl", "nba", "mlb"] : (sp ?? []).map((r: { sport: string }) => r.sport).sort() };
+    return { main, sub: main && acc!.kind === "sub", sports: main ? ["nfl", "nba", "mlb", "wom"] : (sp ?? []).map((r: { sport: string }) => r.sport).sort() };
   };
   if (typeof body.token === "string" && body.token.length > 20 && body.token.length < 4000) {
     const { data } = await db.auth.getUser(body.token);
@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
       const { data: p } = await db.from("archive_passes").select("active").eq("code", pd.code).maybeSingle();
       if (p?.active) {
         await db.from("archive_pass_devices").update({ last_seen: new Date().toISOString() }).eq("player", pid);
-        return json({ paid: true, sports: ["nfl", "nba", "mlb"], who: "FRIENDS PASS", pass: true, days: await allDays() }, origin);
+        return json({ paid: true, sports: ["nfl", "nba", "mlb", "wom"], who: "FRIENDS PASS", pass: true, days: await allDays() }, origin);
       }
     }
   }

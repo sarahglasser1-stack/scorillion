@@ -55,13 +55,14 @@ jobs:
         run: rm -rf node_modules
       # ads.txt (Sarah, Dec 14): Ezoic wants scorillion.io/ads.txt to 301 to its ads.txt manager, which GitHub Pages can't do.
       # Ezoic's documented fallback is copying that file daily, so every publish (and the daily schedule above) pulls it fresh.
-      # Our own AdSense line always stays. If Ezoic's file can't be read, the repo's ads.txt publishes as is.
+      # Ezoic's contract is exclusive (only Ezoic's lines), so our own AdSense line was dropped (Sarah, Dec 18).
+      # If Ezoic's file can't be read, the repo's ads.txt (a snapshot of Ezoic's file) publishes as is.
       - name: ads.txt from Ezoic
         continue-on-error: true
         run: |
           if curl -sfL --max-time 30 "https://srv.adstxtmanager.com/19390/scorillion.io" -o /tmp/ezoic-ads.txt && grep -qi "ezoic" /tmp/ezoic-ads.txt; then
-            { echo "google.com, pub-2286962100888578, DIRECT, f08c47fec0942fa0"; grep -v "pub-2286962100888578" /tmp/ezoic-ads.txt; } > site/ads.txt
-            echo "ads.txt: $(wc -l < site/ads.txt) lines (Ezoic + ours)"
+            cp /tmp/ezoic-ads.txt site/ads.txt
+            echo "ads.txt: $(wc -l < site/ads.txt) lines (Ezoic only)"
           else
             echo "::warning::couldn't read Ezoic's ads.txt; publishing the repo copy"
           fi

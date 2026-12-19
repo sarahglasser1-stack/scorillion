@@ -154,6 +154,15 @@ def rivalry_names(f):
             out.setdefault(t, set()).update(x for x in al if x and x != t)
     return sorted(out.items())
 if os.path.exists(D + 'rivalry_wiki.json'): add_source('rivalry', rivalry_names(D + 'rivalry_wiki.json'))
+# Sarah, Dec 18 (Bhaag Milkha Bhaag): sports movies from Wikipedia's whole Category:Sports films tree (every country/language)
+# + the "List of <sport> films" pages (build/wiki_films.py); build/movies_merge.py patches a live c_movies.json the same way
+if os.path.exists(D + 'movies_wiki.json'):
+    from wiki_films_names import film_names
+    _fn = film_names(D + 'movies_wiki.json'); add_source('movies', _fn)
+    from wiki_films_names import norm as _fnorm
+    _ok = {_fnorm(x) for n, al in _fn for x in [n, *al]}
+    _mc = [x for x in CATS if x.id == 'movies'][0]   # sourced lists only (Sarah, Dec 16): hand titles Wikipedia doesn't list drop out
+    for _k in [k for k, e in _mc.e.items() if not any(_fnorm(x) in _ok for x in [e[0]] + e[2:])]: del _mc.e[_k]
 def club_names(f):
     """build/wiki_clubs.py: clubs in top-flight season tables + league club categories. "Arsenal F.C.|Arsenal" ->
     Arsenal (aliases Arsenal F.C.); "FC Basel" also answers to Basel."""
@@ -1782,7 +1791,7 @@ QFIX = {'h_p40':'Name an NBA or WNBA player who has scored 40 in a game (1983-84
  'hosts':'Name a city that has hosted the Olympics.','nfl_r1':'Name an NFL first-round draft pick.','wc_ko':'Name a player who scored in a World Cup knockout game.',
  'mlb_ws':'Name a player who has won a World Series (1903 onwards).','mlb':'Name an MLB All-Star or Hall of Famer.','suits':'Name a sports agent, team owner or league commissioner.',
  'nfl_decade':'Name an NFL player who played in the {v}.','wc_tour':'Name anyone on a {v} roster.','wc_team':'Name a player who has represented {v} at a World Cup.',
- 'nba_all':'Name anyone who has ever played in the NBA (no preseason).','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry or derby.'}
+ 'nba_all':'Name anyone who has ever played in the NBA (no preseason).','mlb_all':'Name anyone who has ever played in MLB.','rivalry':'Name a famous sports rivalry.'}
 for c in outc: c['q'] = QFIX.get(c['id'], c['q'])
 for f in outf: f['q'] = QFIX.get(f['fam'], f['q'])
 import os

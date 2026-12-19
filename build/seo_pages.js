@@ -60,7 +60,8 @@ srv.listen(0, async () => {
     for (const g of games) for (const id of g.ids || rot[g.n - 1]) {
       if (res[id]) continue; const pr = byId[id]; if (!pr) { res[id] = null; continue }
       let e = []; try { e = await loadPrompt(pr) } catch (err) {}
-      res[id] = { q: pr.q, n: e.length, warm: e.filter(x => x.t === 0).map(x => x.n).slice(0, 5) };
+      const s = ((pr.kind === 'cat' ? INDEX.cats.find(c => c.id === pr.id) : (INDEX.fams || []).find(f => f.fam === pr.fam)) || {}).s;
+      res[id] = { q: pr.q, n: e.length, s, warm: e.filter(x => x.t === 0).map(x => x.n).slice(0, 5) };
     }
     return { res, rot };
   }, { games, need });
@@ -94,11 +95,40 @@ ${rounds}
     desc: 'every past scorillion game: 7 sports trivia prompts a day across the nfl, nba, college football, mlb and more, with the warm-ups and the deep cuts players found.',
     body: `<h1>every game</h1><p>scorillion is a free daily sports trivia game. 7 prompts a day, 25 seconds each, and the rarer your answer, the higher you climb. here's every past game.</p><ul class="games">${list.reverse().join('')}</ul><p class="cta"><a class="btn" href="../">▲ PLAY TODAY'S GAME</a></p>` }));
 
-  const urls = [['/', 'daily'], ['/games/', 'daily'], ['/about.html'], ['/faq.html'], ['/box.html', 'daily'], ['/contact.html'], ['/privacy.html']]
+  // topic hubs (Sarah, Dec 18): one evergreen page per sport listing every past question with its answer count, how many
+  // played/bricked, the warm-ups and a link to its game page. No full answer lists and never the 100 (archive stays worth playing).
+  const HUBS = [['football', 'football trivia questions', 'nfl and college football'], ['basketball', 'basketball trivia questions', 'nba, wnba and college basketball'],
+    ['baseball', 'baseball trivia questions', 'mlb'], ['hockey', 'hockey trivia questions', 'nhl'], ['soccer', 'soccer trivia questions', 'soccer'],
+    ['olympics', 'olympics trivia questions', 'the olympics'], ['more', 'more sports trivia questions', 'golf, tennis, racing and mixed sports']];
+  const hubOf = s => HUBS.some(h => h[0] === s) ? s : 'more', hubRows = {}, tdir = path.join(root, 'trivia');
+  for (const g of games) { const ids = g.ids || info.rot[g.n - 1]; if (!ids) continue;
+    ids.forEach((id, i) => { const q = info.res[id]; if (!q) return; const bp = g.box && (g.box.prompts || []).find(x => x.prompt === id && x.round === i);
+      (hubRows[hubOf(q.s)] = hubRows[hubOf(q.s)] || []).push({ g, q, bp }) }) }
+  fs.mkdirSync(tdir, { recursive: true }); for (const f of fs.readdirSync(tdir)) if (f.endsWith('.html')) fs.unlinkSync(path.join(tdir, f));
+  const hubLinks = [];
+  for (const [slug, title, what] of HUBS) {
+    const rows = (hubRows[slug] || []).slice().reverse(); if (!rows.length) continue;
+    hubLinks.push(`<li><a href="${slug}.html">${title}</a> <span class="dim">· ${rows.length} questions</span></li>`);
+    const items = rows.map(({ g, q, bp }) => `<section class="round"><div class="rn">game #${g.n} · ${shortDate(g.day)}</div><h2>${esc(q.q)}</h2>` +
+      `<p class="dim">${[q.n ? `${q.n.toLocaleString()} right answers` : '', bp ? `${bp.plays.toLocaleString()} played it` : '', bp && bp.brick_pct != null ? `${bp.brick_pct}% bricked` : ''].filter(Boolean).join(' · ')}</p>` +
+      (q.warm.length ? `<p><b>the warm-ups</b>: ${q.warm.slice(0, 3).map(esc).join(', ')}</p>` : '') + `<p><a href="../games/${g.n}.html">see game #${g.n} ►</a></p></section>`).join('\n');
+    fs.writeFileSync(path.join(tdir, `${slug}.html`), page({ title: `${title} · scorillion`, canon: `${SITE}/trivia/${slug}.html`,
+      desc: `${rows.length} ${what} trivia questions from scorillion, the free daily sports trivia game: how many right answers each had, how many fans bricked, and what everybody said.`,
+      body: `<h1>${title}</h1><p>every ${what} question scorillion has asked so far. each one has hundreds of right answers, and the rarer yours, the higher you climb. newest first.</p>
+${items}
+<p class="cta"><a class="btn" href="../">▲ PLAY TODAY'S GAME</a> <a class="btn alt" href="../#archive">▲ PLAY PAST GAMES</a></p>
+<p class="nav"><a href="./">every topic</a> <a href="../games/">every game</a></p>` }).replace(/href="\.\/">past answers/, 'href="../games/">past answers'));
+  }
+  fs.writeFileSync(path.join(tdir, 'index.html'), page({ title: 'sports trivia questions by sport · scorillion', canon: `${SITE}/trivia/`,
+    desc: 'every scorillion sports trivia question, by sport: nfl, college football, nba, wnba, mlb, nhl, soccer, olympics and more.',
+    body: `<h1>sports trivia questions</h1><p>scorillion is a free daily sports trivia game. 7 questions a day. here's every question so far, by sport.</p><ul class="games">${hubLinks.join('')}</ul><p class="cta"><a class="btn" href="../">▲ PLAY TODAY'S GAME</a></p>` }).replace(/href="\.\/">past answers/, 'href="../games/">past answers'));
+
+  const urls = [['/', 'daily'], ['/games/', 'daily'], ['/trivia/', 'daily']].concat(HUBS.filter(h => hubRows[h[0]]).map(h => [`/trivia/${h[0]}.html`, 'daily'])).concat([
+ ['/about.html'], ['/faq.html'], ['/box.html', 'daily'], ['/contact.html'], ['/privacy.html']])
     .concat(games.map(g => [`/games/${g.n}.html`, null, g.day]));
   fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map(([u, cf, lm]) => `  <url><loc>${SITE}${u}</loc>${lm ? `<lastmod>${lm}</lastmod>` : ''}${cf ? `<changefreq>${cf}</changefreq>` : ''}</url>`).join('\n') + `\n</urlset>\n`);
-  console.log(`wrote ${list.length} game pages (games 1-${todayNum - 1}; today is #${todayNum}, never published) + sitemap`);
+  console.log(`wrote ${hubLinks.length} topic hubs, ${list.length} game pages (games 1-${todayNum - 1}; today is #${todayNum}, never published) + sitemap`);
 });
 
 function page({ title, desc, canon, body }) {
@@ -136,7 +166,7 @@ function page({ title, desc, canon, body }) {
 <main>
 ${body}
 </main>
-<footer class="foot"><a href="./">past answers</a> <a href="../about.html">about</a> <a href="../faq.html">faq</a> <a href="../privacy.html">privacy</a> <a href="../contact.html">contact</a><small>© 2026 scorillion · not affiliated with any league, team or player</small></footer>
+<footer class="foot"><a href="./">past answers</a> <a href="../trivia/">by sport</a> <a href="../about.html">about</a> <a href="../faq.html">faq</a> <a href="../privacy.html">privacy</a> <a href="../contact.html">contact</a><small>© 2026 scorillion · not affiliated with any league, team or player</small></footer>
 <!-- Ezoic ads (from Kyle, Dec 15): show the ads -->
 <script>
   ezstandalone.cmd.push(function () {

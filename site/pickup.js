@@ -279,7 +279,13 @@ function build(){const pg=$("pickPage");if(!pg||$("pk_home"))return;
 #pickPage .pk-k{font-family:var(--f-logo);font-size:10px;color:var(--dim);letter-spacing:.12em;margin-bottom:6px}
 #pickPage input{width:100%;box-sizing:border-box;font-family:var(--f-px);font-size:24px;background:#0b1124;color:var(--chalk);border:3px solid var(--amber);padding:10px 12px;outline:none}
 #pickPage .pk-row{display:flex;gap:8px;margin:0 6px 12px}.pk-row input{flex:1}
-#pickPage .pk-row .btn{margin:0;width:auto;font-size:18px}
+#pickPage .pk-row{align-items:stretch}#pickPage .pk-row .btn{margin:0;width:auto;font-size:18px}
+/* Sarah, Dec 18: JOIN and SHOOT sit flush with their boxes: same height, same yellow outline, no drop shadow */
+#pickPage .pk-row .btn,#pickPage .pk-form .btn{box-shadow:none;border:3px solid var(--amber);background:#0b1124;height:auto;min-height:0;padding:0 16px;display:flex;align-items:center;justify-content:center;flex:0 0 96px;width:96px;letter-spacing:.14em;transform:none}
+#pickPage .pk-row .btn:hover,#pickPage .pk-form .btn:hover{background:var(--panel-2)}
+#pickPage .pk-row .btn:active,#pickPage .pk-form .btn:active{transform:none;box-shadow:none;background:var(--amber);color:var(--ink)}
+#pickPage .pk-form .btn:disabled{border-color:#24345e}
+#pickPage .pk-row input,#pickPage .pk-form input{height:52px}#pickPage .pk-clock{height:52px;box-sizing:border-box}
 #pickPage .btn.pk-find{background:var(--turf);color:var(--ink);text-shadow:none}
 #pickPage .btn small{display:block;font-size:15px;letter-spacing:.06em;text-transform:none;opacity:.8;margin-top:4px}
 #pickPage .pk-msg{min-height:22px;text-align:center;color:var(--red);font-size:20px;margin:4px 6px 8px}

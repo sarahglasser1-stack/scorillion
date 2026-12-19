@@ -40,7 +40,8 @@ for n, al in lg.items():
              and (n == clean(n) or WM.search(a))]   # "(women's ...)" leagues: aliases must say women's too (no bare "Serie A")
     XONLY.add(n)
 _min = MIN; MIN = 50
-add('wo_league', 'wo_league', "Women's leagues", "Name a professional women's sports league (any sport, any country, all time).",
+if False:   # Dec 18: the main game's w_leagues (PR 329 thread) covers this question, and PLAY WOMEN'S plays it via the 14-day gap; data kept for w_leagues
+  add('wo_league', 'wo_league', "Women's leagues", "Name a professional women's sports league (any sport, any country, all time).",
     "Top women's leagues and pro tours, current or defunct, per Wikidata and Wikipedia's list of professional sports leagues.",
     list(lg), 'mixed', "Wikidata (women's competition class, top level) + Wikipedia: List of professional sports leagues")
 MIN = _min

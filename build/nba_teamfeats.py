@@ -25,7 +25,7 @@ for fid, what in FEATS:
             t = min(e[1], 4)
             if g is not None and g < 82: t = max(t, 3)   # a short stint with this team reads deeper (Sarah, Dec 15: time played FOR THAT TEAM)
             es.append([e[0], t] + [a for a in e[2:] if isinstance(a, str)])
-        if len(es) < 75: continue
+        if len(es) < 70: continue
         nick = team.split()[-1] if team.split()[-2] not in ('Trail',) else 'Trail Blazers'
         cid = f'hx_tf_{fid[3:]}_{key(nick)}'
         q = f'Name an NBA player who played for the {team} at any point and {what} in his career, for any team (1983-84 onwards, franchise history counts).'

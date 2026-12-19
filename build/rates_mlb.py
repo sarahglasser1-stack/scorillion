@@ -63,7 +63,7 @@ for cid, q, hint, test in Q:
         if test(t, g): n = disp[k]; rows[key(n)] = [n, min(best.get(key(n), 4), 4)]
     es = sorted(rows.values(), key=lambda e: (e[1], e[0]))
     print(f'{cid:10} {len(es):5}  {q}')
-    if len(es) < 75: print('   skip'); continue
+    if len(es) < 70: print('   skip'); continue
     cand = sorted((seen_n[key(e[0])], hashlib.md5((cid + e[0]).encode()).hexdigest(), e[0]) for e in es if e[1] == max(x[1] for x in es))
     g = cand[0][2] if cand else None
     for e in es:

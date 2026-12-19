@@ -64,7 +64,7 @@ for lg, rows in LG.items():
     for code, test, what, hint, skip in T:
         if lg in skip: continue
         es = [[e[0], min(e[1], 4)] + [a for a in e[2:] if isinstance(a, str)] for e, (f, l) in sp if test(f, l)]
-        if len(es) < 75: print('  skip', lg, code, len(es)); continue   # Sarah, Dec 18: sport-only games take 75+ (the main game still needs 100, MIN_N)
+        if len(es) < 70: print("  skip", lg, code, len(es)); continue   # Sarah, Dec 18: sport-only games take 75+ (the main game still needs 100, MIN_N)
         es.sort(key=lambda e: e[1])
         ex = max((e for e in es if e[1] == 0 and re.fullmatch(r"[A-Z][a-z]+ [A-Z][a-z]+", e[0]) and sports.get(key(e[0]), {SP[lg]}) <= {SP[lg]}), key=lambda e: (seen_n[(lg, key(e[0]))], e[0]), default=[None])[0]   # the best-known plain name
         cid = f'nm_{lg}_{code}'

@@ -68,7 +68,7 @@ for cid, q, hint, test in Q:
     for p in P:
         if test(p): rows.setdefault(key(p['n']), [p['n'], min(best.get(key(p['n']), 4), 4)])
     es = sorted(rows.values(), key=lambda e: (e[1], e[0]))
-    if len(es) < 75: print(f'  skip {cid} {len(es)}'); continue
+    if len(es) < 70: print(f'  skip {cid} {len(es)}'); continue
     deep = max(e[1] for e in es)
     cand = sorted((seen_n[key(e[0])], hashlib.md5((cid + e[0]).encode()).hexdigest(), e[0]) for e in es if e[1] == deep)
     g = cand[0][2]

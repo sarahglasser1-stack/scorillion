@@ -932,7 +932,7 @@ const fun=p=>FUN.has(p.id)||(p.kind==="fam"&&/^ini_(nba|nfl)$/.test(p.fam));
 const FUN2_FROM=21;
 const FUN2=new Set(["x_exp_2000","x_exp_6099","fam_pro","fam_x","n_family","hn_family","b_family","k_family","two_sport","n_two","hn_two","ret_any","n_retired","hn_retired","b_retired","k_retired",
   "dance","wheaties","mascots","leagues_x","w_leagues","movies","vgames","nick","songs_drop","songs_nba","ath_biz","ath_charity","n_biz","n_charity","hn_biz","hn_charity"]);
-const funOK=(p,d)=>d>=FUN2_FROM&&FUN2.has(p.id)&&p.s==="mixed";   // the mixed fun ones may fill the "other" slot (easyOK)
+const funOK=(p,d)=>d>=FUN2_FROM&&(FUN2.has(p.id)||/^wp_all_/.test(p.id))&&p.s==="mixed";   // the mixed fun ones may fill the "other" slot (easyOK)
 // Sarah (Dec 7): a broad prompt never comes back as-is; after 4+ weeks it returns as a slight variation (vr) of itself.
 // Parent <-> variation sit VAR_GAP days apart, two variations of the same parent LADDER_GAP apart.
 const VAR_GAP=28;
@@ -1490,6 +1490,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
     if(lastSubj[k]!=null&&d-lastSubj[k]<WEEK)return true;if(s.some(x=>subjOf(x).includes(k)))return true;
     for(let j=d-WEEK+1;j<d;j++)if((spDays[j]||[]).includes(k))return true}return false};
   for(let d=0;d<=day;d++){
+    if(d===MAIN_FRESH_FROM)for(let j=0;j<d;j++){const ids=lineupIds(j);if(ids)for(const id of ids){if(!uses[id])uses[id]=1;lastId[id]=Math.max(lastId[id]??-1e9,j)}}   // the days as actually played (hand swaps, pinned lineups) count as used, so they never come back early
     const mix=d>=MIX_FROM;
     const all=every.filter(p=>p.d<=d&&!draftCut(p,d)&&!pairCut(p,d)&&!(p.x&&uses[p.id])&&(!mix||mixOK(p,d))&&(d<EASY_FROM||easyOK(p,d)));   // x: deep cuts (D3 All-Americans) play once
     const r=rng(hashStr("ballion-day-"+d)), tie={}; for(const p of all) tie[p.id]=r();
@@ -1500,10 +1501,10 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       const sp=s.map(x=>x.s), n=sp.filter(x=>x===p.s).length, last=sp[sp.length-1];
       if(p.s===last&&d<MIX2_FROM) return false;                      // never back-to-back sports (from MIX2_FROM the ordering below handles it)
       if(mix){                                                       // football and basketball first, some MLB, one of everything else
-        const cap=CAP[p.s]; if(cap!=null){if(n>=(lv>2&&p.s==="baseball"?2:cap)) return false; if(d>=MIX2_FROM&&lv<3&&sp.filter(x=>CAP[x]!=null).length>=6) return false}
-        else if(sp.filter(x=>CAP[x]==null).length>=(lv>2?2:1)) return false;
+        const cap=CAP[p.s]; if(cap!=null){if(n>=(lv>3&&p.s==="football"?cap+2:lv>3&&p.s==="basketball"?cap+1:lv>2&&p.s==="baseball"?2:cap)) return false; if(d>=MIX2_FROM&&lv<3&&sp.filter(x=>CAP[x]!=null).length>=6) return false}
+        else if(sp.filter(x=>CAP[x]==null).length>=(lv>3?3:lv>2?2:1)) return false;
       } else {
-      if(n>=(BIG.has(p.s)?(lv>2?3:2):1)) return false;                // a big sport at most twice a day
+      if(n>=(BIG.has(p.s)?(lv>3?4:lv>2?3:2):(lv>3?2:1))) return false;                // a big sport at most twice a day (lv 4: only to avoid a repeat)
       if(lv<2&&!BIG.has(p.s)&&sp.filter(x=>!BIG.has(x)).length>=2) return false; // 5+ of 7 from the big five
       if((p.s==="niche"||p.s==="motor")&&sp.some(x=>x==="niche"||x==="motor")) return false;
       }
@@ -1521,7 +1522,8 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
       if(d>=DEEP_FROM&&lv<3&&deep(p)&&s.some(deep)) return false;
       if(d>=HARD_FROM&&hard(p)) return false;                 // the kinds that bricked 25%+ never play (Sarah, Dec 18)
       if(d>=HARD_FROM&&((p.n||0)<MIN_N||rowBad(p,s,prevS))) return false;   // 100+ answers; soccer / Olympics never two in a row (Sarah, Dec 18)
-      if(d>=HARD_FROM&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game (Sarah, Dec 16)
+      if(d>=HARD_FROM&&tough(p)&&s.some(tough)) return false;
+      if(d>=OPEN_BIG_FROM&&lv<3&&s.length<=1&&!s.some(bigOK)&&!bigOK(p)) return false;   // every game keeps one easy 1,000+ opener for Q1 (Sarah, Dec 18 night)   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game (Sarah, Dec 16)
       return p.kind==="cat"||nf<(lv>2||d>=21?7:5);   // from day 21 the bigger template pools may fill a game
     };
     if(d>=NAR_FROM){   // a fun NBA/NFL question leads the picks, if one is still unplayed (never a repeat for it)
@@ -1531,6 +1533,7 @@ function slateFor(day,coll){   // coll: optional array that gets every day's sla
     }
     while(s.length<ROUNDS){
       let i=-1;
+      if(d>=MAIN_FRESH_FROM)for(let lv=0;lv<5&&i<0;lv++)i=q.findIndex(p=>!uses[p.id]&&fits(p,lv));   // Sarah, Dec 18 night: an unplayed question (looser mix if needed) beats a repeat
       for(let lv=0;lv<4&&i<0;lv++)i=q.findIndex(p=>fits(p,lv));
       if(i<0)break;
       const p=q.splice(i,1)[0];fams.add(grp(p));fams.add(p.fam);if(p.kind==="fam")nf++;s.push(p);
@@ -1619,7 +1622,7 @@ function editSlate(s,day,every){const E=SLATE_EDIT[day]||{};
   return o}
 const OPEN_BIG_FROM=21, openOK=p=>!tough(p)&&!["baseball","hockey","soccer"].includes(p.s),
   bigOK=p=>openOK(p)&&(p.n||0)>=1000&&!(p.kind==="fam"&&/(_side_[odph]|_college|_team)$/.test(p.fam||""))&&!/^(fin_|ini_)/.test(p.id||"");
-const OPEN_FROM=12;
+const OPEN_FROM=12, MAIN_FRESH_FROM=21;
 /* ================= NFL-ONLY / NBA-ONLY GAMES (Sarah, Dec 13) =================
    PLAY NFL and PLAY NBA under PLAY BALL: their own daily game of 7, own game number and streak, same scoring.
    Questions come from the same real-data pool as the main game, but a question never plays in a sport game within

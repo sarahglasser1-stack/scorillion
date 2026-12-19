@@ -6,7 +6,7 @@ Usage: python3 build/wordplay.py ROSTER_DIR   (idempotent: wp_*)"""
 import csv, json, os, re, sys, glob, hashlib, collections, unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, 'site', 'data') + '/'
-DAY, MAIN_DAY, MIN, MAIN = 21, 78, 70, 100
+DAY, MAIN_DAY, MIN, MAIN = 21, 21, 70, 100   # Sarah, Dec 18 8 PM: wordplay names in the main game too (100+), from Dec 25
 def key(s): return re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower())
 def parts(n):
     n = re.sub(r',?\s+(Jr\.?|Sr\.?|II|III|IV)$', '', n.strip()); p = n.split()
@@ -15,7 +15,11 @@ W = {'color': ('a color', 'Black White Brown Green Gray Grey Blue Red Gold Silve
      'animal': ('an animal', 'Fox Wolf Wolfe Bird Bull Lamb Crow Hawk Swan Drake Fish Bear Buck Colt Hare Hogg Lion Mule Moose Parrot Peacock Pike Raven Robin Sparrow Steer Crane Finch Starling Bass Salmon Trout Bunting Hawks Mouse Badger Beaver Seal Herring Partridge Pigeon Wren Jay Lark Hogg Fowl Roach Stork Buffalo Bullock Bunny'.split()),
      'job': ('a job', 'Baker Carpenter Mason Cook Fisher Hunter Miller Taylor Smith Butler Carter Porter Turner Cooper Shepherd Farmer Gardner Weaver Sawyer Fowler Barber Archer Chandler Fletcher Thatcher Wright Bishop Knight Sheriff Mayor Judge Abbott Bowman Chapman Collier Draper Glover Hooper Mercer Painter Potter Sargent Slater Tanner Thacker Tucker Webster Wheeler Brewer Butcher Gunner Parson Plumber Sailor Skinner Steward'.split()),
      'body': ('a body part', 'Hand Hands Head Foot Arm Arms Bone Bones Back Chin Lip Lips Heel Shin Knee Toe Nail Nails Palm Brow Cheek Neck Hip Legg Legge Hart Heart Shoulders Bellie'.split())}
+W['place'] = ('a U.S. city or state', '''Dallas Austin Houston Phoenix Denver Boston Orlando Charlotte Jackson Madison Lincoln Tyler Mobile Augusta Columbus Cleveland Raleigh Memphis Nashville Tampa Miami Atlanta Detroit Portland Salem Helena Dover Concord Trenton Richmond Frankfort Lansing Albany Springfield Montgomery Carson Reno Savannah Macon Durham Irving Garland Plano Arlington Laredo Abilene Waco Pueblo Aurora Tulsa Wichita Omaha Toledo Akron Dayton Flint Erie Reading Allentown Lowell Worcester Hartford Bristol Camden Newark Paterson Burlington Billings Bismarck Fargo Pierre Topeka Joplin Chandler Glendale Mesa Tempe Gilbert Fresno Sacramento Oakland Pasadena Burbank Anaheim Irvine Ontario Modesto Stockton Hayward Berkeley Clinton Washington Carolina Georgia Virginia Indiana Montana Dakota Nevada Kansas Texas Florida Tennessee Kentucky Alabama Arizona Missouri Oregon Vermont Maine Utah Idaho Wyoming Iowa Ohio Delaware York Houston Lafayette Monroe Jefferson Hamilton Franklin Marion Warren Logan Brooklyn Bronx Queens Hollywood Malibu Aspen Vail Sedona Tucson'''.split())
 W['body'] = ('a body part', [w for w in W['body'][1] if w not in ('Hart', 'Heart', 'Legg', 'Legge', 'Bellie')])
+import urllib.request
+_pw = urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/index.php?title=List_of_presidents_of_the_United_States&action=raw', headers={'User-Agent': 'scorillion-build/1.0 (daily sports trivia; data build)'}), timeout=60).read().decode()
+W['pres'] = ('a U.S. president\'s', sorted({b.strip().split()[-1] for a_, b in re.findall(r'\{\{\s*sortname\s*\|([^|}]+)\|([^|}]+)', _pw, re.I)}))   # Sarah, Dec 18: same name as someone famous (source: Wikipedia List of presidents)
 def lst(i): return json.load(open(S + f'c_{i}.json'))
 SP = {'nba': ('basketball', 'NBA', lst('nba_all')), 'mlb': ('baseball', 'MLB', lst('mlb_all')), 'nhl': ('hockey', 'NHL', lst('nhl_all'))}
 nfl = {}
@@ -34,7 +38,8 @@ SP['nfl'] = ('football', 'NFL', list(nfl.values()))
 SP['all'] = ('mixed', 'pro', lst('athletes'))
 EX = {('nba', 'color'): 'Jaylen Brown', ('mlb', 'color'): 'Vida Blue', ('nfl', 'color'): 'Jim Brown', ('all', 'color'): 'Jim Brown', ('nhl', 'color'): 'Ryan Whitney',
       ('mlb', 'animal'): 'Mike Trout', ('nfl', 'animal'): 'CeeDee Lamb', ('all', 'animal'): 'Larry Bird', ('nba', 'animal'): 'Larry Bird',
-      ('nba', 'job'): 'Derek Fisher', ('mlb', 'job'): 'Aaron Judge', ('nhl', 'job'): 'Bill Barber', ('nfl', 'job'): 'Emmitt Smith', ('all', 'job'): 'Emmitt Smith'}
+      ('nba', 'job'): 'Derek Fisher', ('nba', 'place'): 'Reggie Jackson', ('nfl', 'place'): 'DeSean Jackson', ('mlb', 'place'): 'Reggie Jackson',  ('all', 'place'): 'Bo Jackson', ('all', 'body'): '', ('mlb', 'job'): 'Aaron Judge', ('nhl', 'job'): 'Bill Barber', ('nfl', 'job'): 'Emmitt Smith', ('all', 'job'): 'Emmitt Smith'}
+EX.update({('nba', 'pres'): 'Magic Johnson', ('nfl', 'pres'): 'Lamar Jackson', ('mlb', 'pres'): 'Reggie Jackson', ('nhl', 'pres'): 'Doug Wilson', ('all', 'pres'): 'Magic Johnson'})
 LF = {'nba': 'LeBron James', 'mlb': 'Hank Aaron', 'nhl': 'Duncan Keith', 'nfl': 'Aaron Donald'}
 new = {}
 def add(cid, s, q, hint, es, main):
@@ -52,8 +57,9 @@ for sp, (s, lg, L) in SP.items():
         ws = set(words)
         es = [e for e in L if parts(e[0])[1] in ws]
         ex = EX.get((sp, code)); like = f', like {ex}' if ex else ''
-        add(f'wp_{sp}_{code}', s, f'Name {who} whose last name is {what}{like} (all time).',
-            f'Counts: {", ".join(sorted(ws))}.', es, sp == 'all')
+        qq = f'Name {who} who shares a last name with a U.S. president{like} (all time).' if code == 'pres' else f'Name {who} whose last name is {what}{like} (all time).'
+        add(f'wp_{sp}_{code}', s, qq,
+            f'Counts: {", ".join(sorted(ws))}.', es, len({e[0] for e in es}) >= MAIN)
     if sp != 'all':   # riddle-style, sport games only: last name is another player's first name
         firsts = collections.Counter(parts(e[0])[0] for e in L if parts(e[0])[0])
         es = [e for e in L if parts(e[0])[1] and firsts.get(parts(e[0])[1], 0) - (1 if parts(e[0])[0] == parts(e[0])[1] else 0) > 0]

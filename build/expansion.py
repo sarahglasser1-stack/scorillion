@@ -5,7 +5,7 @@ Usage: python3 build/expansion.py   (idempotent: x_exp_*)"""
 import json, os, re, sys, hashlib, urllib.request, urllib.parse, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ROOT, 'site', 'data') + '/'
-DAY = 78
+DAY = 21   # Sarah, Dec 18 8 PM: main game too, from Dec 25
 w = urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/index.php?' + urllib.parse.urlencode(dict(title='Expansion team', action='raw')),
                            headers={'User-Agent': 'scorillion-build/1.0 (daily sports trivia; data build)'}), timeout=60).read().decode()
 w = re.sub(r'<ref[^>]*/>|<ref[^>]*>.*?</ref>|<!--.*?-->', '', w, flags=re.S)

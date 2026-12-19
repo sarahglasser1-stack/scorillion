@@ -2366,5 +2366,15 @@
 "n_biz": 23,
 "n_charity": 23,
 "hn_biz": 23,
-"hn_charity": 23
+"hn_charity": 23,
+"sp_team": 22,
+"sp_indiv": 22,
+"sp_ball": 22,
+"sp_noball": 22,
+"sp_water": 22,
+"sp_combat": 22,
+"sp_motor": 22,
+"sp_animal": 22,
+"sp_stick": 22,
+"sp_net": 22
 }

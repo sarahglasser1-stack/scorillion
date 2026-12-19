@@ -1845,7 +1845,7 @@ for f in idx['fams']:
 FAME_F = os.path.join(ROOT, 'data', 'fame.json')
 FAME = json.load(open(FAME_F)) if os.path.exists(FAME_F) else {}
 GEMS = json.load(open(os.path.join(HERE, 'gems.json'))) if os.path.exists(os.path.join(HERE, 'gems.json')) else {}  # hand-picked gems: {"prompt id": "Name"}
-NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors songs_drop songs_nba cfb_bowlwin cfb_bowl10 cfb_champ r_stad75 r_stad50 cfb_d1 cfb_d2 cfb_d3'.split())
+NONPERSON = set('teams clubs mascot leagues sports venue brands d1hoops rivalry trophy horse vgames movies moment worldclubs wteams f1_teams f1_tracks nick animal nbateams nhlteams minors songs_drop songs_nba sp_team sp_indiv sp_ball sp_noball sp_water sp_combat sp_motor sp_animal sp_stick sp_net cfb_bowlwin cfb_bowl10 cfb_champ r_stad75 r_stad50 cfb_d1 cfb_d2 cfb_d3'.split())
 FGROUP = {'basketball': 'basketball', 'football': 'football', 'baseball': 'baseball', 'hockey': 'hockey', 'soccer': 'soccer', 'motor': 'motor', 'golf': 'golf', 'tennis': 'tennis'}
 def fgroup(pid): pid = pid.split(':')[0]; return 'thing' if pid in NONPERSON else FGROUP.get(sp(pid), 'any')
 def cutoffs(n):

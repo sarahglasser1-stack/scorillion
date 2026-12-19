@@ -1563,5 +1563,15 @@
   "n_biz": "Mel Farr",
   "n_charity": "Walt Garrison",
   "hn_biz": "Junior Bridgeman",
-  "hn_charity": "Manute Bol"
+  "hn_charity": "Manute Bol",
+ "sp_team": "Kho kho",
+ "sp_indiv": "Duathlon",
+ "sp_ball": "Jai alai",
+ "sp_noball": "Skijoring",
+ "sp_water": "Canoe slalom",
+ "sp_combat": "Capoeira",
+ "sp_motor": "Monster truck",
+ "sp_animal": "Dog agility",
+ "sp_stick": "Shinty",
+ "sp_net": "Sitting volleyball"
 }

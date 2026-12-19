@@ -624,6 +624,7 @@ html.app #playPickup{display:none!important}
   <button id="mBox" hidden>BOX SCORE</button>
   <button id="mLb">LEADERBOARD</button>
   <button id="mMe">MY SCORILLION</button>
+  <button id="mBuzz" hidden>BUZZ: ON</button>
   <button id="mAbout" hidden>ABOUT</button>
   <button id="mRemind" hidden>REMINDER: OFF</button>
 </nav>
@@ -1156,7 +1157,19 @@ const APP=(()=>{
   const call=(plugin,method,opts)=>native?cap.nativePromise(plugin,method,opts||{}):Promise.reject("web");
   const REM="scorillion-remind", HOUR=10; // 10 AM local
   const api={native,call,live:"https://scorillion.io/",
-    buzz(t){if(!native)return;
+    // buzz on/off (Sarah, Dec 18): the BUZZ switch in the menu. On by default. Every buzz checks it.
+    buzzOn(){return store.get("scorillion-buzz")!==false},
+    canBuzz(){return native||typeof navigator.vibrate==="function"},
+    // small one-off buzzes. tap = 3-2-1 countdown + streak, go = KICK OFF!, soft = your end score.
+    // App: native haptics. Web: navigator.vibrate (Android browsers; iPhone Safari has none, so nothing happens there).
+    hap(kind){if(!api.buzzOn())return;
+      if(native){call("Haptics","impact",{style:kind==="tap"?"LIGHT":"MEDIUM"}).catch(()=>{});return}
+      try{navigator.vibrate&&navigator.vibrate(kind==="tap"?15:kind==="go"?35:40)}catch(e){}},
+    // end of a game you just played (not a TODAY'S RESULTS revisit): 1 soft buzz with the score, then 1 tap if your streak went up
+    endBuzz(g){if(!api.buzzOn())return;api.hap("soft");
+      let st=0;try{st=g.mode==="daily"?streak():isSport(g.mode)?sportStreak(g.mode):0}catch(e){}
+      if(st>=2)setTimeout(()=>api.hap("tap"),450)},
+    buzz(t){if(!native||!api.buzzOn())return;
       if(t<0)call("Haptics","notification",{type:"ERROR"}).catch(()=>{});
       else if(t>=TIERS.length-1){const h=()=>call("Haptics","impact",{style:"HEAVY"}).catch(()=>{});h();setTimeout(h,160)} // goat: ta-da, 2 buzzes
       else if(t===TIERS.length-2)call("Haptics","impact",{style:"HEAVY"}).catch(()=>{}); // sleeper: 1 buzz
@@ -2228,7 +2241,7 @@ $("kickPop").addEventListener("click",e=>{if(e.target===$("kickPop"))$("kickPop"
 function countdown(word){return new Promise(res=>{const c=$("countdown");let i=0;const steps=["3","2","1",word+"!"];
   const tick=()=>{if(i>=steps.length){c.hidden=true;c.className="countdown";res();return}
     c.textContent=steps[i];c.className="countdown"+(i===3?" go":"");void c.offsetWidth;c.classList.add("pop");c.hidden=false;
-    try{APP.buzz(i===3?3:0)}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
+    try{APP.hap(i===3?"go":"tap")}catch(e){}i++;setTimeout(tick,i===4?700:620)};tick()})}
 for(const sp in SPORT){$("play"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_tap");playSport(sp)};   // taps go to archive_funnel for her dashboard (Dec 13)
   $("m"+sbid(sp)).hidden=true;   // Sarah, Dec 18: the menu has one OTHER SPORTS item instead
   $("m"+sbid(sp)).onclick=()=>{ARCH.fl(sp+"_menu");menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);playSport(sp)}}
@@ -2289,6 +2302,9 @@ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{menuOpen(fals
 $("mHome").onclick=()=>{menuOpen(false);if(pageNow())history.replaceState(null,"",location.pathname+location.search);route();clearInterval(timer);initLobby()};
 
 $("mMe").onclick=()=>go("my-scorillion");
+// BUZZ: ON/OFF (Sarah, Dec 18). Only shows where the phone can buzz (the app, Android browsers); iPhone Safari can't, so it stays hidden there
+{const b=$("mBuzz"),lab=()=>{b.textContent="BUZZ: "+(APP.buzzOn()?"ON":"OFF")};
+  if(APP.canBuzz()){b.hidden=false;lab();b.onclick=()=>{store.set("scorillion-buzz",!APP.buzzOn());lab();APP.hap("tap")}}}
 if(PICKUP_ON){$("mPick").onclick=()=>go("pickup")} /* Sarah, Dec 18: PICKUP GAME lives on the OTHER SPORTS page, not the menu or home */
 // Sarah (Dec 10): LEADERBOARD in the menu, so you can check the board before you've finished today's game.
 // Sarah (Dec 10, 9 AM): no ENTER USERNAME buttons on other screens. You get the pop-up once after a game; skip it and the only way back in is this page.
@@ -2517,7 +2533,7 @@ if(APP.native){document.documentElement.classList.add("app")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("menu").hidden&&!$("lbPop").open)closePage();menuOpen(false)}});
 $("form").addEventListener("submit",onSubmit);
 $("answer").addEventListener("input",()=>{if(pending&&keyOf($("answer").value)!==keyOf(pendingAs||pending.n)){pending=null;pendingAs=null;$("pill").hidden=true}});
-$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){G.fresh=true;store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind();APP.review()}$("result").hidden=true;ROCKET.surface(()=>renderEnd(G))}else{startRound()}};
+$("nextBtn").onclick=()=>{G.round++;if(G.round>=ROUNDS){if(G.mode==="archive")ARCH.save(G);if(isSport(G.mode)){G.fresh=true;store.set(sportKey(G.mode),{date:G.date,num:G.num,results:G.results,ids:G.slate.map(p=>p.id)});const h=store.get(sportHistKey(G.mode))||[];if(!h.includes(G.date))h.push(G.date);store.set(sportHistKey(G.mode),h)}if(G.mode==="daily"){store.set(DAILY_KEY,{date:G.date,num:G.num,results:G.results});G.fresh=true;const h=store.get("scorillion-history")||[];if(!h.includes(G.date))h.push(G.date);store.set("scorillion-history",h);APP.remind();APP.review()}$("result").hidden=true;ROCKET.surface(()=>{renderEnd(G);APP.endBuzz(G)})}else{startRound()}};
 // count share taps for the dashboard (anonymous id, day, nothing else). Fire and forget.
 function logShare(){try{const id=store.get("scorillion_pid");if(!SUPA.url||!id)return;const s=store.get(DAILY_KEY);
   fetch(SUPA.url+"/rest/v1/shares",{method:"POST",keepalive:true,headers:{apikey:SUPA.key,"Content-Type":"application/json",Prefer:"return=minimal"},

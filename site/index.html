@@ -1611,6 +1611,9 @@ const SPORT_FRESH_FROM=16;
 // Sarah, Dec 18 (standing): sport-only questions need 75+ answers (main game 100), up to 4 team questions a game, and the
 // hard / niche kinds may play there. NBA mascots play at 72 (she OK'd "add it at 73").
 const SPORT_MIN_N=75, SPORT_TEAMS2=4, SPORT_LOW={hn_mascot:70};
+// Sarah's Dec 18 card ("Loosen all three"): sport games may use single-year draft classes / seasons / first rounds and two
+// letter or name questions a game, from main day 16.
+const SPORT_LOOSE_FROM=16;
 function sportSlateFor(sp,k,pinned){
   const S=SPORT[sp], OFF=sportOff(sp), mainS=[]; slateFor(OFF+k+SPORT_GAP,mainS);
   if(typeof LINEUP!=="undefined"&&LINEUP&&LINEUP.days)for(const [d,ids] of Object.entries(LINEUP.days))if(mainS[+d])mainS[+d]=mainS[+d].concat(ids.map(id=>({id})));
@@ -1629,7 +1632,7 @@ function sportSlateFor(sp,k,pinned){
     let s=pinned&&pinned[d]&&pinned[d].map(id=>byId[id]);
     if(!s||!s.every(Boolean)){
       // the main game's start days (d) and early-day exceptions don't apply here: today's rules (day 21+) always do
-      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&!draftCut(p,m21)&&!pairCut(p,m21)&&((S.own&&S.own(p))||easyOK(p,m21))&&!/_drdec$|_class$/.test(p.fam));   // Sarah, Dec 13: year ranges, not single draft years
+      const m21=Math.max(m,21), all=every.filter(p=>!p.x&&!(p.sd>m)&&(p.n||0)>=50&&(m>=SPORT_LOOSE_FROM||!draftCut(p,m21))&&!pairCut(p,m21)&&((S.own&&S.own(p))||easyOK(p,m21))&&(m>=SPORT_LOOSE_FROM||!/_drdec$|_class$/.test(p.fam)));   // Sarah, Dec 13: year ranges, not single draft years; Dec 18 card: sport games may use single years from Dec 20
       const r=rng(hashStr(sp+"-day-"+d)), tie={}; for(const p of all)tie[p.id]=r();
       const q=all.slice().sort((a,b)=>((uses[a.id]||0)-(uses[b.id]||0))||((lastId[a.id]??-1e9)-(lastId[b.id]??-1e9))||(tie[a.id]-tie[b.id]));
       s=[]; const fams=new Set(), teams=new Set();
@@ -1640,16 +1643,17 @@ function sportSlateFor(sp,k,pinned){
         if(m>=HARD_FROM&&m<SPORT_DEEP_OFF&&hard(p)) return false;   // the kinds that bricked 25%+ never play (Sarah, Dec 18); sport games may from Dec 20 ("multiple hard, as niche as possible")
         if(m>=HARD_FROM&&((p.n||0)<(m>=SPORT_DEEP_OFF?(SPORT_LOW[p.id]||SPORT_MIN_N):MIN_N)||rowBad(p,s,out||[]))) return false;   // 100+ answers (75+ in sport games from Dec 20); soccer / Olympics never two in a row (Sarah, Dec 18)
         if(m>=HARD_FROM&&lv<3&&m<SPORT_DEEP_OFF&&tough(p)&&s.some(tough)) return false;   // one deep-or-medium-hard question a game (Sarah, Dec 18)   // at most one deep cut a game
-        if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.some(x=>/^(ini|fin)_/.test(x.id))) return false;   // one first/last-letter question a game
+        if(m>=WEEK_FROM&&lv<2&&/^(ini|fin)_/.test(p.id)&&s.filter(x=>/^(ini|fin)_/.test(x.id)).length>=(m>=SPORT_LOOSE_FROM?2:1)) return false;   // one first/last-letter question a game (two in sport games from Dec 20, Sarah's Dec 18 card)
         if(m>=WEEK_FROM&&wkBad(p,d,m,s)) return false;          // no team / state / school twice in 7 days
         if(fams.has(p.fam)) return false;                              // never two of a kind in one game
         if(S.cap&&lv<3&&S.cap(p,s)) return false;                      // PLAY WOMEN'S: sport mix per game
         const kd=(S.late||m>=KIND_FROM)?KIND_OF(p):null;
-        if(kd&&(lv<1?s.some(x=>KIND_OF(x)===kd):lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=2)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
+        const kMax=m>=SPORT_LOOSE_FROM&&kd==="name"?2:1;   // Sarah's Dec 18 card: two name questions a sport game
+        if(kd&&(lv<1?s.filter(x=>KIND_OF(x)===kd).length>=kMax:lv<2&&s.filter(x=>KIND_OF(x)===kd).length>=kMax+1)) return false;   // one name / size / hometown / college / position question a game (two before any repeat)
         if(kd&&lv<1&&lastKind[kd]!=null&&d-lastKind[kd]<2) return false;
-        const tq=p.kind==="fam"&&SPORT_TEAMQ.test(p.fam);
+        const isTQ=x=>(x.kind==="fam"&&SPORT_TEAMQ.test(x.fam))||/^hx_tf_/.test(x.id), tq=isTQ(p);
         const nT=m>=SPORT_DEEP_OFF?SPORT_TEAMS2:SPORT_TEAMS;
-        if(tq&&s.filter(x=>x.kind==="fam"&&SPORT_TEAMQ.test(x.fam)).length>=(lv<2?nT:nT+1)) return false;
+        if(tq&&s.filter(isTQ).length>=(lv<2?nT:nT+1)) return false;
         const t=teamOf(p); if(tq&&t&&teams.has(t)) return false;
         if(lv<2&&rareG(p).includes("title")&&s.some(x=>rareG(x).includes("title"))) return false;
         if(lv<1&&lastId[p.id]!=null&&d-lastId[p.id]<30) return false;
